@@ -9,6 +9,7 @@ def opt(k, d=None, f=float):
     return d
 PP = 'pp' in A; XL = opt('xl', 0, int); XR = opt('xr', 720, int); T0 = opt('t0', 0.0); T1 = opt('t1', 99.0); NOMAT = 'nomat' in A
 ROT = opt('rot', 0.0); TA = opt('thayao', None, lambda s: [float(v) for v in s.split(',')])
+K0 = opt('k0', 22.0); K1 = opt('k1', 38.0); PG = opt('pg', .8)  # k0/k1: ngưỡng tách (áo xanh lá: k0=10 k1=14 pg=.93)
 XLA = opt('axl', None, int); XRA = opt('axr', None, int); ROBE = 'robe' in A
 W, H = 720, 1280; FPS = 24
 def frames():
@@ -21,7 +22,7 @@ allf = list(frames()); n0 = len(allf)
 # nền: trung bình các điểm xanh
 sub = np.stack(allf[::6]).astype(np.int16); dom = sub[..., 1] - np.maximum(sub[..., 0], sub[..., 2]); mask = dom > 40
 if LUNG:  # phông phải sáng như phông thật: bỏ vải xanh đậm (đai lưng) khỏi mẫu phông
-    gm = np.median(sub[..., 1][mask]); mask &= sub[..., 1] > gm * .8
+    gm = np.median(sub[..., 1][mask]); mask &= sub[..., 1] > gm * PG
 plate = (np.where(mask[..., None], sub, 0).sum(0) / np.maximum(mask.sum(0), 1)[..., None]).astype(np.float32)
 miss = mask.sum(0) < 2
 if miss.any():
@@ -37,7 +38,7 @@ st = np.ones((3, 3), bool); X = np.arange(W)[None, :].repeat(H, 0); Y = np.arang
 def key(f, white=False, robe=False, xl=None, xr=None):
     xl = XL if xl is None else xl; xr = XR if xr is None else xr
     f = f.astype(np.int16); r, g, b = f[..., 0], f[..., 1], f[..., 2]; d = g - np.maximum(r, b)
-    dist = np.sqrt(((f - plate) ** 2).sum(-1)); a = np.clip((dist - 22) / 38.0, 0, 1); a[~(d > 25)] = 1
+    dist = np.sqrt(((f - plate) ** 2).sum(-1)); a = np.clip((dist - K0) / K1, 0, 1); a[~(d > 25)] = 1
     a[(X < xl) | (X >= xr)] = 0
     mx = f.max(-1); mn = f.min(-1)
     if robe:  # bỏ hầu dâng (áo dài kem, da, tóc) bám hai bên áo quan đỏ
