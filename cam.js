@@ -13,6 +13,8 @@
 #camBox{position:fixed;z-index:2147483000;width:30vw;max-width:260px;aspect-ratio:3/4;border-radius:18px;overflow:hidden;
   border:3px solid #f2cf72;box-shadow:0 6px 24px rgba(0,0,0,.55);background:#120806;touch-action:none;user-select:none;-webkit-user-select:none}
 #camBox.lon{width:44vw;max-width:380px}
+#camBox.nho{width:21vw;max-width:182px}
+#camBox.nho.lon{width:31vw;max-width:266px}
 #camBox video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;pointer-events:none}
 #camBox .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;color:#f6e9d6;font:600 13px/1.35 system-ui,sans-serif}
 #camGo{position:fixed;inset:0;z-index:2147483600;background:rgba(20,6,4,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;
@@ -39,8 +41,8 @@
     document.body.appendChild(box);
     if (LS.get('gc_lon') === '1') box.classList.add('lon');
     const p = LS.get('gc_pos').split(',').map(Number);
-    const GOC = Q.get('goc'); /* 30/11 anh Linh: link /q của Quỳnh – ?goc=td: camera luôn mở ở góc trái dưới (vẫn kéo đi được trong lúc live) */
-    requestAnimationFrame(() => { if (GOC === 'td') { const r = box.getBoundingClientRect(); dat(innerWidth * 0.03, innerHeight - r.height - innerHeight * 0.03); } else if (p.length === 2 && p.every(isFinite)) dat(p[0] * innerWidth, p[1] * innerHeight); else viTriMacDinh(); });
+    const GOC = Q.get('goc'); /* 30/11 anh Linh: link /q của Quỳnh – ?goc=pd: camera luôn mở ở góc phải dưới, nhỏ hơn 30% (td = trái dưới); vẫn kéo đi được trong lúc live */ if (GOC) box.classList.add('nho');
+    requestAnimationFrame(() => { if (GOC === 'td' || GOC === 'pd') { const r = box.getBoundingClientRect(); dat(GOC === 'pd' ? innerWidth - r.width - innerWidth * 0.03 : innerWidth * 0.03, innerHeight - r.height - innerHeight * 0.03); } else if (p.length === 2 && p.every(isFinite)) dat(p[0] * innerWidth, p[1] * innerHeight); else viTriMacDinh(); });
   };
   if (document.body) gan(); else document.addEventListener('DOMContentLoaded', gan);
 
