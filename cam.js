@@ -35,7 +35,7 @@
   const v = document.createElement('video'); v.setAttribute('playsinline', ''); v.muted = true; v.autoplay = true;
   const msg = document.createElement('div'); msg.className = 'msg'; msg.textContent = 'Đang mở camera…';
   box.appendChild(v); box.appendChild(msg);
-  const eu = document.createElement('div'); eu.id = 'camEu'; eu.textContent = 'Euler: chưa nhập kênh'; box.appendChild(eu); /* 30/11 anh Linh: hiện trạng thái kết nối EulerStream ngay trên ô camera */
+  const eu = document.createElement('div'); eu.id = 'camEu'; eu.textContent = 'Euler: chưa nhập kênh'; eu.style.display = 'none'; box.appendChild(eu); /* 30/11 18:22 anh Linh: không hiện trạng thái trên ô camera nữa – kiểm tra ở màn hình cài đặt kênh */
   let euN = 0; const euSt = (t, ok) => { eu.textContent = t; eu.classList.toggle('ok', !!ok); };
   const dat = (x, y) => { // giữ trong màn hình
     const r = box.getBoundingClientRect(), W = innerWidth, H = innerHeight;
@@ -89,6 +89,7 @@
     else if (t.includes('social')) { const a = JSON.stringify(d.common && d.common.displayText || d.action || d.displayType || '').toLowerCase(); if (a.includes('share') || +d.action === 3) h.shareLive(nm); else h.follow(nm); }
     else if (t.includes('member')) { if (!h.S.people.find(p => p.name === nm)) { h.person(nm); h.addComment(nm, 'đã vào phiên live'); } }
   }
+  const euMsg = (c, u, k) => c === 4401 ? '✗ API key sai (key: …' + k.slice(-4) + ')' : c === 4403 ? '✗ Key không có quyền / hết lượt' : c === 4404 ? '✓ Key đúng – nhưng @' + u + ' chưa bật live (bật live rồi kiểm tra lại)' : c === 4400 ? '✗ Sai ID kênh @' + u : c === 4429 ? '✗ Key đang nối ở máy khác (quá số kết nối)' : c === 1006 ? '✗ Máy chủ EulerStream từ chối – thường do API key sai hoặc mạng chặn' : '✗ Không nối được (mã ' + c + ')';
   function ketNoi() {
     const u = LS.get('hd_live_user').replace(/^@/, '').trim(), k = LS.get('hd_live_key').trim();
     if (!u || !k) { euSt(!u ? 'Euler: chưa nhập ID kênh' : 'Euler: chưa nhập API key'); return; }
@@ -124,6 +125,7 @@
     '<input id="camU" placeholder="ID kênh TikTok đang live, vd: @linhxo" autocomplete="off" autocapitalize="off">' +
     '<input id="camK" type="password" placeholder="API key EulerStream" autocomplete="off">' +
     '<small>Mỗi máy (máy tính, điện thoại) nhớ riêng: nhập một lần trên máy nào thì máy đó nhớ.</small>' +
+    '<button class="lnk" id="camTest" type="button">🔌 Kiểm tra kết nối EulerStream</button><small id="camTestT" style="display:none;font-weight:700"></small>' +
     '<button class="lnk" id="camQR" type="button">📲 Chuyển cài đặt này sang điện thoại (mã QR)</button><div id="camQRo" style="display:none;background:#fff;padding:10px;border-radius:10px"></div>' +
     '<small id="camQRt" style="display:none">Mở camera điện thoại quét mã này → mở link → điện thoại tự nhớ ID kênh và API key, không phải nhập lại. Đừng chụp gửi mã này cho người khác (có API key).</small></div>';
   const ganGo = () => {
@@ -132,6 +134,16 @@
     iu.value = LS.get('hd_live_user'); ik.value = LS.get('hd_live_key');
     if (!iu.value || !ik.value) cfg.style.display = 'flex';
     go.querySelector('#camCfgTog').addEventListener('click', () => { cfg.style.display = cfg.style.display === 'none' ? 'flex' : 'none'; });
+    go.querySelector('#camTest').addEventListener('click', () => { /* 30/11 anh Linh: nhập key xong bấm kiểm tra luôn ở đây */
+      const u = iu.value.replace(/^@/, '').trim(), k = ik.value.trim(), t = go.querySelector('#camTestT'); t.style.display = 'block';
+      if (!u || !k) { t.style.color = '#ffb4a0'; t.textContent = 'Nhập ID kênh và API key trước đã.'; return; }
+      LS.set('hd_live_user', u); LS.set('hd_live_key', k); t.style.color = '#f6e9d6'; t.textContent = 'Đang kiểm tra @' + u + '…';
+      let w, xong = false; const ket = (txt, okk) => { if (xong) return; xong = true; t.style.color = okk ? '#8ff0a8' : '#ffb4a0'; t.textContent = txt; try { w && w.close(); } catch (e) {} };
+      try { w = new WebSocket('wss://ws.eulerstream.com?uniqueId=' + encodeURIComponent(u) + '&apiKey=' + encodeURIComponent(k)); } catch (e) { return ket('✗ Không mở được kết nối', false); }
+      w.onopen = () => ket('✓ Đã kết nối được @' + u + ' – bấm "Mở điện + camera" để vào live', true);
+      w.onclose = e => ket(euMsg(e.code, u, k), e.code === 4404);
+      setTimeout(() => ket('✗ Quá 15 giây không phản hồi – kiểm tra mạng rồi thử lại', false), 15000);
+    });
     go.querySelector('#camQR').addEventListener('click', () => {
       const u = iu.value.replace(/^@/, '').trim(), k = ik.value.trim(); if (!u || !k) { const t0 = go.querySelector('#camQRt'); t0.style.display = 'block'; t0.textContent = 'Nhập ID kênh và API key trước đã.'; return; }
       LS.set('hd_live_user', u); LS.set('hd_live_key', k);
