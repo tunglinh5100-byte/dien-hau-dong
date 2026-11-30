@@ -39,7 +39,8 @@
     document.body.appendChild(box);
     if (LS.get('gc_lon') === '1') box.classList.add('lon');
     const p = LS.get('gc_pos').split(',').map(Number);
-    requestAnimationFrame(() => { if (p.length === 2 && p.every(isFinite)) dat(p[0] * innerWidth, p[1] * innerHeight); else viTriMacDinh(); });
+    const GOC = Q.get('goc'); /* 30/11 anh Linh: link /q của Quỳnh – ?goc=td: camera luôn mở ở góc trái dưới (vẫn kéo đi được trong lúc live) */
+    requestAnimationFrame(() => { if (GOC === 'td') { const r = box.getBoundingClientRect(); dat(innerWidth * 0.03, innerHeight - r.height - innerHeight * 0.03); } else if (p.length === 2 && p.every(isFinite)) dat(p[0] * innerWidth, p[1] * innerHeight); else viTriMacDinh(); });
   };
   if (document.body) gan(); else document.addEventListener('DOMContentLoaded', gan);
 
@@ -95,14 +96,14 @@
 
   // ---- màn hình bắt đầu: cần 1 lần chạm để iPhone cho bật camera + nhạc ----
   const go = document.createElement('div'); go.id = 'camGo';
-  go.innerHTML = '<h2>Điện Hầu Đồng Live + Camera</h2>' +
+  go.innerHTML = '<h2>Live Diễn xướng hầu đồng + Camera</h2>' +
     '<small>Bật LIVE trên TikTok (chia sẻ màn hình) trước, rồi quay lại trang này và bấm nút. Ô camera kéo được đi chỗ khác, chạm 2 lần để đổi cỡ.</small>' +
     '<button id="camStart" type="button">▶ Mở điện + camera</button>' +
     '<button class="lnk" id="camCfgTog" type="button">Cài đặt kênh (EulerStream)</button>' +
     '<div id="camCfg" style="display:none;flex-direction:column;gap:8px;width:100%;align-items:center">' +
     '<input id="camU" placeholder="ID kênh TikTok đang live, vd: @linhxo" autocomplete="off" autocapitalize="off">' +
     '<input id="camK" type="password" placeholder="API key EulerStream" autocomplete="off">' +
-    '<small>Chỉ nhập một lần, máy tự nhớ (dùng chung với trang hầu đồng điện thoại).</small></div>';
+    '<small>Chỉ nhập một lần, máy tự nhớ (dùng chung với trang Diễn xướng hầu đồng trên điện thoại).</small></div>';
   const ganGo = () => {
     document.body.appendChild(go);
     const iu = go.querySelector('#camU'), ik = go.querySelector('#camK'), cfg = go.querySelector('#camCfg');
