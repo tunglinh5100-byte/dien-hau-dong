@@ -92,7 +92,7 @@ function rai(nut, k) { const [x, y] = N[nut]; let best = null, bd = -1; for (let
 function denNut(p, dich, cuoi) { if (p.ghe) { p.ghe.who = null; p.ghe = null; } p.wp = []; if (p.ngoi) { p.wp.push([p.x, 300]); p.ngoi = false; }
   const gan = p.ngoi ? 'chanBac' : Object.keys(N).reduce((a, k) => Math.hypot(N[k][0] - p.x, N[k][1] - p.y) < Math.hypot(N[a][0] - p.x, N[a][1] - p.y) ? k : a, 'cong'); /* đi từ chỗ đang đứng, không vòng lại điểm cũ */
   duong(gan, dich).forEach((k, i) => { if (i || Math.hypot(N[k][0] - p.x, N[k][1] - p.y) > 40) p.wp.push(rai(k, 30)); }); p.wp.push(cuoi || rai(dich)); p.nut = dich; }
-function diDao(p) { roiHang(p); let k; do { k = DI_DAO[Math.floor(Math.random() * DI_DAO.length)]; } while (k === p.nut && DI_DAO.length > 1); p.act = null; denNut(p, k); }
+function diDao(p) { if (p.ve) return; roiHang(p); let k; do { k = DI_DAO[Math.floor(Math.random() * DI_DAO.length)]; } while (k === p.nut && DI_DAO.length > 1); p.act = null; denNut(p, k); }
 function lamLe(p, khu) { if (p.act && p.act.khu === khu) return;
   if (KHU[khu].kieu === 'le' && !p.sim && !rec(p.ten).mam) { if (p.act && p.act.khu === 'saple') { p.sau = khu; return; } noi(p, 'Đi sắp lễ trước rồi mới lễ ' + KHU[khu].ten); p.sau = khu; khu = 'saple'; } /* 26/11 17:34 anh Linh: mỗi mâm lễ chỉ dâng được 1 nơi — chưa có mâm thì tự đi sắp lễ trước, sắp xong đi lễ tiếp */ roiHang(p); p.act = { khu, t: null }; HANG[khu].push(p); const i = HANG[khu].length - 1; denNut(p, KHU[khu].nut, oHang(khu, i)); }
 function vaoXem(p) { roiHang(p); p.act = null; let z = BAC.find(b => !b.who); if (!z && !p.sim) { z = BAC.find(b => b.who && b.who.sim); if (z) diDao(z.who); } if (!z) return false;
@@ -130,7 +130,7 @@ function doiDo(ten, p, msg) { /* giống /g: trả về true nếu là lệnh đ
 function suKien(ten, ev, d) { /* mọi sự kiện từ live */
   if (!ten || CHUYEN) return; ten = String(ten).slice(0, 24); const now = Date.now(), r = rec(ten);
   if (/member/.test(ev) && r.last && now - r.last > MAT_DO && (r.ao || r.nv)) { delete r.ao; if (r.nv) { const { nick, mauTen, nenTen } = r.nv; r.nv = JSON.parse(JSON.stringify({ nick, mauTen, nenTen })); } } /* vào lại live sau hơn 600 giây: mất hết trang phục đã thay */
-  r.last = now; const moi = !NG.find(v => v.ten === ten), p = tao(ten, false); if (moi) { p.cho = 0; diDao(p); }
+  r.last = now; const moi = !NG.find(v => v.ten === ten), p = tao(ten, false); if (p.ve) { p.ve = 0; p.wp = []; diDao(p); } /* đang ra về mà tương tác lại thì ở lại */ if (moi) { p.cho = 0; diDao(p); }
   if (ev !== 'chat') return; const msg = String((d && (d.comment || d.content)) || ''), n = norm(msg); noi(p, msg);
   if (doiDo(ten, p, msg)) return;
   const k = lenhLe(n); if (k) { if (p.act && p.act.t != null) { if (k !== p.act.khu) { p.tiep = k; noi(p, 'Xong việc này sẽ đi ' + KHU[k].ten); } return; } p.sau = null; lamLe(p, k); return; } /* 26/11 17:50 anh Linh: đang chờ mà gõ việc khác thì rời hàng đi làm việc khác ngay; đang làm dở thì làm xong rồi đi */
@@ -285,11 +285,12 @@ function tachNhau(dt) { /* 26/11 17:45 anh Linh: không ai đứng chồng lên 
   const R = 30, co = p => !p.ngoi && !p.ghe && !p.vao && !p.tu && !(p.act && (p.act.t != null || !p.wp.length)); /* người đang đi tới chỗ lễ cũng giãn ra; đã tới chỗ xếp hàng thì đứng yên */ for (let i = 0; i < NG.length; i++) for (let j = i + 1; j < NG.length; j++) { const a = NG[i], b = NG[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.4, d = Math.hypot(dx, dy); if (d >= R || d < .01) continue;
     const ma = co(a), mb = co(b); if (!ma && !mb) continue; const day = (R - d) * Math.min(1, dt * 6), ux = dx / d, uy = dy / d / 1.4, ka = ma && mb ? .5 : ma ? 1 : 0, kb = ma && mb ? .5 : mb ? 1 : 0;
     a.x -= ux * day * ka; a.y -= uy * day * ka; b.x += ux * day * kb; b.y += uy * day * kb; } }
+setInterval(() => { try { if (CHUYEN) return; const now = Date.now(); NG.forEach(p => { if (p.sim || p.vao || p.ve || p.het) return; const r = REC[p.ten]; if (!r || now - (r.last || 0) <= 60000) return; roiHang(p); if (p.ghe) { p.ghe.who = null; p.ghe = null; } p.ngoi = false; p.act = null; p.tu = null; p.ve = 1; p.wp = [N.duoi.slice(), [N.cong[0] + (Math.random() - .5) * 40, N.cong[1] + 40]]; }); } catch (e) {} }, 5000); /* 30/11 10:10 anh Linh: 12 người xem mà sân đền đông cả 80 người (ai từng vào đều ở lại mãi) → im lặng 1 phút (không bình luận, thả tim, share…) là đi ra cổng, giống trong điện */
 function capNhat(dt) { const now = performance.now(); for (let i = NG.length - 1; i >= 0; i--) if (NG[i].het) NG.splice(i, 1); tachNhau(dt); NG.forEach(p => {
   if (p.wp.length) { const [tx, ty] = p.wp[0], dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), sp = (p.act || p.vao ? 76 : 48) * dt; /* đi dạo chậm, đi lễ nhanh hơn; 26/11 17:45 anh Linh: chậm đi 20% */
     if (d > .5) p.dir = huongDir(dx, dy);
     if (d <= sp) { p.x = tx; p.y = ty; p.wp.shift(); p.wd += d;
-      if (!p.wp.length && p.vao) { p.het = 1; return; }
+      if (!p.wp.length && (p.vao || p.ve)) { p.het = 1; return; }
       if (!p.wp.length) { if (p.ghe) { p.ngoi = true; p.dir = 4; } else if (p.act) { p.dir = 4; if (HANG[p.act.khu][0] === p && Math.hypot(p.x - KHU[p.act.khu].diem[0], p.y - KHU[p.act.khu].diem[1]) < 3) { p.act.t = now; p.d = 4; } } else p.cho = 2 + Math.random() * 5; } }
     else { p.x += dx / d * sp; p.y += dy / d * sp; p.wd += sp; } return; }
   if (p.act && p.act.t != null) { const kh = KHU[p.act.khu]; if (now - p.act.t > THOI[kh.kieu]) { const k = p.act.khu, r = !p.sim && rec(p.ten); if (r) { if (!r.tham.includes(k)) { r.tham.push(k); if (BUOC.includes(k)) SAO_MOI.set(p, now); } if (false && !r.dem && DU.every(b => r.tham.includes(b))) { r.dem = 1; r.du7 = Date.now(); } /* đủ 7 bước: tặng đệm, không báo */ } const kieu = KHU[k].kieu; if (r && kieu === 'saple') r.mam = 1; if (r && kieu === 'le') { r.mam = 0; DANG.push({ k, t: now }); } /* sắp lễ: có 1 mâm; lễ xong: dâng mâm lại ban */ p.act = null; HANG[k].shift(); xepHang(k); if (p.vaoSau) { p.vaoSau = 0; vaoXem(p); return; } if (p.tiep) { const tiep = p.tiep; p.tiep = null; p.sau = null; lamLe(p, tiep); return; } if (p.sau && kieu === 'saple') { const sau = p.sau; p.sau = null; lamLe(p, sau); return; } p.sau = null; p.wp = [[p.x + (p.x < 560 ? 40 : -40), p.y + 24]]; p.cho = 1.5 + Math.random() * 2; } return; }
