@@ -299,7 +299,7 @@ function bdApDung() { Object.keys(BD.d).forEach(n => { const r = BD.d[n]; if (r.
 /* 26/11 14:56 anh Linh: link /sd — /g chạy ngầm sau sân đền (tải sẵn video), anh bấm chuyển cảnh thì vào luôn, người xem đi từ ngoài vào chiếu */
 window.__bdVao = () => { BD.cho = false; BD.ac.forEach(c => { try { c.resume(); } catch (e) {} }); try { const o = JSON.parse(localStorage.getItem('hd_bd') || 'null'); if (o && o.p) BD.d = o.p; } catch (e) {} bdApDung();
   const sk = document.getElementById('ctSkip'); if (!BATDAU && sk) sk.click();
-  const ds = Object.keys(BD.d).filter(n => Date.now() - (BD.d[n].last || 0) < 30 * 60000).sort((a, b) => (!!BD.d[b].dau - !!BD.d[a].dau) || ((BD.d[b].last || 0) - (BD.d[a].last || 0))) /* 27/11: người giữ chỗ hàng đầu vào trước */.slice(0, 40);
+  const ds = Object.keys(BD.d).filter(n => Date.now() - (BD.d[n].last || 0) < 60000) /* 30/11 10:14 anh Linh: chỉ người tương tác trong 1 phút gần nhất mới đi vào điện (trước là 30 phút → nhiều người đã thoát live vẫn đi vào, trông như giả lập) */.sort((a, b) => (!!BD.d[b].dau - !!BD.d[a].dau) || ((BD.d[b].last || 0) - (BD.d[a].last || 0))) /* 27/11: người giữ chỗ hàng đầu vào trước */.slice(0, 40);
   ds.forEach((n, i) => setTimeout(() => { try { person(n, 'vao'); } catch (e) {} }, 600 + i * 350)); return ds.length; };
 window.__bd = { get on() { return BD.on; }, ao: n => AO_TAM[n], gioi: n => GIOI[n], pk: n => pkCua(n, 0).map(x => x[0]), thay: (n, t) => bdThay(n, t) }; /* để kiểm tra */
 function tenHien(n) { return (NV[n] && NV[n].nick) || n; }
