@@ -254,7 +254,7 @@ function veMute(cx, cy, k) { /* loa gạch đỏ */ ctx.save(); ctx.translate(cx
   ctx.strokeStyle = '#ff2a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-10, -10); ctx.lineTo(11, 10); ctx.stroke(); ctx.restore(); }
 function ilHien() { const now = Date.now(); return IL.het > now || (IL.xong && now - IL.xong <= 2500) || (IL.het <= now && IL.ten && !IL.xong); }
 /* 30/11 15:15 anh Linh: chơi oẳn tù tì với Cậu ở giá Cậu Bé. Comment 'đấm' / 'kéo' / 'lá' (nhận cả búa, bao), cậu ra ngẫu nhiên, hiện 1 hàng giữa màn hình ai đang chơi với cậu; nhiều người thì xếp hàng */
-const OTT = { q: [], cur: null, t0: 0, gan: {}, bao: {}, mo: 0, thang: 0, thua: 0 }, OTT_TAY = { dam: '✊', keo: '✌️', la: '✋' }, OTT_TEN = { dam: 'Đấm', keo: 'Kéo', la: 'Lá' };
+const OTT = { ph: 'cho', ds: new Map(), sau: new Map(), cau: null, kq: null, q: [], cur: null, t0: 0, gan: {}, bao: {}, mo: 0, thang: 0, thua: 0 }, OTT_TAY = { dam: '✊', keo: '✌️', la: '✋' }, OTT_TEN = { dam: 'Đấm', keo: 'Kéo', la: 'Lá' };
 function ottMo() { try { return !/[?&]ott=0/.test(location.search) && GIA().id === 'caube' && !S.chuyen && /^(vengoi|tungloc|banloc|tungloc2)$/.test(buocDangLe() || ''); } catch (e) { return false; } } /* 30/11 16:07 anh Linh: chỉ chơi khi cậu đã múa hèo xong (từ bước về ngồi tới trước xe giá) */
 function ottGia() { try { return !/[?&]ott=0/.test(location.search) && GIA().id === 'caube' && !S.chuyen; } catch (e) { return false; } }
 function ottChon(msg) { /* 30/11 16:07 anh Linh: comment đa dạng mà vẫn bắt đúng: 'con ra kéo nhé cậu', 'búa', 'bao', ✌️… ; nói từ 2 thứ trở lên hoặc câu dài thì không tính */
@@ -268,10 +268,16 @@ function ottChon(msg) { /* 30/11 16:07 anh Linh: comment đa dạng mà vẫn b�
     else if (w === 'lá' || w === 'giấy' || (ngan && (w === 'la' || w === 'giay'))) co.add('la');
     else if (w === 'bao' && !/^(nhiêu|nhieu|giờ|gio|lâu|lau|tuổi|tuoi)$/.test(sau) && tk.length <= 6) co.add('la'); });
   return co.size === 1 ? [...co][0] : null; }
-function ottVao(name, chon) { if (OTT.cur && OTT.cur.ten === name) return; const c = OTT.q.find(x => x.ten === name); if (c) { c.chon = chon; return; } if (OTT.q.length >= 30) return; OTT.q.push({ ten: name, chon }); }
-function ottUpd() { const now = performance.now() / 1000; if (!ottMo()) { OTT.q.length = 0; if (OTT.cur && now - OTT.t0 > 5) OTT.cur = null; return; }
-  if (OTT.cur && now - OTT.t0 > 5.2) OTT.cur = null; if (OTT.cur || !OTT.q.length) return; const v = OTT.q.shift(), ks = ['dam', 'keo', 'la'];
-  v.cau = ks[Math.random() * 3 | 0]; v.kq = v.chon === v.cau ? 'hoa' : (v.chon === 'dam' && v.cau === 'keo') || (v.chon === 'keo' && v.cau === 'la') || (v.chon === 'la' && v.cau === 'dam') ? 'thang' : 'thua'; v.dem = false; OTT.cur = v; OTT.t0 = now; }
+function ottVao(name, chon) { /* 30/11 16:23 anh Linh: không hiện ai chơi với cậu; gom hết người ra tay trong lượt, cậu ra 1 tay so với tất cả, ai thắng thưởng hết */
+  if (OTT.ph === 'lac' || OTT.ph === 'ra') { OTT.sau.set(name, chon); return; } OTT.ds.set(name, chon); if (OTT.ph !== 'gom') { OTT.ph = 'gom'; OTT.t0 = performance.now() / 1000; } }
+const OTT_GOM = 10, OTT_LAC = 1.7, OTT_RA = 5.5;
+function ottUpd() { const now = performance.now() / 1000, t = now - OTT.t0;
+  if (!ottMo()) { OTT.ds.clear(); OTT.sau.clear(); if (OTT.ph !== 'ra' || t > OTT_RA) OTT.ph = 'cho'; return; }
+  if (OTT.ph === 'gom' && t >= OTT_GOM) { OTT.ph = 'lac'; OTT.t0 = now; }
+  else if (OTT.ph === 'lac' && t >= OTT_LAC) { const ks = ['dam', 'keo', 'la'], c = ks[Math.random() * 3 | 0], an = { dam: 'keo', keo: 'la', la: 'dam' }; OTT.cau = c; const kq = { thang: [], hoa: [], thua: [] };
+    OTT.ds.forEach((ch, ten) => { (ch === c ? kq.hoa : an[ch] === c ? kq.thang : kq.thua).push(ten); }); OTT.kq = kq; OTT.ph = 'ra'; OTT.t0 = now;
+    kq.thang.forEach(ten => { OTT_HQ[ten] = Date.now() + OTT_HQ_MS; try { const p = S.people.find(v => v.name === ten && !v.ra && !v.ghost); if (p) float(p.x, p.y - 70, '✨ ' + tenHien(ten) + ' thắng cậu', '#ffe39a'); } catch (e) {} }); }
+  else if (OTT.ph === 'ra' && t >= OTT_RA) { OTT.ds = OTT.sau; OTT.sau = new Map(); if (OTT.ds.size) { OTT.ph = 'gom'; OTT.t0 = now; } else OTT.ph = 'cho'; } }
 function ottMoi() { const now = performance.now() / 1000, mo = ottMo(); if (!mo) { OTT.mo = 0; return; } if (!OTT.mo) OTT.mo = now; const t = now - OTT.mo, to = t < 10, X = SAFE_X + 4, Wd = W - 2 * X, pul = .5 + .5 * Math.sin(now * 3);
   ctx.save(); const g = (y, h) => { const gg = ctx.createLinearGradient(0, y, 0, y + h); gg.addColorStop(0, 'rgba(110,22,16,.93)'); gg.addColorStop(1, 'rgba(48,8,6,.93)'); return gg; }, vien = (x, y, w, h, r) => { ctx.strokeStyle = 'rgba(230,181,82,.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.stroke(); };
   const em = (k, x, y, sz) => { ctx.font = `${sz}px "Noto Color Emoji","Segoe UI Emoji","Apple Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k, x, y); };
@@ -281,21 +287,26 @@ function ottMoi() { const now = performance.now() / 1000, mo = ottMo(); if (!mo)
     text('Comment đấm, kéo hoặc lá · thắng cậu được hào quang 5 phút', W / 2, Y + H - 12, 9, 'rgba(246,233,214,.8)'); }
   else { /* sau đó: 1 dòng nhỏ nhắc */ const Y = 600, H = 26, w2 = 300, x2 = W / 2 - w2 / 2; ctx.globalAlpha = .85 + .15 * pul; rr(x2, Y, w2, H, 13, g(Y, H)); vien(x2, Y, w2, H, 13); em('✊✌️✋', x2 + 34, Y + H / 2 + 1, 12); text('Oẳn tù tì với Cậu: comment đấm · kéo · lá', x2 + 64, Y + H / 2 + 1, 10, '#f6dc96', { a: 'left', w: 700 }); }
   ctx.restore(); }
-function drawOanTuTi() { ottUpd(); const v = OTT.cur; if (!v) { ottMoi(); return; } const now = performance.now() / 1000, t = now - OTT.t0, LO = 1.7, lo = t >= LO; if (lo && !v.dem) { v.dem = true; if (v.kq === 'thang') { OTT.thang++; OTT_HQ[v.ten] = Date.now() + OTT_HQ_MS; } else if (v.kq === 'thua') OTT.thua++; }
-  const a = Math.min(1, t / .25, (5.2 - t) / .35), X = SAFE_X + 4, Wd = W - 2 * X, Y = 572, H = 108, cy = Y + 56; ctx.save(); ctx.globalAlpha = Math.max(0, a);
-  const g = ctx.createLinearGradient(0, Y, 0, Y + H); g.addColorStop(0, 'rgba(110,22,16,.93)'); g.addColorStop(1, 'rgba(48,8,6,.93)'); rr(X, Y, Wd, H, 10, g);
+function drawOanTuTi() { ottUpd(); if (OTT.ph === 'cho') { ottMoi(); return; } OTT.mo = OTT.mo || performance.now() / 1000;
+  const now = performance.now() / 1000, t = now - OTT.t0, X = SAFE_X + 4, Wd = W - 2 * X, Y = 572, H = 100, cx = W / 2, cy = Y + 52;
+  ctx.save(); const g = ctx.createLinearGradient(0, Y, 0, Y + H); g.addColorStop(0, 'rgba(110,22,16,.93)'); g.addColorStop(1, 'rgba(48,8,6,.93)'); rr(X, Y, Wd, H, 10, g);
   ctx.strokeStyle = 'rgba(230,181,82,.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(X, Y, Wd, H, 10); ctx.stroke(); ctx.strokeStyle = 'rgba(230,181,82,.35)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.roundRect(X + 3, Y + 3, Wd - 6, H - 6, 8); ctx.stroke();
-  text('✦  Oẳn tù tì với Cậu Bé  ✦', W / 2, Y + 13, 11.5, '#f6dc96', { f: SERIF, w: 800 });
-  const xL = X + Wd * .25, xR = X + Wd * .75, lac = lo ? 0 : Math.sin(t * 15) * 7, ten = tenHien(v.ten), tn = ten.length > 16 ? ten.slice(0, 15) + '…' : ten;
-  const tay = (k, x, lat) => { ctx.save(); ctx.translate(x, cy - 4 + lac); if (lat) ctx.scale(-1, 1); ctx.font = `34px "Noto Color Emoji","Segoe UI Emoji","Apple Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k, 0, 0); ctx.restore(); };
-  const sang = (x, c) => { const rg = ctx.createRadialGradient(x, cy - 4, 4, x, cy - 4, 34); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, cy - 4, 34, 0, 7); ctx.fill(); };
-  if (lo && v.kq === 'thang') sang(xL, 'rgba(255,215,106,.55)'); if (lo && v.kq === 'thua') sang(xR, 'rgba(255,215,106,.55)');
-  tay(lo ? OTT_TAY[v.chon] : '✊', xL, false); tay(lo ? OTT_TAY[v.cau] : '✊', xR, true);
-  text(tn, xL, Y + 30, 10.5, '#fff1c2', { w: 800 }); text('Cậu Bé', xR, Y + 30, 10.5, '#fff1c2', { w: 800, f: SERIF });
-  text(lo ? OTT_TEN[v.chon] : '…', xL, Y + 82, 10, 'rgba(246,220,150,.85)'); text(lo ? OTT_TEN[v.cau] : '…', xR, Y + 82, 10, 'rgba(246,220,150,.85)');
-  if (!lo) { const k = Math.min(2, t / LO * 3 | 0); text(['Oẳn…', 'Oẳn tù…', 'Oẳn tù tì!'][k], W / 2, cy - 2, 13, '#ffe08a', { f: SERIF, w: 800 }); }
-  else { const pul = .5 + .5 * Math.sin(t * 6), kq = v.kq === 'thang' ? tn + ' thắng cậu!' : v.kq === 'thua' ? 'Cậu thắng rồi!' : 'Hoà nhau!'; ctx.save(); ctx.shadowColor = 'rgba(255,200,90,.8)'; ctx.shadowBlur = 6 + 6 * pul; text(v.kq === 'thang' ? '🎉' : v.kq === 'thua' ? '😝' : '🤝', W / 2, cy - 14, 18, '#fff', { f: '"Noto Color Emoji","Segoe UI Emoji",sans-serif' }); ctx.restore(); text(kq, W / 2, cy + (v.kq === 'thang' ? 6 : 12), kq.length > 18 ? 10 : 11.5, '#ffe08a', { f: SERIF, w: 800 }); if (v.kq === 'thang') text('✨ được hào quang 5 phút', W / 2, cy + 21, 9, 'rgba(255,241,194,.9)', { w: 700 }); }
-  const cho = OTT.q.slice(0, 3).map(x => tenHien(x.ten)).join(' · '); text(OTT.q.length ? 'Chờ: ' + cho + (OTT.q.length > 3 ? ' +' + (OTT.q.length - 3) : '') : 'Comment: đấm · kéo · lá', W / 2, Y + H - 10, 8.5, 'rgba(246,233,214,.7)');
+  text('✦  Oẳn tù tì với Cậu Bé  ✦', cx, Y + 13, 11.5, '#f6dc96', { f: SERIF, w: 800 });
+  const tay = (k, x, y, sz, lat) => { ctx.save(); ctx.translate(x, y); if (lat) ctx.scale(-1, 1); ctx.font = `${sz}px "Noto Color Emoji","Segoe UI Emoji","Apple Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k, 0, 0); ctx.restore(); };
+  const n = OTT.ds.size, xL = X + Wd * .2, xR = X + Wd * .8;
+  if (OTT.ph === 'gom') { const con = Math.max(0, OTT_GOM - t), pul = .5 + .5 * Math.sin(now * 4);
+    tay('✊', cx, cy + Math.sin(now * 3) * 2, 34, true); text('Cậu Bé', cx, Y + 84, 9.5, 'rgba(246,220,150,.85)', { f: SERIF, w: 800 });
+    text('Comment', xL, cy - 14, 9.5, 'rgba(246,233,214,.75)'); text('đấm · kéo · lá', xL, cy + 2, 12, `rgba(255,${215 + 25 * pul | 0},120,1)`, { w: 800 }); text(n + ' người đã ra tay', xL, cy + 20, 9.5, '#fff1c2', { w: 700 });
+    const r = 17; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(246,220,150,.25)'; ctx.beginPath(); ctx.arc(xR, cy, r, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ffd76a'; ctx.beginPath(); ctx.arc(xR, cy, r, -Math.PI / 2, -Math.PI / 2 + 6.283 * con / OTT_GOM); ctx.stroke();
+    text(Math.ceil(con) + '', xR, cy + 1, 14, '#ffe08a', { w: 800 }); text('giây', xR, cy + 28, 8.5, 'rgba(246,233,214,.7)'); }
+  else if (OTT.ph === 'lac') { const k = Math.min(2, t / OTT_LAC * 3 | 0); tay('✊', cx, cy + Math.sin(t * 15) * 7, 34, true);
+    text(['Oẳn…', 'Oẳn tù…', 'Oẳn tù tì!'][k], xL, cy, 14, '#ffe08a', { f: SERIF, w: 800 }); text(n + ' người chơi', xR, cy, 10.5, '#fff1c2', { w: 700 }); }
+  else { const kq = OTT.kq, c = OTT.cau, pul = .5 + .5 * Math.sin(t * 6), TT = { dam: '✊', keo: '✌️', la: '✋' }, TN = { dam: 'Đấm', keo: 'Kéo', la: 'Lá' }, thang = { dam: 'la', keo: 'dam', la: 'keo' }[c];
+    { const rg = ctx.createRadialGradient(cx, cy - 4, 4, cx, cy - 4, 36); rg.addColorStop(0, `rgba(255,215,106,${.35 + .2 * pul})`); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy - 4, 36, 0, 7); ctx.fill(); }
+    tay(TT[c], cx, cy - 4, 36, true); text('Cậu ra ' + TN[c] + '!', cx, Y + 84, 11, '#ffe08a', { f: SERIF, w: 800 });
+    tay(TT[thang], xL, cy - 14, 18, false); text(TN[thang] + ' thắng', xL, cy + 6, 10, '#ffe08a', { w: 800 });
+    text(kq.thang.length ? kq.thang.length + ' người ✨ hào quang 5 phút' : 'Chưa ai thắng cậu 😝', xL, cy + 22, kq.thang.length ? 8.8 : 9.5, '#fff1c2', { w: 700 });
+    text(kq.hoa.length + ' hoà · ' + kq.thua.length + ' thua', xR, cy - 6, 10, 'rgba(246,233,214,.85)', { w: 700 }); text(OTT.sau.size ? OTT.sau.size + ' người chờ lượt sau' : 'Comment để chơi tiếp', xR, cy + 12, 8.8, 'rgba(246,233,214,.65)'); }
   ctx.restore(); }
 function drawImLang() { const now = Date.now(); if (IL.het <= now) { if (IL.ten && !IL.xong) IL.xong = now; if (!IL.xong || now - IL.xong > 2500) return; } /* 24/11 14:47 anh Linh: biểu tượng loa gạch đỏ, khung nhỏ cho đỡ che người trong chiếu */
   const con = Math.max(0, Math.ceil((IL.het - now) / 1000)), w = 126, h = 22, y = (typeof LYC !== 'undefined' && LYC.y ? LYC.y - 21 : 669) - h - 4, x = SAFE_X - 4, /* 24/11 14:50 anh Linh: nằm trên dòng LƯU Ý, căn trái thẳng chữ LƯU Ý */ nhay = con > 0 && con <= 3 && Math.floor(now / 250) % 2 === 0;
