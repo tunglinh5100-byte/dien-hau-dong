@@ -5,6 +5,8 @@
 (() => {
   const Q = new URLSearchParams(location.search);
   if (Q.get('cam') !== '1') return;
+  /* 30/11 anh Linh: cài kênh trên máy tính rồi chuyển sang điện thoại bằng mã QR (link có #eu=…, phần sau dấu # không gửi lên máy chủ); mở 1 lần là máy nhớ, link tự xoá phần này */
+  try { const m = location.hash.match(/eu=([^&]+)/); if (m) { const [u0, k0] = decodeURIComponent(escape(atob(decodeURIComponent(m[1])))).split('|'); if (u0) localStorage.setItem('hd_live_user', u0); if (k0) localStorage.setItem('hd_live_key', k0); history.replaceState(null, '', location.pathname + location.search); } } catch (e) {}
   const LS = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   // ---- ô camera ----
@@ -110,13 +112,23 @@
     '<div id="camCfg" style="display:none;flex-direction:column;gap:8px;width:100%;align-items:center">' +
     '<input id="camU" placeholder="ID kênh TikTok đang live, vd: @linhxo" autocomplete="off" autocapitalize="off">' +
     '<input id="camK" type="password" placeholder="API key EulerStream" autocomplete="off">' +
-    '<small>Chỉ nhập một lần, máy tự nhớ (dùng chung với trang Diễn xướng hầu đồng trên điện thoại).</small></div>';
+    '<small>Mỗi máy (máy tính, điện thoại) nhớ riêng: nhập một lần trên máy nào thì máy đó nhớ.</small>' +
+    '<button class="lnk" id="camQR" type="button">📲 Chuyển cài đặt này sang điện thoại (mã QR)</button><div id="camQRo" style="display:none;background:#fff;padding:10px;border-radius:10px"></div>' +
+    '<small id="camQRt" style="display:none">Mở camera điện thoại quét mã này → mở link → điện thoại tự nhớ ID kênh và API key, không phải nhập lại. Đừng chụp gửi mã này cho người khác (có API key).</small></div>';
   const ganGo = () => {
     document.body.appendChild(go);
     const iu = go.querySelector('#camU'), ik = go.querySelector('#camK'), cfg = go.querySelector('#camCfg');
     iu.value = LS.get('hd_live_user'); ik.value = LS.get('hd_live_key');
     if (!iu.value || !ik.value) cfg.style.display = 'flex';
     go.querySelector('#camCfgTog').addEventListener('click', () => { cfg.style.display = cfg.style.display === 'none' ? 'flex' : 'none'; });
+    go.querySelector('#camQR').addEventListener('click', () => {
+      const u = iu.value.replace(/^@/, '').trim(), k = ik.value.trim(); if (!u || !k) { const t0 = go.querySelector('#camQRt'); t0.style.display = 'block'; t0.textContent = 'Nhập ID kênh và API key trước đã.'; return; }
+      LS.set('hd_live_user', u); LS.set('hd_live_key', k);
+      const link = location.origin + '/dien-hau-dong/q/#eu=' + encodeURIComponent(btoa(unescape(encodeURIComponent(u + '|' + k))));
+      const o = go.querySelector('#camQRo'), t = go.querySelector('#camQRt'); o.style.display = 'block'; t.style.display = 'block'; t.textContent = 'Mở camera điện thoại quét mã này → mở link → điện thoại tự nhớ ID kênh và API key, không phải nhập lại. Đừng gửi mã này cho người khác (có API key).';
+      const ve = () => { const qr = window.qrcode(0, 'M'); qr.addData(link); qr.make(); o.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 }); };
+      if (window.qrcode) ve(); else { const sc = document.createElement('script'); sc.src = 'qrcode.js?v=1' /* qrcode-generator 1.4.4, MIT */; sc.onload = ve; sc.onerror = () => { t.textContent = 'Không tải được mã QR. Link: ' + link; }; document.head.appendChild(sc); }
+    });
     // chờ trang tải xong video các giá (màn "Bắt đầu canh đàn" của /g) rồi mới cho bấm
     const nut = go.querySelector('#camStart');
     const sanSang = () => { const ct = document.getElementById('ctGo'); return !document.getElementById('choTai') || (ct && !ct.disabled); };
