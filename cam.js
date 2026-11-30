@@ -97,7 +97,7 @@
     ws.onopen = () => { retry = 0; ok = true; euSt('Euler ✓ @' + u + ' đã nối', true); };
     ws.onmessage = (ev) => { let j; try { j = JSON.parse(ev.data); } catch (e) { return; }
       (Array.isArray(j.messages) ? j.messages : [j]).forEach(m => { const type = m.type || m.event || m.name; let d = m.data || null; if (!d && m.json) { try { d = JSON.parse(m.json); } catch (e) {} } if (type) { handle(type, d || m); euN++; euSt('Euler ✓ @' + u + ' · ' + euN + ' sự kiện', true); } }); };
-    ws.onclose = (e) => { ok = false; ws = null; euSt(e.code === 4401 ? 'Euler ✗ API key sai' : e.code === 4403 ? 'Euler ✗ key không có quyền / hết lượt' : e.code === 4404 || e.code === 4400 ? 'Euler ✗ @' + u + ' chưa live hoặc sai ID' : 'Euler ✗ mất nối (mã ' + e.code + '), thử lại…'); if (e.code === 4401 || e.code === 4403) return; retry++; setTimeout(ketNoi, Math.min(30, 5 * retry) * 1000); };
+    ws.onclose = (e) => { ok = false; ws = null; euSt(e.code === 4401 ? 'Euler ✗ API key sai (key đang dùng: …' + k.slice(-4) + ')' : e.code === 4403 ? 'Euler ✗ key không có quyền / hết lượt' : e.code === 4404 ? 'Euler ✗ @' + u + ' chưa live' : e.code === 4400 ? 'Euler ✗ sai ID kênh @' + u : e.code === 4429 ? 'Euler ✗ key đang nối ở máy khác (quá số kết nối)' : 'Euler ✗ mất nối (mã ' + e.code + '), thử lại…'); if (e.code === 4401 || e.code === 4403) return; retry++; setTimeout(ketNoi, Math.min(30, 5 * retry) * 1000); };
     ws.onerror = () => {};
   }
   // trang /g thử TikFinity (chỉ có trên máy tính) và tắt cờ "người xem thật" khi thất bại: giữ cờ bật khi Euler đang nối
