@@ -299,7 +299,11 @@ function drawOanTuTi() { ottUpd(); if (OTT.ph === 'cho') { ottMoi(); return; } O
     text('Comment', xL, cy - 14, 9.5, 'rgba(246,233,214,.75)'); text('đấm · kéo · lá', xL, cy + 2, 12, `rgba(255,${215 + 25 * pul | 0},120,1)`, { w: 800 }); text(n + ' người đã ra tay', xL, cy + 20, 9.5, '#fff1c2', { w: 700 });
     const r = 17; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(246,220,150,.25)'; ctx.beginPath(); ctx.arc(xR, cy, r, 0, 7); ctx.stroke(); ctx.strokeStyle = '#ffd76a'; ctx.beginPath(); ctx.arc(xR, cy, r, -Math.PI / 2, -Math.PI / 2 + 6.283 * con / OTT_GOM); ctx.stroke();
     text(Math.ceil(con) + '', xR, cy + 1, 14, '#ffe08a', { w: 800 }); text('giây', xR, cy + 28, 8.5, 'rgba(246,233,214,.7)'); }
-  else if (OTT.ph === 'lac') { const k = Math.min(2, t / OTT_LAC * 3 | 0); tay('✊', cx, cy + Math.sin(t * 15) * 7, 34, true);
+  else if (OTT.ph === 'lac') { const nh = OTT_LAC / 3, k = Math.min(2, t / nh | 0), pp = (t % nh) / nh; /* 30/11 16:31 anh Linh: tay lắc như oẳn tù tì thật: 3 nhịp nắm tay giơ lên rồi đập xuống theo "Oẳn – tù – tì" */
+    const lenXuong = q => Math.sin(Math.PI * Math.min(1, q / .8)), dy = q => -22 * lenXuong(q), rot = q => -.45 * lenXuong(q), ep = pp > .8 ? 1 - .12 * Math.sin(Math.PI * (pp - .8) / .2) : 1;
+    [.18, .09].forEach((lui, i) => { const q = Math.max(0, pp - lui); ctx.save(); ctx.globalAlpha = .18 + .1 * i; ctx.translate(cx, cy + 14 + dy(q)); ctx.rotate(rot(q)); tay('✊', 0, -6, 34, true); ctx.restore(); }); /* vệt mờ theo tay */
+    ctx.save(); ctx.translate(cx, cy + 14 + dy(pp)); ctx.rotate(rot(pp)); ctx.scale(1 + (1 - ep) * .6, ep); tay('✊', 0, -6, 34, true); ctx.restore();
+    if (pp > .78 && pp < .95) { ctx.strokeStyle = 'rgba(255,224,138,.7)'; ctx.lineWidth = 1.5; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(cx + d * 22, cy + 30); ctx.lineTo(cx + d * 31, cy + 34); ctx.stroke(); }); } /* vạch nhỏ lúc tay đập xuống */
     text(['Oẳn…', 'Oẳn tù…', 'Oẳn tù tì!'][k], xL, cy, 14, '#ffe08a', { f: SERIF, w: 800 }); text(n + ' người chơi', xR, cy, 10.5, '#fff1c2', { w: 700 }); }
   else { const kq = OTT.kq, c = OTT.cau, pul = .5 + .5 * Math.sin(t * 6), TT = { dam: '✊', keo: '✌️', la: '✋' }, TN = { dam: 'Đấm', keo: 'Kéo', la: 'Lá' }, thang = { dam: 'la', keo: 'dam', la: 'keo' }[c];
     { const rg = ctx.createRadialGradient(cx, cy - 4, 4, cx, cy - 4, 36); rg.addColorStop(0, `rgba(255,215,106,${.35 + .2 * pul})`); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy - 4, 36, 0, 7); ctx.fill(); }
