@@ -103,6 +103,17 @@
   // trang /g thử TikFinity (chỉ có trên máy tính) và tắt cờ "người xem thật" khi thất bại: giữ cờ bật khi Euler đang nối
   setInterval(() => { const h = H(); if (ok && h && h.S) h.S.real = true; }, 1500);
 
+  // ---- 30/11 anh Linh: điện thoại bị 2 nhạc – thường do /q (hoặc /g) còn mở ở tab khác. Tab nào bấm "Mở điện" sau cùng thì giữ tiếng, các tab cũ tự tắt tiếng ----
+  const TAB = Date.now() + '-' + Math.random().toString(36).slice(2, 6); let bc = null;
+  const tatTieng = () => { if (window.__camTat) return; window.__camTat = true;
+    const op = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { this.muted = true; return op.apply(this, arguments); };
+    document.querySelectorAll('audio,video').forEach(m => { m.muted = true; });
+    try { const bS = document.getElementById('bSound'); if (bS && bS.classList.contains('on')) bS.click(); } catch (e) {}
+    const n = document.createElement('div'); n.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:2147483001;background:#5a1410;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:10px;border-radius:10px;text-align:center';
+    n.textContent = 'Tab này đã tắt tiếng vì /q đang mở ở tab khác. Hãy đóng tab này.'; document.body.appendChild(n); };
+  try { bc = new BroadcastChannel('hd-q-am'); bc.onmessage = e => { if (e.data && e.data.tab !== TAB && e.data.t === 'batdau') tatTieng(); }; } catch (e) {}
+  const baoBatDau = () => { try { bc && bc.postMessage({ t: 'batdau', tab: TAB }); } catch (e) {} };
+
   // ---- màn hình bắt đầu: cần 1 lần chạm để iPhone cho bật camera + nhạc ----
   const go = document.createElement('div'); go.id = 'camGo';
   go.innerHTML = '<h2>Live Diễn xướng hầu đồng + Camera</h2>' +
@@ -145,7 +156,7 @@
       else if (bS) { if (bS.classList.contains('on')) bS.click(); bS.click(); } // trang đã tự bắt đầu: bật lại nhạc trong lúc chạm
       try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {}); }); } catch (e) {}
       try { const de = document.documentElement; (de.requestFullscreen || de.webkitRequestFullscreen || (() => {})).call(de); } catch (e) {}
-      ketNoi();
+      ketNoi(); baoBatDau();
     });
   };
   if (document.body) ganGo(); else document.addEventListener('DOMContentLoaded', ganGo);
