@@ -12,7 +12,7 @@
    - Chạy trong link /sd: /g tải sẵn phía sau, chuyển cảnh là vào luôn. Mở /bd riêng thì chuyển sang /g/?bd=1&cho=0.
    - /dk có nút "Vào xem hầu ngay", "Đếm lại 10 phút", "+1 phút".
    Tham số: ?im=1 tắt tiếng; ?sim=0 tắt người giả lập; ?am=1 bật tiếng ngay; ?nochuyen=1 hết giờ không chuyển (chạy thử). */
-const Q = new URLSearchParams(location.search), IM = Q.get('im') === '1', SIM = Q.get('sim') === '1' /* 27/11 anh Linh: bỏ hết con nhang giả lập (TikTok hạn chế), ?sim=1 để thử */, NOCHUYEN = Q.get('nochuyen') === '1';
+const Q = new URLSearchParams(location.search), IM = Q.get('im') === '1', SIM = Q.get('sim') === '1' /* 27/11 anh Linh: bỏ hết con nhang giả lập (TikTok hạn chế), ?sim=1 để thử */, NOCHUYEN = Q.get('nochuyen') === '1', CN0 = Q.get('cn') !== '1'; /* 30/11 20:37 anh Linh: sân đền không còn người xem đi vào (tương tác giả/do thao túng); ?cn=1 bật lại */
 const cv = document.getElementById('c'), g = cv.getContext('2d'); g.scale(2, 2);
 const W = 540, H = 960, SERIF = '"Noto Serif","Times New Roman",serif', UI = '"Segoe UI","Noto Sans",Arial,sans-serif';
 const ld = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
@@ -127,7 +127,7 @@ function doiDo(ten, p, msg) { /* giống /g: trả về true nếu là lệnh đ
     nv()[bo] = c[1]; noi(p, { khan: 'đổi khăn ', lung: 'đổi thắt lưng ', dem: 'đổi đệm ', quat: 'đổi quạt ', toc: 'nhuộm tóc ', giay: 'đi giày ', quan: 'mặc quần ' }[bo] + c[0]); return true; } }
   { const ao = aoCmt(msg); if (ao) { r.ao = ao[1]; if (r.nv) delete r.nv.mix; noi(p, 'mặc áo ' + ao[0]); return true; } }
   return false; }
-function suKien(ten, ev, d) { /* mọi sự kiện từ live */
+function suKien(ten, ev, d) { /* mọi sự kiện từ live */ if (CN0) return;
   if (!ten || CHUYEN) return; ten = String(ten).slice(0, 24); const now = Date.now(), r = rec(ten);
   if (/member/.test(ev) && r.last && now - r.last > MAT_DO && (r.ao || r.nv)) { delete r.ao; if (r.nv) { const { nick, mauTen, nenTen } = r.nv; r.nv = JSON.parse(JSON.stringify({ nick, mauTen, nenTen })); } } /* vào lại live sau hơn 600 giây: mất hết trang phục đã thay */
   r.last = now; const moi = !NG.find(v => v.ten === ten), p = tao(ten, false); if (p.ve) { p.ve = 0; p.wp = []; diDao(p); } /* đang ra về mà tương tác lại thì ở lại */ if (moi) { p.cho = 0; diDao(p); }
@@ -249,7 +249,7 @@ function veNguoi(p, t, dt) { const M = CN.meta && CN.meta[p.sx]; if (!M || !CN.i
       g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.fillStyle = 'rgba(30,10,6,.85)'; g.fill(); g.beginPath(); g.arc(cx, cy, 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * con / tong); g.strokeStyle = con < 1.5 ? '#7dff9a' : '#ffd84a'; g.lineWidth = 2; g.stroke(); chu(String(Math.ceil(con)), cx, cy + .5, 7, '#fff', { w: 800 }); } }
   if (p.bong && performance.now() - p.bong.t < 4000) { g.font = `700 8.5px ${UI}`; const bw = g.measureText(p.bong.s).width + 12, by = p.sim ? ty - 2 : ty - 17 - cao; hop(x - bw / 2, by, bw, 15, 7.5, '#fffbe8'); chu(p.bong.s, x, by + 8, 8.5, '#5a0e0a'); } }
 /* 26/11 17:41 anh Linh: 1 người đứng nói hướng dẫn mọi người — ông từ (18:46: áo xanh ADELA) đứng gần cổng, nói lần lượt từng câu */
-const HUONG_DAN = ['Chào mừng các con nhang về sân đền 🙏', 'Bước 1: gõ “sắp lễ” để sắp mâm lễ', 'Có mâm rồi gõ “lễ lầu cô”, “lễ lầu cậu”…', '“lễ lầu cô 9” là lễ Lầu Cô Chín', 'Mỗi mâm lễ chỉ dâng được 1 nơi, lễ nơi khác thì sắp lễ lại', 'Gõ “thắp hương”, “hoá mã” để thắp hương, hoá vàng', 'Gõ “cất đồ” để cất túi đồ vào tủ cất đồ', 'Vòng tròn trên đầu chạy hết là xong, gõ việc tiếp theo', 'Thay đồ: gõ “áo đỏ”, “khăn xanh”, “tóc dài”, “nữ”…', 'Muốn vào xem hầu: gõ “Tôi muốn vào trong xem diễn xướng hầu đồng Đạo Mẫu”'];
+const HUONG_DAN = CN0 ? ['Chào mừng quý vị đến sân đền 🙏', 'Lầu Cô thờ các Thánh Cô', 'Lầu Cậu thờ các Thánh Cậu', 'Lầu Cô Chín thờ Cô Chín', 'Ban Sơn Trang thờ Chúa Sơn Trang', 'Lát nữa mời quý vị vào trong xem Diễn xướng hầu đồng'] : ['Chào mừng các con nhang về sân đền 🙏', 'Bước 1: gõ “sắp lễ” để sắp mâm lễ', 'Có mâm rồi gõ “lễ lầu cô”, “lễ lầu cậu”…', '“lễ lầu cô 9” là lễ Lầu Cô Chín', 'Mỗi mâm lễ chỉ dâng được 1 nơi, lễ nơi khác thì sắp lễ lại', 'Gõ “thắp hương”, “hoá mã” để thắp hương, hoá vàng', 'Gõ “cất đồ” để cất túi đồ vào tủ cất đồ', 'Vòng tròn trên đầu chạy hết là xong, gõ việc tiếp theo', 'Thay đồ: gõ “áo đỏ”, “khăn xanh”, “tóc dài”, “nữ”…', 'Muốn vào xem hầu: gõ “Tôi muốn vào trong xem diễn xướng hầu đồng Đạo Mẫu”'];
 const TU = { x: 655, y: 112 }; /* 26/11 18:14 anh Linh: ông từ đứng trên bậc đá trước cửa hầu, cho đỡ che người chơi */
 function veTuDo(t) { const [cx, by] = P(TU_DO.x, TU_DO.y), now = performance.now(), M = TU_M;
   if (!TU_DO.img) return; const k = 92 / M.h; g.save(); g.translate(cx, by); g.scale(k, k); g.translate(-M.neo[0], -M.neo[1]);
