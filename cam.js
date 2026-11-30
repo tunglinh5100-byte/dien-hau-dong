@@ -14,6 +14,8 @@
   border:3px solid #f2cf72;box-shadow:0 6px 24px rgba(0,0,0,.55);background:#120806;touch-action:none;user-select:none;-webkit-user-select:none}
 #camBox.lon{width:44vw;max-width:380px}
 #camBox.nho{width:21vw;max-width:182px}
+#camEu{position:absolute;left:4px;right:4px;bottom:4px;padding:2px 4px;border-radius:8px;font:700 10px/1.25 system-ui,sans-serif;text-align:center;color:#fff;background:rgba(150,30,30,.85);pointer-events:none}
+#camEu.ok{background:rgba(20,120,60,.85)}
 #camBox.nho.lon{width:31vw;max-width:266px}
 #camBox video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block;pointer-events:none}
 #camBox .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;color:#f6e9d6;font:600 13px/1.35 system-ui,sans-serif}
@@ -31,6 +33,8 @@
   const v = document.createElement('video'); v.setAttribute('playsinline', ''); v.muted = true; v.autoplay = true;
   const msg = document.createElement('div'); msg.className = 'msg'; msg.textContent = 'Đang mở camera…';
   box.appendChild(v); box.appendChild(msg);
+  const eu = document.createElement('div'); eu.id = 'camEu'; eu.textContent = 'Euler: chưa nhập kênh'; box.appendChild(eu); /* 30/11 anh Linh: hiện trạng thái kết nối EulerStream ngay trên ô camera */
+  let euN = 0; const euSt = (t, ok) => { eu.textContent = t; eu.classList.toggle('ok', !!ok); };
   const dat = (x, y) => { // giữ trong màn hình
     const r = box.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     x = Math.max(4, Math.min(W - r.width - 4, x)); y = Math.max(4, Math.min(H - r.height - 4, y));
@@ -85,12 +89,13 @@
   }
   function ketNoi() {
     const u = LS.get('hd_live_user').replace(/^@/, '').trim(), k = LS.get('hd_live_key').trim();
-    if (!u || !k) return;
+    if (!u || !k) { euSt(!u ? 'Euler: chưa nhập ID kênh' : 'Euler: chưa nhập API key'); return; }
+    euSt('Euler: đang nối @' + u + '…');
     try { ws = new WebSocket('wss://ws.eulerstream.com?uniqueId=' + encodeURIComponent(u) + '&apiKey=' + encodeURIComponent(k)); } catch (e) { setTimeout(ketNoi, 10000); return; }
-    ws.onopen = () => { retry = 0; ok = true; };
+    ws.onopen = () => { retry = 0; ok = true; euSt('Euler ✓ @' + u + ' đã nối', true); };
     ws.onmessage = (ev) => { let j; try { j = JSON.parse(ev.data); } catch (e) { return; }
-      (Array.isArray(j.messages) ? j.messages : [j]).forEach(m => { const type = m.type || m.event || m.name; let d = m.data || null; if (!d && m.json) { try { d = JSON.parse(m.json); } catch (e) {} } if (type) handle(type, d || m); }); };
-    ws.onclose = (e) => { ok = false; ws = null; if (e.code === 4401 || e.code === 4403) return; retry++; setTimeout(ketNoi, Math.min(30, 5 * retry) * 1000); };
+      (Array.isArray(j.messages) ? j.messages : [j]).forEach(m => { const type = m.type || m.event || m.name; let d = m.data || null; if (!d && m.json) { try { d = JSON.parse(m.json); } catch (e) {} } if (type) { handle(type, d || m); euN++; euSt('Euler ✓ @' + u + ' · ' + euN + ' sự kiện', true); } }); };
+    ws.onclose = (e) => { ok = false; ws = null; euSt(e.code === 4401 ? 'Euler ✗ API key sai' : e.code === 4403 ? 'Euler ✗ key không có quyền / hết lượt' : e.code === 4404 || e.code === 4400 ? 'Euler ✗ @' + u + ' chưa live hoặc sai ID' : 'Euler ✗ mất nối (mã ' + e.code + '), thử lại…'); if (e.code === 4401 || e.code === 4403) return; retry++; setTimeout(ketNoi, Math.min(30, 5 * retry) * 1000); };
     ws.onerror = () => {};
   }
   // trang /g thử TikFinity (chỉ có trên máy tính) và tắt cờ "người xem thật" khi thất bại: giữ cờ bật khi Euler đang nối
