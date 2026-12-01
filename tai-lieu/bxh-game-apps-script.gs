@@ -22,7 +22,7 @@ function ss_() {
   let bx = ss.getSheetByName('BangXepHang');
   if (!bx) {
     bx = ss.insertSheet('BangXepHang');
-    bx.getRange('A1').setFormula("=QUERY(DiemTungPhong!A:J,\"select B, sum(E), sum(F), sum(G), count(B) where B is not null group by B order by sum(E) desc label B 'Người chơi', sum(E) 'Tổng điểm', sum(F) 'Tổng lộc', sum(G) 'Trả lời đúng', count(B) 'Số đền đã chơi'\",1)");
+    bx.getRange('A1').setFormula("=QUERY(DiemTungPhong!A:J;\"select B, sum(E), sum(F), sum(G), count(B) where B is not null group by B order by sum(E) desc label B 'Người chơi', sum(E) 'Tổng điểm', sum(F) 'Tổng lộc', sum(G) 'Trả lời đúng', count(B) 'Số đền đã chơi'\";1)");
   }
   return ss;
 }
