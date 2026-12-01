@@ -1100,9 +1100,10 @@ const CB_LICH = [
   ['vengoi', 'nv12', 62, 150, 'vengoi', 'ngoi', 'Chầu Bé về ngồi, ngự tửu'],
   ['banloc', 'nv13', 62, 141, 'banloc', 'lap', 'Chầu Bé ban lộc cho các con nhang'],
   ['xegia', 'nv13', 141, 149.1, 'xegia', 'vua', 'Chầu Bé xe giá hồi cung']];
+var CB_TN = /[?&]qd=1/.test(location.search) && !/[?&]aocu=1/.test(location.search); /* 01/12: /tn dùng Chầu Bé quần áo mới (QM.cb2), máy Chầu Bé cũ đứng yên */
 const CB_LAP = 2; // văn thỉnh hát 2 lượt (anh Linh)
 (function cbInit() {
-  if (/[?&]cb=0/.test(location.search) || (/[?&]qd=1/.test(location.search) && !/[?&]aocu=1/.test(location.search))) return; /* 30/11: /tn dùng Chầu Bé quần áo mới (QM.cb2) */
+  if (/[?&]cb=0/.test(location.search)) return;
   CB.buf = document.createElement('canvas'); CB.buf.width = CV_W; CB.buf.height = CV_H;
   Object.keys(CB_TF).forEach(n => { const v = document.createElement('video');
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = false; v.preload = n === 'thinh' || n === 'tungkhan' ? 'auto' : 'metadata';
@@ -1110,8 +1111,8 @@ const CB_LAP = 2; // văn thỉnh hát 2 lượt (anh Linh)
     v.style.cssText = 'width:2px;height:4px'; vHoan(v, 'cb3/cb-' + n + '.mp4?v=1' /* 19/11 anh Linh: nén lại, khung khoá 0,5s cho khỏi giật, đứng hình */, 'chaube'); CV_HOLD.appendChild(v); CB.v[n] = v; });
   CB.au = new Audio(); CB.au.preload = 'auto';
 })();
-function cbDangLe() { return typeof CB !== 'undefined' && !!CB.buf && GIA().id === 'chaube'; }
-function cbReset() { if (!CB.buf) return; CB.i = 0; CB.t = 0; CB.lap = 0; CB.cue = 0; CB.cueClip = null; CB.exitTo = null; CB.hold = false; CB.xong = false; CB.auKey = null; CB.cur = null; CB.ok = false; try { CB.au.pause(); } catch (e) {} cbVao(0); }
+function cbDangLe() { return typeof CB !== 'undefined' && !!CB.buf && GIA().id === 'chaube' && !CB_TN; }
+function cbReset() { if (!CB.buf || CB_TN) return; CB.i = 0; CB.t = 0; CB.lap = 0; CB.cue = 0; CB.cueClip = null; CB.exitTo = null; CB.hold = false; CB.xong = false; CB.auKey = null; CB.cur = null; CB.ok = false; try { CB.au.pause(); } catch (e) {} cbVao(0); }
 function cbPlay(n, from) { const v = CB.v[n]; if (!v) return; if (CB.cur !== n) { const old = CB.v[CB.cur]; if (old) try { old.pause(); } catch (e) {} CB.cur = n; } CB.st = 0; v.__want = from || 0; try { v.currentTime = from || 0; } catch (e) {} cvPlay(v); }
 /* 16/11 Quỳnh góp ý nhạc ngắt quãng giữa các bước: tải sẵn toàn bộ file nhạc văn vào bộ nhớ, chuyển bước là phát ngay, không chờ mạng */
 const AU_BLOB = {}; let AU_Q = Promise.resolve(); window.__am = () => Object.keys(AU_BLOB).length;
@@ -1131,7 +1132,7 @@ function cbHet() { // xe giá xong: giữ dáng trùm khăn, màn chuyển sang 
   const id = CB.exitTo || nextGiaId(); if (id === 'chaube') { setTimeout(() => cbReset(), 2500); return; } const g = GIA_DS.list.find(x => x.id === id) || {};
   S.cat = { t: 0, id, ten: g.ten || '', cu: !coVideoGia(id) }; }
 function cbXeGia(id) { CB.exitTo = id; const xi = CB_LICH.findIndex(l => l[0] === 'xegia'); if (CB.i < xi) cbVao(xi); }
-function coVideoGia(id) { return (id === 'cobo' && BO_THU) || (id === 'ongbay' && OB.buf) || (id === 'codoi' && OC.buf) || (id === 'chaube' && CB.buf) || (laCU(id) && typeof CU !== 'undefined' && CU.buf); }
+function coVideoGia(id) { return (id === 'cobo' && BO_THU) || (id === 'ongbay' && OB.buf) || (id === 'codoi' && OC.buf) || (id === 'chaube' && CB.buf && !CB_TN) || (laCU(id) && typeof CU !== 'undefined' && CU.buf); }
 function cbCue(k) { // đúng nhịp nhạc Quỳnh ghi: tung tiền, tung quả, tung hoa
   if (k === 'tien') { if (!KH.on) muaTien(220); if (CB.cur === 'tungtien') cbPlay('tungtien', 0); }
   else { const c = k === 'qua' ? 'tungqua' : 'tunghoa'; CB.cueClip = c; const v = CB.v[c]; if (v) { v.loop = false; v.playbackRate = .9; } cbPlay(c, 0); if (!KH.on) setTimeout(() => { if (cbDangLe()) muaHoaQua(170, k === 'qua' ? 'qua' : 'hoa'); }, 1200); } }
@@ -1581,7 +1582,7 @@ const CAU_LICH = [ // theo kịch bản Quỳnh (cột nhạc văn) và clip Tú
 const CAU_RATE = { ngoinghe: .45, antoa: .5, muaheo: .7 }; // 14/11 anh Linh: chậm lại bằng tốc độ phát (không nội suy khung hình, giữ hình nét)
 const CU_LAP = OMU ? 2 : 2; // văn thỉnh hát 2 lượt (anh Linh)
 (function cuInit() {
-  if (/[?&]cb=0/.test(location.search) || (/[?&]qd=1/.test(location.search) && !/[?&]aocu=1/.test(location.search))) return; /* 30/11: /tn dùng Chầu Bé quần áo mới (QM.cb2) */
+  if (/[?&]cb=0/.test(location.search)) return;
   CU.buf = document.createElement('canvas'); CU.buf.width = CV_W; CU.buf.height = CV_H; CU.vCau = {}; CU.vOm = {}; CU.vCc = {}; CU.vCl = {}; CU.vBo = {};
   ['cau', 'om', 'cc', 'cl', 'bo'].forEach(md => { const om = md === 'om', cc = md === 'cc', cl = md === 'cl', bo = md === 'bo'; if (cc && !CC_THU) return; if (cl && !CL_THU) return; if (bo && !BOC_THU) return; const tf = bo ? BOC_TF : cl ? CL_TF : cc ? CC_TF : om ? OM_TF : CAU_TF, dich = bo ? CU.vBo : cl ? CU.vCl : cc ? CU.vCc : om ? CU.vOm : CU.vCau; if (OMU_THU && md !== 'om') return;
     Object.keys(tf).forEach(n => { const v = document.createElement('video');
@@ -1767,7 +1768,7 @@ function drawCo0(t) {
   { ctx.save(); ctx.translate(x + 6 * sc, y + 2); ctx.scale(1, .2); const sh = ctx.createRadialGradient(0, 0, 4, 0, 0, 50 * sc); sh.addColorStop(0, 'rgba(0,0,0,.6)'); sh.addColorStop(.6, 'rgba(0,0,0,.28)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(0, 0, 50 * sc, 0, 6.28); ctx.fill(); ctx.restore(); }
   if (laOng() && obDraw(t, x, y, sc)) return;
   if (GIA().id === 'codoi' && ocDraw(t, x, y, sc)) return;
-  if (GIA().id === 'chaube' && cbDraw(t, x, y, sc)) return;
+  if (GIA().id === 'chaube' && !CB_TN && cbDraw(t, x, y, sc)) return;
   if (laCU(GIA().id) && cuDraw(t, x, y, sc)) return;
   if (GIA().id === 'codoi' && !(CO.sit > .05) && coVideoReady()) { drawCoVideo(t, x, y, sc); return; }
   // turning: squash through the side when switching between back and diagonal-front
@@ -2907,7 +2908,7 @@ function updKhen(dt) { KHEN.nghi = Math.max(0, (KHEN.nghi || 0) - dt); if (KHEN.
 // 15/11 anh Linh: lời ban khen ngay trên đầu cô cậu đồng, cách đầu khoảng một vấn khăn, không che người: dò đỉnh đầu từ khung hình clip đang chiếu
 const DAU = { t: 0, r: null, cv: null };
 function dauHinh() { const id = GIA().id; let c = null;
-  if (id === 'chaube' && typeof CB !== 'undefined' && CB.ok && CB.buf) c = CB; else if (laCU(id) && typeof CU !== 'undefined' && CU.ok && CU.buf) c = CU; else if (id === 'ongbay' && typeof OB !== 'undefined' && OB.ok && OB.buf) c = OB; else if (id === 'codoi' && typeof OC !== 'undefined' && OC.ok && OC.cur && OC.buf) c = OC;
+  if (id === 'chaube' && !CB_TN && typeof CB !== 'undefined' && CB.ok && CB.buf) c = CB; else if (laCU(id) && typeof CU !== 'undefined' && CU.ok && CU.buf) c = CU; else if (id === 'ongbay' && typeof OB !== 'undefined' && OB.ok && OB.buf) c = OB; else if (id === 'codoi' && typeof OC !== 'undefined' && OC.ok && OC.cur && OC.buf) c = OC;
   if (!c || !c.mat || !KH.T0) return null; const now = performance.now(); if (now - DAU.t < 250 && DAU.c === c && DAU.r) return DAU.r; DAU.t = now; DAU.c = c;
   try { if (!DAU.cv) { DAU.cv = document.createElement('canvas'); DAU.cv.width = 45; DAU.cv.height = 80; } const g = DAU.cv.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 45, 80); g.drawImage(c.buf, 0, 0, 45, 80); const d = g.getImageData(0, 0, 45, 80).data;
     let ty = -1, by = -1; for (let y = 0; y < 80; y++) { let n = 0; for (let x = 0; x < 45; x++) if (d[(y * 45 + x) * 4 + 3] > 100) n++; if (n >= 2) { if (ty < 0) ty = y; by = y; } } if (ty < 0) return DAU.r = null;
@@ -3955,7 +3956,7 @@ function nhacPhai() { // true: phải có nhạc giá; false: phải im; null: �
   if (!S.sound || S.cat || S.ket) return false;
   if (S.chuyen) return null;
   const id = GIA().id;
-  if (id === 'chaube' && typeof CB !== 'undefined' && CB.buf) return false;
+  if (id === 'chaube' && !CB_TN && typeof CB !== 'undefined' && CB.buf) return false;
   if (id === 'cobo' && BO_THU) return false; // Cô Bơ 2D: nhạc văn riêng BO.au
   if (laCU(id) && typeof CU !== 'undefined' && CU.buf) return false; // Cậu Bé: chưa có nhạc văn, im // Chầu Bé: nhạc văn riêng theo kịch bản (CB.au), nhạc giá chung im
   if (id === 'codoi' && typeof OC !== 'undefined' && OC.buf) { if (OC.exit || OC.hold) return false; if (OC.intro && !OC.vanXong) return false; }
