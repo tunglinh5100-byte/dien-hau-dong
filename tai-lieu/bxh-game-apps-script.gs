@@ -42,7 +42,13 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 
+// Bộ câu hỏi Q&A chị Quỳnh soạn: tab "Q&A" trong Google Sheet "Kịch bản giá hầu" (sửa trên Sheet là game đọc ngay)
+const HOI_SHEET = '12rsT5c_jzCNcXmyAc-Xy6ksmXjBfic_QuYQwO3cYD2g';
+function hoi_() { const v = SpreadsheetApp.openById(HOI_SHEET).getSheetByName('Q&A').getDataRange().getDisplayValues().slice(1); let gia = ''; const out = [];
+  v.forEach(r => { if (String(r[0]).trim()) gia = String(r[0]).trim(); const cau = String(r[1] || '').trim(), dap = String(r[5] || '').trim().toUpperCase(); if (!cau || !/^[ABC]$/.test(dap)) return; out.push({ gia, cau, a: [r[2], r[3], r[4]].map(x => String(x).trim()), dung: 'ABC'.indexOf(dap) }); });
+  return out; }
 function doGet(e) {
+  if (e && e.parameter && e.parameter.hoi) return ContentService.createTextOutput(JSON.stringify(hoi_())).setMimeType(ContentService.MimeType.JSON);
   const top = Math.min(50, +(e && e.parameter && e.parameter.top) || 10);
   SpreadsheetApp.flush();
   const v = ss_().getSheetByName('BangXepHang').getDataRange().getValues().slice(1).filter(r => r[0] !== '' && r[0] != null).slice(0, top)
