@@ -2287,7 +2287,7 @@ function ketQua() { const ds = Object.entries(G.tl), dung = ds.filter(([, a]) =>
   if (dung.length >= 3) s += ' Nhanh thứ ba là ' + dung[2] + ', nhanh nhì là ' + dung[1] + ', và nhanh nhất là ' + dung[0] + '!';
   else if (dung.length === 2) s += ' Nhanh nhì là ' + dung[1] + ', và nhanh nhất là ' + dung[0] + '!'; else if (dung.length === 1) s += ' Nhanh nhất là ' + dung[0] + '!';
   if (dung[0]) G.khenCho = { name: dung[0], loai: 'chung', uu: 5, t: 0, cau: 'Ta ban khen cho [tên]' }; return s; }
-function GGX() { return GGX.o || (GGX.o = { MA, MA_GIA, MA_HANG, MA_TEN, MA_DICH, MA_DA_HOA, HAU_DANG, veMa, maSc, hoaMa, S, sanSang: () => !!(CHIEU_IMG.complete && CHIEU_IMG.naturalWidth && (!CNM_ON || CNM.ok)), lich: () => { try { if (cuDangLe()) return CU_LICH.map(x => x[0]); } catch (e) {} try { if (cbDangLe()) return CB_LICH.map(x => x[0]); } catch (e) {} return []; } }); } /* 01/12 anh Linh: web game (pl/gg.js) cần đọc mã, hầu dâng */
+function GGX() { return GGX.o || (GGX.o = { MA, MA_GIA, MA_HANG, MA_TEN, MA_DICH, MA_DA_HOA, HAU_DANG, veMa, maSc, hoaMa, S, buocI: () => { try { if (cuDangLe()) return ['cu', CU.i]; } catch (e) {} try { if (cbDangLe()) return ['cb', CB.i]; } catch (e) {} return null; }, toiBuoc: (k, i) => { try { if (k === 'cu' && cuDangLe() && CU_LICH[i]) cuVao(i); else if (k === 'cb' && cbDangLe() && CB_LICH[i]) cbVao(i); } catch (e) {} }, sanSang: () => !!(CHIEU_IMG.complete && CHIEU_IMG.naturalWidth && (!CNM_ON || CNM.ok)), lich: () => { try { if (cuDangLe()) return CU_LICH.map(x => x[0]); } catch (e) {} try { if (cbDangLe()) return CB_LICH.map(x => x[0]); } catch (e) {} return []; } }); } /* 01/12 anh Linh: web game (pl/gg.js) cần đọc mã, hầu dâng */
 function hoaMa(p) { if (p) (G.doan && G.doan.length ? G.doan : [p]).forEach(v => { if (v && v.name && !String(v.name).startsWith('\u200b')) sesOf(v.name).hoa++; }); G.lua = 6.5; MA.carrier = null; MA.dat = null; MA.chay = true; if (MA.idx) MA_DA_HOA.add(MA.idx); (MA_GIA_THEM[MA.gia] || []).forEach(i => MA_DA_HOA.add(i)); const kem = []; for (let k = MA_CHO.length - 1; k >= 0; k--) if (MA_CHO[k].tai === MA.gia) { MA_DA_HOA.add(MA_CHO[k].idx); kem.push(MA_TEN[MA_CHO[k].idx - 1].toLowerCase()); MA_CHO.splice(k, 1); } /* hoá luôn mã các giá trước đã chứng, chờ giá này hoá */ const ten = p ? (G.doan && G.doan.length > 1 ? G.doan.map(v => v.name).join(', ') : p.name) : null;
   if (ten) khen(ten, 'chung', 5); /* 19/11 20:06: khen người hoá mã để dành đến lúc phát lộc, ngự tửu */ G.msg = { s: (ten ? '🔥 ' + ten + ' đã hoá mã dâng ngài' : '🔥 Hầu dâng hoá mã dâng ngài') + (kem.length ? ' (hoá cả ' + kem.join(', ') + ')' : ''), t: 0 }; }
 const BUOC_LOC = /^(phatloc|tungloc|tungloc2|banloc|tientung|loctung|locqua|phatlixi)$/;
@@ -4455,7 +4455,7 @@ buildCfgPanel(); napNhacGia();
 
 <script src="nhatky.js?v=2"></script>
 <script>
-/* 01/12 anh Linh: chế độ web game trong từng giá (?game=1, vào từ /pl) */ if (/[?&]game=1(&|$)/.test(location.search)) { const s = document.createElement('script'); s.src = 'pl/gg.js?v=8'; document.body.appendChild(s); }
+/* 01/12 anh Linh: chế độ web game trong từng giá (?game=1, vào từ /pl) */ if (/[?&]game=1(&|$)/.test(location.search)) { const s = document.createElement('script'); s.src = 'pl/gg.js?v=9'; document.body.appendChild(s); }
 /* 30/11 anh Linh: ô camera điện thoại (link /q của Quỳnh, /gc) – chỉ tải khi ?cam=1 */ if (/[?&]cam=1(&|$)/.test(location.search)) { const s = document.createElement('script'); s.src = 'cam.js?v=8'; document.body.appendChild(s); }
 </script>
 </body></html>
