@@ -1,0 +1,185 @@
+# Trang quản trị nội dung daomau.adela.com.vn bằng Pages CMS (https://app.pagescms.org, đăng nhập GitHub, chọn nhánh web).
+# Mỗi lần bấm Lưu = 1 commit lên nhánh web → Cloudflare Pages tự chạy node build.js và cập nhật web, sitemap.xml, llms.txt.
+media:
+  input: web/img/uploads
+  output: /web/img/uploads
+  extensions: [png, jpg, jpeg, webp]
+
+content:
+  # ---------- 22 giá hầu ----------
+  - name: rituals
+    label: 22 Giá hầu (thông tin, SEO, FAQ)
+    type: collection
+    path: content/rituals
+    format: yaml-frontmatter
+    filename: "{fields.id}.md"
+    view:
+      fields: [name_vi, name_en, palace]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - { name: id, label: "Mã giá (không sửa, phải khớp web/gia.js)", type: string, required: true, readonly: true }
+      - { name: slug, label: "Đường dẫn (slug). Đổi sẽ làm link cũ hỏng, chỉ đổi khi thật cần", type: string, required: true }
+      - { name: order, label: Thứ tự, type: number }
+      - { name: name_vi, label: Tên tiếng Việt, type: string, required: true }
+      - { name: name_en, label: Tên tiếng Anh, type: string, required: true }
+      - name: palace
+        label: Thuộc phủ
+        type: select
+        options:
+          values: ["", Tứ phủ, Thiên phủ, Nhạc phủ, Thoải phủ, Địa phủ]
+      - { name: robe_color_vi, label: Sắc áo (VI), type: string }
+      - { name: robe_color_en, label: Robe colour (EN), type: string }
+      - { name: main_temple_vi, label: Đền thờ chính (VI), type: string }
+      - { name: main_temple_en, label: Main temple (EN), type: string }
+      - { name: festival_vi, label: "Ngày tiệc, âm lịch (VI)", type: string }
+      - { name: festival_en, label: "Feast day, lunar calendar (EN)", type: string }
+      - { name: seo_title_en, label: "SEO title (EN, ≤ 60 ký tự)", type: string }
+      - { name: seo_description_en, label: "Meta description (EN, 140–155 ký tự)", type: text }
+      - { name: seo_keywords_en, label: Keywords (EN), type: text }
+      - { name: summary_en, label: "Tóm tắt đầu trang (EN, 50–60 từ, câu trả lời cho AI)", type: text }
+      - { name: seo_title_vi, label: "Tiêu đề SEO (VI, ≤ 60 ký tự)", type: string }
+      - { name: seo_description_vi, label: "Mô tả SEO (VI, 140–155 ký tự)", type: text }
+      - { name: seo_keywords_vi, label: Từ khóa (VI), type: text }
+      - { name: summary_vi, label: "Tóm tắt đầu trang (VI, 50–60 từ)", type: text }
+      - { name: body_en, label: Full description (EN), type: rich-text, options: { format: html } }
+      - { name: body_vi, label: Nội dung chi tiết (VI), type: rich-text, options: { format: html } }
+      - name: faq_en
+        label: FAQ (EN)
+        type: object
+        list: true
+        fields:
+          - { name: q, label: Question, type: string }
+          - { name: a, label: Answer, type: text }
+      - name: faq_vi
+        label: Câu hỏi thường gặp (VI)
+        type: object
+        list: true
+        fields:
+          - { name: q, label: Câu hỏi, type: string }
+          - { name: a, label: Trả lời, type: text }
+
+  # ---------- Bài viết di sản ----------
+  - name: posts_vi
+    label: Bài viết Di sản (Tiếng Việt)
+    type: collection
+    path: content/vi/posts
+    format: yaml-frontmatter
+    filename: "{fields.slug}.md"
+    view:
+      fields: [title, category, published, date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Tiêu đề bài viết, type: string, required: true }
+      - { name: slug, label: "Đường dẫn (VD: dao-mau-la-gi)", type: string, required: true }
+      - { name: en_slug, label: "Slug bài tiếng Anh tương ứng (để nối 2 bản)", type: string }
+      - { name: description, label: "Mô tả SEO (140–155 ký tự)", type: text, required: true }
+      - name: category
+        label: Chuyên mục
+        type: select
+        options:
+          values: [Di sản UNESCO, Kiến thức Tứ phủ, Đền phủ & Lễ hội, Nghệ thuật Chầu văn]
+      - { name: cover, label: "Ảnh đại diện (1200x630)", type: image }
+      - { name: cover_alt, label: Chú thích ảnh, type: string }
+      - { name: date, label: Ngày đăng, type: date, required: true }
+      - { name: published, label: Xuất bản lên web, type: boolean, default: false }
+      - name: faq
+        label: Câu hỏi thường gặp
+        type: object
+        list: true
+        fields:
+          - { name: q, label: Câu hỏi, type: string }
+          - { name: a, label: Trả lời ngắn gọn, type: text }
+      - { name: body, label: Nội dung bài viết, type: rich-text, options: { format: html } }
+
+  - name: posts_en
+    label: Heritage Articles (English)
+    type: collection
+    path: content/en/posts
+    format: yaml-frontmatter
+    filename: "{fields.slug}.md"
+    view:
+      fields: [title, category, published, date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Article title, type: string, required: true }
+      - { name: slug, label: "URL slug (e.g. what-is-dao-mau)", type: string, required: true }
+      - { name: vi_slug, label: Matching Vietnamese slug, type: string }
+      - { name: description, label: "Meta description (140–155 chars)", type: text, required: true }
+      - name: category
+        label: Category
+        type: select
+        options:
+          values: [UNESCO Heritage, Four Palaces Guide, Sacred Temples, Chầu Văn Music]
+      - { name: cover, label: "Cover image (1200x630)", type: image }
+      - { name: cover_alt, label: Image alt text, type: string }
+      - { name: date, label: Publish date, type: date, required: true }
+      - { name: published, label: Published, type: boolean, default: false }
+      - name: faq
+        label: FAQ
+        type: object
+        list: true
+        fields:
+          - { name: q, label: Question, type: string }
+          - { name: a, label: Concise answer, type: text }
+      - { name: body, label: Article content, type: rich-text, options: { format: html } }
+
+  # ---------- Cài đặt chung (web/seo.json) ----------
+  - name: seo
+    label: Cài đặt chung & SEO trang chủ
+    type: file
+    path: web/seo.json
+    format: json
+    fields:
+      - name: site
+        label: Website
+        type: object
+        fields:
+          - { name: name, label: Tên website, type: string }
+          - { name: domain, label: "Tên miền (https://daomau.adela.com.vn)", type: string }
+          - { name: ogImage, label: "Ảnh chia sẻ mặc định (đường dẫn)", type: string }
+          - { name: googleVerify, label: Mã xác minh Google Search Console, type: string }
+          - { name: tiktok, label: "Link live TikTok (điền vào thì nút Vào live hiện)", type: string }
+      - name: pages
+        label: Trang
+        type: object
+        fields:
+          - name: home
+            label: Trang chủ
+            type: object
+            fields:
+              - name: en
+                label: Tiếng Anh
+                type: object
+                fields:
+                  - { name: title, label: Title, type: string }
+                  - { name: description, label: Description, type: text }
+                  - { name: keywords, label: Keywords, type: text }
+              - name: vi
+                label: Tiếng Việt
+                type: object
+                fields:
+                  - { name: title, label: Tiêu đề, type: string }
+                  - { name: description, label: Mô tả, type: text }
+                  - { name: keywords, label: Từ khóa, type: text }
+          - name: room
+            label: "Phòng lễ ({gia} = tên giá)"
+            type: object
+            fields:
+              - name: en
+                label: Tiếng Anh
+                type: object
+                fields:
+                  - { name: title, label: Title, type: string }
+                  - { name: description, label: Description, type: text }
+              - name: vi
+                label: Tiếng Việt
+                type: object
+                fields:
+                  - { name: title, label: Tiêu đề, type: string }
+                  - { name: description, label: Mô tả, type: text }

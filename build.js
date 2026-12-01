@@ -2,16 +2,25 @@
    Tạo ra:
    - /en/ và /vi/: trang chủ 2 thứ tiếng, thẻ 22 giá viết sẵn trong HTML (bot không chạy JS vẫn đọc được)
    - /en/rituals/<slug>/ và /vi/gia/<slug>/: trang từng giá, có hreflang nối 2 bản
+   - /en/heritage/<slug>/ và /vi/di-san/<slug>/: bài viết di sản soạn trên Pages CMS (content/en|vi/posts/*.md)
+   - Thông tin, SEO, FAQ từng giá lấy từ content/rituals/<id>.md (sửa trên Pages CMS)
    - /en/privacy/, /en/terms/, /vi/quyen-rieng-tu/, /vi/dieu-khoan/
    - sitemap.xml (có hreflang), robots.txt (mở cho bot AI), llms.txt, _headers, _redirects
-   Không cần cài thêm gói nào. Chạy lại nhiều lần vẫn ra cùng kết quả. */
-const fs = require('fs'), path = require('path'), vm = require('vm');
+   Cần gói js-yaml (Cloudflare tự cài từ package.json). Chạy lại nhiều lần vẫn ra cùng kết quả. */
+const fs = require('fs'), path = require('path'), vm = require('vm'), YAML = require('js-yaml');
 const R = __dirname, doc = f => fs.readFileSync(path.join(R, f), 'utf8'), ghi = (f, s) => { fs.mkdirSync(path.dirname(path.join(R, f)), { recursive: true }); fs.writeFileSync(path.join(R, f), s); };
 const seo = JSON.parse(doc('web/seo.json')), w = {};
 for (const f of ['web/gia.js', 'bangtin.js', 'bangtin-en.js']) vm.runInNewContext(doc(f), { window: w });
 const S = seo.site, DOM = (S.domain || '').replace(/\/$/, ''), esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = u => /^https?:/.test(u || '') ? u : DOM + (u || '');
-const slugOf = g => (seo.gia[g.id] && seo.gia[g.id].slug) || g.id;
+/* Đọc file .md có phần đầu YAML (định dạng của Pages CMS) */
+const docMd = f => { const t = doc(f).replace(/^\uFEFF/, ''), m = t.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/); return m ? Object.assign({}, YAML.load(m[1]) || {}, { body: m[2].trim() || (YAML.load(m[1]) || {}).body || '' }) : { body: t }; };
+const dsMd = d => fs.existsSync(path.join(R, d)) ? fs.readdirSync(path.join(R, d)).filter(f => f.endsWith('.md')).map(f => docMd(path.join(d, f))) : [];
+const RIT = {}; for (const r of dsMd('content/rituals')) if (r.id) RIT[r.id] = r;
+const slugOf = g => (RIT[g.id] && RIT[g.id].slug) || (seo.gia && seo.gia[g.id] && seo.gia[g.id].slug) || g.id;
+const ngayISO = d => d instanceof Date ? d.toISOString().slice(0, 10) : String(d || '').slice(0, 10);
+const POSTS = { en: dsMd('content/en/posts'), vi: dsMd('content/vi/posts') };
+for (const l of ['en', 'vi']) POSTS[l] = POSTS[l].filter(p => p.published && p.slug && p.title).sort((a, b) => ngayISO(b.date).localeCompare(ngayISO(a.date)));
 const LANGS = ['en', 'vi'], KHAC = { en: 'vi', vi: 'en' };
 const ORG = { '@type': 'Organization', '@id': DOM + '/#org', name: 'ADELA Building JSC', alternateName: 'Công ty Cổ phần ADELA Building', url: 'https://adela.com.vn', email: 'lienhe@adela.com.vn', address: { '@type': 'PostalAddress', streetAddress: 'Số 15 CTT7 KĐT Kiến Hưng Luxury, phường Kiến Hưng', addressLocality: 'Hà Nội', addressCountry: 'VN' } };
 const OG = { en: 'en_US', vi: 'vi_VN' };
@@ -19,6 +28,8 @@ const OG = { en: 'en_US', vi: 'vi_VN' };
 const U = {
   home: l => `/${l}/`,
   gia: (l, g) => l === 'en' ? `/en/rituals/${slugOf(g)}/` : `/vi/gia/${slugOf(g)}/`,
+  post: (l, s) => l === 'en' ? `/en/heritage/${s}/` : `/vi/di-san/${s}/`,
+  posts: l => l === 'en' ? '/en/heritage/' : '/vi/di-san/',
   privacy: l => l === 'en' ? '/en/privacy/' : '/vi/quyen-rieng-tu/',
   terms: l => l === 'en' ? '/en/terms/' : '/vi/dieu-khoan/',
 };
@@ -38,6 +49,7 @@ ${alt ? LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${esc(alt[x]
 <link rel="icon" href="${esc(abs('/dt-icon-192.png'))}">
 ${S.googleVerify ? `<meta name="google-site-verification" content="${esc(S.googleVerify)}">\n` : ''}${them || ''}<!--/SEO-->`;
 }
+const en0 = (l, a, b) => l === 'en' ? a : b;
 const ldTag = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`;
 const thay = (s, a, b, moi) => { const i = s.indexOf(a), j = s.indexOf(b); if (i < 0 || j < 0) throw new Error('thiếu dấu ' + a); return s.slice(0, i) + moi + s.slice(j + b.length); };
 const nutNgu = (l, alt, tu) => LANGS.map(x => `<a href="${rel(tu, alt[x])}" hreflang="${x}" lang="${x}"${x === l ? ' class="on" aria-current="true"' : ''}>${x.toUpperCase()}</a>`).join('');
@@ -85,7 +97,8 @@ for (const l of LANGS) {
     ORG,
     { '@type': 'CollectionPage', '@id': url, url, name: h.title, description: h.description, inLanguage: l, isPartOf: { '@id': DOM + '/#site' }, primaryImageOfPage: abs('/web/img/og.jpg'),
       mainEntity: { '@type': 'ItemList', itemListElement: w.DM_GIA.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: ten(g, l), url: DOM + U.gia(l, g) })) } }] });
-  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, ngu: nutNgu(l, { en: U.home('en'), vi: U.home('vi') }, tu), ds, tatca, tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
+  const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap"><h2>${l === 'en' ? 'Learn about Đạo Mẫu' : 'Tìm hiểu Đạo Mẫu'}</h2><ol class="bv">` + POSTS[l].slice(0, 6).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p><a class="nut phu" href="${rel(tu, U.posts(l))}">${l === 'en' ? 'All articles' : 'Tất cả bài viết'} →</a></p></div></section>` : '';
+  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet, ngu: nutNgu(l, { en: U.home('en'), vi: U.home('vi') }, tu), ds, tatca, tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
   s = thay(s, '<!--SEO-->', '<!--/SEO-->', dau(h, url, '/web/img/og.jpg', l, alt, ld));
   ghi(tu.slice(1) + 'index.html', s);
   sitemap.push({ alt, pri: '1.0' });
@@ -98,7 +111,7 @@ for (const l of LANGS) {
   ghi('web/le.html', s); }
 
 /* Khung chung cho các trang con */
-const CSS = `:root{--nen:#160807;--nen2:#241010;--vang:#e6b552;--vang2:#f6dc96;--chu:#f6ecdf;--mo:#c9b8a6;--vien:rgba(230,181,82,.28);--serif:'Noto Serif',Georgia,serif;--sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{max-width:980px;margin:0 auto;padding:0 20px}header{border-bottom:1px solid var(--vien)}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}header .logo{text-decoration:none;font:700 18px var(--serif);color:var(--vang2)}.phai{display:flex;align-items:center;gap:14px}.phai>a{text-decoration:none;font:500 14px var(--sans);color:var(--mo)}.nut-ngu{display:flex;border:1px solid var(--vien);border-radius:999px;overflow:hidden}.nut-ngu a{display:block;text-decoration:none;color:var(--mo);font:600 12px var(--sans);padding:6px 10px}.nut-ngu a.on{background:var(--vang);color:#2a1206}.vt{display:grid;grid-template-columns:320px 1fr;gap:36px;padding:40px 0}.vt img{width:100%;height:auto;border-radius:18px;border:1px solid var(--vien);display:block}h1{font:700 clamp(30px,5vw,46px)/1.15 var(--serif);margin:0 0 4px}.ten2{color:var(--vang2);font-weight:500;margin:0 0 16px}.mo{font-size:18px;color:#eadccd}.nut{display:inline-block;margin:18px 0 0;background:var(--vang);color:#2a1206;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:12px}h2{font:700 24px var(--serif);color:var(--vang2);margin:32px 0 10px}ul.tich{padding:0;list-style:none;margin:0}ul.tich li{padding:10px 0 10px 22px;position:relative;border-bottom:1px solid rgba(230,181,82,.12)}ul.tich li::before{content:'✦';position:absolute;left:0;color:var(--vang)}.nguon{color:var(--mo);font-size:13px;font-style:italic;margin-top:10px}.luu{color:var(--mo);font-size:14px;border-top:1px solid var(--vien);margin-top:36px;padding:20px 0}.khac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.khac a{text-decoration:none;font-size:13.5px;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;color:var(--mo)}.khac a:hover{color:var(--vang2);border-color:var(--vang)}.van{max-width:760px;padding:36px 0 20px}.van h2{font-size:21px;margin:28px 0 8px}.van p,.van li{color:#eadccd}.van .ngay{color:var(--mo);font-size:14px}footer{border-top:1px solid var(--vien);padding:20px 0 34px;color:#9d8c7c;font-size:13px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}footer a{text-decoration:none}footer a:hover{color:var(--vang2)}@media(max-width:720px){.vt{grid-template-columns:1fr;gap:20px;padding:24px 0}.vt img{max-width:300px;margin:0 auto}.phai>a{display:none}}`;
+const CSS = `:root{--nen:#160807;--nen2:#241010;--vang:#e6b552;--vang2:#f6dc96;--chu:#f6ecdf;--mo:#c9b8a6;--vien:rgba(230,181,82,.28);--serif:'Noto Serif',Georgia,serif;--sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{max-width:980px;margin:0 auto;padding:0 20px}header{border-bottom:1px solid var(--vien)}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}header .logo{text-decoration:none;font:700 18px var(--serif);color:var(--vang2)}.phai{display:flex;align-items:center;gap:14px}.phai>a{text-decoration:none;font:500 14px var(--sans);color:var(--mo)}.nut-ngu{display:flex;border:1px solid var(--vien);border-radius:999px;overflow:hidden}.nut-ngu a{display:block;text-decoration:none;color:var(--mo);font:600 12px var(--sans);padding:6px 10px}.nut-ngu a.on{background:var(--vang);color:#2a1206}.vt{display:grid;grid-template-columns:320px 1fr;gap:36px;padding:40px 0}.vt img{width:100%;height:auto;border-radius:18px;border:1px solid var(--vien);display:block}h1{font:700 clamp(30px,5vw,46px)/1.15 var(--serif);margin:0 0 4px}.ten2{color:var(--vang2);font-weight:500;margin:0 0 16px}.mo{font-size:18px;color:#eadccd}.nut{display:inline-block;margin:18px 0 0;background:var(--vang);color:#2a1206;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:12px}h2{font:700 24px var(--serif);color:var(--vang2);margin:32px 0 10px}ul.tich{padding:0;list-style:none;margin:0}ul.tich li{padding:10px 0 10px 22px;position:relative;border-bottom:1px solid rgba(230,181,82,.12)}ul.tich li::before{content:'✦';position:absolute;left:0;color:var(--vang)}.nguon{color:var(--mo);font-size:13px;font-style:italic;margin-top:10px}.luu{color:var(--mo);font-size:14px;border-top:1px solid var(--vien);margin-top:36px;padding:20px 0}.khac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.khac a{text-decoration:none;font-size:13.5px;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;color:var(--mo)}.khac a:hover{color:var(--vang2);border-color:var(--vang)}.van{max-width:760px;padding:36px 0 20px}.van h2{font-size:21px;margin:28px 0 8px}.van p,.van li{color:#eadccd}.van .ngay{color:var(--mo);font-size:14px}.tt{border-collapse:collapse;margin:22px 0 0;width:100%;font-size:15px}.tt th,.tt td{text-align:left;padding:9px 12px;border-bottom:1px solid rgba(230,181,82,.15);vertical-align:top}.tt th{color:var(--mo);font-weight:500;width:42%}.bai{margin-top:18px;color:#eadccd}.bai img{max-width:100%;height:auto;border-radius:12px}.bai h2,.bai h3{color:var(--vang2);font-family:var(--serif)}.faq details{border-bottom:1px solid rgba(230,181,82,.15);padding:10px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{color:#eadccd;margin:8px 0 0}.ds-bv{list-style:none;padding:0;margin:24px 0}.ds-bv li{border-bottom:1px solid var(--vien);padding:16px 0}.ds-bv a{text-decoration:none}.ds-bv b{display:block;font:600 20px var(--serif);color:var(--vang2)}.ds-bv span{color:var(--mo);font-size:15px}.cover{width:100%;height:auto;border-radius:16px;border:1px solid var(--vien);margin:8px 0 18px}footer{border-top:1px solid var(--vien);padding:20px 0 34px;color:#9d8c7c;font-size:13px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}footer a{text-decoration:none}footer a:hover{color:var(--vang2)}@media(max-width:720px){.vt{grid-template-columns:1fr;gap:20px;padding:24px 0}.vt img{max-width:300px;margin:0 auto}.phai>a{display:none}}`;
 function trang(l, tu, alt, meta, img, ld, than) {
   const C = CHU[l];
   return `<!doctype html>
@@ -125,15 +138,20 @@ ${than}
 
 /* 3. Trang từng giá: /en/rituals/<slug>/ và /vi/gia/<slug>/ */
 for (const g of w.DM_GIA) {
-  const o = seo.gia[g.id] || { en: {}, vi: {} }, alt = { en: DOM + U.gia('en', g), vi: DOM + U.gia('vi', g) };
+  const r = RIT[g.id] || {}, o = (seo.gia && seo.gia[g.id]) || {}, alt = { en: DOM + U.gia('en', g), vi: DOM + U.gia('vi', g) };
   for (const l of LANGS) {
-    const x = o[l] || {}, tu = U.gia(l, g), url = DOM + tu, en = l === 'en';
+    const x = { title: r['seo_title_' + l] || (o[l] || {}).title, description: r['seo_description_' + l] || (o[l] || {}).description, keywords: r['seo_keywords_' + l] || (o[l] || {}).keywords, intro: r['summary_' + l] || (o[l] || {}).intro };
+    const faq = (r['faq_' + l] || []).filter(f => f && f.q && f.a), body = String(r['body_' + l] || '').trim();
+    const fact = [[en0(l, 'Palace', 'Thuộc phủ'), r.palace ? (l === 'en' ? ({ 'Tứ phủ': 'All Four Palaces', 'Thiên phủ': 'Heaven Palace', 'Nhạc phủ': 'Mountain & Forest Palace', 'Thoải phủ': 'Water Palace', 'Địa phủ': 'Earth Palace' })[r.palace] || r.palace : r.palace) : ''],
+      [en0(l, 'Robe colour', 'Sắc áo'), r['robe_color_' + l]], [en0(l, 'Main temple', 'Đền thờ chính'), r['main_temple_' + l]], [en0(l, 'Feast day (lunar)', 'Ngày tiệc (âm lịch)'), r['festival_' + l]]].filter(f => f[1]);
+    const tu = U.gia(l, g), url = DOM + tu, en = l === 'en';
     const tich = ((en ? w.BANG_TIN_EN : w.BANG_TIN) || {})[g.id] || [], nguon = ((en ? w.BANG_TIN_EN : w.BANG_TIN) || {})['nguon_' + g.id];
     const meta = { title: x.title || ten(g, l), description: x.description || mo(g, l), keywords: x.keywords, ogType: 'article' };
     const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
       { '@type': 'Article', '@id': url + '#article', headline: meta.title, description: meta.description, image: abs(`/web/img/og/${g.id}.jpg`), inLanguage: l, about: [g.vi, g.en, 'Đạo Mẫu', 'Vietnamese Mother Goddess worship'], author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
       ORG,
-      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: ten(g, l), item: url }] }] });
+      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: ten(g, l), item: url }] }]
+      .concat(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []) });
     const than = `<article class="vt">
 <img src="${rel(tu, '/web/img/' + g.id + '.webp')}" alt="${esc(en ? `${g.en} (${g.vi}) – Đạo Mẫu ritual costume` : `${g.vi} – khăn áo giá hầu`)}" width="480" height="640">
 <div>
@@ -141,7 +159,10 @@ for (const g of w.DM_GIA) {
 <p class="ten2" lang="${KHAC[l]}">${esc(ten2(g, l))}</p>
 <p class="mo">${esc(x.intro || mo(g, l))}</p>
 <a class="nut" href="${room(tu, g, l)}">${en ? 'Enter the ritual' : 'Vào giá hầu'} →</a>
+${fact.length ? `<table class="tt">${fact.map(f => `<tr><th>${f[0]}</th><td>${esc(f[1])}</td></tr>`).join('')}</table>` : ''}
+${body ? `<div class="bai">${body}</div>` : ''}
 ${tich.length ? `<h2>${en ? 'The legend' : 'Sự tích ' + esc(g.vi)}</h2><ul class="tich">${tich.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${nguon ? `<p class="nguon">${en ? 'Source' : 'Nguồn'}: ${esc(nguon)}</p>` : ''}` : ''}
+${faq.length ? `<h2>${en ? 'Frequently asked questions' : 'Câu hỏi thường gặp'}</h2><div class="faq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
 <h2>${en ? 'Other spirits' : 'Các giá khác'}</h2>
 <div class="khac">${w.DM_GIA.filter(y => y.id !== g.id).map(y => `<a href="${rel(tu, U.gia(l, y))}">${esc(ten(y, l))}</a>`).join('')}</div>
 </div>
@@ -149,6 +170,33 @@ ${tich.length ? `<h2>${en ? 'The legend' : 'Sự tích ' + esc(g.vi)}</h2><ul cl
     ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, meta, `/web/img/og/${g.id}.jpg`, ld, than));
   }
   sitemap.push({ alt, pri: '0.8' });
+}
+
+/* 3b. Bài viết di sản */
+const findPost = (l, s) => POSTS[l].find(p => p.slug === s);
+for (const l of LANGS) {
+  const k = KHAC[l];
+  for (const p of POSTS[l]) {
+    const tu = U.post(l, p.slug), url = DOM + tu, ks = l === 'en' ? p.vi_slug : p.en_slug, kp = ks && findPost(k, ks);
+    const alt = kp ? { [l]: url, [k]: DOM + U.post(k, kp.slug) } : null;
+    const faq = (p.faq || []).filter(f => f && f.q && f.a), img = p.cover || '/web/img/og.jpg', d = ngayISO(p.date);
+    const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'Article', '@id': url + '#article', headline: p.title, description: p.description, image: abs(img), datePublished: d, inLanguage: l, author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
+      ORG,
+      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: en0(l, 'Heritage', 'Di sản'), item: DOM + U.posts(l) }, { '@type': 'ListItem', position: 3, name: p.title, item: url }] }]
+      .concat(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []) });
+    const than = `<article class="van"><p class="ngay"><a href="${rel(tu, U.posts(l))}">${en0(l, 'Heritage', 'Di sản')}</a>${p.category ? ' · ' + esc(p.category) : ''} · ${d}</p><h1>${esc(p.title)}</h1>
+${p.cover ? `<img class="cover" src="${esc(abs(p.cover))}" alt="${esc(p.cover_alt || p.title)}">` : ''}
+<div class="bai">${p.body || ''}</div>
+${faq.length ? `<h2>${en0(l, 'Frequently asked questions', 'Câu hỏi thường gặp')}</h2><div class="faq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
+<p style="margin-top:28px"><a class="nut" href="${rel(tu, U.home(l))}#gia">${en0(l, 'Choose a ritual', 'Chọn giá hầu')} →</a></p></article>`;
+    ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, { title: p.title + ' | Đạo Mẫu', description: p.description, ogType: 'article' }, img, ld, than));
+    sitemap.push({ alt: alt || { [l]: url }, pri: '0.7', mot: !alt });
+  }
+  if (POSTS[l].length) { const tu = U.posts(l), t = en0(l, 'Đạo Mẫu heritage – articles', 'Di sản Đạo Mẫu – bài viết');
+    ghi(tu.slice(1) + 'index.html', trang(l, tu, POSTS[k].length ? { en: DOM + U.posts('en'), vi: DOM + U.posts('vi') } : null, { title: t + ' | ADELA', description: en0(l, 'Articles about Đạo Mẫu, the Four Palaces, the hầu đồng performance and the temples of Vietnam.', 'Bài viết về tín ngưỡng thờ Mẫu, Tứ phủ, Diễn xướng hầu đồng và đền phủ Việt Nam.') }, '/web/img/og.jpg', '',
+      `<div class="van"><h1>${t}</h1><ul class="ds-bv">${POSTS[l].map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('')}</ul></div>`));
+    sitemap.push({ alt: POSTS[k].length ? { en: DOM + U.posts('en'), vi: DOM + U.posts('vi') } : { [l]: DOM + tu }, pri: '0.6', mot: !POSTS[k].length }); }
 }
 
 /* 4. Quyền riêng tư, Điều khoản */
@@ -216,8 +264,8 @@ for (const k of ['privacy', 'terms']) {
 /* 5. sitemap.xml, robots.txt, llms.txt, _headers, _redirects */
 const hom = new Date().toISOString().slice(0, 10);
 ghi('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
-  sitemap.flatMap(({ alt, pri }) => LANGS.map(l => `  <url><loc>${alt[l]}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority>\n${LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${alt[x]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${alt.en}"/>\n  </url>`)).join('\n') + '\n</urlset>\n');
-const CHAN = 'Allow: /\nDisallow: /web/admin\nDisallow: /web/le\nDisallow: /dk\nDisallow: /g/\nDisallow: /tn/\n';
+  sitemap.flatMap(({ alt, pri, mot }) => mot ? Object.values(alt).map(u => `  <url><loc>${u}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority></url>`) : LANGS.map(l => `  <url><loc>${alt[l]}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority>\n${LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${alt[x]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${alt.en}"/>\n  </url>`)).join('\n') + '\n</urlset>\n');
+const CHAN = 'Allow: /\nDisallow: /web/le\nDisallow: /dk\nDisallow: /g/\nDisallow: /tn/\n';
 ghi('robots.txt', `# Mở cho máy tìm kiếm và trợ lý AI đọc nội dung giới thiệu Đạo Mẫu\nUser-agent: *\n${CHAN}\nUser-agent: Googlebot\nUser-agent: Bingbot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: GPTBot\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: Google-Extended\nUser-agent: Applebot\nUser-agent: Applebot-Extended\n${CHAN}\nSitemap: ${DOM}/sitemap.xml\n`);
 ghi('llms.txt', `# Đạo Mẫu · Vietnamese Mother Goddess Worship (daomau.adela.com.vn)
 
@@ -232,7 +280,7 @@ Website văn hóa song ngữ giới thiệu tín ngưỡng thờ Mẫu Tam phủ
 
 ${w.DM_NHOM.map(n => `## ${n.en} · ${n.vi}\n` + w.DM_GIA.filter(g => g.nhom === n.id).map(g => `- [${g.en} · ${g.vi}](${DOM}${U.gia('en', g)}): ${g.moEn} ([Tiếng Việt](${DOM}${U.gia('vi', g)}): ${g.moVi})`).join('\n')).join('\n\n')}
 
-## Contact
+${LANGS.some(l => POSTS[l].length) ? '## Heritage articles · Bài viết di sản\n' + LANGS.flatMap(l => POSTS[l].map(p => `- [${p.title}](${DOM}${U.post(l, p.slug)}): ${p.description || ''}`)).join('\n') + '\n\n' : ''}## Contact
 - ADELA Building JSC, Hà Nội, Việt Nam · lienhe@adela.com.vn · https://adela.com.vn
 `);
 ghi('_headers', `# Địa chỉ phụ .pages.dev: không cho Google lấy, tránh trùng nội dung với daomau.adela.com.vn
@@ -241,8 +289,6 @@ https://dien-hau-dong.pages.dev/*
 https://:version.dien-hau-dong.pages.dev/*
   X-Robots-Tag: noindex
 
-/web/admin*
-  X-Robots-Tag: noindex, nofollow
 /web/le*
   X-Robots-Tag: noindex, follow
 
