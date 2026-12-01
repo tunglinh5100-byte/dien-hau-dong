@@ -6,7 +6,7 @@
   /* mỗi điểm trên sân là cửa một đền → một giá hầu */
   const DEN_GIA = { cua: ['tamtoa', 'Điện Tam Toà Thánh Mẫu'], lauco: ['codoi2', 'Đền Cô Đôi'], laucau: ['caube', 'Đền Cậu Bé'], cochin: ['cochin', 'Đền Cô Chín'], sontrang: ['cosau', 'Đền Cô Sáu Sơn Trang'], saple: ['ongbay', 'Đền Ông Hoàng Bảy'], hoama: ['quannhat', 'Đền Quan Lớn Đệ Nhất'], huong: ['chaube', 'Đền Chầu Bé'] };
   Object.entries(DEN_GIA).forEach(([k, v]) => { if (KHU[k]) KHU[k].ten = v[1]; }); delete KHU.tudo;
-  const THAM = '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=1&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&cn=0&caudoi=0';
+  const THAM = '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&cn=0&caudoi=0';
   const S = { tb: null }; let p = null;
   const phim = {}, nutDown = {};
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); phim[k] = 1; if (k === ' ' || k === 'enter') { vaoDen(); e.preventDefault(); } if (k.startsWith('arrow')) e.preventDefault(); });
