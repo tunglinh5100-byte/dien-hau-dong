@@ -3607,6 +3607,7 @@ function update(dt) {
   S.dtLY = dt; S.t += dt; updKhen(dt); updQueue();
   S.people.forEach(p => {
     if (p.poseT > 0) { p.poseT -= dt; if (p.poseT <= 0 && p.state === 'seat') p.pose = 'kneel'; }
+    if (CNX && p.state === 'seat' && !p.hd && !String(p.name).startsWith('\u200b')) { p.pose = 'kneel'; p.poseT = 0; } /* 01/12 12:10 anh Linh: tt=0 nhân vật người xem chỉ ngồi lắc lư, không tự vỗ tay, giơ tay, vái… */
     if (p.wp && p.wp.length) { const [tx, ty] = p.wp[0], dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), sp = (p.cham ? 40 : 74) * dt; p.state = 'walk';
       if (d <= sp) { p.x = tx; p.y = ty; p.wp.shift(); if (!p.wp.length) { const f = p.after; p.after = null; if (f) f(); else { p.state = 'seat'; p.pose = 'kneel'; } } } else { p.x += dx / d * sp; p.y += dy / d * sp; } return; }
     if ((p.state === 'seat' || p.state === 'queue') && p.giftQ && p.giftQ.length && !S.giving && !S.dem && !S.chuyen && goiDuoc() && (!S.queue.length || S.queue[0] === p)) {
