@@ -36,6 +36,7 @@
   const G = { ph: 'cho', t0: performance.now(), hoi: [], hi: 0, chon: -1, chonT: 0, dung: 0, nv: null, loc: 0, bay: 0, x2: false, nhanhDen: 0, roi: [], tb: [], daLoc: false, daXe: false, ket: null, likes: 0, luot: {} };
   const P = { name: TEN, coat: '#c62a22', sex: 'nam', hairC: '#1c120c', x: 270, y: 1120, state: 'stand', pose: 'stand', seat: { x: 270, y: 1120, s: 1.3, lean: 0 }, wp: [], q: [], lv: 1 };
   try { window.__that && window.__that.add(TEN); } catch (e) {}
+  /* trang phục chọn ở màn tạo nhân vật /pl (pl/tao.js) */ try { const nv = JSON.parse(localStorage.getItem('dm_nv') || 'null'), gt = localStorage.getItem('dm_gt'); if (gt) P.sex = gt === 'nam' ? 'nam' : 'nu'; if (nv) { if (nv.ao) { P.ao = nv.ao; P.coat = nv.ao; } const N = window.__NV; if (N) N[TEN] = Object.assign(N[TEN] || {}, { khan: nv.khan, toc: nv.toc, quan: nv.quan, giay: nv.giay, lung: nv.lung, quat: nv.quat, kieuToc: nv.kieuToc }); } } catch (e) {}
   const phim = {}, nut = {};
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); phim[k] = 1; if (G.ph === 'nv') nvPhim(k); if (k === ' ' || k === 'enter') { ok(); e.preventDefault(); } if (/^[1234]$/.test(k)) { if (G.ph === 'nv' && G.nv.kieu === 'thutu') nvChon(+k - 1); else if (k !== '4') chon(+k - 1); } if (k === 'escape') veSan(); if (k.startsWith('arrow')) e.preventDefault(); });
   addEventListener('keyup', e => { phim[e.key.toLowerCase()] = 0; });

@@ -2,7 +2,7 @@
    (cảnh chiếu đỏ như live, chơi bằng pl/gg.js). Bảng xếp hạng góc trái. 01/12/2026 anh Linh.
    Máy tính: mũi tên / WASD đi, Space hoặc Enter vào đền. Điện thoại: nút trên màn hình (?nut=0 để ẩn). Tên: ?ten=Tên */
 (function () {
-  const TEN = (Q.get('ten') || 'Người chơi').slice(0, 20), NUT = Q.get('nut') !== '0';
+  const TEN = ((window.PL_NV && PL_NV.ten) || Q.get('ten') || 'Người chơi').slice(0, 20), NUT = Q.get('nut') !== '0';
   /* mỗi điểm trên sân là cửa một đền → một giá hầu */
   const DEN_GIA = { cua: ['tamtoa', 'Điện Tam Toà Thánh Mẫu'], lauco: ['codoi2', 'Đền Cô Đôi'], laucau: ['caube', 'Đền Cậu Bé'], cochin: ['cochin', 'Đền Cô Chín'], sontrang: ['cosau', 'Đền Cô Sáu Sơn Trang'], saple: ['ongbay', 'Đền Ông Hoàng Bảy'], hoama: ['quannhat', 'Đền Quan Lớn Đệ Nhất'], huong: ['chaube', 'Đền Chầu Bé'] };
   Object.entries(DEN_GIA).forEach(([k, v]) => { if (KHU[k]) KHU[k].ten = v[1]; }); delete KHU.tudo;
@@ -26,8 +26,9 @@
     const mk = (txt, css, down, up) => { const b = document.createElement('div'); b.className = 'gn'; b.textContent = txt; b.style.cssText = css; const on = e => { e.preventDefault(); down(); }, off = e => { e.preventDefault(); up && up(); }; b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); document.body.appendChild(b); };
     [['▲', 'u', 'left:72px;bottom:136px'], ['▼', 'd', 'left:72px;bottom:16px'], ['◀', 'l', 'left:12px;bottom:76px'], ['▶', 'r', 'left:132px;bottom:76px']].forEach(([t, k, c]) => mk(t, c, () => nutDown[k] = 1, () => nutDown[k] = 0));
     mk('OK', 'right:20px;bottom:60px;width:76px;height:76px;font-size:20px', vaoDen); }
+  { const b = document.createElement('div'); b.textContent = '👘 Trang phục'; b.style.cssText = 'position:fixed;z-index:9;right:10px;top:10px;padding:8px 12px;border-radius:16px;border:2px solid #e6b552;background:rgba(60,10,8,.8);color:#ffe39a;font:800 13px sans-serif;cursor:pointer'; b.onclick = () => window.PL_MO_TAO && PL_MO_TAO(); if (!window.PL_TAO_MO) document.body.appendChild(b); }
   window.GAME = {
-    khung() { if (!p && CN.meta) { p = tao(TEN, false); p.player = true; p.x = N.cong[0]; p.y = N.cong[1] - 60; p.wp = []; p.dir = p.d = 0; datTB('Đi tới cửa đền nào, bấm OK để vào đền đó', 5); } dieuKhien(); loiOngTu(); return false; },
+    khung() { if (window.PL_TAO_MO) return false; if (!p && CN.meta) { if (window.PL_NV) REC[TEN] = Object.assign(REC[TEN] || {}, { sx: PL_NV.gt, ao: PL_NV.nv.ao, nv: Object.assign({}, (REC[TEN] || {}).nv, PL_NV.nv) }); /* trang phục chọn ở màn tạo nhân vật (pl/tao.js) */ p = tao(TEN, false); p.sx = (window.PL_NV && PL_NV.gt) || p.sx; p.player = true; p.x = N.cong[0]; p.y = N.cong[1] - 60; p.wp = []; p.dir = p.d = 0; datTB('Đi tới cửa đền nào, bấm OK để vào đền đó', 5); } dieuKhien(); loiOngTu(); return false; },
     veHUD() { bxh(); goiY(); }
   };
 })();
