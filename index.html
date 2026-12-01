@@ -4203,12 +4203,12 @@ function frame1(now) {
     if (NH_MODE) { ctx.save(); ctx.translate(camOff(520), 0); drawManhSan(t); veMaDat(t); ctx.restore(); HAU_DANG.forEach(p => { if (p.y < CO.y) veHauDang(p, t); }); }
     const behind = S.people.filter(p => p.y < CO.y), front = S.people.filter(p => p.y >= CO.y);
     if (NHANG) veBanLoc(t); if (NH_MODE) drawAura(t); if (NHANG) behind.forEach(p => { if (!laVyP(p)) drawPerson(p, t); }); if (!(OB.ok && laOng())) { drawThamDong(t); drawKhayOng(t); } drawCo(t); drawHelpers(t); if (laOng() && NHANG && !NH_MODE) TAY.forEach(p => drawPerson(p, t)); /* 22/11 anh Linh: bỏ 2 hầu dâng cũ của giá Ông Bảy, để 4 hầu dâng làm */ /* 15/11: không con nhang thì bỏ hai hầu dâng vẽ hoạt hình ở giá Ông */ if (NHANG) { front.forEach(p => { if (!laVyP(p)) drawPerson(p, t); }); const vyP = S.people.find(laVyP); if (vyP) { if (NH_MODE) auraMot(vyP, t); drawPerson(vyP, t); } } /* 23/11 anh Linh: không ai được đè lên hình Tường Vy: vẽ Tường Vy sau cùng */ if (NH_MODE) { HAU_DANG.forEach(p => { if (p.y >= CO.y) veHauDang(p, t); }); ctx.save(); ctx.translate(camOff(1300), 0); drawMaHang(t); ctx.restore(); }
-    if (KH.on) { KH.T0 = T0; khMask(T0); } if (NHANG) drawChu(); if (NHANG) veTuiNguoi(); if (NH_MODE) drawSaoTruoc(t); if (NH_MODE) veTho(t); if (NH_MODE) pcTren(t); if (NHANG) drawSoLan(); if (NHANG) drawRuong(S.dtLY || 1 / 60); if (NHANG) drawBubbles(); ctx.save(); ctx.translate(camOff(700), 0); drawMoney(); drawFlying(); ctx.restore(); drawParticles();
+    if (KH.on) { KH.T0 = T0; khMask(T0); } if (NHANG) drawChu(); if (NHANG) veTuiNguoi(); if (NH_MODE) drawSaoTruoc(t); if (NH_MODE) veTho(t); if (window.GG) GG.ve(t, { ctx, drawPerson, buocDangLe, GIA }); if (NH_MODE) pcTren(t); if (NHANG) drawSoLan(); if (NHANG) drawRuong(S.dtLY || 1 / 60); if (NHANG) drawBubbles(); ctx.save(); ctx.translate(camOff(700), 0); drawMoney(); drawFlying(); ctx.restore(); drawParticles();
     /* 14/11 anh Linh: bỏ nhãn Thế Hoàn */ drawDangOng(t); if (NHANG) drawTenNhanLoc(t);
   } finally { camShift(-1); }
   ctx.restore();
   if (KH.on) { drawHangNhang(t); drawBayRa(); khCanhBao(); }
-  drawOverlay(t); if (!S.chuyen) { const m = camMap(CO.x, CO.y); ctx.save(); ctx.translate(m[0] - CO.x, m[1] - CO.y); drawKhen(); ctx.restore(); } /* 15/11: lời ban khen vẽ sau cùng các bảng, không bị che */ drawGiaPill(); drawGame(); drawAiTag(); drawChao(S.dtLY || 1 / 60); drawHD(S.dtLY || 1 / 60); veBangTK(S.t); drawLoiVan(t); drawKet(); // màn kết chương trình phủ lên trên cùng
+  drawOverlay(t); if (!S.chuyen) { const m = camMap(CO.x, CO.y); ctx.save(); ctx.translate(m[0] - CO.x, m[1] - CO.y); drawKhen(); ctx.restore(); } /* 15/11: lời ban khen vẽ sau cùng các bảng, không bị che */ drawGiaPill(); drawGame(); drawAiTag(); drawChao(S.dtLY || 1 / 60); drawHD(S.dtLY || 1 / 60); veBangTK(S.t); drawLoiVan(t); drawKet(); if (window.GG) GG.hud(t, { ctx, drawPerson, buocDangLe, GIA }); // màn kết chương trình phủ lên trên cùng
   if (CAPDO) drawCapDo(t);
   drawDbg();
   if (window.__chamT && performance.now() - window.__chamT < 3200) { ctx.save(); ctx.font = `800 13px ${SERIF}`; const s = '👆 Chạm màn hình để hình tiếp tục chạy', w = ctx.measureText(s).width + 36; rr(W / 2 - w / 2, 640, w, 36, 18, 'rgba(142,33,28,.95)'); text(s, W / 2, 658, 13, '#ffe39a', { f: SERIF, w: 800 }); ctx.restore(); }
@@ -4454,6 +4454,7 @@ buildCfgPanel(); napNhacGia();
 
 <script src="nhatky.js?v=2"></script>
 <script>
+/* 01/12 anh Linh: chế độ web game trong từng giá (?game=1, vào từ /pl) */ if (/[?&]game=1(&|$)/.test(location.search)) { const s = document.createElement('script'); s.src = 'pl/gg.js?v=1'; document.body.appendChild(s); }
 /* 30/11 anh Linh: ô camera điện thoại (link /q của Quỳnh, /gc) – chỉ tải khi ?cam=1 */ if (/[?&]cam=1(&|$)/.test(location.search)) { const s = document.createElement('script'); s.src = 'cam.js?v=8'; document.body.appendChild(s); }
 </script>
 </body></html>
