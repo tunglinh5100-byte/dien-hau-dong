@@ -28,7 +28,7 @@
     mk('OK', 'right:20px;bottom:60px;width:76px;height:76px;font-size:20px', vaoDen); }
   { const b = document.createElement('div'); b.textContent = '👘 Trang phục'; b.style.cssText = 'position:fixed;z-index:9;right:10px;top:10px;padding:8px 12px;border-radius:16px;border:2px solid #e6b552;background:rgba(60,10,8,.8);color:#ffe39a;font:800 13px sans-serif;cursor:pointer'; b.onclick = () => window.PL_MO_TAO && PL_MO_TAO(); if (!window.PL_TAO_MO) document.body.appendChild(b); }
   window.GAME = {
-    khung() { if (window.PL_TAO_MO) return false; if (!p && CN.meta) { if (window.PL_NV) REC[TEN] = Object.assign(REC[TEN] || {}, { sx: PL_NV.gt, ao: PL_NV.nv.ao, nv: Object.assign({}, (REC[TEN] || {}).nv, PL_NV.nv) }); /* trang phục chọn ở màn tạo nhân vật (pl/tao.js) */ p = tao(TEN, false); p.sx = (window.PL_NV && PL_NV.gt) || p.sx; p.player = true; p.x = N.cong[0]; p.y = N.cong[1] - 60; p.wp = []; p.dir = p.d = 0; datTB('Đi tới cửa đền nào, bấm OK để vào đền đó', 5); } dieuKhien(); loiOngTu(); return false; },
+    khung() { if (window.PL_TAO_MO) return false; if (!p && CN.meta && CN.img.nam && CN.img.nu) { if (window.PL_NV) REC[TEN] = Object.assign(REC[TEN] || {}, { sx: PL_NV.gt, ao: PL_NV.nv.ao, nv: Object.assign({}, (REC[TEN] || {}).nv, PL_NV.nv) }); /* trang phục chọn ở màn tạo nhân vật (pl/tao.js) */ p = tao(TEN, false); p.sx = (window.PL_NV && PL_NV.gt) || p.sx; p.player = true; p.x = N.cong[0]; p.y = N.cong[1] - 60; p.wp = []; p.dir = p.d = 0; datTB('Đi tới cửa đền nào, bấm OK để vào đền đó', 5); } dieuKhien(); loiOngTu(); return false; },
     veHUD() { bxh(); goiY(); }
   };
 })();
