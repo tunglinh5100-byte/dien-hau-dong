@@ -105,7 +105,7 @@
   const bo = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
   /* 02/12 anh Linh: chủ live tự chọn quà TikTok cho 6 hiệu ứng (⚙️ Cài quà ở /lua?xem=1, lưu trên máy live, dùng chung). Ô giúp/phá 1–3 → hiệu ứng trong đền */
   const chuanQ = x => bo(String(x || '')).replace(/[^a-z0-9]/g, ''), QUA_MD = { tro1: 'Rose', kho1: 'Finger Heart', tro2: 'Perfume', kho2: 'Doughnut', tro3: 'Hand Hearts', kho3: 'Corgi' };
-  const cfgQua = () => { try { return Object.assign({}, QUA_MD, JSON.parse(localStorage.getItem('viec_qua') || '{}')); } catch (e) { return QUA_MD; } };
+  const cfgQua = () => { let c; try { c = Object.assign({}, QUA_MD, JSON.parse(localStorage.getItem('viec_qua') || '{}')); } catch (e) { c = Object.assign({}, QUA_MD); } if (Q.get('qua')) Q.get('qua').split('|').forEach((n, i) => { const k = ['tro1', 'kho1', 'tro2', 'kho2', 'tro3', 'kho3'][i]; if (k && n) c[k] = n; }); return c; }; /* &qua=... trong link (LIVE Studio có bộ nhớ riêng) */
   function quaXem(ai, d) { const now = performance.now(), ten = String(d.giftName || ''); try { const h = JSON.parse(localStorage.getItem('viec_qua_hoc') || '{}'); h[ten] = { xu: +d.diamondCount || 1, anh: d.giftPictureUrl || (h[ten] || {}).anh || '' }; localStorage.setItem('viec_qua_hoc', JSON.stringify(h)); } catch (e) {}
     if (G.ph === 'ket') return; const c = cfgQua(), k = Object.keys(c).find(k => chuanQ(c[k]) === chuanQ(ten)); if (!k) return; const m = ai + ' tặng ' + ten + ': ';
     if (k === 'kho3') { for (let i = 0; i < 6; i++) thaBay(ai); tb('🔴 ' + m + 'thả 6 bẫy xuống chiếu', '#ffb38a'); }

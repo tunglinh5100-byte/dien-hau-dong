@@ -197,6 +197,8 @@ const DS_QUA = [['Rose', 'Hoa hồng', 1, '🌹'], ['TikTok', 'TikTok', 1, '🎵
 const O_QUA = ['tro1', 'kho1', 'tro2', 'kho2', 'tro3', 'kho3'], QUA_MD = { tro1: 'Rose', kho1: 'Finger Heart', tro2: 'Perfume', kho2: 'Doughnut', tro3: 'Hand Hearts', kho3: 'Corgi' };
 const docLS = (k, md) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || md; } catch (e) { return md; } };
 let CFG = Object.assign({}, QUA_MD, docLS('viec_qua', {}));
+if (Q.get('qua')) { Q.get('qua').split('|').forEach((n, i) => { if (O_QUA[i] && n) CFG[O_QUA[i]] = n; }); try { localStorage.setItem('viec_qua', JSON.stringify(CFG)); localStorage.setItem('viec_qua_ok', '1'); } catch (e) {} } /* 02/12: link đã kèm cài quà (dán vào TikTok LIVE Studio, vì Studio có bộ nhớ riêng) */
+const linkLive = () => { const u = new URL(location.href); u.search = ''; ['xem', 'im'].forEach(k => Q.get(k) && u.searchParams.set(k, Q.get(k))); u.searchParams.set('xem', '1'); u.searchParams.set('qua', O_QUA.map(k => CFG[k]).join('|')); return u.toString(); };
 function dsQua() { const m = new Map(); DS_QUA.forEach(([n, vn, xu, ic]) => m.set(chuan(n), { n, vn, xu, ic })); Object.entries(docLS('viec_qua_hoc', {})).forEach(([n, v]) => { const k = chuan(n), o = m.get(k) || { n, vn: n, xu: v.xu, ic: '🎁' }; if (v.anh) o.anh = v.anh; if (v.xu) o.xu = v.xu; m.set(k, o); }); return [...m.values()].sort((a, b) => a.xu - b.xu); }
 const oQua = n => dsQua().find(o => chuan(o.n) === chuan(n)) || { n, vn: n, xu: '?', ic: '🎁' };
 const hinhQua = o => o.anh ? `<img src="${o.anh}" alt="">` : o.ic;
@@ -204,8 +206,10 @@ function veLuat() { $('luat').innerHTML = '<b>🎁 Quà người xem</b>' + O_QU
 function cauHinh() { S.chay = false; const ds = dsQua(), opt = v => ds.map(o => `<option value="${o.n}" ${chuan(o.n) === chuan(v) ? 'selected' : ''}>${o.anh ? '' : o.ic + ' '}${o.vn}${o.vn !== o.n ? ' (' + o.n + ')' : ''} · ${o.xu} xu</option>`).join('');
   moMan(`<h1>⚙️ Cài quà cho live</h1><p class="nho">Chọn món quà TikTok cho từng hiệu ứng. Giúp và phá nên xen kẽ, quà càng đắt hiệu ứng càng mạnh. Quà người xem đã tặng sẽ tự có trong danh sách (kèm ảnh thật).</p><div class="cfg">${O_QUA.map(k => { const [ic, ten] = HIEU[k.slice(0, 3)][+k[3] - 1]; return `<label><span>${k[0] === 't' ? '🟢 Giúp' : '🔴 Phá'} ${k[3]}: ${ic} ${ten.split(':')[0]}</span><select data-k="${k}">${opt(CFG[k])}</select></label>`; }).join('')}
   <label><span>➕ Thêm quà khác (tên như trên TikTok, số xu)</span><input id="qTen" placeholder="vd: Heart" style="width:30%;padding:6px;border-radius:8px;border:0"><input id="qXu" placeholder="xu" style="width:12%;padding:6px;border-radius:8px;border:0"></label></div><button class="go" id="luu">Lưu</button><p class="nho"><a href="#" id="dsg">← Về chọn việc</a></p>`);
-  $('luu').onclick = () => { document.querySelectorAll('.cfg select').forEach(x => CFG[x.dataset.k] = x.value); const t = $('qTen').value.trim(); if (t) { const h = docLS('viec_qua_hoc', {}); h[t] = Object.assign(h[t] || {}, { xu: +$('qXu').value || 1 }); localStorage.setItem('viec_qua_hoc', JSON.stringify(h)); return cauHinh(); } localStorage.setItem('viec_qua', JSON.stringify(CFG)); localStorage.setItem('viec_qua_ok', '1'); veLuat(); menu(); };
+  $('luu').onclick = () => { document.querySelectorAll('.cfg select').forEach(x => CFG[x.dataset.k] = x.value); const t = $('qTen').value.trim(); if (t) { const h = docLS('viec_qua_hoc', {}); h[t] = Object.assign(h[t] || {}, { xu: +$('qXu').value || 1 }); localStorage.setItem('viec_qua_hoc', JSON.stringify(h)); return cauHinh(); } localStorage.setItem('viec_qua', JSON.stringify(CFG)); localStorage.setItem('viec_qua_ok', '1'); veLuat(); daLuu(); };
   $('dsg').onclick = e => { e.preventDefault(); menu(); }; }
+function daLuu() { const l = linkLive(); moMan(`<h1>✅ Đã lưu cài quà</h1><p>Máy này đã nhớ cài quà. Nếu chạy game trong <b>TikTok LIVE Studio</b> (nguồn Liên kết) thì dùng link dưới đây – link đã kèm sẵn 6 món quà:</p><textarea id="lk" readonly style="width:100%;height:70px;border-radius:8px;font-size:12px">${l}</textarea><button class="go" id="cp">📋 Chép link</button><p class="nho">Mẹo: muốn tự điều khiển nhân vật khi live, mở game trên Chrome rồi trong LIVE Studio thêm nguồn chụp cửa sổ / chụp màn hình Chrome.</p><p class="nho"><a href="#" id="dsg">← Về chọn việc</a></p>`);
+  $('cp').onclick = () => { const t = $('lk'); t.select(); try { navigator.clipboard.writeText(l); } catch (e) { document.execCommand('copy'); } $('cp').textContent = '✅ Đã chép'; }; $('dsg').onclick = e => { e.preventDefault(); menu(); }; }
 function nhanQua(ai, d) { const ten = String(d.giftName || ''), h = docLS('viec_qua_hoc', {}); if (ten) { h[ten] = { xu: +d.diamondCount || (h[ten] || {}).xu || 1, anh: d.giftPictureUrl || (h[ten] || {}).anh || '' }; try { localStorage.setItem('viec_qua_hoc', JSON.stringify(h)); } catch (e) {} }
   const k = O_QUA.find(k => chuan(CFG[k]) === chuan(ten)); if (!k) return; const lan = Math.min(3, +d.repeatCount || 1), o = oQua(ten); for (let i = 0; i < lan; i++) setTimeout(() => quaLam(k.slice(0, 3), +k[3], ai, (o.vn || ten) + (lan > 1 ? ' x' + (+d.repeatCount) : '')), i * 900); }
 if (XEM || THU) { $('luat').style.display = 'block'; veLuat();
@@ -501,7 +505,7 @@ function khung() { requestAnimationFrame(khung); const now = performance.now(), 
   R.render(scene, cam); }
 window.__lua = { S, PL, GAME, BEP, GIENG, LO, TU, quaLam, nhanQua }; /* để thử tự động */
 cam.position.set(0, 5, 22); khung();
-{ const g = Q.get('g'), lv = Math.max(1, Math.min(3, +Q.get('lv') || 1)); if (XEM && !localStorage.getItem('viec_qua_ok')) cauHinh(); /* lần đầu live: chủ live cài quà trước */ else if (GAME[g]) batDau(g, lv); else if (Q.get('lv')) batDau('lua', lv); else menu(); }
+{ const g = Q.get('g'), lv = Math.max(1, Math.min(3, +Q.get('lv') || 1)); if (GAME[g]) batDau(g, lv); else if (Q.get('lv')) batDau('lua', lv); else menu(); }
 </script>
 </body>
 </html>
