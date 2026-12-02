@@ -261,6 +261,10 @@ for (const k of ['privacy', 'terms']) {
   sitemap.push({ alt, pri: '0.3' });
 }
 
+/* 4b. Web game /pl: trên tên miền này / chuyển sang /en/, nên phòng lễ của game gọi /cb (cb.html) thay cho gốc ../ (góp ý anh Tú 02/12) */
+for (const d of ['pl', 'lua']) { if (!fs.existsSync(path.join(R, d))) continue;
+  for (const f of fs.readdirSync(path.join(R, d)).filter(f => /\.(js|html)$/.test(f))) { const p = d + '/' + f, s0 = doc(p), s1 = s0.replace(/(['"`])\.\.\/\?(game=1)/g, '$1../cb?$2').replace(/(['"`])\.\.\/index\.html\?(game=1)/g, '$1../cb?$2'); if (s1 !== s0) ghi(p, s1); } }
+
 /* 5. sitemap.xml, robots.txt, llms.txt, _headers, _redirects */
 const hom = new Date().toISOString().slice(0, 10);
 ghi('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +

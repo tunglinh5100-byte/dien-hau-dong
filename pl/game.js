@@ -21,7 +21,7 @@
   function ganDiem(x, y, them) { let best = null, bd = 1e9; Object.keys(DEN_GIA).forEach(k => { if (k !== 'dien' && !KHU[k]) return; VUNG(k).forEach(([vx, vy, r]) => { const d = Math.hypot(x - vx, y - vy); if (d < r + (them || 0) && d < bd) { bd = d; best = k; } }); }); return best; }
   function gan() { return p ? ganDiem(p.x, p.y) : null; }
   const ganTu = () => p && Math.hypot(p.x - TU_DO.x, p.y - (TU_DO.y + 25)) < 95;
-  function vao(id, ten) { datTB('Đang vào ' + ten + '…', 5); try { SM.gui('vao', { den: ten }); } catch (e) {} setTimeout(() => { location.href = '../?game=1&ds=' + id + '&dau=' + id + THAM + '&ten=' + encodeURIComponent(TEN); }, 200); }
+  function vao(id, ten) { datTB('Đang vào ' + ten + '…', 5); try { SM.gui('vao', { den: ten }); } catch (e) {} setTimeout(() => { location.href = '../cb?game=1&ds=' + id + '&dau=' + id + THAM + '&ten=' + encodeURIComponent(TEN); }, 200); }
   function vaoDen() { if (MENU) return; const k = gan(); if (!k) { if (ganTu()) { catTu(); return; } datTB('Đi tới cửa một đền rồi bấm OK để vào'); return; } if (k === 'dien') { moMenu(); return; } vao(DEN_GIA[k][0], DEN_GIA[k][1]); }
   /* Tủ ADELA: cất túi đồ trước khi vào lễ */
   function catTu() { const trong = TU_DO.o.map((v, i) => [v, i]).filter(([v]) => !v).map(([, i]) => i), i = trong.length ? trong[Math.floor(Math.random() * trong.length)] : 0; TU_DO.mo = i; TU_DO.o[i] = performance.now(); datTB('🔐 Đã cất túi đồ vào ô số ' + (i + 1) + ' tủ ADELA, yên tâm đi lễ', 4); setTimeout(() => { if (TU_DO.mo === i) TU_DO.mo = -1; }, 2500); }
