@@ -50,7 +50,9 @@ import * as THREE from 'three';
    Dập lửa vàng mã · Bắt trộm lễ vật · Quét lá sân đền · Dọn mâm lễ · Lau chùi trong điện · Thắp đèn lồng. Âm thanh tự tạo bằng WebAudio (không cần file). */
 const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 /* 02/12 chị Quỳnh: live TikTok là khung dọc → khi chơi trên live (?xem=1) hoặc ?doc=1, game nằm trong một khung dọc 9:16 giữa cửa sổ Chrome (2 bên đen), LIVE Studio chụp cửa sổ là vừa khung live. ?doc=0 để tắt */
-const DOC = Q.get('doc') === '1' || (Q.get('xem') === '1' && Q.get('doc') !== '0');
+/* 02/12 chị Quỳnh live mà không hiện bảng quà vì vào game không qua link ?xem=1 → máy nào đã mở ?xem=1 một lần thì nhớ "chế độ live" (bảng quà, khung dọc, nối TikFinity) cho mọi lần vào sau (kể cả từ nút ở /pl). Tắt bằng ?xem=0 */
+const LIVE = (() => { try { if (Q.get('xem') === '1') localStorage.setItem('viec_live', '1'); if (Q.get('xem') === '0') localStorage.removeItem('viec_live'); return localStorage.getItem('viec_live') === '1'; } catch (e) { return Q.get('xem') === '1'; } })();
+const DOC = Q.get('doc') === '1' || (LIVE && Q.get('doc') !== '0');
 const SAN = document.createElement('div'); if (DOC) { SAN.id = 'san'; SAN.style.cssText = 'position:relative;margin:0 auto;overflow:hidden;transform:translateZ(0);background:#1a0a06'; while (document.body.firstChild) SAN.appendChild(document.body.firstChild); document.body.appendChild(SAN); document.body.style.background = '#000'; }
 const KT = () => DOC ? [Math.round(Math.min(innerWidth, innerHeight * 9 / 16)), innerHeight] : [innerWidth, innerHeight];
 const datKT = () => { const [w, h] = KT(); if (DOC) { SAN.style.width = w + 'px'; SAN.style.height = h + 'px'; } return [w, h]; }; datKT();
@@ -167,7 +169,7 @@ function khach(x, z) { const n = taoNguoi(Math.random() < .6 ? 'nu' : 'nam', { a
 function diToi(n, tx, tz, sp, dt) { const dx = tx - n.pos.x, dz = tz - n.pos.z, d = Math.hypot(dx, dz); n.di = d > .3; if (n.di) { n.huong = Math.atan2(dx, dz); const b = Math.min(sp * dt, d); n.pos.x += dx / d * b; n.pos.z += dz / d * b; n.wd += b / 3; } return d; }
 const CHO_KHACH = [[-6, -11], [6, -11], [-12, -5], [12, -5], [-4, -1], [4, -1], [-8, 4], [8, 4], [-20, -6], [20, -2]];
 /* ===== QUÀ TẶNG NGƯỜI XEM LIVE (TikFinity, ?xem=1): 3 hỗ trợ + 3 gây khó, cấp theo số xu ===== */
-const XEM = Q.get('xem') === '1', THU = Q.get('thu') === '1';
+const XEM = LIVE, THU = Q.get('thu') === '1';
 const HIEU = { tro: [['⚡', 'Chạy nhanh 8 giây'], ['⏱', 'Thêm 15 giây'], ['✨', 'Phép Thánh 12 giây: với xa gấp 2,5 lần, điểm x2']], kho: [['🍌', 'Thả 3 vỏ chuối'], ['🌫️', 'Sương mù, đi chậm 10 giây'], ['🐕', 'Chó đuổi 15 giây']] };
 function quaDon() { S.nhanhT = 0; S.phepT = 0; S.muT = 0; S.khoaT = 0; S.truot = false; S.cho = null; S.vo = []; scene.fog.near = 35; scene.fog.far = 90; }
 quaDon();
