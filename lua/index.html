@@ -37,7 +37,7 @@ canvas{display:block}
 <body>
 <div id="hud"><div class="o" id="lv">Việc đền</div><div class="o" id="gio">⏱ 90</div><div class="o" id="con">🔥 3</div><div class="o" id="binhO"><span id="binhT">🧯 Bình</span><div id="binh"><i></i></div></div><div class="o" id="diem">⭐ 0</div></div>
 <div id="tb"></div><div id="qua"></div><div id="hieu"></div>
-<div id="luat"><b>🎁 Người xem tham gia</b><br>Bình luận <b>giúp</b> hoặc <b>phá</b>, rồi tặng quà:<br>🟢 Giúp: 1–9 xu ⚡ chạy nhanh · 10–99 xu ⏱ +15 giây · 100+ xu ✨ phép Thánh<br>🔴 Phá: 1–9 xu 🍌 vỏ chuối · 10–99 xu 🌫️ sương mù · 100+ xu 🐕 chó đuổi<br>❤️ Đủ 100 tim: ⚡ chạy nhanh</div><button id="ve" title="Chọn việc khác">☰</button>
+<div id="luat"><b>🎁 Quà người xem</b> (theo số xu)<br>🟢 1–4 xu: ⚡ chạy nhanh<br>🔴 5–9 xu: 🍌 vỏ chuối<br>🟢 10–29 xu: ⏱ +15 giây<br>🔴 30–99 xu: 🌫️ sương mù<br>🟢 100–199 xu: ✨ phép Thánh<br>🔴 200+ xu: 🐕 chó đuổi</div><button id="ve" title="Chọn việc khác">☰</button>
 <div id="joy"><i></i></div><div id="nut"><span id="nutIc">🧯</span><span id="nutCh" style="font-size:13px">XỊT</span></div>
 <div class="man" id="man"><div class="the" id="theND"></div></div>
 <script type="module">
@@ -157,11 +157,9 @@ const CHO_KHACH = [[-6, -11], [6, -11], [-12, -5], [12, -5], [-4, -1], [4, -1], 
 /* ===== QUÀ TẶNG NGƯỜI XEM LIVE (TikFinity, ?xem=1): 3 hỗ trợ + 3 gây khó, cấp theo số xu ===== */
 const XEM = Q.get('xem') === '1', THU = Q.get('thu') === '1';
 const HIEU = { tro: [['⚡', 'Chạy nhanh 8 giây'], ['⏱', 'Thêm 15 giây'], ['✨', 'Phép Thánh 12 giây: với xa gấp 2,5 lần, điểm x2']], kho: [['🍌', 'Thả 3 vỏ chuối'], ['🌫️', 'Sương mù, đi chậm 10 giây'], ['🐕', 'Chó đuổi 15 giây']] };
-const PHE = {}; /* người xem -> 'tro' | 'kho' theo bình luận gần nhất */
 function quaDon() { S.nhanhT = 0; S.phepT = 0; S.muT = 0; S.khoaT = 0; S.truot = false; S.cho = null; S.vo = []; scene.fog.near = 35; scene.fog.far = 90; }
 quaDon();
 function quaBanner(cls, txt) { const q = $('qua'); q.className = cls; q.innerHTML = txt; q.style.display = 'block'; clearTimeout(q._t); q._t = setTimeout(() => q.style.display = 'none', 3500); }
-function quaCap(xu) { return xu >= 100 ? 3 : xu >= 10 ? 2 : 1; }
 function quaLam(phe, cap, ai, mon) { if (!S.chay) return; const now = performance.now(), [ic, ten] = HIEU[phe][cap - 1];
   quaBanner(phe, `${ai ? '🎁 ' + ai + (mon ? ' tặng ' + mon : '') + '<br>' : ''}${phe === 'tro' ? '🟢 Giúp' : '🔴 Phá'} cấp ${cap}: ${ic} ${ten}`);
   if (phe === 'tro') { tieng(660, .15, 'triangle', .2); setTimeout(() => tieng(990, .25, 'triangle', .2), 120);
@@ -185,16 +183,13 @@ function quaKhung(dt, now, t) { let k = 1, khoa = now < S.khoaT; if (now < S.nha
   const h = []; if (now < S.nhanhT) h.push('⚡ ' + Math.ceil((S.nhanhT - now) / 1000)); if (now < S.phepT) h.push('✨ ' + Math.ceil((S.phepT - now) / 1000)); if (now < S.muT) h.push('🌫️ ' + Math.ceil((S.muT - now) / 1000)); if (S.cho && now < S.cho.het) h.push('🐕 ' + Math.ceil((S.cho.het - now) / 1000));
   const hs = h.map(x => `<div class="o">${x}</div>`).join(''); if ($('hieu')._h !== hs) $('hieu').innerHTML = $('hieu')._h = hs;
   return { k, khoa }; }
-const boDau = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
-function phe(ai) { const p = PHE[ai]; if (p && performance.now() - p.t < 180000) return p.p; return Math.random() < .5 ? 'tro' : 'kho'; }
-const TIM = { n: 0 };
+/* 02/12 anh Linh: chỉ tương tác bằng quà tặng, không dùng bình luận / thả tim / chia sẻ. Phe và cấp theo số xu, giúp và phá xen kẽ tăng dần */
+function quaXu(xu) { return xu >= 200 ? ['kho', 3] : xu >= 100 ? ['tro', 3] : xu >= 30 ? ['kho', 2] : xu >= 10 ? ['tro', 2] : xu >= 5 ? ['kho', 1] : ['tro', 1]; }
 if (XEM || THU) { $('luat').style.display = 'block';
   addEventListener('keydown', e => { const i = '123456'.indexOf(e.key); if (i >= 0 && !e.repeat) quaLam(i < 3 ? 'tro' : 'kho', i % 3 + 1, 'Thử', ''); }); }
 if (XEM) (function ws() { let w; try { w = new WebSocket('ws://localhost:21213/'); } catch (e) { return setTimeout(ws, 15000); }
-  w.onmessage = ev => { try { const j = JSON.parse(ev.data), t = String(j.event || j.type || '').toLowerCase(), d = j.data || {}, ai = String(d.nickname || d.uniqueId || '').slice(0, 20); if (!ai) return;
-    if (t.includes('chat')) { const c = boDau(d.comment); if (/\b(giup|ho tro|cuu)\b/.test(c)) PHE[ai] = { p: 'tro', t: performance.now() }; else if (/\b(pha|kho|quay)\b/.test(c)) PHE[ai] = { p: 'kho', t: performance.now() }; }
-    else if (t.includes('like')) { TIM.n += +(d.likeCount || d.count || 1); if (TIM.n >= 100) { TIM.n = 0; quaLam('tro', 1, 'Mọi người', '100 tim'); } }
-    else if (t.includes('gift')) { if (+d.giftType === 1 && !d.repeatEnd) return; /* quà bấm liên tiếp: chờ hết chuỗi */ const xu = (+d.diamondCount || 1) * (+d.repeatCount || 1); quaLam(phe(ai), quaCap(xu), ai, (d.giftName || 'quà') + ' (' + xu + ' xu)'); } } catch (e) {} };
+  w.onmessage = ev => { try { const j = JSON.parse(ev.data), t = String(j.event || j.type || '').toLowerCase(), d = j.data || {}, ai = String(d.nickname || d.uniqueId || '').slice(0, 20); if (!ai || !t.includes('gift')) return;
+    if (+d.giftType === 1 && !d.repeatEnd) return; /* quà bấm liên tiếp: chờ hết chuỗi */ const xu = (+d.diamondCount || 1) * (+d.repeatCount || 1), [ph, cap] = quaXu(xu); quaLam(ph, cap, ai, (d.giftName || 'quà') + ' (' + xu + ' xu)'); } catch (e) {} };
   w.onclose = () => setTimeout(ws, 15000); w.onerror = () => {}; })();
 /* ===== 1. DẬP LỬA VÀNG MÃ ===== */
 const LUA = { ma: 'lua', ic: '🧯', ten: 'Dập lửa vàng mã', nut: ['🧯', 'XỊT'], do: 'binh', dem: '🔥',
