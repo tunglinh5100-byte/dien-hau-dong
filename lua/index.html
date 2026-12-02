@@ -136,7 +136,12 @@ const VL = { lua: new THREE.SpriteMaterial({ map: lua, blending: THREE.AdditiveB
 const HAT = []; function hat(mat, p, v, song, s0, s1, g = 0) { const s = new THREE.Sprite(mat); s.position.copy(p); s.userData = { v, t: 0, song, s0, s1, g }; s.scale.setScalar(s0); scene.add(s); HAT.push(s); }
 /* ---------- âm thanh tự tạo (WebAudio) ---------- */
 const AM = { ctx: null, on: !/[?&]im=1/.test(location.search) };
-function amMo() { if (AM.ctx || !AM.on) { if (AM.ctx && AM.ctx.state === 'suspended') AM.ctx.resume(); return; } try { const C = AM.ctx = new (window.AudioContext || window.webkitAudioContext)(); const n = C.createBuffer(1, C.sampleRate * 2, C.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AM.noise = n;
+/* 02/12 chị Quỳnh: nhạc nền "10 lời nguyện" (nhạc sân đền) phát lặp, nhỏ tiếng để không át tiếng game. &im=1 tắt hết tiếng, &nhac=0 chỉ tắt nhạc nền */
+const NEN = window.__nen = new Audio('../bd/nhac-nen.mp3?v=1'); NEN.loop = true; NEN.volume = .3; NEN.preload = 'auto';
+const nhacNen = () => { if (!AM.on || /[?&]nhac=0/.test(location.search) || !NEN.paused) return; NEN.play().catch(() => {}); };
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, nhacNen, { passive: true }));
+setTimeout(nhacNen, 300); /* LIVE Studio / trình duyệt cho tự phát thì chạy ngay, không thì chờ lần chạm đầu */
+function amMo() { nhacNen(); if (AM.ctx || !AM.on) { if (AM.ctx && AM.ctx.state === 'suspended') AM.ctx.resume(); return; } try { const C = AM.ctx = new (window.AudioContext || window.webkitAudioContext)(); const n = C.createBuffer(1, C.sampleRate * 2, C.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; AM.noise = n;
     const vong = (loai, tan, q) => { const s = C.createBufferSource(); s.buffer = n; s.loop = true; const f = C.createBiquadFilter(); f.type = loai; f.frequency.value = tan; f.Q.value = q; const g = C.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(C.destination); s.start(); return g; };
     AM.lua = vong('bandpass', 700, .7); AM.xit = vong('highpass', 2500, .5); AM.quet = vong('bandpass', 1400, 1.2); AM.lau = vong('bandpass', 2600, 4); { const o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 62; const f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; const g = C.createGain(); g.gain.value = 0; o.connect(f).connect(g).connect(C.destination); o.start(); AM.may = g; AM.mayO = o; } } catch (e) {} }
 function amDat(g, v) { if (g && AM.ctx) g.gain.setTargetAtTime(v, AM.ctx.currentTime, .06); }
