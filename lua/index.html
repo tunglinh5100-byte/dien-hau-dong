@@ -12,10 +12,10 @@ canvas{display:block}
 #binhO{display:none}#binh{width:110px;height:10px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden;margin-top:4px}#binh i{display:block;height:100%;background:linear-gradient(90deg,#e0503a,#f2cf72)}
 #qua{position:fixed;left:50%;top:290px;transform:translateX(-50%);z-index:6;pointer-events:none;text-align:center;font-weight:900;font-size:17px;color:#fff;padding:10px 16px;border-radius:16px;display:none;max-width:88%;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #qua.tro{background:linear-gradient(#2f8a4a,#1a5a2e);border:2px solid #9fe0a8}#qua.kho{background:linear-gradient(#a8261b,#5a120c);border:2px solid #ffb0a0}
-#luat{position:fixed;left:10px;top:92px;z-index:4;pointer-events:none;background:rgba(40,10,6,.7);border:1px solid #c99a45;color:#fff1d6;border-radius:12px;padding:5px 8px;font-size:10px;line-height:1.45;max-width:220px;display:none}#luat b{color:#ffe39a}
+#luat{position:fixed;left:8px;top:max(140px,19%);z-index:4;pointer-events:none;background:rgba(40,10,6,.78);border:2px solid #e6b552;color:#fff1d6;border-radius:14px;padding:7px 10px;font-size:13px;font-weight:700;line-height:1.4;max-width:min(300px,70%);display:none;box-shadow:0 4px 16px rgba(0,0,0,.45)}#luat b{color:#ffe39a;font-size:14px;display:block;margin-bottom:2px}#luat .tt{font-size:11px;font-weight:600;margin-top:4px}
 #labn{position:fixed;right:14px;top:58px;z-index:4;width:62px;height:62px;border-radius:50%;background:rgba(40,10,6,.82);border:2px solid #c99a45;pointer-events:none}#labn div{position:absolute;inset:0;transition:transform .1s}#labn b{position:absolute;font:900 12px sans-serif;color:#fff1d6;width:16px;text-align:center;margin-left:-8px;margin-top:-8px}#labn b.bac{color:#ff7a5a}
 #hdan{position:fixed;right:12px;top:126px;z-index:5;padding:6px 10px;border-radius:14px;border:2px solid #e6b552;background:rgba(60,10,8,.85);color:#ffe39a;font:800 12px sans-serif;cursor:pointer;display:none}
-#luat img{width:20px;height:20px;vertical-align:middle;margin-right:3px}#luat .r{display:flex;align-items:center;gap:4px;margin-top:2px}
+#luat img{width:24px;height:24px;vertical-align:middle;margin-right:3px}#luat .r{display:flex;align-items:center;gap:4px;margin-top:2px}
 .cfg{text-align:left}.cfg label{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:13px}.cfg label span{flex:1}.cfg select{max-width:58%;padding:6px;border-radius:8px}
 #hieu{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none;z-index:4}
 #tb{position:fixed;left:50%;top:250px;transform:translateX(-50%);color:#fff6d6;font-weight:800;font-size:15px;text-shadow:0 2px 6px #000;pointer-events:none;text-align:center;width:90%}
@@ -207,7 +207,9 @@ const linkLive = () => { const u = new URL(location.href); u.search = ''; ['xem'
 function dsQua() { const m = new Map(); DS_QUA.forEach(([n, vn, xu, ic]) => m.set(chuan(n), { n, vn, xu, ic })); Object.entries(docLS('viec_qua_hoc', {})).forEach(([n, v]) => { const k = chuan(n), o = m.get(k) || { n, vn: n, xu: v.xu, ic: '🎁' }; if (v.anh) o.anh = v.anh; if (v.xu) o.xu = v.xu; m.set(k, o); }); return [...m.values()].sort((a, b) => a.xu - b.xu); }
 const oQua = n => dsQua().find(o => chuan(o.n) === chuan(n)) || { n, vn: n, xu: '?', ic: '🎁' };
 const hinhQua = o => o.anh ? `<img src="${o.anh}" alt="">` : o.ic;
-function veLuat() { $('luat').innerHTML = '<b>🎁 Quà người xem</b>' + O_QUA.map(k => { const o = oQua(CFG[k]), [ic, ten] = HIEU[k.slice(0, 3)][+k[3] - 1]; return `<div class="r">${k[0] === 't' ? '🟢' : '🔴'} ${hinhQua(o)} ${o.vn}: ${ic} ${ten.split(':')[0]}</div>`; }).join(''); }
+/* 02/12 chị Quỳnh: bảng quà to, rõ, nằm dưới thanh trên cùng của TikTok để người xem thấy nên tặng gì; có dòng trạng thái TikFinity để chủ live kiểm tra */
+let TF_OK = false;
+function veLuat() { $('luat').innerHTML = '<b>🎁 Tặng quà để giúp / phá người chơi</b>' + O_QUA.map(k => { const o = oQua(CFG[k]), [ic, ten] = HIEU[k.slice(0, 3)][+k[3] - 1]; return `<div class="r">${k[0] === 't' ? '🟢' : '🔴'} ${hinhQua(o)} ${o.vn}: ${ic} ${ten.split(':')[0]}</div>`; }).join('') + (XEM ? `<div class="tt" style="color:${TF_OK ? '#9fe0a8' : '#ff9a8a'}">${TF_OK ? '🔌 Đã nối TikFinity · đang nhận quà' : '🔌 Chưa nối TikFinity · mở TikFinity trên máy này'}</div>` : ''); }
 function cauHinh() { S.chay = false; const ds = dsQua(), opt = v => ds.map(o => `<option value="${o.n}" ${chuan(o.n) === chuan(v) ? 'selected' : ''}>${o.anh ? '' : o.ic + ' '}${o.vn}${o.vn !== o.n ? ' (' + o.n + ')' : ''} · ${o.xu} xu</option>`).join('');
   moMan(`<h1>⚙️ Cài quà cho live</h1><p class="nho">Chọn món quà TikTok cho từng hiệu ứng. Giúp và phá nên xen kẽ, quà càng đắt hiệu ứng càng mạnh. Quà người xem đã tặng sẽ tự có trong danh sách (kèm ảnh thật).</p><div class="cfg">${O_QUA.map(k => { const [ic, ten] = HIEU[k.slice(0, 3)][+k[3] - 1]; return `<label><span>${k[0] === 't' ? '🟢 Giúp' : '🔴 Phá'} ${k[3]}: ${ic} ${ten.split(':')[0]}</span><select data-k="${k}">${opt(CFG[k])}</select></label>`; }).join('')}
   <label><span>➕ Thêm quà khác (tên như trên TikTok, số xu)</span><input id="qTen" placeholder="vd: Heart" style="width:30%;padding:6px;border-radius:8px;border:0"><input id="qXu" placeholder="xu" style="width:12%;padding:6px;border-radius:8px;border:0"></label></div><button class="go" id="luu">Lưu</button><p class="nho"><a href="#" id="dsg">← Về chọn việc</a></p>`);
@@ -222,7 +224,7 @@ if (XEM || THU) { $('luat').style.display = 'block'; veLuat();
 if (XEM) (function ws() { let w; try { w = new WebSocket('ws://localhost:21213/'); } catch (e) { return setTimeout(ws, 15000); }
   w.onmessage = ev => { try { const j = JSON.parse(ev.data), t = String(j.event || j.type || '').toLowerCase(), d = j.data || {}, ai = String(d.nickname || d.uniqueId || '').slice(0, 20); if (!ai || !t.includes('gift')) return;
     if (+d.giftType === 1 && !d.repeatEnd) return; /* quà bấm liên tiếp: chờ hết chuỗi */ nhanQua(ai, d); } catch (e) {} };
-  w.onclose = () => setTimeout(ws, 15000); w.onerror = () => {}; })();
+  w.onopen = () => { TF_OK = true; veLuat(); }; w.onclose = () => { TF_OK = false; veLuat(); setTimeout(ws, 5000); }; w.onerror = () => {}; })();
 /* ===== 1. DẬP LỬA VÀNG MÃ ===== */
 const LUA = { ma: 'lua', ic: '🧯', ten: 'Dập lửa vàng mã', nut: ['🧯', 'XỊT'], do: 'binh', dem: '🔥',
   lv: [null, { gio: 100, n: [[LO.x + 3.2, LO.z + 1], [LU.x + 2.5, LU.z + 1.5], [-6, 8]], mo: 'Gió thổi tàn vàng mã từ lò hoá mã bén ra sân. Dập hết 3 đám cháy trong 100 giây.' },
