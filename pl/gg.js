@@ -64,7 +64,7 @@
     if (G.q || G.thi || performance.now() < G.choang || (G.ph === 'nv' && G.nv.kieu !== 'hung')) { x = 0; y = 0; } const n = Math.hypot(x, y); const sp = (performance.now() < G.nhanhDen ? 260 : 150) * dt;
     if (n) { P.x = Math.max(10, Math.min(530, P.x + x / n * sp)); P.y = Math.max(795, Math.min(1200, P.y + y / n * sp * .8)); P.state = 'walk'; P.pose = 'walk'; } else { P.state = 'stand'; P.pose = 'stand'; }
     P.seat.x = P.x; P.seat.y = P.y; P.seat.s = scale(P.y); }
-  function ok() { if (!G.san) return; if (G.ph === 'ket') { veSan(); return; } if (G.q) return; if (G.ph === 'nv' && G.nv.kieu === 'nhip') { nhipBam(); return; } if (G.ph === 'tudo' && hdOK()) return; maOK(); }
+  function ok() { if (!G.san) return; if (G.ph === 'ket') { veSan(); return; } if (G.q) return; if (G.ph === 'nv' && G.nv.kieu === 'nhip') { nhipBam(); return; } if (G.ph === 'tudo' && cuaOK()) return; if (G.ph === 'tudo' && hdOK()) return; maOK(); }
   function chon(i) { if (G.hd && G.hd.k === 'xin' && G.hd.ph === 'chon' && !G.q) { xinChon(i); return; } if (G.q) { if (G.chon === -1) traLoi(i); } else if (G.ph === 'nv' && G.nv.kieu === 'oan') oanChon(i); else if (G.ph === 'nv') nvChon(i); }
   function veSan() { luuDiem(); location.href = 'pl/?ten=' + encodeURIComponent(TEN); }
   /* ---- nhiệm vụ ---- */
@@ -271,6 +271,17 @@
     G.xin = { t: performance.now() }; P.state = 'xinloc'; P.pose = 'stand'; P.seat.x = P.x; P.seat.y = P.y; P.seat.s = scale(P.y); setTimeout(() => { if (P.state === 'xinloc') P.state = 'stand'; }, 2500); tb('🙇 Con quỳ xin lộc Ngài…', '#ffe39a');
     if (MP.on && Object.keys(MP.ban).length) { MP.gui('xin', {}); MP.xinNhan({ by: MP.id, ten: TEN }); } else setTimeout(() => duocLoc(TEN), 1200); return true; }
   function duocLoc(ten) { if (ten === TEN) { for (let i = 0; i < 6; i++) G.roi.push({ e: ['🧧', '🍊', '🍑', '🌸'][i % 4], loai: 'loc', x0: 270 + (Math.random() - .5) * 60, y0: 650, x: P.x + (Math.random() - .5) * 50, y: P.y + (Math.random() - .5) * 20, t: performance.now() + i * 180, d: 800 }); noiOT('Ngài phát lộc cho ' + TEN + ' rồi đấy!'); tb('🎁 Ngài phát lộc cho con!', '#9fe0a8'); } else tb('🎁 Ngài phát lộc cho ' + ten, '#ffe39a'); }
+  /* 02/12 anh Linh: lúc xe giá, ngẫu nhiên mở 1 cánh cửa sang mini game 3D "Việc đền" (/lua); thêm &cua=1 để luôn mở khi thử */
+  const VIEC = [['lua', '🧯', 'Dập lửa vàng mã'], ['trom', '🦹', 'Bắt trộm lễ vật'], ['la', '🍂', 'Quét lá sân đền'], ['mam', '🍱', 'Dọn mâm lễ'], ['lau', '🧽', 'Lau chùi trong điện'], ['den', '🏮', 'Thắp đèn lồng']];
+  function cuaMo() { if (G.cuaXet) return; G.cuaXet = 1; if (!/[?&]cua=1/.test(location.search) && Math.random() > .6) return; const v = VIEC[Math.floor(Math.random() * VIEC.length)]; G.cua = { x: 100 + Math.random() * 340, y: 860 + Math.random() * 220, g: v[0], ic: v[1], ten: v[2], t: performance.now() }; noiOT('Có cánh cửa vừa mở ra! Đi vào giúp đền việc "' + v[2] + '" nhé.'); tb('🚪 Cánh cửa Việc đền mở ra: ' + v[1] + ' ' + v[2]); }
+  function cuaGan() { const c = G.cua; return c && G.ph !== 'ket' && Math.hypot(P.x - c.x, P.y - c.y) < 62; }
+  function cuaOK() { if (!cuaGan()) return false; luuDiem(); location.href = 'lua/?g=' + G.cua.g + '&lv=1'; return true; }
+  function veCua(t) { const c = G.cua; if (!c || G.ph === 'ket') return; const k = Math.min(1, (performance.now() - c.t) / 1200), x = c.x, y = c.y, w = 92, h = 136; ctx.save();
+    ctx.globalAlpha = .35 + .2 * Math.sin(t * 4); ctx.beginPath(); ctx.ellipse(x, y, 62, 20, 0, 0, 7); ctx.fillStyle = '#ffd34d'; ctx.fill(); ctx.globalAlpha = 1;
+    const g = ctx.createLinearGradient(x, y - h, x, y); g.addColorStop(0, '#fff6c8'); g.addColorStop(1, '#ffb347'); ctx.fillStyle = g; ctx.fillRect(x - w / 2, y - h, w, h); /* ánh sáng trong cửa */
+    const la = w / 2 * (1 - k * .8); ctx.fillStyle = '#a8261b'; ctx.fillRect(x - w / 2, y - h, la, h); ctx.fillRect(x + w / 2 - la, y - h, la, h); ctx.strokeStyle = '#e9b43a'; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, y - h, la, h); ctx.strokeRect(x + w / 2 - la, y - h, la, h);
+    ctx.fillStyle = '#6b1a10'; ctx.fillRect(x - w / 2 - 8, y - h - 6, 8, h + 6); ctx.fillRect(x + w / 2, y - h - 6, 8, h + 6); ctx.fillStyle = '#7a2e1c'; ctx.beginPath(); ctx.moveTo(x - w / 2 - 18, y - h - 4); ctx.lineTo(x + w / 2 + 18, y - h - 4); ctx.lineTo(x + w / 2 + 6, y - h - 22); ctx.lineTo(x - w / 2 - 6, y - h - 22); ctx.closePath(); ctx.fill();
+    ctx.restore(); chu(c.ic, x, y - h / 2, 34, '#000'); ctx.font = `800 10px ${UI}`; const s2 = (cuaGan() ? '👉 Bấm OK vào: ' : '🚪 Việc đền: ') + c.ten, w2 = ctx.measureText(s2).width + 14; hop(x - w2 / 2, y + 22, w2, 17, 8, 'rgba(40,10,6,.85)'); chu(s2, x, y + 31, 10, '#fff6d6', { w: 800 }); }
   function veXin(t) { if (!xinMo()) return; ctx.save(); ctx.globalAlpha = .4 + .25 * Math.sin(t * 4); ctx.beginPath(); ctx.ellipse(XL[0], XL[1], 60, 20, 0, 0, 7); ctx.fillStyle = '#ffd34d'; ctx.fill(); ctx.restore(); ctx.font = `800 10px ${UI}`; const s2 = '🙇 Xin lộc: đứng đây bấm OK', w = ctx.measureText(s2).width + 14; hop(XL[0] - w / 2, XL[1] + 22, w, 17, 8, 'rgba(40,10,6,.82)'); chu(s2, XL[0], XL[1] + 31, 10, '#fff6d6', { w: 800 }); }
   function veThi() { const h = G.thi, now = performance.now(); if (!h) return; const con = Math.max(0, (h.het - now) / 1000); the(470, 190); chu('❤️ Thi thả tim xin lộc!', 270, 494, 17, '#ffe39a', { f: SERIF, w: 800 }); chu(h.ds.join(' · '), 270, 520, 12, '#fff1d6', { w: 700 }); const nhay = now - (h.nhay || 0) < 120; chu('❤️', 270, 572, nhay ? 64 : 54, '#fff'); chu('Bấm OK / Space / chạm thật nhanh · ' + h.n + ' tim', 270, 618, 13, '#9fe0a8', { w: 800 }); chu('Còn ' + con.toFixed(1) + ' giây', 270, 644, 12, '#f6dc96'); }
   function hdOK() { const h = G.hd, now = performance.now(); if (xinOK()) return true; if (!h) return false;
@@ -297,7 +308,7 @@
   window.GG = {
     ve(t, o) { nhan(o); const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now;
       if (!G.san) { const rv = RV.meta && ['nu', 'nam', 'namA', 'namK', 'namT', 'namU', 'namG', 'nuA', 'nuK', 'nuT', 'nuU', 'nuG'].every(k => RV.img[k] && RV.img[k].complete && RV.img[k].naturalWidth), b0 = (() => { try { return buocDangLe() || ''; } catch (e) { return ''; } })(); let eng = false; try { eng = X && X.sanSang(); } catch (e) {}
-        if (rv && eng && b0) { G.san = true; G.t0 = now; G.cauT = 0; } else { G.t0 = now; return; } } /* 01/12 15:33 anh Linh: chờ tải xong chiếu, nhân vật, video giá rồi mới cho người chơi vào */ maKhoiDong(); MP.batDau(); MP.capNhat(); if (G.hd && (G.hd.k === 'vai' || (G.hd.k === 'xin' && G.hd.ph !== 'di'))) quy(); else diChuyen(dt); nvCapNhat(dt); capNhatRoi(); veRoi(); veMaGame(t); veHDTheGioi(t); veXin(t); veOT(t); MP.ve(t); { const k = 2 * (.88 + .24 * (P.y - 795) / 405); ctx.save(); ctx.translate(P.x, P.y); ctx.scale(k, k); ctx.translate(-P.x, -P.y); try { drawPerson(P, t); } catch (e) {} ctx.restore(); veDiemDau(); } /* 01/12 anh Linh: người chơi to ~200%, dùng nhân vật vẽ sẵn như con nhang */
+        if (rv && eng && b0) { G.san = true; G.t0 = now; G.cauT = 0; } else { G.t0 = now; return; } } /* 01/12 15:33 anh Linh: chờ tải xong chiếu, nhân vật, video giá rồi mới cho người chơi vào */ maKhoiDong(); MP.batDau(); MP.capNhat(); if (G.hd && (G.hd.k === 'vai' || (G.hd.k === 'xin' && G.hd.ph !== 'di'))) quy(); else diChuyen(dt); nvCapNhat(dt); capNhatRoi(); veRoi(); veMaGame(t); veHDTheGioi(t); veXin(t); veCua(t); veOT(t); MP.ve(t); { const k = 2 * (.88 + .24 * (P.y - 795) / 405); ctx.save(); ctx.translate(P.x, P.y); ctx.scale(k, k); ctx.translate(-P.x, -P.y); try { drawPerson(P, t); } catch (e) {} ctx.restore(); veDiemDau(); } /* 01/12 anh Linh: người chơi to ~200%, dùng nhân vật vẽ sẵn như con nhang */
       const b = (() => { try { return buocDangLe() || ''; } catch (e) { return ''; } })();
       if (b) G.buoc.add(b); if (/^(khaiquang|dangnhang)$/.test(b)) G.buoc.add('kq');
       G.b = b; const doi = b !== G.bTruoc; if (doi) { G.bTruoc = b; G.bT = now; }
@@ -305,7 +316,7 @@
       maCapNhat(b); hdCapNhat(b, now, doi);
       /* 01/12 góp ý chị Quỳnh: câu hỏi giãn ra (30 giây lúc thỉnh, thay khăn áo; 45 giây các bước khác), không rơi khi đang dâng mã, hoá mã, vái, dâng mâm, xin lộc hay lúc phát lộc */
       if (G.ph === 'tudo' && !G.q && !G.hd && ranh() && !LOC_B.test(b) && !G.roi.some(r => r.loai === 'cau') && now - G.cauT > (G.cauT ? (BUOC_HOI.test(b) ? 30000 : 45000) : 6000)) { G.cauT = now; thaCau(); }
-      if (/^(segia0|segia|xegia)$/.test(b)) G.daXe = true; else if (G.daXe && G.ph !== 'ket') G.ketCho = 1;
+      if (/^(segia0|segia|xegia)$/.test(b)) { G.daXe = true; cuaMo(); } else if (G.daXe && G.ph !== 'ket') G.ketCho = 1;
       if (G.ketCho && G.ph === 'tudo' && !G.q && !G.hd) ketThuc(); },
     G, P, MP, ok, maOK, thaLoc, thaBay, nguoiXem, batDauNV, hud(t, o) { nhan(o); if (!G.san) { veCho(); return; } veHUD(); if (G.ph === 'ket') veKet(); else if (G.q) veHoi(); else if (G.ph === 'nv') veNV(); else if (G.thi) veThi(); else if (G.hd) veHD(); }
   };
