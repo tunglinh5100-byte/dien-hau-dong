@@ -11,7 +11,7 @@
   const NHOM_DIEN = [['Tam Tòa Thánh Mẫu', [['tamtoa', 'Thỉnh Tam Tòa Thánh Mẫu']]],
     ['Chúa Bà', [['chualm', 'Chúa Lê Mại A', 'a'], ['chualm', 'Chúa Lê Mại B', 'b'], ['chuanh', 'Chúa Đệ Nhị Nguyệt Hồ'], ['chuatb', 'Chúa Thác Bờ'], ['chuanp', 'Chúa Bà Năm Phương A', 'a'], ['chuanp', 'Chúa Bà Năm Phương B', 'b']]],
     ['Ngũ vị Quan Lớn', [['quannhat', 'Quan Lớn Đệ Nhất'], ['quannhi', 'Quan Lớn Đệ Nhị'], ['quantam', 'Quan Lớn Đệ Tam'], ['quantu', 'Quan Lớn Đệ Tứ'], ['quanngu', 'Quan Lớn Đệ Ngũ']]],
-    ['Tứ phủ Chầu Bà', [['chaudn', 'Chầu Đệ Nhị Thượng Ngàn'], ['chaulu', 'Chầu Lục Cung Nương'], ['chaube', 'Chầu Bé Bắc Lệ A', 'a'], ['chaube', 'Chầu Bé Bắc Lệ B', 'b']]],
+    ['Tứ phủ Chầu Bà', [['chaudn', 'Chầu Đệ Nhị Thượng Ngàn'], ['chaulu', 'Chầu Lục Cung Nương'], ['chaube', 'Chầu Bé Bắc Lệ', 'a']]],
     ['Ông Hoàng', [['ongbo', 'Quan Hoàng Bơ'], ['ongbay', 'Ông Hoàng Bảy'], ['ongmuoi', 'Ông Hoàng Mười']]],
     ['Tứ phủ Thánh Cô', [['codoi2', 'Cô Đôi Thượng Ngàn'], ['cobo', 'Cô Bơ Thoải Cung'], ['cosau', 'Cô Sáu Sơn Trang'], ['cochin', 'Cô Chín Sòng Sơn A', 'a'], ['cochin', 'Cô Chín Sòng Sơn B', 'b'], ['cobe2', 'Cô Bé Thượng Ngàn']]],
     ['Thánh Cậu', [['caube', 'Cậu Bé Bản Đền']]]];
@@ -19,7 +19,7 @@
   Object.entries(DEN_GIA).forEach(([k, v]) => { if (KHU[k]) KHU[k].ten = v[1]; }); ['huong', 'saple', 'hoama'].forEach(k => { if (KHU[k]) KHU[k].ten = ''; }); delete KHU.tudo;
   { const b0 = bien; bien = function (x, y, t, k) { if (t) b0(x, y, t, k); }; } /* nơi không phải đền thì không gắn nhãn */
   const VUNG = k => k === 'dien' ? [[560, 268, 150], [560, 440, 110]] : [[...KHU[k].diem, 120], [KHU[k].bien[0], KHU[k].bien[1] + 150, 120]]; /* đứng trước cửa hoặc sát lầu đều vào được */
-  const THAM = '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&cn=0&caudoi=0&en=0&dien=1&aomoi=1&ttd=1'; /* en=0: sự tích chỉ tiếng Việt */
+  const THAM = '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&cn=0&caudoi=0&en=0&dien=1&aomoi=1'; /* en=0: sự tích chỉ tiếng Việt */
   const S = { tb: null }; let p = null;
   /* 03/12 anh Linh: ngoài sân phải làm đủ 3 việc – 🪔 thắp hương, 🍱 sắp lễ, 🔐 cất đồ vào tủ ADELA – rồi các đền mới hiện ra để vào xem hầu. Lưu theo ngày trên máy; ?boqua=1 để bỏ qua khi thử */
   const VIEC = [['huong', '🪔 Thắp hương'], ['saple', '🍱 Sắp lễ'], ['tu', '🔐 Cất đồ vào tủ']], KV = 'pl_viec_' + new Date().toISOString().slice(0, 10);
