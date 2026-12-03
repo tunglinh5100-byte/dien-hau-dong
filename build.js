@@ -48,10 +48,10 @@ function dau(o, url, img, l, alt, them) {
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.description)}">
 ${o.keywords ? `<meta name="keywords" content="${esc(o.keywords)}">\n` : ''}<link rel="canonical" href="${esc(url)}">
-${alt ? LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${esc(alt[x])}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${esc(alt.en)}">\n` : ''}<meta property="og:type" content="${o.ogType || 'website'}"><meta property="og:site_name" content="${esc(S.name)}"><meta property="og:locale" content="${OG[l] || 'en_US'}">
+${alt ? LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${esc(alt[x])}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${esc(alt.en)}">\n` : ''}<meta property="og:type" content="${o.ogType || 'website'}"><meta property="og:site_name" content="${esc(S.name)}"><meta property="og:locale" content="${OG[l] || 'en_US'}"><meta property="og:locale:alternate" content="${OG[KHAC[l]] || 'vi_VN'}">
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.description)}">
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(abs(img))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(abs(img))}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(o.title)}"><meta name="twitter:description" content="${esc(o.description)}"><meta name="twitter:image" content="${esc(abs(img))}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#160807">
 ${S.googleVerify ? `<meta name="google-site-verification" content="${esc(S.googleVerify)}">\n` : ''}${DO_LUONG}${them || ''}<!--/SEO-->`;
 }
@@ -193,7 +193,7 @@ for (const l of LANGS) {
     const alt = kp ? { [l]: url, [k]: DOM + U.post(k, kp.slug) } : null;
     const faq = (p.faq || []).filter(f => f && f.q && f.a), img = p.cover || '/web/img/og.jpg', d = ngayISO(p.date);
     const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Article', '@id': url + '#article', headline: p.title, description: p.description, image: abs(img), datePublished: d, inLanguage: l, author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
+      { '@type': 'Article', '@id': url + '#article', headline: p.title, description: p.description, image: abs(img), datePublished: d, dateModified: d, about: THUC_THE, inLanguage: l, author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
       ORG,
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: en0(l, 'Heritage', 'Di sản'), item: DOM + U.posts(l) }, { '@type': 'ListItem', position: 3, name: p.title, item: url }] }]
       .concat(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []) });
@@ -202,7 +202,7 @@ ${p.cover ? `<img class="cover" src="${esc(abs(p.cover))}" alt="${esc(p.cover_al
 <div class="bai">${p.body || ''}</div>
 ${faq.length ? `<h2>${en0(l, 'Frequently asked questions', 'Câu hỏi thường gặp')}</h2><div class="faq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
 <p style="margin-top:28px"><a class="nut" href="${rel(tu, U.home(l))}#gia">${en0(l, 'Choose a ritual', 'Chọn giá hầu')} →</a></p></article>`;
-    ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, { title: p.title + ' | Đạo Mẫu', description: p.description, ogType: 'article' }, img, ld, than));
+    ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, { title: p.title.length > 52 ? p.title : p.title + ' | Đạo Mẫu', description: p.description, ogType: 'article' }, img, ld, than));
     sitemap.push({ alt: alt || { [l]: url }, pri: '0.7', mot: !alt });
   }
   if (POSTS[l].length) { const tu = U.posts(l), t = en0(l, 'Đạo Mẫu heritage – articles', 'Di sản Đạo Mẫu – bài viết');
@@ -307,18 +307,49 @@ ${NGUON}
 for (const k of ['about', 'privacy', 'terms']) {
   const alt = { en: DOM + U[k]('en'), vi: DOM + U[k]('vi') };
   for (const l of LANGS) { const p = PHAP_LY[k][l], tu = U[k](l);
-    ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, p, '/web/img/og.jpg', '', `<div class="van">${p.body}</div>`)); }
+    const ld = k === 'about' ? ldTag({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'AboutPage', '@id': DOM + tu + '#about', url: DOM + tu, name: p.title, description: p.description, inLanguage: l, isPartOf: { '@id': DOM + '/#site' }, mainEntity: { '@id': DOM + '/#org' }, about: THUC_THE },
+      ORG,
+      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: CHU[l].about, item: DOM + tu }] }] }) : '';
+    ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, p, '/web/img/og.jpg', ld, `<div class="van">${p.body}</div>`)); }
   sitemap.push({ alt, pri: k === 'about' ? '0.6' : '0.3' });
 }
 
 /* 4b. Web game /pl: trên tên miền này / chuyển sang /en/, nên phòng lễ của game gọi /cb (cb.html) thay cho gốc ../ (góp ý anh Tú 02/12) */
 for (const d of ['pl', 'lua']) { if (!fs.existsSync(path.join(R, d))) continue;
   for (const f of fs.readdirSync(path.join(R, d)).filter(f => /\.(js|html)$/.test(f))) { const p = d + '/' + f, s0 = doc(p), s1 = s0.replace(/(['"`])\.\.\/\?(game=1)/g, '$1../cb?$2').replace(/(['"`])\.\.\/index\.html\?(game=1)/g, '$1../cb?$2'); if (s1 !== s0) ghi(p, s1); } }
+const GAME_SEO = {
+  pl: { url: DOM + '/pl/', title: 'Sân đền tương tác & Dự giá hầu trực tuyến | Đạo Mẫu', description: 'Tạo nhân vật, dạo sân đền cùng mọi người và vào Điện Tam Tòa Thánh Mẫu dự 22 giá Diễn xướng hầu đồng trực tuyến miễn phí.' },
+  lua: { url: DOM + '/lua/', title: 'Việc đền 3D – Trò chơi văn hóa Đạo Mẫu | ADELA', description: 'Trải nghiệm 13 mini-game 3D việc đền vui nhộn: dập lửa vàng mã, dọn chiếu, quét lá sân đền và sắp mâm lễ.' }
+};
+for (const [d, m] of Object.entries(GAME_SEO)) {
+  const fp = d + '/index.html';
+  if (!fs.existsSync(path.join(R, fp))) continue;
+  let h0 = doc(fp);
+  const seoBlock = `<!--SEO-->\n<meta name="description" content="${esc(m.description)}">\n<link rel="canonical" href="${esc(m.url)}">\n<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(S.name)}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.description)}"><meta property="og:url" content="${esc(m.url)}"><meta property="og:image" content="${esc(abs('/web/img/og.jpg'))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(m.title)}"><meta name="twitter:description" content="${esc(m.description)}"><meta name="twitter:image" content="${esc(abs('/web/img/og.jpg'))}">\n<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n${DO_LUONG}<!--/SEO-->`;
+  h0 = h0.includes('<!--SEO-->') ? thay(h0, '<!--SEO-->', '<!--/SEO-->', seoBlock) : h0.replace('</head>', seoBlock + '\n</head>');
+  ghi(fp, h0);
+}
 
 /* 5. sitemap.xml, robots.txt, llms.txt, _headers, _redirects */
 const hom = new Date().toISOString().slice(0, 10);
-ghi('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
-  sitemap.flatMap(({ alt, pri, mot }) => mot ? Object.values(alt).map(u => `  <url><loc>${u}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority></url>`) : LANGS.map(l => `  <url><loc>${alt[l]}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority>\n${LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${alt[x]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${alt.en}"/>\n  </url>`)).join('\n') + '\n</urlset>\n');
+const daCo = new Set();
+const smLines = [];
+for (const { alt, pri, mot } of sitemap) {
+  if (mot) {
+    for (const u of Object.values(alt)) {
+      if (daCo.has(u)) continue; daCo.add(u);
+      smLines.push(`  <url><loc>${u}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority></url>`);
+    }
+  } else {
+    for (const l of LANGS) {
+      const u = alt[l];
+      if (!u || daCo.has(u)) continue; daCo.add(u);
+      smLines.push(`  <url><loc>${u}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority>\n${LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${alt[x]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${alt.en}"/>\n  </url>`);
+    }
+  }
+}
+ghi('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` + smLines.join('\n') + '\n</urlset>\n');
 const CHAN = 'Allow: /\nDisallow: /web/le\nDisallow: /dk\nDisallow: /g/\nDisallow: /tn/\n';
 ghi('robots.txt', `# Mở cho máy tìm kiếm và trợ lý AI đọc nội dung giới thiệu Đạo Mẫu\nUser-agent: *\n${CHAN}\nUser-agent: Googlebot\nUser-agent: Bingbot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: GPTBot\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: Google-Extended\nUser-agent: Applebot\nUser-agent: Applebot-Extended\n${CHAN}\nSitemap: ${DOM}/sitemap.xml\n`);
 ghi('llms.txt', `# Đạo Mẫu · Vietnamese Mother Goddess Worship (daomau.adela.com.vn)
@@ -363,4 +394,4 @@ ghi('_redirects', `/  /en/  302
 /privacy  /en/privacy/  301
 /terms  /en/terms/  301
 `);
-console.log('Xong:', LANGS.length, 'trang chủ,', w.DM_GIA.length * 2, 'trang giá, 4 trang pháp lý, sitemap.xml (' + sitemap.length * 2 + ' URL), robots.txt, llms.txt, _headers, _redirects');
+console.log('Xong:', LANGS.length, 'trang chủ,', w.DM_GIA.length * 2, 'trang giá, 4 trang pháp lý, sitemap.xml (' + daCo.size + ' URL), robots.txt, llms.txt, _headers, _redirects');
