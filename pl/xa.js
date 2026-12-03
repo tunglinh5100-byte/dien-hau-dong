@@ -20,6 +20,9 @@
   function nhan(d) { if (!d || d.tu !== 'dk') return;
     if (d.t === 'k') { if (d.d) { if (!giu[d.k]) phim('keydown', d.k); giu[d.k] = performance.now(); } else if (giu[d.k]) { delete giu[d.k]; phim('keyup', d.k); } }
     else if (d.t === 'c') cham(d.x, d.y);
+    else if (d.t === 'txt') { /* gõ chữ từ trang điều khiển vào ô đang chọn (vd tên nhân vật), nếu chưa chọn ô thì vào ô nhập đầu tiên đang hiện */
+      let el = document.activeElement; if (!el || !/^(INPUT|TEXTAREA)$/.test(el.tagName)) el = [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea')].find(e => e.offsetParent !== null);
+      if (!el) return; el.focus(); const set = Object.getOwnPropertyDescriptor(el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set; set.call(el, d.thay ? d.s : el.value + d.s); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); if (d.enter) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true })); }
     else if (d.t === 'hoi') gui({ t: 'o', url: location.pathname + location.search, w: innerWidth, h: innerHeight }); }
   setInterval(() => { const n = performance.now(); for (const k in giu) if (n - giu[k] > 1500) { delete giu[k]; phim('keyup', k); } }, 300); /* mất tín hiệu thì tự nhả phím */
   const batDau = () => { try { const sb = window.supabase.createClient('https://buqoemwqduyeqlkjrkul.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1cW9lbXdxZHV5ZXFsa2pya3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDQ1NDgsImV4cCI6MjExMTU4MDU0OH0.CEgyBmLLinA4at0_oDuFfbnrv_cxHWeA8odaTMkCaD4');

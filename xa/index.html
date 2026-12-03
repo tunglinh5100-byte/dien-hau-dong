@@ -33,6 +33,7 @@ button{cursor:pointer}
 <b>Chuột / chạm</b>: bấm vào khung dọc bên cạnh đúng chỗ muốn bấm trên màn game (nút, cửa đền, menu…).</div>
 <div class="dpad"><span></span><button data-k="ArrowUp">▲</button><span></span><button data-k="ArrowLeft">◀</button><button data-k="Enter" style="font-size:15px">OK</button><button data-k="ArrowRight">▶</button><span></span><button data-k="ArrowDown">▼</button><span></span></div>
 <div class="hd"><button data-k=" ">✋ Làm việc</button><button data-k="Escape">✖ Đóng</button></div>
+<div class="o" style="margin-top:10px"><b>⌨️ Gõ chữ vào game</b> (vd tên nhân vật): bấm vào ô nhập trên khung dọc trước, rồi gõ ở đây và bấm Gửi.<br><input class="lk" id="chu" placeholder="Gõ chữ…" style="width:68%"> <button class="b" id="guiChu">Gửi</button></div>
 </div>
 <div class="pad" id="pad"><span>Khung màn game (dọc 9:16)<br>Bấm vào đây đúng chỗ muốn bấm trên game</span></div>
 </div>
@@ -59,5 +60,7 @@ addEventListener('blur', () => { Object.keys(giu).forEach(k => { delete giu[k]; 
 setInterval(() => Object.keys(giu).forEach(k => gui({ t: 'k', k, d: 1 })), 400);
 document.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k, on = e => { e.preventDefault(); b.classList.add('on'); giu[k] = 1; gui({ t: 'k', k, d: 1 }); }, off = e => { if (!giu[k]) return; b.classList.remove('on'); delete giu[k]; gui({ t: 'k', k, d: 0 }); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); });
+const guiChu = () => { const v = $('chu').value; if (!v) return; gui({ t: 'txt', s: v, thay: true }); $('chu').value = ''; $('guiChu').textContent = '✅ Đã gửi'; setTimeout(() => $('guiChu').textContent = 'Gửi', 1500); };
+$('guiChu').onclick = guiChu; $('chu').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); guiChu(); } }); $('chu').addEventListener('keyup', e => e.stopPropagation());
 $('pad').addEventListener('pointerdown', e => { const r = $('pad').getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; gui({ t: 'c', x, y }); const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:' + (e.clientX - r.left - 12) + 'px;top:' + (e.clientY - r.top - 12) + 'px;width:24px;height:24px;border-radius:50%;border:3px solid #ffe39a;pointer-events:none'; $('pad').appendChild(d); setTimeout(() => d.remove(), 400); });
 </script></body></html>
