@@ -2,7 +2,7 @@
 title: 'Du lịch trải nghiệm văn hóa Việt Nam: 6 đền phủ Đạo Mẫu nổi tiếng miền Bắc'
 slug: du-lich-trai-nghiem-van-hoa-dao-mau-mien-bac
 en_slug: vietnam-cultural-travel-sacred-temples
-description: Khám phá du lịch trải nghiệm văn hóa Việt Nam qua 6 đền phủ Đạo Mẫu tiêu biểu miền Bắc: Phủ Tây Hồ, Phủ Dầy, Đền Bảo Hà, Đền Bắc Lệ, Sòng Sơn và Thác Bờ.
+description: 'Khám phá du lịch trải nghiệm văn hóa Việt Nam qua 6 đền phủ Đạo Mẫu tiêu biểu miền Bắc: Phủ Tây Hồ, Phủ Dầy, Đền Bảo Hà, Đền Bắc Lệ, Sòng Sơn và Thác Bờ.'
 category: Đền phủ & Lễ hội
 cover: /web/img/og/tamtoa.jpg
 cover_alt: Không gian thờ tự Đạo Mẫu Tứ phủ trong hành trình du lịch trải nghiệm văn hóa miền Bắc Việt Nam
@@ -12,7 +12,7 @@ faq:
 - q: Du lịch trải nghiệm văn hóa Đạo Mẫu nên đi vào thời điểm nào trong năm?
   a: Mùa lễ hội sôi nổi nhất rơi vào mùa xuân (tháng Giêng đến tháng Ba âm lịch, đỉnh điểm là lễ hội Phủ Dầy) và mùa thu (tháng Bảy đến tháng Mười âm lịch). Nếu muốn tham quan yên tĩnh để ngắm kiến trúc, bạn có thể đi vào các ngày thường quanh năm.
 - q: Có thể kết hợp tham quan đền phủ Đạo Mẫu với tuyến du lịch Hà Nội – Ninh Bình – Sa Pa không?
-  a: Rất thuận tiện: Phủ Tây Hồ nằm ngay trung tâm Hà Nội, Quần thể Phủ Dầy kết nối dễ dàng với Ninh Bình, Đền Thác Bờ đi về trong ngày từ Hà Nội, còn Đền Bảo Hà nằm ngay trên tuyến đường đi Sa Pa (Lào Cai).
+  a: 'Rất thuận tiện: Phủ Tây Hồ nằm ngay trung tâm Hà Nội, Quần thể Phủ Dầy kết nối dễ dàng với Ninh Bình, Đền Thác Bờ đi về trong ngày từ Hà Nội, còn Đền Bảo Hà nằm ngay trên tuyến đường đi Sa Pa (Lào Cai).'
 - q: Khách tham quan không theo tín ngưỡng có được vào đền phủ Đạo Mẫu không?
   a: Hoàn toàn được. Các đền phủ Đạo Mẫu là di tích lịch sử – văn hóa mở cửa đón mọi người dân và du khách quốc tế, chỉ cần ăn mặc lịch sự và giữ thái độ tôn trọng không gian chung.
 - q: Khi đi thăm đền phủ có cần sắm lễ cầu kỳ không?
