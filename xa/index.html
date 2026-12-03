@@ -44,7 +44,7 @@ const Q = new URLSearchParams(location.search), $ = id => document.getElementByI
 let MA = Q.get('ma') || localStorage.getItem('xa_dk_ma'); if (!MA) MA = String(1000 + Math.floor(Math.random() * 9000)); localStorage.setItem('xa_dk_ma', MA);
 const GOC = location.origin + location.pathname.replace(/xa\/?(index\.html)?$/, '');
 /* 03/12 18h20 anh Linh: link Liên kết = vào thẳng trong đền (/gd), kèm quà cài ở trang Cài quà; thỉnh giá ngay trên trang này */
-function veMa() { $('ma').textContent = MA; let qua = '', ten = ''; try { const c = JSON.parse(localStorage.getItem('viec_qua') || 'null'); if (c) qua = ['tro1', 'kho1', 'tro2', 'kho2', 'tro3', 'kho3'].map(k => c[k] || '').join('|'); ten = localStorage.getItem('gd_ten') || ''; } catch (e) {} $('lk').value = GOC + 'gd/?xa=' + MA + (qua ? '&qua=' + encodeURIComponent(qua) : '') + (ten ? '&ten=' + encodeURIComponent(ten) : ''); }
+function veMa() { $('ma').textContent = MA; let qua = '', ten = ''; try { const c = JSON.parse(localStorage.getItem('viec_qua') || 'null'); if (c) qua = ['tro1', 'kho1', 'tro2', 'kho2', 'tro3', 'kho3'].map(k => c[k] || '').join('|'); ten = localStorage.getItem('gd_ten') || 'Huyền Tâm'; } catch (e) {} $('lk').value = GOC + 'gd/?xa=' + MA + (qua ? '&qua=' + encodeURIComponent(qua) : '') + (ten ? '&ten=' + encodeURIComponent(ten) : ''); }
 addEventListener('focus', veMa); addEventListener('storage', veMa);
 veMa();
 $('cp').onclick = () => { $('lk').select(); try { navigator.clipboard.writeText($('lk').value); } catch (e) { document.execCommand('copy'); } $('cp').textContent = '✅ Đã chép'; };
