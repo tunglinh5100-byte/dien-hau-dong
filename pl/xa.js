@@ -6,6 +6,10 @@
   const q = new URLSearchParams(location.search); let ma = q.get('xa');
   try { if (ma === '0') { localStorage.removeItem('xa_ma'); ma = null; } else if (ma) localStorage.setItem('xa_ma', ma); else ma = localStorage.getItem('xa_ma'); } catch (e) {}
   if (!ma) return;
+  /* nhãn nhỏ góc dưới trái 10 giây để biết trang game đã bật điều khiển từ xa chưa */
+  const NH = document.createElement('div'); NH.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483647;background:rgba(20,6,4,.9);color:#ffe39a;border:2px solid #e6b552;border-radius:10px;padding:6px 10px;font:800 14px sans-serif;pointer-events:none';
+  const hienNhan = t => { NH.textContent = t; if (!NH.isConnected) (document.body || document.documentElement).appendChild(NH); clearTimeout(NH._t); NH._t = setTimeout(() => NH.remove(), 10000); };
+  if (document.body) hienNhan('🎮 Mã ' + ma + ': đang nối…'); else addEventListener('DOMContentLoaded', () => hienNhan('🎮 Mã ' + ma + ': đang nối…'));
   const giu = {}, dich = () => (document.activeElement && document.activeElement !== document.body ? document.activeElement : document.body);
   const phim = (type, k) => { const o = { key: k, code: k === ' ' ? 'Space' : k.length === 1 ? (/[0-9]/.test(k) ? 'Digit' + k : 'Key' + k.toUpperCase()) : k, bubbles: true, cancelable: true }; dich().dispatchEvent(new KeyboardEvent(type, o)); };
   function vong(x, y) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:' + (x - 20) + 'px;top:' + (y - 20) + 'px;width:40px;height:40px;border-radius:50%;border:4px solid #ffe39a;z-index:2147483647;pointer-events:none;transition:transform .4s,opacity .4s'; document.body.appendChild(d); requestAnimationFrame(() => { d.style.transform = 'scale(1.8)'; d.style.opacity = '0'; }); setTimeout(() => d.remove(), 450); }
@@ -20,6 +24,6 @@
   setInterval(() => { const n = performance.now(); for (const k in giu) if (n - giu[k] > 1500) { delete giu[k]; phim('keyup', k); } }, 300); /* mất tín hiệu thì tự nhả phím */
   const batDau = () => { try { const sb = window.supabase.createClient('https://buqoemwqduyeqlkjrkul.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1cW9lbXdxZHV5ZXFsa2pya3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDQ1NDgsImV4cCI6MjExMTU4MDU0OH0.CEgyBmLLinA4at0_oDuFfbnrv_cxHWeA8odaTMkCaD4');
     ch = sb.channel('xa-' + ma, { config: { broadcast: { self: false } } }); ch.on('broadcast', { event: 'x' }, ({ payload }) => { try { nhan(payload); } catch (e) {} });
-    ch.subscribe(st => { if (st === 'SUBSCRIBED') gui({ t: 'o', url: location.pathname + location.search, w: innerWidth, h: innerHeight }); }); } catch (e) {} };
-  if (window.supabase && window.supabase.createClient) batDau(); else { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = batDau; document.head.appendChild(s); }
+    ch.subscribe(st => { if (st === 'SUBSCRIBED') { hienNhan('🎮 Mã ' + ma + ': ✅ đã sẵn sàng điều khiển'); gui({ t: 'o', url: location.pathname + location.search, w: innerWidth, h: innerHeight }); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') hienNhan('🎮 Mã ' + ma + ': ❌ không nối được mạng (' + st + ')'); }); } catch (e) { hienNhan('🎮 Mã ' + ma + ': ❌ lỗi ' + e.message); } };
+  if (window.supabase && window.supabase.createClient) batDau(); else { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = batDau; s.onerror = () => hienNhan('🎮 Mã ' + ma + ': ❌ không tải được thư viện kết nối'); document.head.appendChild(s); }
 })();
