@@ -154,7 +154,7 @@
   function hop(x, y, w, h, r, c) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = c; ctx.fill(); }
   function chu(s, x, y, size, c, o = {}) { ctx.font = `${o.w || 700} ${size}px ${o.f || UI}`; ctx.textAlign = o.a || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = c; ctx.fillText(s, x, y); }
   function the(y, h) { hop(26, y, 488, h, 14, 'rgba(60,10,8,.95)'); ctx.strokeStyle = '#f2cf72'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(26, y, 488, h, 14); ctx.stroke(); }
-  function xuong(s, w, size) { ctx.font = `800 ${size}px ${SERIF}`; const tu = s.split(' '), dong = []; let d = ''; tu.forEach(wd => { const th = d ? d + ' ' + wd : wd; if (ctx.measureText(th).width > w) { dong.push(d); d = wd; } else d = th; }); dong.push(d); return dong; }
+  function xuong(s, w, size) { if (window.PL_TR) s = window.PL_TR(s); /* 03/12: bản tiếng Anh dịch cả câu trước khi xuống dòng */ ctx.font = `800 ${size}px ${SERIF}`; const tu = s.split(' '), dong = []; let d = ''; tu.forEach(wd => { const th = d ? d + ' ' + wd : wd; if (ctx.measureText(th).width > w) { dong.push(d); d = wd; } else d = th; }); dong.push(d); return dong; }
   const O3 = i => [42 + i * 154, 0, 148, 42];
   const HOI_Y = 498, /* 02/12 chị Quỳnh: thẻ câu hỏi gọn, nằm trên chiếu (không che cô đồng, sập, thanh bước) và cao hơn khung bình luận TikTok */ HOI_O = i => [40, HOI_Y + 62 + i * 46, 460, 40]; /* 3 đáp án xếp dọc, chữ dài tự xuống dòng */
   const HOI_GIAY = 30; /* 03/12 chị Quỳnh: 30 giây trả lời (15 giây khán giả chưa đọc xong câu hỏi) */
@@ -205,7 +205,7 @@
     { ctx.font = `800 12px ${UI}`; const tw = ctx.measureText(o.name).width + 14; hop(o.x - tw / 2, o.y - dh - 16, tw, 19, 9, 'rgba(40,10,6,.82)'); chu(o.name, o.x, o.y - dh - 6, 12, '#fff6d6', { w: 800 }); } return true; }
   /* ---- ông từ đứng đầu chiếu bên phải: hướng dẫn, khen ---- */
   const OT = { name: 'Cụ từ', sex: 'nam', x: 486, y: 812, to: 1.35, gia: true, nv: { ao: '#4a3426', khan: '#3a3330', toc: '#e8e4dc', quan: '#efede6', giay: '#28232a' } }, OT_NOI = { s: '', t: 0 };
-  function noiOT(s) { OT_NOI.s = s; OT_NOI.t = performance.now(); }
+  function noiOT(s) { OT_NOI.s = window.PL_TR ? window.PL_TR(s) : s; OT_NOI.t = performance.now(); }
   function veOT(t) { veNguoi(OT, t, 0);
     const now = performance.now(); if (OT_NOI.s && now - OT_NOI.t < 6000) { ctx.font = `800 13px ${UI}`; const dong = []; let d = ''; OT_NOI.s.split(' ').forEach(w => { const th = d ? d + ' ' + w : w; if (ctx.measureText(th).width > 210) { dong.push(d); d = w; } else d = th; }); dong.push(d); const w = 230, h = 16 + dong.length * 17, x = OT.x - w + 22, y = OT.y - 200 - h; hop(x, y, w, h, 10, 'rgba(255,248,230,.96)'); ctx.beginPath(); ctx.moveTo(OT.x - 16, y + h); ctx.lineTo(OT.x - 4, y + h); ctx.lineTo(OT.x - 8, y + h + 10); ctx.fill(); dong.forEach((l, i) => chu(l, x + w / 2, y + 16 + i * 17, 13, '#5a1a10', { w: 800 })); } }
   /* ---- bảng điểm trên đầu nhân vật ---- */
