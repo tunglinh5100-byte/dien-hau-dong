@@ -1,0 +1,25 @@
+/* 03/12/2026 anh Linh – ĐIỀU KHIỂN TỪ XA cho web game (sân đền /pl, các đền, Việc đền /lua).
+   Lý do: chụp cửa sổ Chrome lên live bị mờ (cửa sổ nhỏ phóng to). Cách mới: game chạy nét trong nguồn "Liên kết" của TikTok LIVE Studio (1080×1920),
+   chủ live điều khiển bằng trang /xa (trên Chrome hoặc điện thoại): phím và chạm được gửi qua Supabase Realtime (kênh 'xa-<mã>').
+   Mở game một lần với ?xa=<mã> thì máy (nguồn Liên kết) nhớ mã cho mọi trang sau; ?xa=0 để tắt. */
+(function () {
+  const q = new URLSearchParams(location.search); let ma = q.get('xa');
+  try { if (ma === '0') { localStorage.removeItem('xa_ma'); ma = null; } else if (ma) localStorage.setItem('xa_ma', ma); else ma = localStorage.getItem('xa_ma'); } catch (e) {}
+  if (!ma) return;
+  const giu = {}, dich = () => (document.activeElement && document.activeElement !== document.body ? document.activeElement : document.body);
+  const phim = (type, k) => { const o = { key: k, code: k === ' ' ? 'Space' : k.length === 1 ? (/[0-9]/.test(k) ? 'Digit' + k : 'Key' + k.toUpperCase()) : k, bubbles: true, cancelable: true }; dich().dispatchEvent(new KeyboardEvent(type, o)); };
+  function vong(x, y) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:' + (x - 20) + 'px;top:' + (y - 20) + 'px;width:40px;height:40px;border-radius:50%;border:4px solid #ffe39a;z-index:2147483647;pointer-events:none;transition:transform .4s,opacity .4s'; document.body.appendChild(d); requestAnimationFrame(() => { d.style.transform = 'scale(1.8)'; d.style.opacity = '0'; }); setTimeout(() => d.remove(), 450); }
+  function cham(nx, ny) { const x = nx * innerWidth, y = ny * innerHeight, el = document.elementFromPoint(x, y); vong(x, y); if (!el) return; const o = { clientX: x, clientY: y, bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1, view: window };
+    el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new MouseEvent('mousedown', o));
+    setTimeout(() => { const u = Object.assign({}, o, { buttons: 0 }); el.dispatchEvent(new PointerEvent('pointerup', u)); el.dispatchEvent(new MouseEvent('mouseup', u)); el.dispatchEvent(new MouseEvent('click', u)); if (/^(BUTTON|A|SELECT|INPUT)$/.test(el.tagName)) el.focus && el.focus(); }, 70); }
+  let ch = null; const gui = p => { try { ch && ch.send({ type: 'broadcast', event: 'x', payload: Object.assign({ tu: 'game' }, p) }); } catch (e) {} };
+  function nhan(d) { if (!d || d.tu !== 'dk') return;
+    if (d.t === 'k') { if (d.d) { if (!giu[d.k]) phim('keydown', d.k); giu[d.k] = performance.now(); } else if (giu[d.k]) { delete giu[d.k]; phim('keyup', d.k); } }
+    else if (d.t === 'c') cham(d.x, d.y);
+    else if (d.t === 'hoi') gui({ t: 'o', url: location.pathname + location.search, w: innerWidth, h: innerHeight }); }
+  setInterval(() => { const n = performance.now(); for (const k in giu) if (n - giu[k] > 1500) { delete giu[k]; phim('keyup', k); } }, 300); /* mất tín hiệu thì tự nhả phím */
+  const batDau = () => { try { const sb = window.supabase.createClient('https://buqoemwqduyeqlkjrkul.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1cW9lbXdxZHV5ZXFsa2pya3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDQ1NDgsImV4cCI6MjExMTU4MDU0OH0.CEgyBmLLinA4at0_oDuFfbnrv_cxHWeA8odaTMkCaD4');
+    ch = sb.channel('xa-' + ma, { config: { broadcast: { self: false } } }); ch.on('broadcast', { event: 'x' }, ({ payload }) => { try { nhan(payload); } catch (e) {} });
+    ch.subscribe(st => { if (st === 'SUBSCRIBED') gui({ t: 'o', url: location.pathname + location.search, w: innerWidth, h: innerHeight }); }); } catch (e) {} };
+  if (window.supabase && window.supabase.createClient) batDau(); else { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = batDau; document.head.appendChild(s); }
+})();
