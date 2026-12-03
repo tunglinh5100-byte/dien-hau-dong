@@ -4,7 +4,7 @@ slug: du-lich-trai-nghiem-van-hoa-dao-mau-mien-bac
 en_slug: vietnam-cultural-travel-sacred-temples
 description: 'Khám phá du lịch văn hóa Việt Nam qua 6 đền phủ Đạo Mẫu miền Bắc: Phủ Tây Hồ, Phủ Dầy, Đền Bảo Hà, Đền Bắc Lệ, Đền Sòng Sơn và Đền Thác Bờ.'
 category: Đền phủ & Lễ hội
-cover: /web/img/og/tamtoa.jpg
+cover: /web/img/hero.jpg
 cover_alt: Không gian thờ tự Đạo Mẫu Tứ phủ trong hành trình du lịch trải nghiệm văn hóa miền Bắc Việt Nam
 date: '2026-12-03'
 published: true
@@ -79,18 +79,23 @@ faq:
 <p>Nằm trên bán đảo xanh mát vươn ra mặt nước hồ Tây, <b>Phủ Tây Hồ</b> là điểm dừng chân dễ tiếp cận nhất đối với du khách trong và ngoài nước khi đến Hà Nội. Phủ thờ Thánh Mẫu Liễu Hạnh — một trong Tứ Bất Tử của văn hóa dân gian Việt Nam. Ghé thăm vào sáng sớm, du khách có thể cảm nhận rõ nét không gian đình đền Bắc Bộ với mái ngói rêu phong, cây đa cổ thụ và nếp sinh hoạt tín ngưỡng gần gũi giữa lòng thủ đô.</p>
 
 <h2>2. Quần thể di tích Phủ Dầy — Cái nôi di sản UNESCO của Đạo Mẫu</h2>
+<figure><img src="/web/img/og/tamtoa.jpg" alt="Tam Tòa Thánh Mẫu – Tín ngưỡng thờ Mẫu tại Quần thể di tích Phủ Dầy" loading="lazy" width="1200" height="630"><figcaption>Tam Tòa Thánh Mẫu — trung tâm tín ngưỡng thờ Mẫu tại Quần thể di tích Phủ Dầy.</figcaption></figure>
 <p>Cách Hà Nội khoảng 90 phút di chuyển và nằm ngay trên tuyến kết nối du lịch Ninh Bình, <b>Quần thể di tích Phủ Dầy</b> (Vụ Bản, Ninh Bình — vùng đất Nam Định cũ) gồm hơn 20 công trình đền, phủ, lăng tẩm gắn với sự tích <a href="/vi/gia/tam-toa-thanh-mau/">Thánh Mẫu Liễu Hạnh</a>, tiêu biểu là Phủ Tiên Hương và Phủ Vân Cát. Đây cũng là nơi diễn ra chuỗi hoạt động trọng điểm kỷ niệm 10 năm <a href="/vi/di-san/di-san-unesco-2016/">UNESCO ghi danh Di sản (2016–2026)</a>. Vào tháng Ba âm lịch hằng năm, lễ hội Phủ Dầy tái hiện đậm nét nghệ thuật hát Chầu văn và nghi lễ Kéo chữ (Hoa trượng hội) độc đáo.</p>
 
 <h2>3. Đền Bảo Hà (Lào Cai) — Điểm nhấn văn hóa trên cung đường Sa Pa</h2>
+<figure><img src="/web/img/og/ongbay.jpg" alt="Khăn áo tím đặc trưng giá hầu Ông Hoàng Bảy thờ chính tại Đền Bảo Hà Lào Cai" loading="lazy" width="1200" height="630"><figcaption>Ông Hoàng Bảy — vị danh tướng miền biên ải được thờ chính tại Đền Bảo Hà, Lào Cai.</figcaption></figure>
 <p>Nằm ngay bên bờ sông Hồng trên trục đường từ Hà Nội đi Sa Pa, <b>Đền Bảo Hà</b> là di tích lịch sử – văn hóa quốc gia thờ <a href="/vi/gia/ong-hoang-bay/">Ông Hoàng Bảy</a>, vị danh tướng có công bảo vệ vùng biên cương phía Bắc trong tâm thức dân gian. Cảnh quan tựa núi nhìn sông cùng kiến trúc truyền thống và lễ hội ngày 17 tháng Bảy âm lịch khiến nơi đây trở thành điểm dừng chân giàu giá trị lịch sử trên hành trình khám phá Tây Bắc.</p>
 
 <h2>4. Đền Bắc Lệ (Lạng Sơn) — Sắc xanh Nhạc phủ giữa đại ngàn Đông Bắc</h2>
+<figure><img src="/web/img/og/chaube.jpg" alt="Khăn áo xanh Nhạc phủ của giá Chầu Bé Bắc Lệ tại Đền Bắc Lệ Lạng Sơn" loading="lazy" width="1200" height="630"><figcaption>Chầu Bé Bắc Lệ trong sắc xanh đặc trưng của Nhạc phủ (miền rừng núi) tại Lạng Sơn.</figcaption></figure>
 <p>Tọa lạc trên một ngọn đồi rợp bóng cổ thụ tại Lạng Sơn, <b>Đền Bắc Lệ</b> là trung tâm tiêu biểu của Nhạc phủ (miền rừng núi), thờ Mẫu Thượng Ngàn cùng <a href="/vi/gia/chau-be-bac-le/">Chầu Bé Bắc Lệ</a>. Điểm đặc biệt của ngôi đền là sự giao thoa văn hóa hài hòa giữa cộng đồng người Kinh và các dân tộc miền núi phía Bắc trong trang phục, lễ vật đặc sản núi rừng và những làn điệu văn chầu rộn ràng.</p>
 
 <h2>5. Đền Sòng Sơn &amp; Đền Cô Chín (Thanh Hóa) — Vẻ đẹp sơn thủy gắn với huyền tích</h2>
+<figure><img src="/web/img/og/cochin.jpg" alt="Giá hầu Cô Chín Sòng Sơn gắn với cụm di tích Đền Sòng Sơn và Đền Cô Chín Giếng Thanh Hóa" loading="lazy" width="1200" height="630"><figcaption>Cô Chín Sòng Sơn — hình tượng tiêu biểu gắn với cụm di tích Đền Sòng Sơn &amp; Đền Cô Chín Giếng.</figcaption></figure>
 <p>Trên trục di chuyển qua cửa ngõ miền Trung tại Bỉm Sơn (Thanh Hóa), cụm di tích <b>Đền Sòng Sơn</b> và <b>Đền Cô Chín Giếng</b> gắn liền với Mẫu Liễu Hạnh và <a href="/vi/gia/co-chin-song-son/">Cô Chín Sòng Sơn</a>. Dòng suối tự nhiên chảy quanh chân núi tạo nên không gian sơn thủy hữu tình, giúp du khách hiểu thêm cách người Việt gửi gắm tín ngưỡng gắn liền với núi sông, mạch nguồn thiên nhiên.</p>
 
 <h2>6. Đền Thác Bờ (Hòa Bình) — Hành trình du thuyền khám phá văn hóa sông Đà</h2>
+<figure><img src="/web/img/og/chuatb.jpg" alt="Giá Chúa Thác Bờ thờ chính tại Đền Thác Bờ lòng hồ Hòa Bình" loading="lazy" width="1200" height="630"><figcaption>Chúa Thác Bờ — vị nữ anh hùng miền thượng lưu sông Đà được thờ tại Đền Thác Bờ, hồ Hòa Bình.</figcaption></figure>
 <p>Cách Hà Nội khoảng 2 giờ đi xe, <b>Đền Thác Bờ</b> nằm bên lòng hồ Hòa Bình là lựa chọn lý tưởng cho chuyến du lịch trải nghiệm cuối tuần. Du khách ngồi thuyền xuyên qua vùng vịnh đá vôi giữa mây nước sông Đà để tìm hiểu tích <a href="/vi/gia/chua-thac-bo/">Chúa Thác Bờ</a> — hai vị nữ anh hùng người Mường và người Dao có công giúp dân vượt thác, giữ yên vùng thượng lưu.</p>
 
 <h2>Lưu ý ứng xử văn minh khi du lịch trải nghiệm đền phủ</h2>
