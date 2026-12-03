@@ -4,7 +4,7 @@ slug: vietnam-cultural-travel-sacred-temples
 vi_slug: du-lich-trai-nghiem-van-hoa-dao-mau-mien-bac
 description: 'Explore Northern Vietnam via 6 sacred Đạo Mẫu temples on Hanoi, Ninh Binh & Sapa routes — UNESCO heritage, temple etiquette & online rituals.'
 category: Sacred Temples
-cover: /web/img/og/tamtoa.jpg
+cover: /web/img/hero.jpg
 cover_alt: Sacred altar of the Mother Goddesses in Northern Vietnam Đạo Mẫu cultural heritage
 date: '2026-12-03'
 published: true
@@ -79,18 +79,23 @@ faq:
 <p>Set on a tranquil peninsula jutting into Hanoi's West Lake, <b>Phủ Tây Hồ</b> is the most accessible introduction to Đạo Mẫu for visitors staying in the capital. Dedicated to Princess Liễu Hạnh — one of Vietnam's Four Immortals — the temple sits beneath centuries-old banyan trees overlooking the water. Early mornings on the 1st and 15th days of the lunar month offer a vivid glimpse of local devotion, floral offerings, and traditional incense rituals right inside modern Hanoi.</p>
 
 <h2>2. Phủ Dầy — The ancestral heart of Vietnam's UNESCO heritage</h2>
+<figure><img src="/web/img/og/tamtoa.jpg" alt="Tam Tòa Thánh Mẫu – Holy Mother Liễu Hạnh altar in Đạo Mẫu heritage" loading="lazy" width="1200" height="630"><figcaption>Tam Tòa Thánh Mẫu — the Three Holy Mothers honored at the Phủ Dầy complex.</figcaption></figure>
 <p>Roughly 90 minutes south of Hanoi and easily combined with a Ninh Binh itinerary, the <b>Phủ Dầy</b> architectural complex (in Vụ Bản, Ninh Bình — historically Nam Định province) is revered as the birthplace of <a href="/en/rituals/tam-toa-thanh-mau/">Holy Mother Liễu Hạnh</a>. Comprising more than 20 temples, communal houses, and tombs — anchored by Phủ Tiên Hương and Phủ Vân Cát — Phủ Dầy hosted Vietnam's landmark celebrations marking 10 years of <a href="/en/heritage/unesco-heritage-2016/">UNESCO recognition (2016–2026)</a>. In the third lunar month (usually April), thousands gather here for <i>chầu văn</i> singing competitions and the iconic <i>kéo chữ</i> (human calligraphy formation) festival.</p>
 
 <h2>3. Đền Bảo Hà — Mountain gateway on the Hanoi–Sapa route</h2>
+<figure><img src="/web/img/og/ongbay.jpg" alt="Ông Hoàng Bảy (The Seventh Prince) traditional indigo-purple ritual robe at Đền Bảo Hà" loading="lazy" width="1200" height="630"><figcaption>Ông Hoàng Bảy (The Seventh Prince), revered at Đền Bảo Hà on the Hanoi–Sapa route.</figcaption></figure>
 <p>Travelers heading northwest toward Sapa or Bắc Hà pass directly by <b>Đền Bảo Hà</b> in Lào Cai, perched beside the Red River against lush forested hills. This national historic site honors <a href="/en/rituals/ong-hoang-bay/">Ông Hoàng Bảy (The Seventh Prince)</a>, celebrated in folk memory as a heroic general who defended Vietnam's northern frontier. Known for his signature indigo-purple robes and spirited mountain dances, his festival on the 17th day of the 7th lunar month draws pilgrims and cultural enthusiasts from across the country.</p>
 
 <h2>4. Đền Bắc Lệ — Into the green Mountain Palace of Lạng Sơn</h2>
+<figure><img src="/web/img/og/chaube.jpg" alt="Chầu Bé Bắc Lệ green Mountain Palace costume in Vietnamese Đạo Mẫu" loading="lazy" width="1200" height="630"><figcaption>Chầu Bé Bắc Lệ in the signature green robes of the Mountain and Forest Palace (Nhạc Phủ).</figcaption></figure>
 <p>Nestled on a wooded hill shaded by ancient trees in Lạng Sơn province, <b>Đền Bắc Lệ</b> embodies the lush spirit of the Mountain and Forest Realm (<i>Nhạc Phủ</i>). It is the principal shrine of Mother Thượng Ngàn and <a href="/en/rituals/chau-be-bac-le/">Chầu Bé Bắc Lệ</a>, revered by both Kinh and ethnic minority communities of the northern highlands. Visiting Bắc Lệ offers travelers a rare look at how Đạo Mẫu weaves together Vietnamese lowland traditions with Tay and Nung mountain folklore.</p>
 
 <h2>5. Đền Sòng Sơn — Streams, legends, and the Ninth Holy Damsel</h2>
+<figure><img src="/web/img/og/cochin.jpg" alt="Cô Chín Sòng Sơn pink ceremonial attire associated with Đền Sòng Sơn Thanh Hóa" loading="lazy" width="1200" height="630"><figcaption>Cô Chín Sòng Sơn, honored alongside Mother Liễu Hạnh in the Sòng Sơn temple complex.</figcaption></figure>
 <p>Just south of Ninh Binh in Thanh Hóa province lies <b>Đền Sòng Sơn</b>, famed in Vietnamese folklore as one of the most sacred sites linked to Mother Liễu Hạnh and nearby <b>Đền Cô Chín Giếng</b>, dedicated to <a href="/en/rituals/co-chin-song-son/">Cô Chín Sòng Sơn</a>. Built beside clear mountain streams and karst hills, the complex highlights the poetic connection between water, landscape, and sacred storytelling in Vietnamese folk religion.</p>
 
 <h2>6. Đền Thác Bờ — A cultural boat journey across Hòa Bình Lake</h2>
+<figure><img src="/web/img/og/chuatb.jpg" alt="Chúa Thác Bờ revered Mường and Dao female guardian spirit at Hòa Bình Lake" loading="lazy" width="1200" height="630"><figcaption>Chúa Thác Bờ, the highland and river guardian honored at Đền Thác Bờ on Hòa Bình Lake.</figcaption></figure>
 <p>For travelers seeking scenic experiential tourism within two hours of Hanoi, <b>Đền Thác Bờ</b> on Hòa Bình reservoir pairs dramatic river-gorge scenery with deep highland heritage. Visitors travel by wooden boat past limestone islands to pay respects to <a href="/en/rituals/chua-thac-bo/">Chúa Thác Bờ</a>, two revered female leaders of the Mường and Dao ethnic groups who guided local communities and river travelers through treacherous rapids.</p>
 
 <h2>Cultural etiquette when visiting Đạo Mẫu temples</h2>
