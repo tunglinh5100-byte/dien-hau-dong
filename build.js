@@ -110,7 +110,7 @@ for (const l of LANGS) {
     { '@type': 'CollectionPage', '@id': url, url, name: h.title, description: h.description, inLanguage: l, isPartOf: { '@id': DOM + '/#site' }, primaryImageOfPage: abs('/web/img/og.jpg'),
       mainEntity: { '@type': 'ItemList', itemListElement: w.DM_GIA.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: ten(g, l), url: DOM + U.gia(l, g) })) } }] });
   const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap"><h2>${l === 'en' ? 'Learn about Đạo Mẫu' : 'Tìm hiểu Đạo Mẫu'}</h2><ol class="bv">` + POSTS[l].slice(0, 6).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p><a class="nut phu" href="${rel(tu, U.posts(l))}">${l === 'en' ? 'All articles' : 'Tất cả bài viết'} →</a></p></div></section>` : '';
-  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet, ngu: nutNgu(l, { en: U.home('en'), vi: U.home('vi') }, tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/'), luaUrl: rel(tu, '/lua/'), tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
+  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet, ngu: nutNgu(l, { en: U.home('en'), vi: U.home('vi') }, tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/') + '?ngu=' + l, luaUrl: rel(tu, '/lua/') + '?ngu=' + l, /* 03/12: game song ngữ, vào từ trang EN thì game tiếng Anh */ tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
   s = thay(s, '<!--SEO-->', '<!--/SEO-->', dau(h, url, '/web/img/og.jpg', l, alt, ld));
   ghi(tu.slice(1) + 'index.html', s);
   sitemap.push({ alt, pri: '1.0' });
@@ -137,7 +137,7 @@ ${dau(meta, DOM + tu, img, l, alt, ld)}
 <style>${CSS}</style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="${rel(tu, U.home(l))}">Đạo Mẫu</a><div class="phai"><a href="${rel(tu, '/pl/')}">${l === 'en' ? 'Play' : 'Vui chơi'}</a><a href="${rel(tu, U.about(l))}">${C.about}</a><a href="${rel(tu, U.home(l))}#gia">${C.tatca}</a><nav class="nut-ngu" aria-label="Language">${nutNgu(l, alt ? { en: alt.en.replace(DOM, ''), vi: alt.vi.replace(DOM, '') } : { en: U.home('en'), vi: U.home('vi') }, tu)}</nav></div></div></header>
+<header><div class="wrap"><a class="logo" href="${rel(tu, U.home(l))}">Đạo Mẫu</a><div class="phai"><a href="${rel(tu, '/pl/')}?ngu=${l}">${l === 'en' ? 'Play' : 'Vui chơi'}</a><a href="${rel(tu, U.about(l))}">${C.about}</a><a href="${rel(tu, U.home(l))}#gia">${C.tatca}</a><nav class="nut-ngu" aria-label="Language">${nutNgu(l, alt ? { en: alt.en.replace(DOM, ''), vi: alt.vi.replace(DOM, '') } : { en: U.home('en'), vi: U.home('vi') }, tu)}</nav></div></div></header>
 <main class="wrap">
 ${than}
 <p class="luu">${C.luuY}</p>
