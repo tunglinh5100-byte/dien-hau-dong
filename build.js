@@ -24,12 +24,18 @@ for (const l of ['en', 'vi']) POSTS[l] = POSTS[l].filter(p => p.published && p.s
 const LANGS = ['en', 'vi'], KHAC = { en: 'vi', vi: 'en' };
 const ORG = { '@type': 'Organization', '@id': DOM + '/#org', name: 'ADELA Building JSC', alternateName: 'Công ty Cổ phần ADELA Building', url: 'https://adela.com.vn', email: 'lienhe@adela.com.vn', address: { '@type': 'PostalAddress', streetAddress: 'Số 15 CTT7 KĐT Kiến Hưng Luxury, phường Kiến Hưng', addressLocality: 'Hà Nội', addressCountry: 'VN' } };
 const OG = { en: 'en_US', vi: 'vi_VN' };
+const SAME = [].concat(S.sameAs || [], S.tiktok ? [S.tiktok] : []).filter(u => /^https?:\/\//.test(u)); if (SAME.length) ORG.sameAs = SAME;
+/* Cụm thực thể văn hoá cho Google & AI (03/12 góp ý anh Tú) */
+const THUC_THE = [{ '@type': 'Thing', name: 'Đạo Mẫu (Vietnamese Mother Goddess worship)', sameAs: 'https://en.wikipedia.org/wiki/%C4%90%E1%BA%A1o_M%E1%BA%ABu' }, { '@type': 'Thing', name: 'Hầu đồng', sameAs: 'https://en.wikipedia.org/wiki/H%E1%BA%A7u_%C4%91%E1%BB%93ng' }, { '@type': 'Thing', name: 'Chầu văn', sameAs: 'https://en.wikipedia.org/wiki/Ch%E1%BA%A7u_v%C4%83n' }];
+/* Mã đo lường: điền trong Pages CMS (Cài đặt chung) thì mọi trang tự gắn */
+const DO_LUONG = (/^G-[A-Z0-9]+$/.test(S.ga4_id || '') ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${S.ga4_id}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${S.ga4_id}');</script>\n` : '') + (/^[a-f0-9]{20,}$/i.test(S.cf_analytics_token || '') ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${S.cf_analytics_token}"}'></script>\n` : '') + (S.bingVerify ? `<meta name="msvalidate.01" content="${esc(S.bingVerify)}">\n` : '');
 /* Đường dẫn từng trang theo ngôn ngữ (bắt đầu bằng /) */
 const U = {
   home: l => `/${l}/`,
   gia: (l, g) => l === 'en' ? `/en/rituals/${slugOf(g)}/` : `/vi/gia/${slugOf(g)}/`,
   post: (l, s) => l === 'en' ? `/en/heritage/${s}/` : `/vi/di-san/${s}/`,
   posts: l => l === 'en' ? '/en/heritage/' : '/vi/di-san/',
+  about: l => l === 'en' ? '/en/about/' : '/vi/gioi-thieu/',
   privacy: l => l === 'en' ? '/en/privacy/' : '/vi/quyen-rieng-tu/',
   terms: l => l === 'en' ? '/en/terms/' : '/vi/dieu-khoan/',
 };
@@ -47,7 +53,7 @@ ${alt ? LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${esc(alt[x]
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(abs(img))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(abs(img))}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#160807">
-${S.googleVerify ? `<meta name="google-site-verification" content="${esc(S.googleVerify)}">\n` : ''}${them || ''}<!--/SEO-->`;
+${S.googleVerify ? `<meta name="google-site-verification" content="${esc(S.googleVerify)}">\n` : ''}${DO_LUONG}${them || ''}<!--/SEO-->`;
 }
 const en0 = (l, a, b) => l === 'en' ? a : b;
 const ldTag = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`;
@@ -66,7 +72,10 @@ const CHU = {
     b3: 'Join the ritual', b3m: 'Bow, clap and choose your robe colour as the ceremony unfolds step by step.',
     giaTitle: 'Choose a ritual', giaSub: '22 spirits, grouped as they sit on the altar, from the Holy Mothers to the Holy Boy.',
     luuY: '<b>Please note:</b> this site introduces Đạo Mẫu as cultural heritage. We do not accept gifts or donations, do not tell fortunes and do not offer spiritual services.',
-    privacy: 'Privacy', terms: 'Terms', vao: 'Enter the ritual', tatca: 'All spirits', legend: 'Legend',
+    privacy: 'Privacy', terms: 'Terms', vao: 'Enter the ritual', tatca: 'All spirits', legend: 'Legend', about: 'About',
+    choiTitle: 'Play at the temple', choiSub: 'Two interactive spaces to explore the temple with your own character.',
+    pl: 'Interactive Temple Courtyard & Hầu Đồng Experience', plm: 'Create your character, walk the temple courtyard with other visitors, then step inside a shrine to follow a ritual, answer questions and clean the mat.',
+    lua: '3D Temple Chores Mini-Games', luam: 'Help the temple keeper: put out burning votive paper, catch thieves, sweep leaves and tidy the offerings in short 3D games.', vaoChoi: 'Play now',
   },
   vi: {
     brand: 'Tín ngưỡng thờ Mẫu', unesco: 'Di sản văn hóa phi vật thể UNESCO',
@@ -78,7 +87,10 @@ const CHU = {
     b3: 'Cùng dự lễ', b3m: 'Vái, vỗ tay, chọn màu áo khi giá hầu diễn ra từng bước.',
     giaTitle: 'Chọn giá hầu', giaSub: '22 giá hầu, xếp theo thứ bậc trên điện thờ, từ Thánh Mẫu tới Thánh Cậu.',
     luuY: '<b>Lưu ý:</b> website giới thiệu tín ngưỡng thờ Mẫu như một di sản văn hóa. Chúng tôi KHÔNG nhận quà tặng, quyên góp, KHÔNG xem bói, KHÔNG cung cấp dịch vụ tâm linh.',
-    privacy: 'Quyền riêng tư', terms: 'Điều khoản', vao: 'Vào giá hầu', tatca: 'Tất cả các giá', legend: 'Sự tích',
+    privacy: 'Quyền riêng tư', terms: 'Điều khoản', vao: 'Vào giá hầu', tatca: 'Tất cả các giá', legend: 'Sự tích', about: 'Giới thiệu',
+    choiTitle: 'Vui chơi ở sân đền', choiSub: 'Hai không gian tương tác để khám phá đền phủ bằng nhân vật của riêng bạn.',
+    pl: 'Sân đền tương tác & Dự giá hầu', plm: 'Tạo nhân vật, dạo sân đền cùng mọi người, rồi vào từng đền dự giá Diễn xướng hầu đồng, trả lời câu hỏi và dọn chiếu.',
+    lua: 'Việc đền 3D', luam: 'Giúp ông từ dập lửa vàng mã, bắt trộm lễ vật, quét lá sân đền và dọn mâm lễ qua các trò chơi 3D ngắn.', vaoChoi: 'Chơi ngay',
   },
 };
 const ten = (g, l) => l === 'vi' ? g.vi : g.en, ten2 = (g, l) => l === 'vi' ? g.en : g.vi, mo = (g, l) => l === 'vi' ? g.moVi : g.moEn;
@@ -93,12 +105,12 @@ for (const l of LANGS) {
       gs.map(g => `<a class="the" href="${room(tu, g, l)}"><div class="anh" role="img" aria-label="${esc(ten(g, l) + ' – ' + ten2(g, l))}" style="background-image:url(${rel(tu, '/web/img/' + g.id + '.webp')})"><span class="mau" style="background:${esc(g.ao)}"></span></div><div class="chu"><div class="ten">${esc(ten(g, l))}</div><div class="ten2" lang="${KHAC[l]}">${esc(ten2(g, l))}</div><div class="mo">${esc(mo(g, l))}</div><div class="vao">${C.vao} <span aria-hidden="true">→</span></div></div></a>`).join('') + '</div></div>'; }).join('');
   const tatca = `<nav class="tat-ca" aria-label="${C.tatca}"><b>${C.tatca} · ${C.legend}</b><div>` + w.DM_GIA.map(g => `<a href="${rel(tu, U.gia(l, g))}">${esc(ten(g, l))}<small lang="${KHAC[l]}"> · ${esc(ten2(g, l))}</small></a>`).join('') + '</div></nav>';
   const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebSite', '@id': DOM + '/#site', name: S.name, url: DOM + '/', inLanguage: ['en', 'vi'], description: seo.pages.home.en.description, publisher: { '@id': DOM + '/#org' } },
+    { '@type': 'WebSite', '@id': DOM + '/#site', name: S.name, url: DOM + '/', inLanguage: ['en', 'vi'], description: seo.pages.home.en.description, publisher: { '@id': DOM + '/#org' }, about: THUC_THE },
     ORG,
     { '@type': 'CollectionPage', '@id': url, url, name: h.title, description: h.description, inLanguage: l, isPartOf: { '@id': DOM + '/#site' }, primaryImageOfPage: abs('/web/img/og.jpg'),
       mainEntity: { '@type': 'ItemList', itemListElement: w.DM_GIA.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: ten(g, l), url: DOM + U.gia(l, g) })) } }] });
   const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap"><h2>${l === 'en' ? 'Learn about Đạo Mẫu' : 'Tìm hiểu Đạo Mẫu'}</h2><ol class="bv">` + POSTS[l].slice(0, 6).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p><a class="nut phu" href="${rel(tu, U.posts(l))}">${l === 'en' ? 'All articles' : 'Tất cả bài viết'} →</a></p></div></section>` : '';
-  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet, ngu: nutNgu(l, { en: U.home('en'), vi: U.home('vi') }, tu), ds, tatca, tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
+  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet, ngu: nutNgu(l, { en: U.home('en'), vi: U.home('vi') }, tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/'), luaUrl: rel(tu, '/lua/'), tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
   s = thay(s, '<!--SEO-->', '<!--/SEO-->', dau(h, url, '/web/img/og.jpg', l, alt, ld));
   ghi(tu.slice(1) + 'index.html', s);
   sitemap.push({ alt, pri: '1.0' });
@@ -125,12 +137,12 @@ ${dau(meta, DOM + tu, img, l, alt, ld)}
 <style>${CSS}</style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="${rel(tu, U.home(l))}">Đạo Mẫu</a><div class="phai"><a href="${rel(tu, U.home(l))}#gia">${C.tatca}</a><nav class="nut-ngu" aria-label="Language">${nutNgu(l, alt ? { en: alt.en.replace(DOM, ''), vi: alt.vi.replace(DOM, '') } : { en: U.home('en'), vi: U.home('vi') }, tu)}</nav></div></div></header>
+<header><div class="wrap"><a class="logo" href="${rel(tu, U.home(l))}">Đạo Mẫu</a><div class="phai"><a href="${rel(tu, '/pl/')}">${l === 'en' ? 'Play' : 'Vui chơi'}</a><a href="${rel(tu, U.about(l))}">${C.about}</a><a href="${rel(tu, U.home(l))}#gia">${C.tatca}</a><nav class="nut-ngu" aria-label="Language">${nutNgu(l, alt ? { en: alt.en.replace(DOM, ''), vi: alt.vi.replace(DOM, '') } : { en: U.home('en'), vi: U.home('vi') }, tu)}</nav></div></div></header>
 <main class="wrap">
 ${than}
 <p class="luu">${C.luuY}</p>
 </main>
-<footer><div class="wrap"><span>© 2026 ADELA Building JSC · <a href="https://adela.com.vn">adela.com.vn</a></span><span><a href="${rel(tu, U.privacy(l))}">${C.privacy}</a> · <a href="${rel(tu, U.terms(l))}">${C.terms}</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 ADELA Building JSC · <a href="https://adela.com.vn">adela.com.vn</a></span><span><a href="${rel(tu, U.about(l))}">${C.about}</a> · <a href="${rel(tu, U.privacy(l))}">${C.privacy}</a> · <a href="${rel(tu, U.terms(l))}">${C.terms}</a></span></div></footer>
 </body>
 </html>
 `;
@@ -201,7 +213,45 @@ ${faq.length ? `<h2>${en0(l, 'Frequently asked questions', 'Câu hỏi thường
 
 /* 4. Quyền riêng tư, Điều khoản */
 const NGAY = { en: '30 November 2026', vi: '30/11/2026' };
+const NGUON = `<ul>
+<li>UNESCO: hồ sơ "Practices related to the Viet beliefs in the Mother Goddesses of Three Realms" (ghi danh năm 2016, kỳ họp thứ 11 của Ủy ban liên chính phủ, Addis Ababa) và thông cáo của Liên Hợp Quốc tại Việt Nam ngày 5/12/2016.</li>
+<li>Các công trình nghiên cứu văn hóa dân gian về Đạo Mẫu, trong đó có GS.TS Ngô Đức Thịnh.</li>
+<li>Báo chí và cơ quan văn hóa: Báo Nhân Dân, VOV2, Báo Văn Hóa, Báo Lào Cai, Báo Pháp luật Việt Nam, Báo Quốc tế, Báo Dân Việt, Sở VHTTDL Lạng Sơn.</li>
+<li>Tư liệu dân gian và bản văn chầu do các đền phủ, cung văn lưu truyền.</li></ul>`;
+const NGUON_EN = `<ul>
+<li>UNESCO: the nomination "Practices related to the Viet beliefs in the Mother Goddesses of Three Realms" (inscribed in 2016 at the 11th session of the Intergovernmental Committee, Addis Ababa) and the United Nations Viet Nam press release of 5 December 2016.</li>
+<li>Folklore research on Đạo Mẫu, including the work of Prof. Ngô Đức Thịnh.</li>
+<li>Vietnamese press and cultural authorities: Nhân Dân, VOV2, Văn Hóa, Lào Cai, Pháp luật Việt Nam, Quốc tế, Dân Việt newspapers and the Lạng Sơn Department of Culture, Sports and Tourism.</li>
+<li>Folk sources and chầu văn song texts handed down by temples and musicians.</li></ul>`;
 const PHAP_LY = {
+  about: {
+    en: { title: 'About Đạo Mẫu online | Purpose & sources', description: 'Why daomau.adela.com.vn exists: an educational, non-commercial introduction to Vietnamese Mother Goddess worship, a UNESCO heritage, and the sources we use.', body: `
+<h1>About this website</h1>
+<p>daomau.adela.com.vn introduces Đạo Mẫu, the worship of the Mother Goddesses of the Three Realms, to visitors in Vietnam and around the world. In 2016 UNESCO inscribed the practices related to this belief on the Representative List of the Intangible Cultural Heritage of Humanity.</p>
+<h2>Our purpose</h2>
+<ul><li><b>Education:</b> explain the Four Palaces, the 22 spirits and the steps of a hầu đồng ritual in clear English and Vietnamese.</li>
+<li><b>Introduction:</b> let people who cannot visit a temple experience a ritual online, take a seat on the mat and follow it from invocation to farewell.</li>
+<li><b>Digital preservation:</b> record legends, costumes, temples and feast days so this living heritage is easier to learn and pass on.</li></ul>
+<p>The website is free. It accepts no gifts or donations, tells no fortunes and offers no spiritual services. It is run separately from the smart-locker business of ADELA Building JSC, the company that hosts it.</p>
+<h2>Sources</h2>
+${NGUON_EN}
+<p>Each spirit page names the sources of its legend. Where sources disagree or are not confirmed, the page says so rather than choosing one version.</p>
+<h2>Contact</h2>
+<p>ADELA Building JSC, Hà Nội, Việt Nam · lienhe@adela.com.vn. If you see a mistake, please write to us and we will check and correct it.</p>` },
+    vi: { title: 'Giới thiệu Đạo Mẫu online | Mục tiêu & nguồn tư liệu', description: 'daomau.adela.com.vn giới thiệu tín ngưỡng thờ Mẫu Tam phủ, di sản UNESCO, với mục tiêu giáo dục và bảo tồn số, không thương mại; kèm nguồn tư liệu tham khảo.', body: `
+<h1>Giới thiệu website</h1>
+<p>daomau.adela.com.vn giới thiệu Đạo Mẫu, tín ngưỡng thờ Mẫu Tam phủ của người Việt, tới người xem trong nước và quốc tế. Năm 2016, thực hành tín ngưỡng thờ Mẫu Tam phủ được UNESCO ghi danh là Di sản văn hóa phi vật thể đại diện của nhân loại.</p>
+<h2>Mục tiêu</h2>
+<ul><li><b>Giáo dục:</b> giải thích Tứ phủ, 22 giá hầu và các bước của một giá Diễn xướng hầu đồng bằng tiếng Việt và tiếng Anh dễ hiểu.</li>
+<li><b>Giới thiệu:</b> giúp những người chưa có dịp tới đền phủ được trải nghiệm trực tuyến, vào chiếu ngồi và dự trọn một giá hầu từ Thỉnh mời tới Xe giá.</li>
+<li><b>Bảo tồn số:</b> ghi lại sự tích, khăn áo, đền thờ và ngày tiệc để di sản sống này dễ tìm hiểu và trao truyền.</li></ul>
+<p>Website miễn phí, KHÔNG nhận quà tặng, quyên góp, KHÔNG xem bói, KHÔNG cung cấp dịch vụ tâm linh, và tách biệt với hoạt động kinh doanh tủ thông minh của Công ty Cổ phần ADELA Building (đơn vị vận hành website).</p>
+<h2>Nguồn tư liệu</h2>
+${NGUON}
+<p>Mỗi trang giá đều ghi nguồn của sự tích. Chỗ nào các nguồn chưa thống nhất hoặc chưa được xác nhận, trang ghi rõ như vậy thay vì chọn một tích.</p>
+<h2>Liên hệ</h2>
+<p>Công ty Cổ phần ADELA Building, Hà Nội · lienhe@adela.com.vn. Nếu thấy thông tin chưa đúng, bạn gửi email cho chúng tôi để kiểm tra và sửa.</p>` },
+  },
   privacy: {
     en: { title: 'Privacy Policy | Đạo Mẫu · ADELA', description: 'How daomau.adela.com.vn collects and uses your data when you sign in with Google.', body: `
 <h1>Privacy Policy</h1><p class="ngay">Last updated: ${NGAY.en}</p>
@@ -254,11 +304,11 @@ const PHAP_LY = {
 <h2>Luật áp dụng</h2><p>Điều khoản này tuân theo pháp luật Việt Nam. Chúng tôi có thể cập nhật và sẽ đăng thay đổi trên trang này.</p>` },
   },
 };
-for (const k of ['privacy', 'terms']) {
+for (const k of ['about', 'privacy', 'terms']) {
   const alt = { en: DOM + U[k]('en'), vi: DOM + U[k]('vi') };
   for (const l of LANGS) { const p = PHAP_LY[k][l], tu = U[k](l);
     ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, p, '/web/img/og.jpg', '', `<div class="van">${p.body}</div>`)); }
-  sitemap.push({ alt, pri: '0.3' });
+  sitemap.push({ alt, pri: k === 'about' ? '0.6' : '0.3' });
 }
 
 /* 4b. Web game /pl: trên tên miền này / chuyển sang /en/, nên phòng lễ của game gọi /cb (cb.html) thay cho gốc ../ (góp ý anh Tú 02/12) */
@@ -280,6 +330,9 @@ Website văn hóa song ngữ giới thiệu tín ngưỡng thờ Mẫu Tam phủ
 ## Main pages
 - [Home (English)](${DOM}/en/): choose a ritual among 22 spirits
 - [Trang chủ (Tiếng Việt)](${DOM}/vi/): chọn giá hầu
+- [About & sources](${DOM}/en/about/) · [Giới thiệu & nguồn tư liệu](${DOM}/vi/gioi-thieu/)
+- [Interactive Temple Courtyard & Hầu Đồng Experience](${DOM}/pl/): create a character and follow a ritual inside each shrine
+- [3D Temple Chores Mini-Games](${DOM}/lua/)
 - [Privacy Policy](${DOM}/en/privacy/) · [Terms](${DOM}/en/terms/)
 
 ${w.DM_NHOM.map(n => `## ${n.en} · ${n.vi}\n` + w.DM_GIA.filter(g => g.nhom === n.id).map(g => `- [${g.en} · ${g.vi}](${DOM}${U.gia('en', g)}): ${g.moEn} ([Tiếng Việt](${DOM}${U.gia('vi', g)}): ${g.moVi})`).join('\n')).join('\n\n')}
