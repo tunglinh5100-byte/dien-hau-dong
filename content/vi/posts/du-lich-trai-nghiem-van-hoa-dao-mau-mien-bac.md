@@ -1,8 +1,8 @@
 ---
-title: 'Du lịch trải nghiệm văn hóa Việt Nam: 6 đền phủ Đạo Mẫu nổi tiếng miền Bắc'
+title: 'Du lịch văn hóa Việt Nam: 6 đền phủ Đạo Mẫu miền Bắc'
 slug: du-lich-trai-nghiem-van-hoa-dao-mau-mien-bac
 en_slug: vietnam-cultural-travel-sacred-temples
-description: 'Khám phá du lịch trải nghiệm văn hóa Việt Nam qua 6 đền phủ Đạo Mẫu tiêu biểu miền Bắc: Phủ Tây Hồ, Phủ Dầy, Đền Bảo Hà, Đền Bắc Lệ, Sòng Sơn và Thác Bờ.'
+description: 'Khám phá du lịch văn hóa Việt Nam qua 6 đền phủ Đạo Mẫu miền Bắc: Phủ Tây Hồ, Phủ Dầy, Đền Bảo Hà, Đền Bắc Lệ, Đền Sòng Sơn và Đền Thác Bờ.'
 category: Đền phủ & Lễ hội
 cover: /web/img/og/tamtoa.jpg
 cover_alt: Không gian thờ tự Đạo Mẫu Tứ phủ trong hành trình du lịch trải nghiệm văn hóa miền Bắc Việt Nam
