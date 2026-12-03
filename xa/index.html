@@ -54,8 +54,8 @@ const sb = supabase.createClient('https://buqoemwqduyeqlkjrkul.supabase.co', 'ey
 const ch = sb.channel('xa-' + MA, { config: { broadcast: { self: false } } }); let san = false, lanCuoi = 0;
 const gui = p => { if (san) ch.send({ type: 'broadcast', event: 'x', payload: Object.assign({ tu: 'dk' }, p) }); };
 ch.on('broadcast', { event: 'x' }, ({ payload: d }) => { if (!d || d.tu !== 'game') return; if (d.t === 'anh') { $('anh').src = d.img; $('padChu').style.display = 'none'; $('nuts').innerHTML = (d.nut || []).map(([x, y, w, h, t]) => '<div style="position:absolute;left:' + x * 100 + '%;top:' + y * 100 + '%;width:' + w * 100 + '%;height:' + h * 100 + '%;border:2px solid #ffe39a;border-radius:6px;background:rgba(255,227,154,.12);color:#fff;font:700 10px sans-serif;overflow:hidden;text-shadow:0 1px 2px #000;box-sizing:border-box;padding:1px 3px">' + t.replace(/</g, '&lt;') + '</div>').join(''); lanCuoi = Date.now(); return; } lanCuoi = Date.now(); $('tt').textContent = '✅ Đã nối game: ' + decodeURIComponent((d.url || '').replace(/\?.*/, '')) + ' (' + d.w + '×' + d.h + ')'; });
-ch.subscribe(st => { if (st === 'SUBSCRIBED') { san = true; gui({ t: 'hoi' }); } });
-setInterval(() => { gui({ t: 'hoi' }); if (Date.now() - lanCuoi > 8000) $('tt').textContent = '⏳ Chưa thấy game – kiểm tra link trong LIVE Studio có đúng mã ' + MA; }, 3000);
+ch.subscribe(st => { if (st === 'SUBSCRIBED') { san = true; gui({ t: 'hoi', anh: !document.hidden }); } });
+setInterval(() => { gui({ t: 'hoi', anh: !document.hidden }); if (Date.now() - lanCuoi > 8000) $('tt').textContent = '⏳ Chưa thấy game – kiểm tra link trong LIVE Studio có đúng mã ' + MA; }, 3000);
 /* phím: gửi lúc bấm/nhả, giữ thì gửi lại mỗi 400ms để game không tự nhả */
 const giu = {}, CHO = /^(arrow(up|down|left|right)|[wasd0-9]| |enter|escape|tab)$/i;
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (!CHO.test(e.key)) return; e.preventDefault(); if (giu[e.key]) return; giu[e.key] = 1; gui({ t: 'k', k: e.key, d: 1 }); });
