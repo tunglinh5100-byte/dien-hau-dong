@@ -27,9 +27,10 @@ button{cursor:pointer}
 <div class="o">Mã: <span class="ma" id="ma"></span> &nbsp; <button class="b" id="doi">Đổi mã</button><br>
 <span id="tt">⏳ Chưa thấy game…</span></div>
 <div class="o" style="border-color:#9fe0a8"><b>⌨️ Gõ chữ vào game</b> (vd tên nhân vật): bấm vào ô nhập trên khung dọc trước, rồi gõ ở đây và bấm Gửi.<br><input class="lk" id="chu" placeholder="Gõ tên / chữ…" style="width:68%"> <button class="b" id="guiChu">Gửi</button></div>
-<div class="o"><b>Link dán vào TikTok LIVE Studio</b> (Thêm nguồn → <b>Liên kết</b>, độ phân giải <b>1080 × 1920</b>):<br>
-<input class="lk" id="lk" readonly><br><button class="b" id="cp" style="margin-top:6px">📋 Chép link</button>
+<div class="o"><b>Link dán vào TikTok LIVE Studio</b> (Thêm nguồn → <b>Liên kết</b>, độ phân giải <b>1080 × 1920</b>) – vào thẳng trong đền, đã kèm quà đã cài:<br>
+<input class="lk" id="lk" readonly><br><button class="b" id="cp" style="margin-top:6px">📋 Chép link</button> <button class="b" id="caiQua" style="margin-top:6px">⚙️ Cài quà giúp / làm khó</button>
 <p class="nho">Game chạy trong LIVE Studio nên hình nét. Trang này chỉ để điều khiển: để nó cạnh cửa sổ LIVE Studio, nhìn màn xem trước của Studio mà điều khiển.</p></div>
+<div class="o" style="border-color:#f2a65a"><b>🙏 Thỉnh giá</b> (game trong đền chuyển sang giá đó, người chơi chơi tiếp) <span id="ttGia" class="nho"></span><div id="dsGia" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div></div>
 <div class="o"><b>Bàn phím</b> (bấm vào trang này trước): W A S D / mũi tên đi · <b>Space</b> làm việc · <b>Enter</b> OK · số 1–9 chọn.<br>
 <b>Chuột / chạm</b>: bấm vào khung dọc bên cạnh đúng chỗ muốn bấm trên màn game (nút, cửa đền, menu…).</div>
 <div class="dpad"><span></span><button data-k="ArrowUp">▲</button><span></span><button data-k="ArrowLeft">◀</button><button data-k="Enter" style="font-size:15px">OK</button><button data-k="ArrowRight">▶</button><span></span><button data-k="ArrowDown">▼</button><span></span></div>
@@ -42,9 +43,12 @@ button{cursor:pointer}
 const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
 let MA = Q.get('ma') || localStorage.getItem('xa_dk_ma'); if (!MA) MA = String(1000 + Math.floor(Math.random() * 9000)); localStorage.setItem('xa_dk_ma', MA);
 const GOC = location.origin + location.pathname.replace(/xa\/?(index\.html)?$/, '');
-function veMa() { $('ma').textContent = MA; $('lk').value = GOC + 'pl/?xa=' + MA + '&xem=1'; }
+/* 03/12 18h20 anh Linh: link Liên kết = vào thẳng trong đền (/gd), kèm quà cài ở trang Cài quà; thỉnh giá ngay trên trang này */
+function veMa() { $('ma').textContent = MA; let qua = '', ten = ''; try { const c = JSON.parse(localStorage.getItem('viec_qua') || 'null'); if (c) qua = ['tro1', 'kho1', 'tro2', 'kho2', 'tro3', 'kho3'].map(k => c[k] || '').join('|'); ten = localStorage.getItem('gd_ten') || ''; } catch (e) {} $('lk').value = GOC + 'gd/?xa=' + MA + (qua ? '&qua=' + encodeURIComponent(qua) : '') + (ten ? '&ten=' + encodeURIComponent(ten) : ''); }
+addEventListener('focus', veMa); addEventListener('storage', veMa);
 veMa();
 $('cp').onclick = () => { $('lk').select(); try { navigator.clipboard.writeText($('lk').value); } catch (e) { document.execCommand('copy'); } $('cp').textContent = '✅ Đã chép'; };
+$('caiQua').onclick = () => { localStorage.setItem('gd_xa', MA); open(GOC + 'gd/cai.html', '_blank'); };
 $('doi').onclick = () => { MA = String(1000 + Math.floor(Math.random() * 9000)); localStorage.setItem('xa_dk_ma', MA); location.search = '?ma=' + MA; };
 const sb = supabase.createClient('https://buqoemwqduyeqlkjrkul.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1cW9lbXdxZHV5ZXFsa2pya3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDQ1NDgsImV4cCI6MjExMTU4MDU0OH0.CEgyBmLLinA4at0_oDuFfbnrv_cxHWeA8odaTMkCaD4');
 const ch = sb.channel('xa-' + MA, { config: { broadcast: { self: false } } }); let san = false, lanCuoi = 0;
@@ -63,4 +67,8 @@ document.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k, on =
 const guiChu = () => { const v = $('chu').value; if (!v) return; gui({ t: 'txt', s: v, thay: true }); $('chu').value = ''; $('guiChu').textContent = '✅ Đã gửi'; setTimeout(() => $('guiChu').textContent = 'Gửi', 1500); };
 $('guiChu').onclick = guiChu; $('chu').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); guiChu(); } }); $('chu').addEventListener('keyup', e => e.stopPropagation());
 $('pad').addEventListener('pointerdown', e => { const r = $('pad').getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; gui({ t: 'c', x, y }); const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:' + (e.clientX - r.left - 12) + 'px;top:' + (e.clientY - r.top - 12) + 'px;width:24px;height:24px;border-radius:50%;border:3px solid #ffe39a;pointer-events:none'; $('pad').appendChild(d); setTimeout(() => d.remove(), 400); });
+const GIA_DS = [['tamtoa', 'Tam Tòa Thánh Mẫu'], ['chualm.a', 'Chúa Lê Mại A'], ['chualm.b', 'Chúa Lê Mại B'], ['chuanh', 'Chúa Nguyệt Hồ'], ['chuatb', 'Chúa Thác Bờ'], ['chuanp.a', 'Chúa Năm Phương A'], ['chuanp.b', 'Chúa Năm Phương B'], ['quannhat', 'Quan Đệ Nhất'], ['quannhi', 'Quan Đệ Nhị'], ['quantam', 'Quan Đệ Tam'], ['quantu', 'Quan Đệ Tứ'], ['quanngu', 'Quan Đệ Ngũ'], ['chaudn', 'Chầu Đệ Nhị'], ['chaulu', 'Chầu Lục'], ['chaube', 'Chầu Bé'], ['ongbo', 'Quan Hoàng Bơ'], ['ongbay', 'Ông Hoàng Bảy'], ['ongmuoi', 'Ông Hoàng Mười'], ['codoi2', 'Cô Đôi'], ['cobo', 'Cô Bơ'], ['cosau', 'Cô Sáu'], ['cochin.a', 'Cô Chín A'], ['cochin.b', 'Cô Chín B'], ['cobe2', 'Cô Bé Thượng Ngàn'], ['caube', 'Cậu Bé']];
+const TP_GIA = Q.get('dk') || 'dienhau-linhxo-7q4k';
+$('dsGia').innerHTML = GIA_DS.map(([id, t]) => '<button class="b" style="padding:6px 9px;font-size:12px" data-g="' + id + '">' + t + '</button>').join('');
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => { const t = b.textContent; $('ttGia').textContent = 'Đang gửi: Thỉnh ' + t + '…'; try { const r = await fetch('https://ntfy.sh/' + TP_GIA, { method: 'POST', body: 'g:' + b.dataset.g }); $('ttGia').textContent = r.ok ? '✅ Đã thỉnh ' + t + ' (' + new Date().toLocaleTimeString('vi-VN') + ')' : '❌ Lỗi gửi, bấm lại'; } catch (e) { $('ttGia').textContent = '❌ Lỗi mạng, bấm lại'; } });
 </script></body></html>
