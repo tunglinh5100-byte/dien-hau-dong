@@ -36,7 +36,7 @@ canvas{display:block}
 .nho{font-size:12px;color:#d9c3a3}.nho a{color:#ffe39a}
 @media (hover:hover) and (pointer:fine){#joy,#nut{display:none}}
 </style>
-<script src="../pl/xa.js?v=4" defer></script>
+<script src="../pl/xa.js?v=5" defer></script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 </head>
 <body>
@@ -57,7 +57,7 @@ const DOC = Q.get('doc') === '1' || (LIVE && Q.get('doc') !== '0');
 const SAN = document.createElement('div'); if (DOC) { SAN.id = 'san'; SAN.style.cssText = 'position:relative;margin:0 auto;overflow:hidden;transform:translateZ(0);background:#1a0a06'; while (document.body.firstChild) SAN.appendChild(document.body.firstChild); document.body.appendChild(SAN); document.body.style.background = '#000'; }
 const KT = () => DOC ? [Math.round(Math.min(innerWidth, innerHeight * 9 / 16)), innerHeight] : [innerWidth, innerHeight];
 const datKT = () => { const [w, h] = KT(); if (DOC) { SAN.style.width = w + 'px'; SAN.style.height = h + 'px'; } return [w, h]; }; datKT();
-const R = new THREE.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(...KT()); R.outputColorSpace = THREE.SRGBColorSpace; (DOC ? SAN : document.body).prepend(R.domElement);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: /[?&]xa=|xa_ma/.test(location.search + (localStorage.getItem('xa_ma') ? 'xa_ma' : '')) }); R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(...KT()); R.outputColorSpace = THREE.SRGBColorSpace; (DOC ? SAN : document.body).prepend(R.domElement);
 const scene = new THREE.Scene(); const TROI = new THREE.Color('#f3d8a6'), DEM = new THREE.Color('#1b1630'); scene.background = TROI.clone(); scene.fog = new THREE.Fog(TROI.clone(), 35, 90);
 const cam = new THREE.PerspectiveCamera(60, KT()[0] / KT()[1], .1, 200);
 addEventListener('resize', () => { const [w, h] = datKT(); R.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); });

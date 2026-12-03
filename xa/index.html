@@ -35,7 +35,7 @@ button{cursor:pointer}
 <div class="dpad"><span></span><button data-k="ArrowUp">▲</button><span></span><button data-k="ArrowLeft">◀</button><button data-k="Enter" style="font-size:15px">OK</button><button data-k="ArrowRight">▶</button><span></span><button data-k="ArrowDown">▼</button><span></span></div>
 <div class="hd"><button data-k=" ">✋ Làm việc</button><button data-k="Escape">✖ Đóng</button></div>
 </div>
-<div class="pad" id="pad"><span>Khung màn game (dọc 9:16)<br>Bấm vào đây đúng chỗ muốn bấm trên game</span></div>
+<div class="pad" id="pad"><img id="anh" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;opacity:.95"><div id="nuts" style="position:absolute;inset:0;pointer-events:none"></div><span id="padChu">Khung màn game (dọc 9:16)<br>Bấm vào đây đúng chỗ muốn bấm trên game</span></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -49,7 +49,7 @@ $('doi').onclick = () => { MA = String(1000 + Math.floor(Math.random() * 9000));
 const sb = supabase.createClient('https://buqoemwqduyeqlkjrkul.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1cW9lbXdxZHV5ZXFsa2pya3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDQ1NDgsImV4cCI6MjExMTU4MDU0OH0.CEgyBmLLinA4at0_oDuFfbnrv_cxHWeA8odaTMkCaD4');
 const ch = sb.channel('xa-' + MA, { config: { broadcast: { self: false } } }); let san = false, lanCuoi = 0;
 const gui = p => { if (san) ch.send({ type: 'broadcast', event: 'x', payload: Object.assign({ tu: 'dk' }, p) }); };
-ch.on('broadcast', { event: 'x' }, ({ payload: d }) => { if (!d || d.tu !== 'game') return; lanCuoi = Date.now(); $('tt').textContent = '✅ Đã nối game: ' + decodeURIComponent((d.url || '').replace(/\?.*/, '')) + ' (' + d.w + '×' + d.h + ')'; });
+ch.on('broadcast', { event: 'x' }, ({ payload: d }) => { if (!d || d.tu !== 'game') return; if (d.t === 'anh') { $('anh').src = d.img; $('padChu').style.display = 'none'; $('nuts').innerHTML = (d.nut || []).map(([x, y, w, h, t]) => '<div style="position:absolute;left:' + x * 100 + '%;top:' + y * 100 + '%;width:' + w * 100 + '%;height:' + h * 100 + '%;border:2px solid #ffe39a;border-radius:6px;background:rgba(255,227,154,.12);color:#fff;font:700 10px sans-serif;overflow:hidden;text-shadow:0 1px 2px #000;box-sizing:border-box;padding:1px 3px">' + t.replace(/</g, '&lt;') + '</div>').join(''); lanCuoi = Date.now(); return; } lanCuoi = Date.now(); $('tt').textContent = '✅ Đã nối game: ' + decodeURIComponent((d.url || '').replace(/\?.*/, '')) + ' (' + d.w + '×' + d.h + ')'; });
 ch.subscribe(st => { if (st === 'SUBSCRIBED') { san = true; gui({ t: 'hoi' }); } });
 setInterval(() => { gui({ t: 'hoi' }); if (Date.now() - lanCuoi > 8000) $('tt').textContent = '⏳ Chưa thấy game – kiểm tra link trong LIVE Studio có đúng mã ' + MA; }, 3000);
 /* phím: gửi lúc bấm/nhả, giữ thì gửi lại mỗi 400ms để game không tự nhả */
