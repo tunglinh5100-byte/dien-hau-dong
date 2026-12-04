@@ -96,7 +96,7 @@ faq:
 
 <h2>6. Đền Thác Bờ — A cultural boat journey across Hòa Bình Lake</h2>
 <figure><img src="/web/img/og/chuatb.jpg" alt="Chúa Thác Bờ revered Mường and Dao female guardian spirit at Hòa Bình Lake" loading="lazy" width="1200" height="630"><figcaption>Chúa Thác Bờ, the highland and river guardian honored at Đền Thác Bờ on Hòa Bình Lake.</figcaption></figure>
-<p>For travelers seeking scenic experiential tourism within two hours of Hanoi, <b>Đền Thác Bờ</b> on Hòa Bình reservoir pairs dramatic river-gorge scenery with deep highland heritage. Visitors travel by wooden boat past limestone islands to pay respects to <a href="/en/rituals/chua-thac-bo/">Chúa Thác Bờ</a>, two revered female leaders of the Mường and Dao ethnic groups who guided local communities and river travelers through treacherous rapids.</p>
+<p>For travelers seeking scenic experiential tourism within two hours of Hanoi, <b>Đền Thác Bờ</b> on Hòa Bình reservoir pairs dramatic river-gorge scenery with deep highland heritage. Visitors travel by wooden boat past limestone islands to pay respects to <a href="/en/rituals/chua-thac-bo/">Chúa Thác Bờ</a>, revered in Đạo Mẫu legend as a celestial maiden incarnated as a Mường highland girl (and honored in local folklore alongside Mường and Dao river guardians) who guided communities and boatmen safely through the treacherous Đà River rapids.</p>
 
 <h2>Cultural etiquette when visiting Đạo Mẫu temples</h2>
 <ul>
