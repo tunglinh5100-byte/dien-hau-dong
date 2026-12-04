@@ -255,8 +255,8 @@ function veMute(cx, cy, k) { /* loa gạch đỏ */ ctx.save(); ctx.translate(cx
 function ilHien() { const now = Date.now(); return IL.het > now || (IL.xong && now - IL.xong <= 2500) || (IL.het <= now && IL.ten && !IL.xong); }
 /* 30/11 15:15 anh Linh: chơi oẳn tù tì với Cậu ở giá Cậu Bé. Comment 'đấm' / 'kéo' / 'lá' (nhận cả búa, bao), cậu ra ngẫu nhiên, hiện 1 hàng giữa màn hình ai đang chơi với cậu; nhiều người thì xếp hàng */
 const OTT = { ph: 'cho', ds: new Map(), sau: new Map(), cau: null, kq: null, q: [], cur: null, t0: 0, gan: {}, bao: {}, mo: 0, thang: 0, thua: 0 }, OTT_TAY = { dam: '✊', keo: '✌️', la: '✋' }, OTT_TEN = { dam: 'Đấm', keo: 'Kéo', la: 'Lá' };
-function ottMo() { try { return !/[?&]ott=0/.test(location.search) && GIA().id === 'caube' && !S.chuyen && /^(vengoi|tungloc|banloc|tungloc2)$/.test(buocDangLe() || ''); } catch (e) { return false; } } /* 30/11 16:07 anh Linh: chỉ chơi khi cậu đã múa hèo xong (từ bước về ngồi tới trước xe giá) */
-function ottGia() { try { return !/[?&]ott=0/.test(location.search) && GIA().id === 'caube' && !S.chuyen; } catch (e) { return false; } }
+function ottMo() { try { return /[?&]ott=1/.test(location.search) && /* 04/12: chưa bật trên live, thêm &ott=1 để chơi */ GIA().id === 'caube' && !S.chuyen && /^(vengoi|tungloc|banloc|tungloc2)$/.test(buocDangLe() || ''); } catch (e) { return false; } } /* 30/11 16:07 anh Linh: chỉ chơi khi cậu đã múa hèo xong (từ bước về ngồi tới trước xe giá) */
+function ottGia() { try { return /[?&]ott=1/.test(location.search) && GIA().id === 'caube' && !S.chuyen; } catch (e) { return false; } }
 function ottChon(msg) { /* 30/11 16:07 anh Linh: comment đa dạng mà vẫn bắt đúng: 'con ra kéo nhé cậu', 'búa', 'bao', ✌️… ; nói từ 2 thứ trở lên hoặc câu dài thì không tính */
   let s = String(msg || '').toLowerCase().normalize('NFC'); s = s.replace(/xanh\s*lá(\s*cây)?/g, ' ').replace(/lá\s*(số|bùa|thư|cờ|vàng|ngọc)/g, ' ');
   const tk = s.split(/[^\p{L}]+/u).filter(Boolean), co = new Set(); if (tk.length > 10) return null;
@@ -3646,7 +3646,7 @@ function drawTin(t) {
   text('✦ ' + TIN.s, TIN.x, y + h / 2 + 1, 15, '#f6e6c0', { f: SERIF, w: 700, a: 'left' });
   ctx.restore();
 }
-const LIVE_DT = /[?&](live|xem)=1(&|$)/.test(location.search); /* 04/12 góp ý anh Tú: điện thoại Android màn dài bị TikTok cắt mép tới 64px mỗi bên → lúc live chữ, khung giữ trong x 70..470 */
+const LIVE_DT = (/[?&]xem=1(&|$)/.test(location.search) && !/[?&]ui2=0/.test(location.search)) || /[?&]vat=1(&|$)/.test(location.search); /* ui2=0: về đúng bản ban đầu */ /* 04/12 14:30: trước mắt chỉ bật cho /gd (xem=1); /g bật bằng &vat=1 khi anh Linh duyệt */ /* 04/12 góp ý anh Tú: điện thoại Android màn dài bị TikTok cắt mép tới 64px mỗi bên → lúc live chữ, khung giữ trong x 70..470 */
 const SAFE_X = LIVE_DT ? 70 : 56;
 /* ---------- 04/12 anh Linh: giao diện mới (phương án A, "viên thông tin" kiểu iPhone) — học Apple Live Activities: gọn, liếc là hiểu, mỗi lúc tối đa 2 thứ:
    1 viên nhỏ góc trên trái (giá + bước + vòng tiến độ) và 1 tấm ở chỗ phụ đề trên mép chiếu (sự tích từng câu, lưu ý, lời mời trò chơi, hoặc trò chơi đang diễn ra).
