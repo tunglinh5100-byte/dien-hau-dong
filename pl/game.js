@@ -19,7 +19,7 @@
   Object.entries(DEN_GIA).forEach(([k, v]) => { if (KHU[k]) KHU[k].ten = v[1]; }); ['huong', 'saple', 'hoama'].forEach(k => { if (KHU[k]) KHU[k].ten = ''; }); delete KHU.tudo;
   { const b0 = bien; bien = function (x, y, t, k) { if (t) b0(x, y, t, k); }; } /* nơi không phải đền thì không gắn nhãn */
   const VUNG = k => k === 'dien' ? [[560, 268, 150], [560, 440, 110]] : [[...KHU[k].diem, 120], [KHU[k].bien[0], KHU[k].bien[1] + 150, 120]]; /* đứng trước cửa hoặc sát lầu đều vào được */
-  const THAM = '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&cn=0&caudoi=0&en=0&dien=1&aomoi=1'; /* en=0: sự tích chỉ tiếng Việt */
+  const THAM = '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&cn=0&caudoi=0&en=0&dien=1&aomoi=1&ui2=1'; /* 04/12 18:18 anh Linh: web và live cùng giao diện mới */ /* en=0: sự tích chỉ tiếng Việt */
   const S = { tb: null }; let p = null;
   /* 03/12 anh Linh: ngoài sân phải làm đủ 3 việc – 🪔 thắp hương, 🍱 sắp lễ, 🔐 cất đồ vào tủ ADELA – rồi các đền mới hiện ra để vào xem hầu. Lưu theo ngày trên máy; ?boqua=1 để bỏ qua khi thử */
   const VIEC = [['huong', '🪔 Thắp hương'], ['saple', '🍱 Sắp lễ'], ['tu', '🔐 Cất đồ vào tủ']], KV = 'pl_viec_' + new Date().toISOString().slice(0, 10);
