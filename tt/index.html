@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cài thử thách quà tặng</title>
+<style>
+:root{--n:#1c0f0b;--k:#2c1712;--v:#f0c040;--c:#f6eee6;--m:#c9b3a3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--n);color:var(--c);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+.w{max-width:1180px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:1fr 330px;gap:22px}
+@media(max-width:860px){.w{grid-template-columns:1fr}}
+h1{font-size:24px;color:var(--v);margin:0 0 4px}
+p.mo{color:var(--m);margin:0 0 16px;line-height:1.5}
+.dong{display:grid;grid-template-columns:200px 1fr 92px 38px;gap:8px;margin-bottom:8px;align-items:center}
+@media(max-width:600px){.dong{grid-template-columns:1fr 80px 38px}.dong textarea{grid-column:1/-1;order:3}}
+select,input,textarea{width:100%;background:var(--k);color:var(--c);border:1px solid #5a3a2e;border-radius:10px;padding:9px 10px;font:inherit}
+textarea{resize:vertical;min-height:42px;height:42px}
+.tde{display:grid;grid-template-columns:200px 1fr 92px 38px;gap:8px;color:var(--m);font-size:13px;margin-bottom:4px}
+@media(max-width:600px){.tde{display:none}}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid #5a3a2e;background:var(--k);color:var(--c);padding:9px 14px}
+button.x{padding:6px;color:#f88}
+button.chinh{background:var(--v);color:#2a1200;border:0;font-weight:700}
+.hop{background:var(--k);border:1px solid #4a2e25;border-radius:14px;padding:14px;margin-top:16px}
+.hop h2{font-size:17px;margin:0 0 10px;color:var(--v)}
+.chon{display:flex;gap:16px;flex-wrap:wrap;color:var(--m)}
+.chon label{display:flex;gap:6px;align-items:center}
+.chon input{width:auto}
+#link{font-size:13px;word-break:break-all;background:#120805;padding:10px;border-radius:10px;color:#ffe3a0;margin:8px 0}
+.xem{position:sticky;top:12px}
+.xem iframe{width:100%;aspect-ratio:9/16;border:2px solid #4a2e25;border-radius:14px;background:#000}
+ol{padding-left:20px;line-height:1.6;margin:6px 0 0}
+small{color:var(--m)}
+</style></head>
+<body>
+<div class="w">
+<div>
+<h1>🎁 Cài thử thách quà tặng cho live</h1>
+<p class="mo">Khán giả tặng quà nào thì màn live hiện thử thách tương ứng, kèm tên người tặng và đồng hồ đếm ngược. Viết <b>{ten}</b> trong thử thách để chèn tên người tặng.</p>
+<div class="tde"><span>Quà</span><span>Thử thách người live phải làm</span><span>Số giây</span><span></span></div>
+<div id="ds"></div>
+<button id="them">＋ Thêm quà</button>
+<div class="hop"><h2>Hiển thị</h2>
+<div class="chon">
+<label>Vị trí thẻ <select id="vt" style="width:auto"><option value="t">Trên</option><option value="g">Giữa</option><option value="d">Dưới</option></select></label>
+<label>Cỡ <select id="co" style="width:auto"><option value="m">To</option><option value="n">Vừa</option></select></label>
+<label><input type="checkbox" id="bang"> Hiện dòng luật quà ở mép màn</label>
+<label><input type="checkbox" id="lap"> Tặng nhiều quà thì làm nhiều lượt (tối đa 5)</label>
+</div></div>
+<div class="hop"><h2>Link đưa vào TikTok LIVE Studio</h2>
+<div id="link"></div>
+<button class="chinh" id="chep">📋 Chép link</button> <button id="mo">Mở thử ở tab mới</button>
+<ol>
+<li>Bấm <b>Chép link</b> (mỗi lần sửa bảng trên phải chép lại).</li>
+<li>TikTok LIVE Studio → <b>Thêm nguồn</b> → <b>Liên kết</b> → dán link, độ phân giải <b>1080 × 1920</b>.</li>
+<li>Kéo nguồn này lên <b>trên cùng</b> danh sách nguồn, để thẻ thử thách nổi trên game/camera. Nền link trong suốt nên không che gì khi chưa có quà.</li>
+<li>Bật <b>TikFinity</b> (miễn phí) trên cùng máy, đăng nhập tài khoản đang live. Có quà là thẻ tự hiện.</li>
+</ol></div>
+</div>
+<div class="xem"><b>Xem trước</b> <small>(chạy thử với tên giả, nhanh 5 giây)</small>
+<iframe id="xem"></iframe></div>
+</div>
+<script src="chung.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id);
+let C; try { C = JSON.parse(localStorage.getItem('tt_cai')) } catch (e) {} if (!C || !C.r) C = ttGiai((location.hash || '').slice(1)) || JSON.parse(JSON.stringify(TT_MAU));
+const goc = location.href.replace(/[^/]*([?#].*)?$/, '');
+function ve() { $('ds').innerHTML = ''; C.r.forEach((r, i) => { const d = document.createElement('div'); d.className = 'dong';
+  const s = document.createElement('select'); QUA_DS.forEach(q => s.add(new Option(q[3] + ' ' + q[1] + ' (' + q[2] + ' xu)', q[0]))); if (!QUA_DS.some(q => q[0] === r[0])) s.add(new Option('🎁 ' + r[0], r[0])); s.add(new Option('Quà khác… (gõ tên tiếng Anh)', '__')); s.value = r[0];
+  s.onchange = () => { if (s.value === '__') { const t = prompt('Tên quà bằng tiếng Anh, đúng như TikTok (vd: Rosa, Love you)'); if (t) r[0] = t.trim(); ve(); } else { r[0] = s.value; luu(); } };
+  const t = document.createElement('textarea'); t.value = r[1]; t.oninput = () => { r[1] = t.value; luu(); };
+  const g = document.createElement('input'); g.type = 'number'; g.min = 5; g.max = 600; g.value = r[2]; g.oninput = () => { r[2] = +g.value || 30; luu(); };
+  const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Xoá dòng'; x.onclick = () => { C.r.splice(i, 1); ve(); };
+  d.append(s, t, g, x); $('ds').append(d); }); luu(); }
+let hen; function luu() { C.vt = $('vt').value; C.co = $('co').value; C.bang = $('bang').checked ? 1 : 0; C.lap = $('lap').checked ? 1 : 0;
+  try { localStorage.setItem('tt_cai', JSON.stringify(C)); } catch (e) {}
+  const L = goc + 'man.html#' + ttMa(C); $('link').textContent = L; history.replaceState(null, '', '#' + ttMa(C));
+  clearTimeout(hen); hen = setTimeout(() => { const c2 = JSON.parse(JSON.stringify(C)); c2.r.forEach(r => r[2] = 5); $('xem').src = goc + 'man.html?thu=1&n=' + Date.now() + '#' + ttMa(c2); }, 500); }
+$('vt').value = C.vt || 't'; $('co').value = C.co || 'm'; $('bang').checked = !!C.bang; $('lap').checked = !!C.lap;
+['vt', 'co', 'bang', 'lap'].forEach(k => $(k).onchange = luu);
+$('them').onclick = () => { C.r.push(['Rose', 'Thử thách mới cho {ten}', 30]); ve(); };
+$('chep').onclick = () => { const L = $('link').textContent; (navigator.clipboard ? navigator.clipboard.writeText(L) : Promise.reject()).then(() => { $('chep').textContent = '✅ Đã chép'; setTimeout(() => $('chep').textContent = '📋 Chép link', 2000); }).catch(() => prompt('Chép link này:', L)); };
+$('mo').onclick = () => window.open($('link').textContent.replace('man.html#', 'man.html?thu=1#'));
+ve();
+</script>
+</body></html>

@@ -1,0 +1,7 @@
+/* Thử thách quà tặng – dùng chung cho bảng cài đặt (tt/index.html) và màn hiện trên live (tt/man.html) */
+const QUA_DS = [['Rose', 'Hoa hồng', 1, '🌹'], ['TikTok', 'TikTok', 1, '🎵'], ['GG', 'GG', 1, '🎮'], ['Ice Cream Cone', 'Kem ốc quế', 1, '🍦'], ['Heart Me', 'Heart Me', 1, '💗'], ['Finger Heart', 'Bắn tim', 5, '🫰'], ['Panda', 'Gấu trúc', 5, '🐼'], ['Hand Wave', 'Vẫy tay', 9, '👋'], ['Lollipop', 'Kẹo mút', 10, '🍭'], ['Perfume', 'Nước hoa', 20, '🧴'], ['Doughnut', 'Bánh donut', 30, '🍩'], ['Paper Crane', 'Hạc giấy', 99, '🕊️'], ['Hand Hearts', 'Tay trái tim', 100, '🫶'], ['Confetti', 'Pháo giấy', 100, '🎊'], ['Sunglasses', 'Kính râm', 199, '🕶️'], ['Corgi', 'Chó Corgi', 299, '🐶'], ['Money Rain', 'Mưa tiền', 500, '💸'], ['Galaxy', 'Thiên hà', 1000, '🌌']];
+const TT_MAU = { r: [['Rose', 'Uống một ngụm nước, nói "Cảm ơn {ten}!"', 15], ['Finger Heart', 'Hát một câu văn chầu tặng {ten}', 30], ['Doughnut', 'Kể nhanh sự tích giá đang hầu trong 60 giây', 60], ['Corgi', 'Múa quạt 30 giây theo nhạc', 30]], bang: 1, vt: 't', co: 'm' };
+const quaTen = g => { const q = QUA_DS.find(x => x[0].toLowerCase() === String(g).toLowerCase()); return q ? q[1] : g; };
+const quaIc = g => { const q = QUA_DS.find(x => x[0].toLowerCase() === String(g).toLowerCase()); return q ? q[3] : '🎁'; };
+const ttMa = c => btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ttGiai = s => { try { s = s.replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; } };
