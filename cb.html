@@ -3652,9 +3652,13 @@ const SAFE_X = LIVE_DT ? 70 : 56;
    1 viên nhỏ góc trên trái (giá + bước + vòng tiến độ) và 1 tấm ở chỗ phụ đề trên mép chiếu (sự tích từng câu, lưu ý, lời mời trò chơi, hoặc trò chơi đang diễn ra).
    Bật bằng ?ui2=1, tắt bằng ?ui2=0. Kính mờ: chép vùng nền nhỏ lại, làm mờ rồi phủ lớp tối. */
 const UI2 = /[?&]ui2=1(&|$)/.test(location.search) && !/[?&]ui2=0/.test(location.search);
-const KINH = document.createElement('canvas'), KCTX = KINH.getContext('2d');
-function kinh(x, y, w, h, r, toi) { try { const m = ctx.getTransform(), sx = m.a * x + m.e, sy = m.d * y + m.f, sw = m.a * w, sh = m.d * h, k = .3; KINH.width = Math.max(2, Math.ceil(sw * k)); KINH.height = Math.max(2, Math.ceil(sh * k)); KCTX.drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, KINH.width, KINH.height);
-    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip(); ctx.filter = 'blur(5px) saturate(1.35)'; ctx.drawImage(KINH, x - 6, y - 6, w + 12, h + 12); ctx.filter = 'none'; ctx.fillStyle = `rgba(22,12,9,${toi == null ? .56 : toi})`; ctx.fillRect(x, y, w, h); ctx.restore(); } catch (e) { rr(x, y, w, h, r, 'rgba(22,12,9,.72)'); }
+const KINH = document.createElement('canvas'), KCTX = KINH.getContext('2d'), KC = {};
+function kinh(x, y, w, h, r, toi) { try { /* 04/12 anh Linh: live lag → kính mờ tính lại tối đa 3 lần/giây trên ảnh nhỏ, không blur trên canvas chính mỗi khung */ const now = performance.now(), key = (x | 0) + ',' + (y | 0) + ',' + (w | 0) + ',' + (h | 0); let o = KC[key];
+    if (!o || now - o.t > 330) { const m = ctx.getTransform(), sx = m.a * x + m.e, sy = m.d * y + m.f, sw = m.a * w, sh = m.d * h, k = .25, cw = Math.max(2, Math.ceil(sw * k)), chh = Math.max(2, Math.ceil(sh * k));
+      if (!o) { if (Object.keys(KC).length > 24) for (const q in KC) delete KC[q]; o = KC[key] = { c: document.createElement('canvas'), t: 0 }; }
+      if (KINH.width !== cw || KINH.height !== chh) { KINH.width = cw; KINH.height = chh; } KCTX.drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, cw, chh);
+      if (o.c.width !== cw || o.c.height !== chh) { o.c.width = cw; o.c.height = chh; } const oc = o.c.getContext('2d'); oc.filter = 'blur(1.4px) saturate(1.35)'; oc.drawImage(KINH, 0, 0); oc.filter = 'none'; o.t = now; }
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip(); ctx.drawImage(o.c, x - 4, y - 4, w + 8, h + 8); ctx.fillStyle = `rgba(22,12,9,${toi == null ? .56 : toi})`; ctx.fillRect(x, y, w, h); ctx.restore(); } catch (e) { rr(x, y, w, h, r, 'rgba(22,12,9,.72)'); }
   ctx.save(); ctx.strokeStyle = 'rgba(255,236,200,.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + .5, y + .5, w - 1, h - 1, r); ctx.stroke(); ctx.restore(); }
 window.__kinh = kinh; window.__UI2 = UI2; /* thẻ câu hỏi web game (pl/gg.js) dùng chung kính mờ */
 function drawVien() { /* viên thông tin: thay cho thanh các bước */
