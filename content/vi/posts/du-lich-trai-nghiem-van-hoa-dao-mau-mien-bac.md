@@ -96,7 +96,7 @@ faq:
 
 <h2>6. Đền Thác Bờ (Hòa Bình) — Hành trình du thuyền khám phá văn hóa sông Đà</h2>
 <figure><img src="/web/img/og/chuatb.jpg" alt="Giá Chúa Thác Bờ thờ chính tại Đền Thác Bờ lòng hồ Hòa Bình" loading="lazy" width="1200" height="630"><figcaption>Chúa Thác Bờ — vị nữ anh hùng miền thượng lưu sông Đà được thờ tại Đền Thác Bờ, hồ Hòa Bình.</figcaption></figure>
-<p>Cách Hà Nội khoảng 2 giờ đi xe, <b>Đền Thác Bờ</b> nằm bên lòng hồ Hòa Bình là lựa chọn lý tưởng cho chuyến du lịch trải nghiệm cuối tuần. Du khách ngồi thuyền xuyên qua vùng vịnh đá vôi giữa mây nước sông Đà để tìm hiểu tích <a href="/vi/gia/chua-thac-bo/">Chúa Thác Bờ</a> — hai vị nữ anh hùng người Mường và người Dao có công giúp dân vượt thác, giữ yên vùng thượng lưu.</p>
+<p>Cách Hà Nội khoảng 2 giờ đi xe, <b>Đền Thác Bờ</b> nằm bên lòng hồ Hòa Bình là lựa chọn lý tưởng cho chuyến du lịch trải nghiệm cuối tuần. Du khách ngồi thuyền xuyên qua vùng vịnh đá vôi giữa mây nước sông Đà để tìm hiểu tích <a href="/vi/gia/chua-thac-bo/">Chúa Thác Bờ</a> — được lưu truyền trong sự tích Đạo Mẫu là tiên nữ hóa thân thành cô gái Mường (cùng các dị bản dân gian tôn vinh hai nữ anh hùng Mường – Dao) có công giúp dân vượt thác, giữ yên vùng thượng lưu sông Đà.</p>
 
 <h2>Lưu ý ứng xử văn minh khi du lịch trải nghiệm đền phủ</h2>
 <ul>
