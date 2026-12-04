@@ -311,14 +311,14 @@ const MAM = { ma: 'mam', ic: '🍱', ten: 'Dọn mâm lễ', nut: ['🙌', 'BÊ'
     if (S.meo && now - S.meo.t > 12000) { const o = S.meo.o; VAT.remove(S.meo.m); VAT.remove(S.meo.nh); S.meo = null; if (!o.xong && o !== S.mang) { o.xong = true; VAT.remove(o.mam); S.diem = Math.max(0, S.diem - 5); bao('😿 Mèo ăn hết mâm lễ rồi! −5', 2.5); } } } };
 /* ===== 5. LAU CHÙI TRONG ĐIỆN ===== */
 const LAU = { ma: 'lau', ic: '🧽', ten: 'Lau chùi trong điện', nut: ['🧽', 'LAU'], do: 'khan', dem: '✨', binh: '🪣 Nước',
-  lv: [null, { gio: 90, n: 8, mo: 'Sàn gỗ trong Điện Mẫu có nhiều vết bụi bẩn. Đi vào trong điện, đứng lên vết bẩn giữ nút LAU cho sạch. Lau 8 vết trong 90 giây.' },
-    { gio: 100, n: 12, lau2: 1, mo: '12 vết bẩn, cả trong điện và trên nền Lầu Cô, Lầu Cậu (bước lên nền lầu từ phía trước). Vết to phải lau lâu hơn.' },
-    { gio: 110, n: 14, lau2: 1, xo: 1, mo: '14 vết bẩn. Nước trong xô bẩn dần: hết nước thì ra giếng (cạnh nhà bếp, phía đông nam) thay nước sạch.' }],
+  lv: [null, { gio: 90, n: 8, mo: 'Sàn gỗ trong Điện Mẫu có nhiều vết bụi. Đi vào trong điện, đứng lên vết bụi giữ nút LAU cho sạch. Lau 8 vết trong 90 giây.' },
+    { gio: 100, n: 12, lau2: 1, mo: '12 vết bụi, cả trong điện và trên nền Lầu Cô, Lầu Cậu (bước lên nền lầu từ phía trước). Vết to phải lau lâu hơn.' },
+    { gio: 110, n: 14, lau2: 1, xo: 1, mo: '14 vết bụi. Nước trong xô đục dần: hết nước thì ra giếng (cạnh nhà bếp, phía đông nam) thay nước sạch.' }],
   vao(L) { S.nuoc = 100; $('binhO').style.display = L.xo ? '' : 'none'; for (let i = 0; i < L.n; i++) { let x, z, y; if (L.lau2 && i % 3 === 2) { x = (i % 2 ? 16 : -16) + (Math.random() - .5) * 3; z = -9 + (Math.random() - .5) * 2; y = .62; } else { x = -9 + Math.random() * 18; z = -19.6 + Math.random() * 5.6; if (Math.abs(x) < 3.6) z = Math.max(z, -18.8); y = .32; }
       const to = L.lau2 && i % 4 === 0 ? 1.6 : 1, m = new THREE.Mesh(new THREE.CircleGeometry(.6 * to, 18), new THREE.MeshBasicMaterial({ color: '#3a2a1a', transparent: true, opacity: .75 })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); VAT.add(m); S.ds.push({ m, hp: 100 * to, max: 100 * to }); } },
   con() { return S.ds.filter(o => !o.xong).length; },
   khung(dt, t, now, L) { const co = S.nut && (!L.xo || S.nuoc > 0); let dang = false;
-    if (S.nut && L.xo && S.nuoc <= 0 && now - (S.hnT || 0) > 2500) { S.hnT = now; bao('Nước bẩn rồi! Ra giếng cạnh nhà bếp thay nước', 2.5); }
+    if (S.nut && L.xo && S.nuoc <= 0 && now - (S.hnT || 0) > 2500) { S.hnT = now; bao('Nước đục rồi! Ra giếng cạnh nhà bếp thay nước', 2.5); }
     if (co) S.ds.forEach(o => { if (o.xong) return; if (gan(PL.pos, o.m.position.x, o.m.position.z) < 1.6 + o.max / 200) { dang = true; o.hp -= dt * 45; if (L.xo) S.nuoc = Math.max(0, S.nuoc - dt * 6); o.m.material.opacity = .75 * Math.max(0, o.hp / o.max); if (Math.random() < .3) hat(VL.nuoc, o.m.position.clone().setY(o.m.position.y + .3), new THREE.Vector3((Math.random() - .5), 1, (Math.random() - .5)), .5, .2, .5, 4); if (o.hp <= 0) { o.xong = true; VAT.remove(o.m); S.diem += 4; bao('✨ Sạch bóng! +4', 1.2); tingTing(); for (let i = 0; i < 5; i++) hat(VL.sang, o.m.position.clone().setY(.6), new THREE.Vector3((Math.random() - .5) * 2, 1.5, (Math.random() - .5) * 2), .8, .4, .1); } } });
     amDat(AM.lau, dang ? .12 + .1 * Math.abs(Math.sin(t * 7)) : 0);
     if (L.xo && gan(PL.pos, GIENG.x, GIENG.z) < 2.4) napTram(dt, now, 'nuoc', 70, 'Xô nước');
