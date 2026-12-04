@@ -3654,7 +3654,8 @@ const SAFE_X = LIVE_DT ? 70 : 56;
    Bật bằng ?ui2=1, tắt bằng ?ui2=0. Kính mờ: chép vùng nền nhỏ lại, làm mờ rồi phủ lớp tối. */
 const UI2 = /[?&]ui2=1(&|$)/.test(location.search) && !/[?&]ui2=0/.test(location.search);
 const KINH = document.createElement('canvas'), KCTX = KINH.getContext('2d'), KC = {};
-function kinh(x, y, w, h, r, toi) { try { /* 04/12 anh Linh: live lag → kính mờ tính lại tối đa 3 lần/giây trên ảnh nhỏ, không blur trên canvas chính mỗi khung */ const now = performance.now(), key = (x | 0) + ',' + (y | 0) + ',' + (w | 0) + ',' + (h | 0); let o = KC[key];
+const KINH_MO = /[?&]kinh=1/.test(location.search); /* 04/12 17:32 anh Linh test lag: đọc ngược canvas để làm mờ bắt GPU trả ảnh về, rất nặng trên LIVE Studio → mặc định dùng nền tối mờ phẳng, không đọc canvas; ?kinh=1 để bật lại làm mờ */
+function kinh(x, y, w, h, r, toi) { if (!KINH_MO) { const a = toi == null ? .66 : Math.min(.86, toi + .1); ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = `rgba(24,12,9,${a})`; ctx.fill(); ctx.strokeStyle = 'rgba(255,236,200,.2)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); return; } try { /* 04/12 anh Linh: live lag → kính mờ tính lại tối đa 3 lần/giây trên ảnh nhỏ, không blur trên canvas chính mỗi khung */ const now = performance.now(), key = (x | 0) + ',' + (y | 0) + ',' + (w | 0) + ',' + (h | 0); let o = KC[key];
     if (!o || now - o.t > 330) { const m = ctx.getTransform(), sx = m.a * x + m.e, sy = m.d * y + m.f, sw = m.a * w, sh = m.d * h, k = .25, cw = Math.max(2, Math.ceil(sw * k)), chh = Math.max(2, Math.ceil(sh * k));
       if (!o) { if (Object.keys(KC).length > 24) for (const q in KC) delete KC[q]; o = KC[key] = { c: document.createElement('canvas'), t: 0 }; }
       if (KINH.width !== cw || KINH.height !== chh) { KINH.width = cw; KINH.height = chh; } KCTX.drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, cw, chh);

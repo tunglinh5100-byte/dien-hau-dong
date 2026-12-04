@@ -177,7 +177,7 @@
   const HOI_GIAY = Q.get('xem') === '1' ? 20 : 30; /* 04/12 14:30 anh Linh: live /gd mỗi câu 20 giây (web game vẫn 30 giây) */ /* 03/12 chị Quỳnh: 30 giây trả lời (15 giây khán giả chưa đọc xong câu hỏi) */
   function veHoi2() { /* 04/12 anh Linh: thẻ câu hỏi kiểu giao diện mới (kính mờ, gọn, liếc là đọc được) — bật cùng ?ui2=1 */
     const q = G.q, now = performance.now(), con = Math.max(0, HOI_GIAY - (now - q.t) / 1000), X = 70, Wd = 400, P = 16;
-    ctx.font = `700 15.5px ${UI}`; const dq = (() => { const tu = String(q.c[0]).split(' '), L = []; let d = ''; tu.forEach(w => { const th = d ? d + ' ' + w : w; if (ctx.measureText(th).width > Wd - 2 * P - 8 - (L.length ? 0 : 34)) { L.push(d); d = w; } else d = th; }); L.push(d); return L.slice(0, 3); })(); /* dòng đầu chừa chỗ vòng đếm giây */ ctx.font = `700 13px ${UI}`;
+    ctx.font = `700 15.5px ${UI}`; const dq = (() => { const tu = String(q.c[0]).split(' '), L = []; let d = ''; tu.forEach(w => { const th = d ? d + ' ' + w : w; if (ctx.measureText(th).width > Wd - 2 * P - 8 - (L.length ? 0 : 34)) { L.push(d); d = w; } else d = th; }); L.push(d); return L.slice(0, 4); })(); /* dòng đầu chừa chỗ vòng đếm giây; tối đa 4 dòng cho câu dài */ ctx.font = `700 13px ${UI}`;
     const ngang = q.c[1].every(o => ctx.measureText(String(o)).width <= (Wd - 2 * P - 14) / 3 - 48); /* đáp án ngắn thì xếp 1 hàng ngang cho gọn */
     const AH = ngang ? 40 : 36, AG = 7, hA = ngang ? AH : 3 * AH + 2 * AG, h = P + 16 + 8 + dq.length * 21 + 12 + hA + 26, y = 548 - h; G.hoiY = y;
     window.__kinh(X, y, Wd, h, 22, .68); /* lớp kính dày hơn cho dễ đọc trên nền sáng */
