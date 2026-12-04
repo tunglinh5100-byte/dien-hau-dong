@@ -10,7 +10,7 @@
   if (LIVE && !Q.get('ngu')) ngu = 'vi';
   window.PL_NGU = ngu; window.PL_EN = ngu === 'en'; const ZH = window.PL_ZH = ngu === 'zh';
   /* nút đổi ngôn ngữ (ẩn khi live) */
-  function nut() { if (LIVE || document.getElementById('pl-ngu') || /[?&]game=1(&|$)/.test(location.search)) return; const b = document.createElement('div'); b.id = 'pl-ngu'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Language');
+  function nut() { if (LIVE || document.getElementById('pl-ngu') || /[?&](game|web)=1(&|$)/.test(location.search)) return; const b = document.createElement('div'); b.id = 'pl-ngu'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Language');
     const LUA = /\/lua\//.test(location.pathname); b.style.cssText = 'position:fixed;z-index:9999;' + (LUA ? 'right:60px;top:13px;' : 'right:10px;top:96px;') + 'display:flex;border:1px solid rgba(230,181,82,.8);border-radius:999px;overflow:hidden;background:rgba(40,8,6,.85);font:700 12px system-ui,sans-serif';
     [['vi', 'VI'], ['en', 'EN'], ['zh', '中文']].forEach(([k, t]) => { const a = document.createElement('button'); a.type = 'button'; a.textContent = t; a.style.cssText = 'border:0;padding:6px 12px;cursor:pointer;font:inherit;' + (k === ngu ? 'background:#e6b552;color:#2a1206' : 'background:transparent;color:#ffe39a'); a.onclick = () => { try { localStorage.setItem('pl_ngu', k); } catch (e) {} const u = new URL(location.href); u.searchParams.set('ngu', k); location.href = u.toString(); }; b.appendChild(a); });
     document.body.appendChild(b); }
@@ -45,7 +45,7 @@
     [/^(⛩ )?Điện (?!thoại)(.+)$/u, (m, a, b) => (a || '') + 'Hall of ' + tr(b)],
     [/Điện thoại: kéo vòng tròn bên trái để đi, giữ nút (.+?) bên phải\./u, (m, x) => 'Phone: drag the circle on the left to move, hold ' + tr(x) + ' on the right.'],
     [/Máy tính: W A S D \/ phím mũi tên để đi, giữ Space để (.+?)\./u, (m, x) => 'Computer: W A S D / arrow keys to move, hold Space to ' + tr(x.toUpperCase()).toLowerCase() + '.']];
-  function tr(s) { if (typeof s !== 'string' || !VN.test(s)) return s; let r = C.get(s); if (r !== undefined) return r;
+  function tr(s) { if (typeof s !== 'string') return s; if (!VN.test(s)) { const d = D[s]; return typeof d === 'string' ? d : s; } /* chữ không dấu như 'Khai quang', 'LAU' */ let r = C.get(s); if (r !== undefined) return r;
     r = D[s]; if (r === undefined) { const t = s.trim(); if (t !== s && D[t] !== undefined) r = s.replace(t, D[t]); else { r = s; for (const [re, fn] of RX) r = r.replace(re, fn); for (const k of K) { if (r.indexOf(k) >= 0) { r = r.split(k).join(D[k]); if (!VN.test(r)) break; } } } }
     if (C.size > 6000) C.clear(); C.set(s, r); return r; }
   window.PL_TR = tr;
