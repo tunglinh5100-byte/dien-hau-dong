@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thử thách quà tặng – màn live</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+body.thu{background:#3a2a22 url(../nen/dien-3.jpg) center/cover}
+#the{position:fixed;left:50%;transform:translate(-50%,-30px) scale(.96);opacity:0;transition:.35s;width:min(88vw,900px);box-sizing:border-box;
+ background:linear-gradient(160deg,#5a0d0d,#2b0606);border:4px solid #f0c040;border-radius:28px;padding:3.2vmin 4vmin;color:#fff;box-shadow:0 10px 40px #000a;text-align:center}
+body.t #the{top:9vh} body.g #the{top:36vh} body.d #the{bottom:12vh}
+#the.hien{opacity:1;transform:translate(-50%,0) scale(1)}
+#ai{font-size:min(4.2vmin,40px);color:#ffe9a8}
+#ai b{color:#fff}
+#qic{font-size:min(9vmin,86px);line-height:1.1;margin:.6vmin 0}
+#qic img{height:min(9vmin,86px);vertical-align:middle}
+#nd{font-size:min(6.4vmin,62px);font-weight:800;line-height:1.2;text-shadow:0 3px 0 #000}
+#dem{margin-top:2vmin;height:min(2.6vmin,24px);background:#0006;border-radius:99px;overflow:hidden;border:2px solid #f0c04088}
+#dem i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f0c040,#ff7a2a);transition:width .25s linear}
+#so{margin-top:1vmin;font-size:min(3.6vmin,34px);color:#ffe9a8}
+#cho{margin-top:.8vmin;font-size:min(3vmin,28px);color:#f6c}
+#bang{position:fixed;left:2vmin;right:2vmin;background:#000a;border:2px solid #f0c04099;border-radius:18px;color:#fff;padding:1.2vmin 2vmin;font-size:min(2.9vmin,27px);line-height:1.45}
+body.t #bang,body.g #bang{bottom:2vmin} body.d #bang{top:2vmin}
+#bang b{color:#ffd24a}
+#bao{position:fixed;top:1vmin;right:1vmin;font-size:14px;color:#fff;background:#000a;padding:4px 8px;border-radius:8px;display:none}
+body.thu #bao{display:block}
+body.nho #the{width:min(80vw,700px)} body.nho #nd{font-size:min(5vmin,48px)}
+</style></head>
+<body>
+<div id="the"><div id="ai"></div><div id="qic"></div><div id="nd"></div><div id="dem"><i></i></div><div id="so"></div><div id="cho"></div></div>
+<div id="bang" style="display:none"></div>
+<div id="bao">Đang chờ TikFinity…</div>
+<script src="chung.js?v=1"></script>
+<script>
+const Q = new URLSearchParams(location.search), THU = Q.get('thu') === '1';
+const C = ttGiai((location.hash || '').slice(1)) || TT_MAU;
+document.body.className = (C.vt || 't') + (THU ? ' thu' : '') + (C.co === 'n' ? ' nho' : '');
+const $ = id => document.getElementById(id);
+const luat = g => (C.r || []).find(r => String(r[0]).toLowerCase() === String(g).toLowerCase());
+if (C.bang) { const b = $('bang'); b.style.display = ''; b.innerHTML = '🎁 <b>Tặng quà – giao thử thách:</b> ' + C.r.map(r => quaIc(r[0]) + ' ' + quaTen(r[0]) + ': ' + r[1].replace(/\{ten\}/g, 'bạn')).join(' · '); }
+const HANG = []; let dang = null;
+function them(ai, g, n, anh) { const r = luat(g); if (!r) return; for (let i = 0; i < Math.min(n || 1, C.lap ? 5 : 1); i++) HANG.push({ ai, g, n: C.lap ? 1 : (n || 1), anh, nd: r[1], s: +r[2] || 30 }); chay(); }
+function chay() {
+  const k = $('cho'); k.textContent = HANG.length ? '+' + HANG.length + ' thử thách đang chờ' : '';
+  if (dang || !HANG.length) return;
+  dang = HANG.shift(); k.textContent = HANG.length ? '+' + HANG.length + ' thử thách đang chờ' : '';
+  $('ai').innerHTML = '<b></b> tặng ' + quaTen(dang.g) + (dang.n > 1 ? ' x' + dang.n : '') + ' giao thử thách:';
+  $('ai').querySelector('b').textContent = dang.ai;
+  $('qic').innerHTML = ''; if (dang.anh) { const im = new Image(); im.src = dang.anh; im.onerror = () => $('qic').textContent = quaIc(dang.g); $('qic').append(im); } else $('qic').textContent = quaIc(dang.g);
+  $('nd').textContent = dang.nd.replace(/\{ten\}/g, dang.ai);
+  $('the').classList.add('hien');
+  const t0 = Date.now(), T = dang.s * 1000;
+  const tick = setInterval(() => { const con = Math.max(0, T - (Date.now() - t0)); $('dem').firstChild.style.width = (con / T * 100) + '%'; $('so').textContent = con > 0 ? '⏳ còn ' + Math.ceil(con / 1000) + ' giây' : '✅ Xong! Cảm ơn ' + dang.ai;
+    if (con <= 0) { clearInterval(tick); setTimeout(() => { $('the').classList.remove('hien'); setTimeout(() => { dang = null; chay(); }, 600); }, 2500); } }, 250);
+}
+(function ws() { let w; try { w = new WebSocket('ws://localhost:21213/'); } catch (e) { return setTimeout(ws, 8000); }
+  w.onmessage = ev => { try { const j = JSON.parse(ev.data), t = String(j.event || j.type || '').toLowerCase(), d = j.data || {}; if (!t.includes('gift')) return;
+    if (+d.giftType === 1 && !d.repeatEnd) return; /* quà bấm liên tiếp: chờ hết chuỗi */
+    them(String(d.nickname || d.uniqueId || 'Bạn').slice(0, 24), d.giftName || '', +d.repeatCount || 1, d.giftPictureUrl || ''); } catch (e) {} };
+  w.onopen = () => { $('bao').textContent = '✅ Đã nối TikFinity'; }; w.onclose = () => { $('bao').textContent = 'Đang chờ TikFinity…'; setTimeout(ws, 4000); }; w.onerror = () => {}; })();
+if (THU) { const ten = ['Thanh Phong', 'Trúc Mai', 'Nam', 'Đăng Trường']; let i = 0; const thu = () => { const r = C.r[i % C.r.length]; if (r) them(ten[i % ten.length], r[0], 1); i++; }; thu(); setInterval(() => { if (!dang && !HANG.length) thu(); }, 1500); }
+window.addEventListener('hashchange', () => location.reload());
+</script>
+</body></html>
