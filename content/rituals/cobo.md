@@ -35,4 +35,20 @@ faq_vi:
   a: Bên sông Lèn, nơi sông Mã tách dòng, xã Tống Sơn, Thanh Hóa.
 - q: Vì sao giá Cô Bơ có điệu chèo thuyền?
   a: Dân gian tin Cô hay hiển linh ở ngã ba sông, phù hộ thuyền bè qua lại thuận buồm xuôi gió.
+name_zh: 水宫菠圣姑
+robe_color_zh: 白
+main_temple_zh: 菠圣姑庙，位于Lèn河边，清化省宋山乡
+festival_zh: 说法不一
+seo_title_zh: 水宫菠圣姑（Cô Bơ Thoải Cung）| 越南母道
+seo_description_zh: 水帝之女，在三江交汇处护佑船只。了解菠圣姑的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 菠圣姑, Cô Bơ, 清化, 越南母道, 上童
+summary_zh: 相传菠圣姑是水帝的女儿，下凡济世后被迎回水宫。人们相信她常在江河交汇处显灵，护佑过往船只，因此她的仪式有划船舞。她的庙位于清化宋山的Lèn河边。
+faq_zh:
+  - q: 水宫菠圣姑是谁？
+    a: 相传是水帝的女儿，下凡济世，后来被迎回水宫。
+  - q: 她的庙在哪里？
+    a: 在清化省宋山乡、Lèn河从马江分流之处。
+  - q: 为什么她的仪式有划船？
+    a: 人们相信她在江河交汇处显灵，护佑过往船只。
+body_zh: ''
 ---

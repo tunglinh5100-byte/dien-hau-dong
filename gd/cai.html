@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cài quà cho live web game trong đền</title>
+<style>
+body{margin:0;background:#2a0805;color:#fff1d6;font:15px "Segoe UI",Arial,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:16px}
+h1{font:800 20px "Noto Serif",serif;color:#ffe39a;margin:6px 0 4px}
+p.nho{font-size:13px;color:#e8d0b0;margin:6px 0 12px}
+.o{background:#3f0e08;border:1px solid #e6b552;border-radius:12px;padding:10px 12px;margin:8px 0}
+.o b{display:block;margin-bottom:6px}
+.giup b{color:#9fe0a8}.pha b{color:#ffb3a0}
+select,input{width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:0;font-size:15px}
+.hang{display:flex;gap:8px}.hang>div{flex:1}
+label.n{font-size:13px;color:#f6dc96;display:block;margin:10px 0 4px}
+textarea{width:100%;box-sizing:border-box;height:84px;border-radius:9px;font-size:12px;padding:8px}
+button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:12px;background:#e6b552;color:#3a0c07;font:800 16px "Segoe UI",Arial;cursor:pointer}
+</style></head><body><div class="w">
+<h1>⚙️ Cài quà cho live web game trong đền</h1>
+<p class="nho">Chọn món quà TikTok cho từng hiệu ứng trên chiếu. Xong bấm "Chép link" rồi dán link vào nguồn <b>Liên kết</b> trong TikTok LIVE Studio (link đã kèm sẵn quà, mã điều khiển và tên nhân vật). Quà càng đắt thì hiệu ứng càng mạnh.</p>
+<div id="ds"></div>
+<div class="hang"><div><label class="n">Mã điều khiển (trang /xa)</label><input id="xa" inputmode="numeric" placeholder="vd 2177"></div><div><label class="n">Tên nhân vật</label><input id="ten" placeholder="vd Linh"></div></div>
+<label class="n">Vào giá đầu tiên</label><select id="dau"></select>
+<label class="n">Link dán vào nguồn Liên kết</label><textarea id="lk" readonly></textarea>
+<button id="cp">📋 Chép link</button>
+<p class="nho">Đổi giá trong lúc live bằng trang điều khiển /dk. Điều khiển nhân vật bằng trang /xa mở ở Chrome khác.</p>
+</div>
+<script>
+/* 03/12 18h15 anh Linh: trang cài quà làm khó / giúp cho link /gd (web game trong đền trên live) */
+const QUA=[['Rose','Hoa hồng',1,'🌹'],['TikTok','TikTok',1,'🎵'],['GG','GG',1,'🎮'],['Ice Cream Cone','Kem ốc quế',1,'🍦'],['Heart Me','Heart Me',1,'💗'],['Finger Heart','Bắn tim',5,'🫰'],['Panda','Gấu trúc',5,'🐼'],['Hand Wave','Vẫy tay',9,'👋'],['Lollipop','Kẹo mút',10,'🍭'],['Perfume','Nước hoa',20,'🧴'],['Doughnut','Bánh donut',30,'🍩'],['Paper Crane','Hạc giấy',99,'🕊️'],['Hand Hearts','Tay trái tim',100,'🫶'],['Confetti','Pháo giấy',100,'🎊'],['Sunglasses','Kính râm',199,'🕶️'],['Corgi','Chó Corgi',299,'🐶'],['Money Rain','Mưa tiền',500,'💸'],['Galaxy','Thiên hà',1000,'🌌']];
+const O=[['tro1','giup','🟢 Giúp 1: giảm 1% bẩn trên chiếu'],['kho1','pha','🔴 Làm khó 1: ném vỏ chuối, dẫm phải ngã đứng im 3 giây'],['tro2','giup','🟢 Giúp 2: giảm 5% bẩn'],['kho2','pha','🔴 Làm khó 2: làm bẩn thêm chiếu'],['tro3','giup','🟢 Giúp 3: giảm 10% bẩn'],['kho3','pha','🔴 Làm khó 3: nhốt người chơi vào lồng 6 giây']];
+const MD={tro1:'Rose',kho1:'Finger Heart',tro2:'Perfume',kho2:'Doughnut',tro3:'Hand Hearts',kho3:'Corgi'};
+const GIA=[['tamtoa','Thỉnh Tam Tòa Thánh Mẫu'],['chualm','Chúa Lê Mại'],['chuanh','Chúa Đệ Nhị Nguyệt Hồ'],['chuatb','Chúa Thác Bờ'],['chuanp','Chúa Bà Năm Phương'],['quannhat','Quan Lớn Đệ Nhất'],['quannhi','Quan Lớn Đệ Nhị'],['quantam','Quan Lớn Đệ Tam'],['quantu','Quan Lớn Đệ Tứ'],['quanngu','Quan Lớn Đệ Ngũ'],['chaudn','Chầu Đệ Nhị Thượng Ngàn'],['chaulu','Chầu Lục Cung Nương'],['chaube','Chầu Bé Bắc Lệ'],['ongbo','Quan Hoàng Bơ'],['ongbay','Ông Hoàng Bảy'],['ongmuoi','Ông Hoàng Mười'],['codoi2','Cô Đôi Thượng Ngàn'],['cobo','Cô Bơ Thoải Cung'],['cosau','Cô Sáu Sơn Trang'],['cochin','Cô Chín Sòng Sơn'],['cobe2','Cô Bé Thượng Ngàn'],['caube','Cậu Bé Bản Đền']];
+const $=id=>document.getElementById(id), doc=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
+let CFG=Object.assign({},MD,doc('viec_qua',{}));
+const hoc=doc('viec_qua_hoc',{}); Object.keys(hoc).forEach(n=>{if(!QUA.some(q=>q[0].toLowerCase()===n.toLowerCase()))QUA.push([n,n,hoc[n].xu||1,'🎁'])}); QUA.sort((a,b)=>a[2]-b[2]);
+$('ds').innerHTML=O.map(([k,cl,t])=>`<div class="o ${cl}"><b>${t}</b><select data-k="${k}">${QUA.map(q=>`<option value="${q[0]}" ${q[0]===CFG[k]?'selected':''}>${q[3]} ${q[1]}${q[1]!==q[0]?' ('+q[0]+')':''} · ${q[2]} xu</option>`).join('')}</select></div>`).join('');
+$('dau').innerHTML=GIA.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+$('xa').value=localStorage.getItem('xa_dk_ma')||localStorage.getItem('gd_xa')||''; $('ten').value=localStorage.getItem('gd_ten')||'Huyền Tâm'; $('dau').value=localStorage.getItem('gd_dau')||'tamtoa';
+function link(){document.querySelectorAll('select[data-k]').forEach(s=>CFG[s.dataset.k]=s.value);try{localStorage.setItem('viec_qua',JSON.stringify(CFG));localStorage.setItem('gd_xa',$('xa').value.trim());localStorage.setItem('gd_ten',$('ten').value.trim());localStorage.setItem('gd_dau',$('dau').value)}catch(e){}
+ const p=['qua='+encodeURIComponent(O.map(o=>CFG[o[0]]).join('|'))]; if($('xa').value.trim())p.push('xa='+encodeURIComponent($('xa').value.trim())); if($('ten').value.trim())p.push('ten='+encodeURIComponent($('ten').value.trim())); if($('dau').value!=='tamtoa')p.push('dau='+$('dau').value);
+ $('lk').value='https://tunglinh5100-byte.github.io/dien-hau-dong/gd/?'+p.join('&');}
+document.querySelectorAll('select,input').forEach(e=>e.addEventListener('input',link)); link();
+$('cp').onclick=()=>{link();const t=$('lk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}$('cp').textContent='✅ Đã chép link';setTimeout(()=>$('cp').textContent='📋 Chép link',2500)};
+</script></body></html>

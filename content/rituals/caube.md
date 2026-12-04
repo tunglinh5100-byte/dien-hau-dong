@@ -35,4 +35,20 @@ faq_vi:
   a: Cậu không có đền chính; được thờ ở Lầu Cậu của hầu hết các đền, phủ thờ Mẫu.
 - q: Tiệc Cậu Bé vào ngày nào?
   a: Mùng 7 tháng Ba âm lịch hằng năm.
+name_zh: 本庙小圣舅
+robe_color_zh: 绿
+main_temple_zh: 没有主庙；供奉于大多数庙宇的舅楼
+festival_zh: 农历三月初七
+seo_title_zh: 本庙小圣舅（Cậu Bé Bản Đền）| 越南母道
+seo_description_zh: 守护庙宇的小圣舅。了解本庙小圣舅的传说，并在线观看他的上童仪式。
+seo_keywords_zh: 小圣舅, Cậu Bé, 越南母道, 上童
+summary_zh: 本庙小圣舅是照看每座庙宇的圣舅，代表色是绿色。他侍奉各位王爷，供奉在大多数圣母庙的舅楼中。他的祭日是农历三月初七。
+faq_zh:
+  - q: 本庙小圣舅是谁？
+    a: 照看每座庙宇的圣舅，常侍奉在各位王爷身边。
+  - q: 他供奉在哪里？
+    a: 他没有主庙；供奉在大多数圣母庙的舅楼中。
+  - q: 他的祭日是哪天？
+    a: 农历三月初七。
+body_zh: ''
 ---

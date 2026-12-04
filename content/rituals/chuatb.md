@@ -35,4 +35,20 @@ faq_vi:
   a: Ở sườn núi Chủa, xã Ngòi Hoa, huyện Tân Lạc (Hòa Bình cũ), gần Động Thác Bờ trên sông Đà.
 - q: Bà có công gì?
   a: Bà góp công tiếp tế lương thực cho vua Lê Lợi và quân sĩ vượt thác sông Đà dẹp loạn Đèo Cát Hãn.
+name_zh: 瀑岸主婆
+robe_color_zh: 象牙白
+main_temple_zh: 瀑岸主婆庙，Chủa山，Ngòi Hoa乡，新乐县（原和平省）
+festival_zh: 说法不一
+seo_title_zh: 瀑岸主婆（Chúa Thác Bờ）| 越南母道
+seo_description_zh: 化身芒族姑娘、帮助黎利王渡过急流的仙女。了解瀑岸主婆的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 瀑岸主婆, Chúa Thác Bờ, 沱江, 越南母道, 上童
+summary_zh: 相传瀑岸主婆是一位仙女，化身为名叫丁氏云的芒族姑娘。她教百姓开垦山田、编织渔网，并为渡过沱江急流的黎利王军队运送粮草。她的船经过哪里，哪里的急流就变得平缓。
+faq_zh:
+  - q: 瀑岸主婆是谁？
+    a: 相传她是一位仙女，化身为名叫丁氏云的芒族姑娘，教百姓开垦山田和编织渔网。
+  - q: 她的庙在哪里？
+    a: 在新乐县（原和平省）Ngòi Hoa乡的Chủa山坡上，靠近沱江边的瀑岸洞。
+  - q: 为什么人们供奉她？
+    a: 她为渡过沱江急流、平定乱党的黎利王和将士运送粮草。
+body_zh: ''
 ---

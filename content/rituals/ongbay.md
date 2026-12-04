@@ -35,4 +35,20 @@ faq_vi:
   a: Đền Bảo Hà, xã Bảo Hà, tỉnh Lào Cai, di tích lịch sử - văn hóa cấp quốc gia.
 - q: Ngày giỗ Ông Hoàng Bảy là ngày nào?
   a: Ngày 17 tháng Bảy âm lịch. Lễ hội đền Bảo Hà được công nhận là Di sản văn hóa phi vật thể quốc gia năm 2016.
+name_zh: 七王爷
+robe_color_zh: 紫
+main_temple_zh: 保河庙，老街省保河乡（国家级遗迹）
+festival_zh: 农历七月十七
+seo_title_zh: 七王爷（Ông Hoàng Bảy）| 越南母道
+seo_description_zh: 守护北方边疆的名将，供奉于保河庙。了解七王爷的传说，并在线观看七王爷上童仪式。
+seo_keywords_zh: 七王爷, Ông Hoàng Bảy, 保河庙, 老街, 越南母道, 上童
+summary_zh: 七王爷是黎朝末年守卫北方边疆的名将阮黄七。他在一场力量悬殊的战斗中牺牲，当地百姓安葬了他，并在保河为他建庙。保河庙会于2016年成为国家级非物质文化遗产。
+faq_zh:
+  - q: 七王爷是谁？
+    a: 名将阮黄七，黎朝末年抗击外敌、守护北方疆土。
+  - q: 他的庙在哪里？
+    a: 老街省保河乡的保河庙，国家级历史文化遗迹。
+  - q: 他的忌日是哪天？
+    a: 农历七月十七。保河庙会于2016年被列为国家级非物质文化遗产。
+body_zh: ''
 ---

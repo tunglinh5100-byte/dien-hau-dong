@@ -35,4 +35,20 @@ faq_vi:
   a: Đền Đông Cuông, huyện Văn Yên (Yên Bái cũ).
 - q: Tiệc Chầu Đệ Nhị vào ngày nào?
   a: Ngày 2 tháng Mười Một âm lịch.
+name_zh: 上岸第二朝婆
+robe_color_zh: 深绿
+main_temple_zh: Đông Cuông庙（文安县，原安沛省）
+festival_zh: 农历十一月初二
+seo_title_zh: 上岸第二朝婆（Chầu Đệ Nhị Thượng Ngàn）| 越南母道
+seo_description_zh: 在Đông Cuông教百姓耕种和治病的第二朝婆。了解她的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 上岸第二朝婆, Chầu Đệ Nhị, Đông Cuông, 越南母道, 上童
+summary_zh: 上岸第二朝婆是十二朝婆中的第二位，掌管山林。相传她是东光公主，留在Đông Cuông教村民定居、耕种、养畜和治病，并护佑陶江上的船只。她的主庙是Đông Cuông庙。
+faq_zh:
+  - q: 上岸第二朝婆是谁？
+    a: 十二朝婆中的第二位，掌管山林，相传是东光公主。
+  - q: 她的主庙在哪里？
+    a: 文安县（原安沛省）的Đông Cuông庙。
+  - q: 她的祭日是哪天？
+    a: 农历十一月初二。
+body_zh: ''
 ---

@@ -35,4 +35,20 @@ faq_vi:
   a: Có nhiều tích, chưa xác định đền chính. Ngài được phối thờ ở ban Công Đồng các đền phủ.
 - q: Quan Đệ Tứ mặc áo màu gì?
   a: Khi ngự đồng, ngài thường mặc áo màu vàng.
+name_zh: 第四官大人
+robe_color_zh: 黄
+main_temple_zh: 说法不一，尚无公认的主庙；供奉于许多庙宇的公同坛
+festival_zh: 说法不一
+seo_title_zh: 第四官大人（Quan Lớn Đệ Tứ）| 越南母道
+seo_description_zh: 代王父审察善恶的钦差官。了解第四官大人的传说，并在线观看他的上童仪式。
+seo_keywords_zh: 第四官大人, Quan Lớn Đệ Tứ, 钦差官, 越南母道, 上童
+summary_zh: 第四官大人即钦差官，位列五位尊官第四。相传他代王父巡视四方，审察善恶。仪式中，灵媒身穿黄袍，举止儒雅而威严。
+faq_zh:
+  - q: 第四官大人是谁？
+    a: 钦差官，五位尊官中的第四位，相传代王父巡察各地。
+  - q: 他供奉在哪里？
+    a: 尚无公认的主庙；他供奉于许多庙宇的公同坛。
+  - q: 他穿什么颜色的袍？
+    a: 仪式中灵媒通常身穿黄袍。
+body_zh: ''
 ---

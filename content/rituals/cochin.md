@@ -35,4 +35,20 @@ faq_vi:
   a: Đền Cô Chín Giếng ở Bỉm Sơn, Thanh Hóa.
 - q: Tiệc Cô Chín vào ngày nào?
   a: Mùng 9 tháng Chín âm lịch. Hằng năm còn có lễ rước Thánh Mẫu từ đền Sòng Sơn sang đền Cô, tái hiện tích "chị đến thăm em".
+name_zh: 松山九圣姑
+robe_color_zh: 粉
+main_temple_zh: 九井九圣姑庙（清化省壁山）
+festival_zh: 农历九月初九
+seo_title_zh: 松山九圣姑（Cô Chín Sòng Sơn）| 越南母道
+seo_description_zh: 玉皇第九女，为穷苦百姓治病。了解九圣姑的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 九圣姑, Cô Chín, 松山庙, 清化, 越南母道, 上童
+summary_zh: 相传九圣姑是玉皇的第九个女儿，下凡化作在Ba Dội村口卖水的姑娘。她帮助村民，村民便在九井（清化壁山）为她建庙。每年圣母都会从松山庙被迎去探望她。
+faq_zh:
+  - q: 九圣姑是谁？
+    a: 相传是玉皇的第九个女儿，下凡化作在Ba Dội村口卖水的姑娘。
+  - q: 她的庙在哪里？
+    a: 清化省壁山的九井九圣姑庙。
+  - q: 她的祭日是哪天？
+    a: 农历九月初九。每年圣母还会从松山庙被迎去探望她，重现“姐姐探望妹妹”的传说。
+body_zh: ''
 ---

@@ -35,4 +35,20 @@ faq_vi:
   a: Nơi thờ chính có nhiều tích, chưa xác định. Tích của ngài gắn với vùng Đông Cuông (Yên Bái cũ); ngài thường được phối thờ ở các đền, phủ thờ Mẫu.
 - q: Vì sao có nhiều cách kể về Chúa Lê Mại?
   a: Tích truyện về ngài chủ yếu truyền miệng trong giới đồng đền nên có nhiều quan điểm khác nhau, chưa thống nhất.
+name_zh: 黎买主
+robe_color_zh: 深色
+main_temple_zh: 说法不一，尚无公认的主庙
+festival_zh: 说法不一
+seo_title_zh: 黎买主（Chúa Lê Mại）| 越南母道
+seo_description_zh: 芒族三位主婆之一，与高山地区相关。了解黎买主的传说，并在线观看黎买主上童仪式。
+seo_keywords_zh: 黎买主, Chúa Lê Mại, 越南母道, 上童, 越南圣母信仰
+summary_zh: 黎买主是山林一方芒族三位主婆之一。相传在Đông Cuông显身的林宫圣母被黎利王敕封为黎买大王。灵媒和庙祝对这位神灵流传着多种不同的说法。
+faq_zh:
+  - q: 黎买主是谁？
+    a: 山林一方芒族三位主婆之一。相传在Đông Cuông显身的林宫圣母被黎利王敕封为黎买大王。
+  - q: 黎买主供奉在哪里？
+    a: 尚无公认的主庙。传说与Đông Cuông一带（原安沛省）相关，通常在许多庙宇中与圣母一同供奉。
+  - q: 为什么关于黎买主有不同的说法？
+    a: 这些传说在灵媒和庙祝之间口耳相传，因此有多个版本。
+body_zh: ''
 ---

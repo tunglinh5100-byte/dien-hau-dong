@@ -35,4 +35,20 @@ faq_vi:
   a: Đền Đồng Bằng, thôn Đồng Phúc, xã An Lễ, huyện Quỳnh Phụ, Thái Bình.
 - q: Tiệc Quan Đệ Nhất vào ngày nào?
   a: Lễ đản sinh ngày 10 tháng Giêng, lễ đản nhật ngày 24 tháng Tám âm lịch.
+name_zh: 第一官大人
+robe_color_zh: 红
+main_temple_zh: 同平庙，太平省琼附县安礼乡
+festival_zh: 诞辰：农历正月初十；忌日：农历八月二十四
+seo_title_zh: 第一官大人（Quan Lớn Đệ Nhất）| 越南母道
+seo_description_zh: 五位尊官之首，掌管天界。了解第一官大人的传说，并在线观看他的上童仪式。
+seo_keywords_zh: 第一官大人, Quan Lớn Đệ Nhất, 五位尊官, 越南母道, 上童
+summary_zh: 上天第一官大人是五位尊官之首，掌管天界。他的主庙是太平省琼附县的同平庙。诞辰在农历正月初十，忌日在农历八月二十四。
+faq_zh:
+  - q: 第一官大人是谁？
+    a: 四府神系中五位尊官之首，掌管天界。
+  - q: 他的主庙在哪里？
+    a: 太平省琼附县安礼乡同福村的同平庙。
+  - q: 他的祭日是哪天？
+    a: 诞辰在农历正月初十，忌日在农历八月二十四。
+body_zh: ''
 ---

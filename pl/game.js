@@ -11,7 +11,7 @@
   const NHOM_DIEN = [['Tam Tòa Thánh Mẫu', [['tamtoa', 'Thỉnh Tam Tòa Thánh Mẫu']]],
     ['Chúa Bà', [['chualm', 'Chúa Lê Mại A', 'a'], ['chualm', 'Chúa Lê Mại B', 'b'], ['chuanh', 'Chúa Đệ Nhị Nguyệt Hồ'], ['chuatb', 'Chúa Thác Bờ'], ['chuanp', 'Chúa Bà Năm Phương A', 'a'], ['chuanp', 'Chúa Bà Năm Phương B', 'b']]],
     ['Ngũ vị Quan Lớn', [['quannhat', 'Quan Lớn Đệ Nhất'], ['quannhi', 'Quan Lớn Đệ Nhị'], ['quantam', 'Quan Lớn Đệ Tam'], ['quantu', 'Quan Lớn Đệ Tứ'], ['quanngu', 'Quan Lớn Đệ Ngũ']]],
-    ['Tứ phủ Chầu Bà', [['chaudn', 'Chầu Đệ Nhị Thượng Ngàn'], ['chaulu', 'Chầu Lục Cung Nương'], ['chaube', 'Chầu Bé Bắc Lệ A', 'a'], ['chaube', 'Chầu Bé Bắc Lệ B', 'b']]],
+    ['Tứ phủ Chầu Bà', [['chaudn', 'Chầu Đệ Nhị Thượng Ngàn'], ['chaulu', 'Chầu Lục Cung Nương'], ['chaube', 'Chầu Bé Bắc Lệ', 'a']]],
     ['Ông Hoàng', [['ongbo', 'Quan Hoàng Bơ'], ['ongbay', 'Ông Hoàng Bảy'], ['ongmuoi', 'Ông Hoàng Mười']]],
     ['Tứ phủ Thánh Cô', [['codoi2', 'Cô Đôi Thượng Ngàn'], ['cobo', 'Cô Bơ Thoải Cung'], ['cosau', 'Cô Sáu Sơn Trang'], ['cochin', 'Cô Chín Sòng Sơn A', 'a'], ['cochin', 'Cô Chín Sòng Sơn B', 'b'], ['cobe2', 'Cô Bé Thượng Ngàn']]],
     ['Thánh Cậu', [['caube', 'Cậu Bé Bản Đền']]]];
@@ -19,7 +19,7 @@
   Object.entries(DEN_GIA).forEach(([k, v]) => { if (KHU[k]) KHU[k].ten = v[1]; }); ['huong', 'saple', 'hoama'].forEach(k => { if (KHU[k]) KHU[k].ten = ''; }); delete KHU.tudo;
   { const b0 = bien; bien = function (x, y, t, k) { if (t) b0(x, y, t, k); }; } /* nơi không phải đền thì không gắn nhãn */
   const VUNG = k => k === 'dien' ? [[560, 268, 150], [560, 440, 110]] : [[...KHU[k].diem, 120], [KHU[k].bien[0], KHU[k].bien[1] + 150, 120]]; /* đứng trước cửa hoặc sát lầu đều vào được */
-  const THAM = '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&cn=0&caudoi=0&en=0&dien=1&aomoi=1&ttd=1'; /* en=0: sự tích chỉ tiếng Việt */
+  const THAM = '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&cn=0&caudoi=0&en=0&dien=1&aomoi=1'; /* en=0: sự tích chỉ tiếng Việt */
   const S = { tb: null }; let p = null;
   /* 03/12 anh Linh: ngoài sân phải làm đủ 3 việc – 🪔 thắp hương, 🍱 sắp lễ, 🔐 cất đồ vào tủ ADELA – rồi các đền mới hiện ra để vào xem hầu. Lưu theo ngày trên máy; ?boqua=1 để bỏ qua khi thử */
   const VIEC = [['huong', '🪔 Thắp hương'], ['saple', '🍱 Sắp lễ'], ['tu', '🔐 Cất đồ vào tủ']], KV = 'pl_viec_' + new Date().toISOString().slice(0, 10);
@@ -74,7 +74,7 @@
     [['▲', 'u', 'left:58px;bottom:108px'], ['▼', 'd', 'left:58px;bottom:8px'], ['◀', 'l', 'left:8px;bottom:58px'], ['▶', 'r', 'left:108px;bottom:58px']].forEach(([t, k, c]) => mk(t, c, () => nutDown[k] = 1, () => nutDown[k] = 0));
     mk('OK', 'right:14px;bottom:40px;width:68px;height:68px;font-size:18px', vaoDen); }
   { const b = document.createElement('button'); b.type = 'button'; b.textContent = '👘 Trang phục'; b.style.cssText = 'position:fixed;z-index:9;right:10px;top:10px;padding:8px 12px;border-radius:16px;border:2px solid #e6b552;background:rgba(60,10,8,.8);color:#ffe39a;font:800 13px sans-serif;cursor:pointer'; b.onclick = () => window.PL_MO_TAO && PL_MO_TAO(); if (!window.PL_TAO_MO) document.body.appendChild(b); }
-  { const b = document.createElement('a'); b.href = '../lua/' + (/[?&]xem=1/.test(location.search) || localStorage.getItem('viec_live') === '1' ? '?xem=1' : ''); b.textContent = '🧯 Việc đền 3D'; b.title = 'Mini game 3D: dập lửa, bắt trộm, quét lá, dọn mâm, lau điện, thắp đèn'; b.style.cssText = 'position:fixed;z-index:9;right:10px;top:52px;padding:8px 12px;border-radius:16px;border:2px solid #e6b552;background:rgba(160,30,20,.9);color:#ffe39a;font:800 13px sans-serif;text-decoration:none'; document.body.appendChild(b); } /* 02/12 anh Linh: nút mở game 3D Việc đền ngay trên sân */
+  /* 03/12 16:43 anh Linh: trên live chỉ chơi việc đền ngay trên chiếu trong đền, ẩn nút sang /lua */ if (!/[?&]xem=1/.test(location.search)) { const b = document.createElement('a'); b.href = '../lua/' + (/[?&]xem=1/.test(location.search) || localStorage.getItem('viec_live') === '1' ? '?xem=1' : ''); b.textContent = '🧯 Việc đền 3D'; b.title = 'Mini game 3D: dập lửa, bắt trộm, quét lá, dọn mâm, lau điện, thắp đèn'; b.style.cssText = 'position:fixed;z-index:9;right:10px;top:52px;padding:8px 12px;border-radius:16px;border:2px solid #e6b552;background:rgba(160,30,20,.9);color:#ffe39a;font:800 13px sans-serif;text-decoration:none'; document.body.appendChild(b); } /* 02/12 anh Linh: nút mở game 3D Việc đền ngay trên sân */
   /* 01/12 16:05 anh Linh: nhiều người chơi cùng thấy nhau ngoài sân đền (Supabase Realtime, kênh 'pl-san') */
   const SM = { on: false, id: Math.random().toString(36).slice(2, 10), ch: null, ban: {}, sent: 0, lx: 0, ly: 0,
     gui(l, d) { if (this.on) try { this.ch.send({ type: 'broadcast', event: 'g', payload: Object.assign({ l, by: this.id, ten: TEN }, d) }); } catch (e) {} },

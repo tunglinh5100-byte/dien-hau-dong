@@ -35,4 +35,20 @@ faq_vi:
   a: Nơi thờ chính có nhiều tích, chưa xác định; Cô được phối thờ ở các đền, phủ thờ Mẫu Thượng Ngàn.
 - q: Giá Cô Đôi có gì đặc biệt?
   a: Giá văn Cô Đôi Thượng Ngàn có lời cổ, thuộc những giá hầu văn nổi tiếng.
+name_zh: 上岸二圣姑
+robe_color_zh: 灰绿
+main_temple_zh: 说法不一，尚无公认的主庙；供奉于各座上岸圣母庙
+festival_zh: 说法不一
+seo_title_zh: 上岸二圣姑（Cô Đôi Thượng Ngàn）| 越南母道
+seo_description_zh: 拥有著名古老朝文的山林圣姑。了解上岸二圣姑的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 上岸二圣姑, Cô Đôi, 越南母道, 朝文, 上童
+summary_zh: 上岸二圣姑是山林一方的圣姑之一，侍奉上岸圣母。她的朝文歌词古老，是最著名的朝文之一。关于她的主庙说法不一；她供奉于各座上岸圣母庙。
+faq_zh:
+  - q: 上岸二圣姑是谁？
+    a: 山林一方的圣姑，侍奉上岸圣母。
+  - q: 她供奉在哪里？
+    a: 关于她的主庙说法不一；她供奉于各座上岸圣母庙。
+  - q: 她的仪式有什么特别之处？
+    a: 她的朝文歌词古老，是最著名的朝文之一。
+body_zh: ''
 ---

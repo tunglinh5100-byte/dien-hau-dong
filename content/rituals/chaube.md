@@ -35,4 +35,20 @@ faq_vi:
   a: Xã Tân Thành, huyện Hữu Lũng, Lạng Sơn. Đây là quần thể hàng chục ngôi đền thờ Mẫu.
 - q: Lễ hội đền Bắc Lệ vào ngày nào?
   a: Trung tuần tháng Chín âm lịch hằng năm.
+name_zh: 北丽小朝婆
+robe_color_zh: 深靛蓝
+main_temple_zh: 北丽庙群，谅山省友陇县新城乡
+festival_zh: 农历九月中旬（北丽庙会）
+seo_title_zh: 北丽小朝婆（Chầu Bé Bắc Lệ）| 越南母道
+seo_description_zh: 与上岸圣母一同供奉在谅山北丽庙的小朝婆。了解她的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 北丽小朝婆, Chầu Bé, 北丽庙, 谅山, 越南母道, 上童
+summary_zh: 北丽小朝婆是深受爱戴的朝婆，与上岸圣母一同供奉在谅山友陇的北丽庙群。相传她和圣母曾护佑历代王朝抗敌卫国。北丽庙会在农历九月中旬举行。
+faq_zh:
+  - q: 北丽小朝婆是谁？
+    a: 与上岸圣母一同供奉在北丽庙的朝婆；相传她曾护佑历代王朝抗敌卫国。
+  - q: 北丽庙在哪里？
+    a: 谅山省友陇县新城乡，是由数十座圣母庙组成的庙群。
+  - q: 北丽庙会在什么时候？
+    a: 每年农历九月中旬。
+body_zh: ''
 ---

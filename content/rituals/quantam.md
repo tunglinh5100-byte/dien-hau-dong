@@ -35,4 +35,20 @@ faq_vi:
   a: Đền Lảnh Giang (Hà Nam) và đền Xích Đằng (Hưng Yên).
 - q: Khi nào là mùa tiệc của Quan Đệ Tam?
   a: Tháng Sáu âm lịch, được gọi là "tháng tiệc Thoải phủ".
+name_zh: 第三官大人
+robe_color_zh: 白
+main_temple_zh: 冷江庙（河南省）和赤藤庙（兴安省）
+festival_zh: 农历六月（水府祭月）
+seo_title_zh: 第三官大人（Quan Lớn Đệ Tam）| 越南母道
+seo_description_zh: 水府之首、雄王时代的将领。了解第三官大人的传说，并在线观看他的上童仪式。
+seo_keywords_zh: 第三官大人, Quan Lớn Đệ Tam, 水府, 越南母道, 上童
+summary_zh: 第三官大人是水府之首，相传是八海洞庭王父的第三个儿子。传说他是雄王时代统率水陆两军的将领，战死沙场，于是百姓在江河沿岸为他建庙。
+faq_zh:
+  - q: 第三官大人是谁？
+    a: 水府之首，相传是八海洞庭王父的第三个儿子。
+  - q: 他的主庙在哪里？
+    a: 冷江庙（河南省）和赤藤庙（兴安省）。
+  - q: 他的庙会在什么时候？
+    a: 农历六月，被称为水府祭月。
+body_zh: ''
 ---

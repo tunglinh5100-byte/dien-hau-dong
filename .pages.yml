@@ -59,6 +59,23 @@ content:
         fields:
           - { name: q, label: Câu hỏi, type: string }
           - { name: a, label: Trả lời, type: text }
+      # Tiếng Trung giản thể (trang /zh/), thêm 04/12/2026
+      - { name: name_zh, label: Tên tiếng Trung (中文名), type: string }
+      - { name: robe_color_zh, label: Sắc áo (中文), type: string }
+      - { name: main_temple_zh, label: Đền thờ chính (中文), type: string }
+      - { name: festival_zh, label: "Ngày tiệc, âm lịch (中文)", type: string }
+      - { name: seo_title_zh, label: "Tiêu đề SEO (中文, ≤ 30 chữ)", type: string }
+      - { name: seo_description_zh, label: "Mô tả SEO (中文, 70–80 chữ)", type: text }
+      - { name: seo_keywords_zh, label: Từ khóa (中文), type: text }
+      - { name: summary_zh, label: "Tóm tắt đầu trang (中文)", type: text }
+      - { name: body_zh, label: Nội dung chi tiết (中文), type: rich-text, options: { format: html } }
+      - name: faq_zh
+        label: Câu hỏi thường gặp (中文)
+        type: object
+        list: true
+        fields:
+          - { name: q, label: 问题, type: string }
+          - { name: a, label: 回答, type: text }
 
   # ---------- Bài viết di sản ----------
   - name: posts_vi
@@ -129,6 +146,41 @@ content:
           - { name: a, label: Concise answer, type: text }
       - { name: body, label: Article content, type: rich-text, options: { format: html } }
 
+  - name: posts_zh
+    label: Bài viết Di sản (Tiếng Trung 中文)
+    type: collection
+    path: content/zh/posts
+    format: yaml-frontmatter
+    filename: "{fields.slug}.md"
+    view:
+      fields: [title, category, published, date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: 标题 (Tiêu đề), type: string, required: true }
+      - { name: slug, label: "Đường dẫn (nên dùng giống slug bài tiếng Anh)", type: string, required: true }
+      - { name: en_slug, label: Slug bài tiếng Anh tương ứng, type: string }
+      - { name: vi_slug, label: Slug bài tiếng Việt tương ứng, type: string }
+      - { name: description, label: "Mô tả SEO (中文, 70–80 chữ)", type: text, required: true }
+      - name: category
+        label: Chuyên mục
+        type: select
+        options:
+          values: [联合国教科文组织遗产, 四府指南, 圣地庙宇, 朝文音乐]
+      - { name: cover, label: "Ảnh đại diện (1200x630)", type: image }
+      - { name: cover_alt, label: Chú thích ảnh, type: string }
+      - { name: date, label: Ngày đăng, type: date, required: true }
+      - { name: published, label: Xuất bản lên web, type: boolean, default: false }
+      - name: faq
+        label: 常见问题 (FAQ)
+        type: object
+        list: true
+        fields:
+          - { name: q, label: 问题, type: string }
+          - { name: a, label: 回答, type: text }
+      - { name: body, label: Nội dung bài viết (中文), type: rich-text, options: { format: html } }
+
   # ---------- Cài đặt chung (web/seo.json) ----------
   - name: seo
     label: Cài đặt chung & SEO trang chủ
@@ -171,6 +223,13 @@ content:
                   - { name: title, label: Tiêu đề, type: string }
                   - { name: description, label: Mô tả, type: text }
                   - { name: keywords, label: Từ khóa, type: text }
+              - name: zh
+                label: Tiếng Trung (中文)
+                type: object
+                fields:
+                  - { name: title, label: 标题, type: string }
+                  - { name: description, label: 描述, type: text }
+                  - { name: keywords, label: 关键词, type: text }
           - name: room
             label: "Phòng lễ ({gia} = tên giá)"
             type: object
@@ -187,3 +246,9 @@ content:
                 fields:
                   - { name: title, label: Tiêu đề, type: string }
                   - { name: description, label: Mô tả, type: text }
+              - name: zh
+                label: Tiếng Trung (中文)
+                type: object
+                fields:
+                  - { name: title, label: 标题, type: string }
+                  - { name: description, label: 描述, type: text }

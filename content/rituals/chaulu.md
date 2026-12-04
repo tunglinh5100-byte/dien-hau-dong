@@ -35,4 +35,20 @@ faq_vi:
   a: Lục Cung Linh Từ (đền Chín Tư), xã Hòa Lạc, huyện Hữu Lũng, Lạng Sơn.
 - q: Tiệc Chầu Lục vào ngày nào?
   a: Ngày 10 tháng Năm âm lịch.
+name_zh: 六宫娘朝婆
+robe_color_zh: 梅红
+main_temple_zh: 六宫灵祠（九四庙），谅山省友陇县和乐乡
+festival_zh: 农历五月初十
+seo_title_zh: 六宫娘朝婆（Chầu Lục Cung Nương）| 越南母道
+seo_description_zh: 被贬下凡、守护九四山林的仙女。了解六宫娘朝婆的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 六宫娘朝婆, Chầu Lục, 谅山, 越南母道, 上童
+summary_zh: 相传六宫娘朝婆是打碎玉杯被贬下凡的仙女，降生在谅山一位侬族酋长家中。期满后她成为守护九四山林的圣灵，帮助农民耕种，为商人带来好运。
+faq_zh:
+  - q: 六宫娘朝婆是谁？
+    a: 相传是被贬下凡的仙女，降生在谅山侬族酋长家中，后来成为九四山林的守护神。
+  - q: 她的庙在哪里？
+    a: 谅山省友陇县和乐乡的六宫灵祠（九四庙）。
+  - q: 她的祭日是哪天？
+    a: 农历五月初十。
+body_zh: ''
 ---

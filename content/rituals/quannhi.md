@@ -35,4 +35,20 @@ faq_vi:
   a: Có nhiều tích, chưa xác định đền chính. Ngài được thờ ở đền Quan Giám (Hữu Lũng, Lạng Sơn), đền Quan ở Phố Cát (Thanh Hóa) và ban Công Đồng các đền phủ.
 - q: Trong giá hầu, Quan Đệ Nhị làm gì?
   a: Ngài mặc áo xanh thêu rồng, thường múa kiếm.
+name_zh: 第二官大人
+robe_color_zh: 绿
+main_temple_zh: 说法不一，尚无公认的主庙；供奉于官监庙（谅山友陇）和Phố Cát（清化）
+festival_zh: 农历十一月（初十或十一，说法不一）
+seo_title_zh: 第二官大人（Quan Lớn Đệ Nhị）| 越南母道
+seo_description_zh: 监察山林、降下风调雨顺的官大人。了解第二官大人的传说，并在线观看他的上童仪式。
+seo_keywords_zh: 第二官大人, Quan Lớn Đệ Nhị, 监察官, 越南母道, 上童
+summary_zh: 第二官大人即山林监察官，位列五位尊官第二。相传他是八海洞庭王父的次子，百姓在旱季祈雨时便降下甘霖。仪式中，灵媒身穿绿色绣龙袍，跳剑舞。
+faq_zh:
+  - q: 第二官大人是谁？
+    a: 山林监察官，五位尊官中的第二位，监管山林一方。
+  - q: 他供奉在哪里？
+    a: 尚无公认的主庙。他供奉于官监庙（谅山友陇）、Phố Cát（清化）以及许多庙宇的公同坛。
+  - q: 他的仪式有什么内容？
+    a: 灵媒身穿绿色绣龙袍，通常会跳剑舞。
+body_zh: ''
 ---

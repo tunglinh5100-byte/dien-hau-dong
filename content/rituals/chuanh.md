@@ -35,4 +35,20 @@ faq_vi:
   a: Đền Nguyệt Hồ (Từ Linh Nguyệt Hồ) ở xã Hương Vĩ, huyện Yên Thế, Bắc Giang.
 - q: Tiệc Chúa Nguyệt Hồ vào ngày nào?
   a: Khánh tiệc hằng năm vào ngày 15 tháng Hai âm lịch.
+name_zh: 月湖第二主婆
+robe_color_zh: 深苔绿
+main_temple_zh: 月湖庙，北江省安世县香尾乡
+festival_zh: 农历二月十五
+seo_title_zh: 月湖第二主婆（Chúa Đệ Nhị Nguyệt Hồ）| 越南母道
+seo_description_zh: 芒族三位主婆中的第二位，精通占星。了解月湖主婆的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 月湖主婆, Chúa Nguyệt Hồ, 越南母道, 上童, 越南圣母信仰
+summary_zh: 月湖主婆是芒族三位主婆中的第二位，又称月湖卜主或月娥公主。相传她14岁时被鬼谷先生收为养女，学会了占星。她的主庙位于北江省安世县香尾乡。
+faq_zh:
+  - q: 月湖主婆是谁？
+    a: 芒族三位主婆中的第二位，又称月湖卜主或月娥公主。
+  - q: 她的庙在哪里？
+    a: 北江省安世县香尾乡的月湖庙（月湖灵祠）。
+  - q: 她的祭日是哪天？
+    a: 每年农历二月十五。
+body_zh: ''
 ---

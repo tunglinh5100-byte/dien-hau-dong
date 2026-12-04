@@ -35,4 +35,20 @@ faq_vi:
   a: Cung thờ Cô ở cạnh đền Chầu Lục tại Lục Cung Chín Tư (Hữu Lũng, Lạng Sơn).
 - q: Tiệc Cô Sáu vào ngày nào?
   a: Ngày 10 tháng Năm âm lịch.
+name_zh: 山庄六圣姑
+robe_color_zh: 淡紫
+main_temple_zh: 九四（谅山友陇）第六朝婆庙旁的宫殿
+festival_zh: 农历五月初十
+seo_title_zh: 山庄六圣姑（Cô Sáu Sơn Trang）| 越南母道
+seo_description_zh: 采草药救人的仙女医者。了解山庄六圣姑的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 山庄六圣姑, Cô Sáu, 谅山, 越南母道, 上童
+summary_zh: 山庄六圣姑是四府圣姑中的第六位。相传她是怜悯病苦的仙女，请求降生在谅山友陇的一户侬族人家。她以医术闻名，常深入山林采集珍贵草药救人。
+faq_zh:
+  - q: 山庄六圣姑是谁？
+    a: 第六位圣姑，相传是降生在友陇侬族人家的仙女，以山林草药治病闻名。
+  - q: 她供奉在哪里？
+    a: 九四（谅山友陇）第六朝婆庙旁的宫殿。
+  - q: 她的祭日是哪天？
+    a: 农历五月初十。
+body_zh: ''
 ---

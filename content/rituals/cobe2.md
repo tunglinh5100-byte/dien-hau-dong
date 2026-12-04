@@ -35,4 +35,20 @@ faq_vi:
   a: Có nhiều tích, chưa xác định đền chính. Cô được thờ ở nhiều đền Thượng Ngàn vùng Lạng Sơn, Yên Bái, Tuyên Quang.
 - q: Giá Cô Bé có gì đặc biệt?
   a: Cô mặc áo chàm, váy thổ cẩm, đội khăn hoa; múa mồi, tung tiền, tung quả hoa rồi ngồi nghe văn.
+name_zh: 上岸小圣姑
+robe_color_zh: 靛蓝
+main_temple_zh: 说法不一，尚无公认的主庙；供奉于谅山、安沛、宣光的山林庙宇
+festival_zh: 说法不一
+seo_title_zh: 上岸小圣姑（Cô Bé Thượng Ngàn）| 越南母道
+seo_description_zh: 年纪最小的圣姑，侍奉上岸圣母。了解上岸小圣姑的传说，并在线观看她的上童仪式。
+seo_keywords_zh: 上岸小圣姑, Cô Bé Thượng Ngàn, 越南母道, 上童
+summary_zh: 上岸小圣姑是山林一方年纪最小的圣姑，侍奉上岸圣母。传说中她是调皮的山里姑娘，常帮助进山采药的人。仪式中，灵媒身穿靛蓝衣和织锦裙，抛撒鲜花、水果和钱币。
+faq_zh:
+  - q: 上岸小圣姑是谁？
+    a: 山林一方年纪最小的圣姑，侍奉上岸圣母。
+  - q: 她供奉在哪里？
+    a: 尚无公认的主庙；她供奉于谅山、安沛和宣光的许多山林庙宇。
+  - q: 她的仪式有什么特别之处？
+    a: 灵媒身穿靛蓝衣和织锦裙，戴花头巾，抛撒钱币、水果和鲜花，然后坐下听朝文。
+body_zh: ''
 ---

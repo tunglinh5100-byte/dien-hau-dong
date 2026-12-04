@@ -35,4 +35,20 @@ faq_vi:
   a: Đền Tranh ở xã Đồng Tâm, huyện Ninh Giang, Hải Dương, được xếp hạng di tích quốc gia năm 2009.
 - q: Lễ hội đền Tranh vào ngày nào?
   a: Khai hội mùng 10 tháng Hai âm lịch, lễ trọng ngày 14 tháng Hai; ngày 25 tháng Năm có lễ Tiệc Quan.
+name_zh: 第五官大人
+robe_color_zh: 蓝
+main_temple_zh: 征庙，海阳省宁江县同心乡（2009年起为国家级遗迹）
+festival_zh: 庙会农历二月初十开幕，二月十四为正日；五月二十五有官大人祭礼
+seo_title_zh: 第五官大人（Quan Lớn Đệ Ngũ）| 越南母道
+seo_description_zh: 江河之神，行船商人的守护者。了解第五官大人的传说，并在线观看他的上童仪式。
+seo_keywords_zh: 第五官大人, Quan Lớn Đệ Ngũ, 征庙, 越南母道, 上童
+summary_zh: 征江第五官大人是水神，相传是水帝的第五个王子，守护征江三岔口。他因一段感情被贬到北部边境，为表清白投身奇穷江。船家和商人在征庙供奉他。
+faq_zh:
+  - q: 第五官大人是谁？
+    a: 征江第五官大人，相传是水帝的第五个王子，守护征江三岔口。
+  - q: 他的庙在哪里？
+    a: 海阳省宁江县同心乡的征庙，2009年起为国家级遗迹。
+  - q: 征庙庙会在什么时候？
+    a: 农历二月初十开幕，十四为正祭日；五月二十五还有一次祭礼。
+body_zh: ''
 ---

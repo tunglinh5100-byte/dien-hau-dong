@@ -35,4 +35,20 @@ faq_vi:
   a: Có nhiều tích, chưa xác định đền chính. Ngài được phối thờ ở ban Công Đồng các đền phủ.
 - q: Giá Quan Hoàng Bơ có gì đặc biệt?
   a: Ngài mặc áo trắng thêu rồng, thắt đai vàng cam, có điệu chèo thuyền.
+name_zh: 水宫黄菠王爷
+robe_color_zh: 白
+main_temple_zh: 说法不一，尚无公认的主庙；供奉于许多庙宇的公同坛
+festival_zh: 说法不一
+seo_title_zh: 水宫黄菠王爷（Quan Hoàng Bơ）| 越南母道
+seo_description_zh: 江河一方的王爷，船夫的守护者。了解黄菠王爷的传说，并在线观看他的上童仪式。
+seo_keywords_zh: 黄菠王爷, Quan Hoàng Bơ, 水府, 越南母道, 上童
+summary_zh: 水宫黄菠王爷属于水府。相传他照看江河，护佑船夫、渔民和河上的商人。仪式中，灵媒身穿白色绣龙袍，系橙金色腰带，跳划船舞。
+faq_zh:
+  - q: 黄菠王爷是谁？
+    a: 水府的一位王爷，相传照看江河，护佑船夫和河上商人。
+  - q: 他供奉在哪里？
+    a: 尚无公认的主庙；他供奉于许多庙宇的公同坛。
+  - q: 他的仪式有什么特别之处？
+    a: 灵媒身穿白色绣龙袍，系橙金色腰带，跳划船舞。
+body_zh: ''
 ---

@@ -35,4 +35,20 @@ faq_vi:
   a: Đền Ông Hoàng Mười ở Hưng Nguyên (Nghệ An) và đền Chợ Củi ở Nghi Xuân (Hà Tĩnh), hai bên bờ sông Lam.
 - q: Tiệc Ông Hoàng Mười vào ngày nào?
   a: Ngày 10 tháng Mười âm lịch; lễ hội ở cả hai đền diễn ra quanh ngày này.
+name_zh: 十王爷
+robe_color_zh: 黄
+main_temple_zh: 十王爷庙（乂安省兴元县）和柴市庙（河静省宜春县）
+festival_zh: 农历十月初十
+seo_title_zh: 十王爷（Ông Hoàng Mười）| 越南母道
+seo_description_zh: 王父的第十子，帮助百姓耕种、抗洪。了解十王爷的传说，并在线观看他的上童仪式。
+seo_keywords_zh: 十王爷, Ông Hoàng Mười, 乂安, 河静, 越南母道, 上童
+summary_zh: 在四府信仰中，十王爷是八海洞庭王父的第十个儿子。相传他帮助百姓开荒、抵御洪水、发展农业和纺织。他供奉在蓝江两岸的两座庙中，正祭日在农历十月初十。
+faq_zh:
+  - q: 十王爷是谁？
+    a: 四府信仰中八海洞庭王父的第十子，帮助百姓开荒、抗洪、发展农业和纺织。
+  - q: 他的庙在哪里？
+    a: 乂安省兴元县的十王爷庙和河静省宜春县的柴市庙，分别位于蓝江两岸。
+  - q: 他的祭日是哪天？
+    a: 农历十月初十；两座庙的庙会都在这一天前后举行。
+body_zh: ''
 ---

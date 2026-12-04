@@ -35,4 +35,20 @@ faq_vi:
   a: Phủ Dầy (Vụ Bản, Nam Định cũ) là trung tâm thờ Mẫu lớn nhất. Mẫu Thượng Ngàn được thờ chính ở đền Bắc Lệ (Lạng Sơn) và đền Đông Cuông (Yên Bái cũ).
 - q: Vì sao gọi là "tháng Ba giỗ Mẹ"?
   a: Dân gian có câu "Tháng Tám giỗ Cha, tháng Ba giỗ Mẹ". Tháng Ba âm lịch là mùa tưởng nhớ Thánh Mẫu, lễ hội Phủ Dầy diễn ra từ mùng 3 đến mùng 8 tháng Ba.
+name_zh: 三座圣母
+robe_color_zh: 红、绿、白（每位圣母各一色）
+main_temple_zh: 府岩（Phủ Dầy，务本县，原南定省）；上岸圣母供奉于北丽庙（谅山）和Đông Cuông庙（原安沛省）
+festival_zh: 农历三月；府岩庙会在三月初三至初八
+seo_title_zh: 三座圣母（Tam Tòa Thánh Mẫu）| 越南母道
+seo_description_zh: 掌管天界、山林与江河的三位圣母。了解三座圣母的传说，并在线观看越南上童仪式。
+seo_keywords_zh: 三座圣母, 越南母道, 三府圣母信仰, 上童, 越南文化, 联合国教科文组织非物质文化遗产
+summary_zh: 三座圣母位于神坛最高处：上天圣母、上岸（山林）圣母和水宫圣母。信众把她们尊为慈母，祈求健康、福禄与平安。越南人的三府圣母信仰实践于2016年被联合国教科文组织列入人类非物质文化遗产代表作名录。
+faq_zh:
+  - q: 三座圣母是哪三位？
+    a: 上天圣母、上岸（山林）圣母和水宫圣母。她们在越南圣母信仰（母道）的神坛上居于首位。
+  - q: 圣母的主庙在哪里？
+    a: 务本县（原南定省）的府岩是最大的圣母信仰中心。上岸圣母主要供奉于北丽庙（谅山）和Đông Cuông庙（原安沛省）。
+  - q: 圣母庙会在什么时候？
+    a: 农历三月。越南有句俗话：“八月祭父，三月祭母”。府岩庙会在三月初三至初八举行。
+body_zh: ''
 ---
