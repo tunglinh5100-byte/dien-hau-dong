@@ -3,6 +3,7 @@
    chủ live điều khiển bằng trang /xa (trên Chrome hoặc điện thoại): phím và chạm được gửi qua Supabase Realtime (kênh 'xa-<mã>').
    Mở game một lần với ?xa=<mã> thì máy (nguồn Liên kết) nhớ mã cho mọi trang sau; ?xa=0 để tắt. */
 (function () {
+  const SRC_XA = (document.currentScript && document.currentScript.src) || location.href;
   const q = new URLSearchParams(location.search); let ma = q.get('xa');
   try { if (ma === '0') { localStorage.removeItem('xa_ma'); ma = null; } else if (ma) localStorage.setItem('xa_ma', ma); else ma = localStorage.getItem('xa_ma'); } catch (e) {}
   if (!ma) return;
@@ -18,6 +19,7 @@
     setTimeout(() => { const u = Object.assign({}, o, { buttons: 0 }); el.dispatchEvent(new PointerEvent('pointerup', u)); el.dispatchEvent(new MouseEvent('mouseup', u)); el.dispatchEvent(new MouseEvent('click', u)); if (/^(BUTTON|A|SELECT|INPUT)$/.test(el.tagName)) el.focus && el.focus(); }, 70); }
   let ch = null; const gui = p => { try { ch && ch.send({ type: 'broadcast', event: 'x', payload: Object.assign({ tu: 'game' }, p) }); } catch (e) {} };
   function nhan(d) { if (!d || d.tu !== 'dk') return; if (d.den && d.den !== GID) return; /* 04/12 21h anh Linh: 2 game cùng mã tranh lệnh → /xa chỉ điều khiển 1 game (game trong LIVE Studio), game khác bỏ qua */
+    if (d.t === 'thinh') { if (/[?&]game=1/.test(location.search)) return; /* trong đền đã đổi giá qua ntfy; đang ở sân đền /pl, /lua thì vào thẳng đền */ const [id, ao] = String(d.g || '').split('.'); if (!/^[a-z0-9]+$/.test(id)) return; let ten = '', qua = ''; try { ten = localStorage.getItem('gd_ten') || ''; const c = JSON.parse(localStorage.getItem('viec_qua') || 'null'); if (c) qua = ['tro1', 'kho1', 'tro2', 'kho2', 'tro3', 'kho3'].map(k => c[k] || '').join('|'); } catch (e) {} location.href = new URL('../gd/', SRC_XA).href + '?dau=' + id + '&xa=' + ma + (ao ? '&aob=' + (ao === 'b' ? id : '') : '') + (qua ? '&qua=' + encodeURIComponent(qua) : '') + '&ten=' + encodeURIComponent(ten || 'Huyền Tâm'); return; }
     if (d.t === 'ks') { DK[d.id] = performance.now(); if (d.n <= (KS_N[d.id] || 0)) return; KS_N[d.id] = d.n; const moi = new Set(d.ks || []); if (KS_ID && KS_ID !== d.id && KS.size && performance.now() - KS_T < 600) return; /* trang khác đang giữ phím thì bỏ qua */ KS_ID = d.id; KS_T = performance.now(); moi.forEach(k => { if (!KS.has(k)) phim('keydown', k); }); KS.forEach(k => { if (!moi.has(k)) phim('keyup', k); }); KS = moi; return; }
     if (d.t === 'k') { DK.cu = performance.now(); if (d.d) { if (!giu[d.k]) phim('keydown', d.k); giu[d.k] = performance.now(); } else if (giu[d.k]) { delete giu[d.k]; phim('keyup', d.k); } }
     else if (d.t === 'c') cham(d.x, d.y);
