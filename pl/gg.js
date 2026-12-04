@@ -32,7 +32,10 @@
     ds.forEach(r => { if (!r || !r.cau || !Array.isArray(r.a) || r.a.length < 3 || !(r.dung >= 0 && r.dung <= 2)) return; const c = [r.cau, r.a.slice(0, 3), r.dung], g = boDau(r.gia || ''); const id = map[g] || Object.keys(map).filter(k => g && (k.includes(g) || g.includes(k))).map(k => map[k])[0]; if (id) (HOI[id] = HOI[id] || []).push(c); else HOI_CHO.push(c); }); HOI_DS = null; return true; }
   fetch('pl/hoi.json?t=' + Date.now()).then(r => r.json()).then(d => { if (!HOI_NAP) napHoi(d); }).catch(() => {});
   let HOI_NAP = false; fetch('pl/bxh.json?t=' + Date.now()).then(r => r.json()).then(j => j && j.url ? fetch(j.url + '?hoi=1&t=' + Date.now()).then(r => r.json()) : null).then(d => { if (napHoi(d)) HOI_NAP = true; }).catch(() => {});
-  let HOI_DS = null; const cauTiep = () => { if (!HOI_DS) { const tron = a => a.slice().sort(() => Math.random() - .5); HOI_DS = tron(HOI[gid()] || []).concat(tron(HOI_CHO), tron(HOI_CHUNG)); } return HOI_DS.shift(); };
+  let HOI_DS = null, HOI_GID = '', HOI_CU = ''; const cauTiep = () => { /* 04/12 21h anh Linh: câu hỏi lộn xộn, không đúng giá → mỗi giá chỉ hỏi câu của đúng giá đó (tab Q&A của Quỳnh), hết thì xào lại hỏi tiếp; đổi giá thì bỏ bộ cũ. Giá chưa có câu nào mới dùng "Câu hỏi chờ" */
+    const g = gid(); if (g !== HOI_GID) { HOI_GID = g; HOI_DS = null; }
+    if (!HOI_DS || !HOI_DS.length) { const p = (HOI[g] && HOI[g].length ? HOI[g] : HOI_CHO.length ? HOI_CHO : HOI_CHUNG).slice(); for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } if (p.length > 1 && p[0][0] === HOI_CU) p.push(p.shift()); HOI_DS = p; }
+    const c = HOI_DS.shift(); if (c) HOI_CU = c[0]; return c; };
   /* ---- nhiệm vụ riêng mỗi giá ---- */
   const NV = {
     caube: { kieu: 'oan', ten: 'Oẳn tù tì với Cậu' },
