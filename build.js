@@ -456,4 +456,4 @@ ghi('_redirects', `/  /en/  302
 /privacy  /en/privacy/  301
 /terms  /en/terms/  301
 `);
-console.log('Xong:', LANGS.length, 'trang chủ,', w.DM_GIA.length * LANGS.length, 'trang giá, 3 trang giới thiệu w.DM_GIA.length * 2, 'trang giá, 4 trang pháp lý pháp lý, sitemap.xml (' + daCo.size + ' URL), robots.txt, llms.txt, _headers, _redirects');
+console.log('Xong:', LANGS.length, 'trang chủ,', w.DM_GIA.length * LANGS.length, 'trang giá, sitemap.xml (' + (typeof daCo !== 'undefined' ? daCo.size : sitemap.length * LANGS.length) + ' URL), robots.txt, llms.txt, _headers, _redirects');
