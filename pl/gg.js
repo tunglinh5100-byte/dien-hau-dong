@@ -64,7 +64,7 @@
   const scale = y => 1.3 * Math.min(1.45, .8 + (y - 640) / 260 * .32);
   /* ---- điều khiển ---- */
   function diChuyen(dt) { let x = 0, y = 0; if (phim.arrowleft || phim.a || nut.l) x--; if (phim.arrowright || phim.d || nut.r) x++; if (phim.arrowup || phim.w || nut.u) y--; if (phim.arrowdown || phim.s || nut.d) y++;
-    if (G.q || G.thi || performance.now() < G.choang || (G.ph === 'nv' && G.nv.kieu !== 'hung')) { x = 0; y = 0; } const n = Math.hypot(x, y); const sp = (performance.now() < G.nhanhDen ? 260 : 150) * dt;
+    if (G.thi || performance.now() < G.choang || (G.ph === 'nv' && /^(simon|phanxa|canbang)$/.test(G.nv.kieu))) { x = 0; y = 0; } /* 05/12 anh Linh: nhân vật 'đơ' – trước đây cứ có thẻ câu hỏi (20–30 giây) hay bất kỳ nhiệm vụ nào là khoá đi lại; giờ chỉ khoá khi nhiệm vụ dùng phím mũi tên để chơi (múa quạt, phản xạ kiếm, cân ngọn mồi) */ const n = Math.hypot(x, y); const sp = (performance.now() < G.nhanhDen ? 260 : 150) * dt;
     if (n) { P.x = Math.max(10, Math.min(530, P.x + x / n * sp)); P.y = Math.max(UI2G() ? 828 : 795, Math.min(1200, P.y + y / n * sp * .8)); /* 04/12 góp ý anh Tú: lúc live mép trên vùng đi thấp xuống, đầu và bảng điểm không đụng thanh dọn chiếu */ P.state = 'walk'; P.pose = 'walk'; } else { P.state = 'stand'; P.pose = 'stand'; }
     P.seat.x = P.x; P.seat.y = P.y; P.seat.s = scale(P.y); }
   function ok() { if (G.san && G.ph === 'tudo' && !G.q && vdOK()) return; if (!G.san) return; if (G.ph === 'ket') { veSan(); return; } if (G.q) return; if (G.ph === 'nv' && G.nv.kieu === 'nhip') { nhipBam(); return; } if (G.ph === 'tudo' && cuaOK()) return; if (G.ph === 'tudo' && hdOK()) return; maOK(); }
