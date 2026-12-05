@@ -53,7 +53,7 @@ ${alt ? LANGS.filter(x => alt[x]).map(x => `<link rel="alternate" hreflang="${HL
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.description)}">
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(abs(img))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(o.title)}"><meta name="twitter:description" content="${esc(o.description)}"><meta name="twitter:image" content="${esc(abs(img))}">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#160807">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#160807"><link rel="alternate" type="application/rss+xml" title="${esc(S.name)} RSS" href="${DOM}/rss.xml">
 ${S.googleVerify ? `<meta name="google-site-verification" content="${esc(S.googleVerify)}">\n` : ''}${DO_LUONG}${them || ''}<!--/SEO-->`;
 }
 const en0 = (l, a, b, c) => l === 'en' ? a : l === 'zh' ? (c == null ? a : c) : b; /* chữ 3 thứ tiếng: (en, vi, zh) */
@@ -176,7 +176,7 @@ for (const g of w.DM_GIA) {
     const tich = BTL[g.id] || [], nguon = BTL['nguon_' + g.id];
     const meta = { title: x.title || ten(g, l), description: x.description || mo(g, l), keywords: x.keywords, ogType: 'article' };
     const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Article', '@id': url + '#article', headline: meta.title, description: meta.description, image: abs(`/web/img/og/${g.id}.jpg`), inLanguage: HL[l], about: [g.vi, g.en, 'Đạo Mẫu', 'Vietnamese Mother Goddess worship'], author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
+      { '@type': 'Article', '@id': url + '#article', headline: meta.title, description: meta.description, image: abs(`/web/img/og/${g.id}.jpg`), inLanguage: HL[l], about: [g.vi, g.en].concat(THUC_THE), author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
       ORG,
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: ten(g, l), item: url }] }]
       .concat(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []) });
@@ -220,7 +220,8 @@ for (const l of LANGS) {
 ${p.cover ? `<img class="cover" src="${esc(abs(p.cover))}" alt="${esc(p.cover_alt || p.title)}">` : ''}
 <div class="bai">${p.body || ''}</div>
 ${faq.length ? `<h2>${en0(l, 'Frequently asked questions', 'Câu hỏi thường gặp', '常见问题')}</h2><div class="faq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
-<p style="margin-top:28px"><a class="nut" href="${rel(tu, U.home(l))}#gia">${en0(l, 'Choose a ritual', 'Chọn giá hầu', '选择神驾')} →</a></p></article>`;
+<p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a class="nut" href="${rel(tu, U.home(l))}#gia">${en0(l, 'Choose a ritual', 'Chọn giá hầu', '选择神驾')} →</a><a class="nut" style="background:transparent;color:var(--vang2);border:1px solid var(--vang)" href="${rel(tu, '/pl/')}?ngu=${l}">${en0(l, 'Interactive Temple Courtyard', 'Sân đền tương tác', '互动庙宇庭院')} →</a><a class="nut" style="background:transparent;color:var(--vang2);border:1px solid var(--vien)" href="${rel(tu, '/lua/')}?ngu=${l}">${en0(l, '3D Temple Mini-Games', 'Việc đền 3D', '3D庙宇小游戏')} →</a></p>
+${POSTS[l].filter(q => q.slug !== p.slug).length ? `<h2>${en0(l, 'Related heritage articles', 'Bài viết di sản liên quan', '相关文化遗产文章')}</h2><ul class="ds-bv">${POSTS[l].filter(q => q.slug !== p.slug).slice(0, 3).map(q => `<li><a href="${rel(tu, U.post(l, q.slug))}"><b>${esc(q.title)}</b><span>${esc(q.description || '')}</span></a></li>`).join('')}</ul>` : ''}</article>`;
     ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, { title: p.title.length > (l === 'zh' ? 26 : 52) ? p.title : p.title + (l === 'zh' ? ' | 越南母道' : ' | Đạo Mẫu'), description: p.description, ogType: 'article' }, img, ld, than));
     sitemap.push({ alt: alt || { [l]: url }, pri: '0.7', mot: !alt });
   }
@@ -426,13 +427,56 @@ Website văn hóa song ngữ giới thiệu tín ngưỡng thờ Mẫu Tam phủ
 - [Interactive Temple Courtyard & Hầu Đồng Experience](${DOM}/pl/): create a character and follow a ritual inside each shrine
 - [3D Temple Chores Mini-Games](${DOM}/lua/)
 - [Privacy Policy](${DOM}/en/privacy/) · [Terms](${DOM}/en/terms/)
-- [中文首页](${DOM}/zh/)：越南母道（三府圣母信仰）中文介绍，22位神驾的传说与上童仪式 · [关于本站](${DOM}/zh/about/)
+- [中文首页](${DOM}/zh/)：越南母道（三府圣母信仰）中文介绍，${w.DM_GIA.length}位神驾的传说与上童仪式 · [关于本站](${DOM}/zh/about/)
+- [Full Structured Knowledge Base for AI (llms-full.txt)](${DOM}/llms-full.txt)
+- [RSS Feed (EN/VI/ZH)](${DOM}/rss.xml)
 
 ${w.DM_NHOM.map(n => `## ${n.en} · ${n.vi}\n` + w.DM_GIA.filter(g => g.nhom === n.id).map(g => `- [${g.en} · ${g.vi}](${DOM}${U.gia('en', g)}): ${g.moEn} ([Tiếng Việt](${DOM}${U.gia('vi', g)}): ${g.moVi})`).join('\n')).join('\n\n')}
 
 ${LANGS.some(l => POSTS[l].length) ? '## Heritage articles · Bài viết di sản\n' + LANGS.flatMap(l => POSTS[l].map(p => `- [${p.title}](${DOM}${U.post(l, p.slug)}): ${p.description || ''}`)).join('\n') + '\n\n' : ''}## Contact
 - ADELA Building JSC, Hà Nội, Việt Nam · lienhe@adela.com.vn · https://adela.com.vn
 `);
+/* 5b. llms-full.txt (bản tri thức đầy đủ cho AI Search, tự mở rộng theo số giá trong DM_GIA) & rss.xml */
+const llmsFull = [
+  `# Đạo Mẫu · Vietnamese Mother Goddess Worship — Full Structured Knowledge Base (${DOM})`,
+  '',
+  `> Official trilingual (English / Tiếng Việt / 简体中文) educational & cultural preservation archive by ADELA Building JSC (Hà Nội, Việt Nam). Covers UNESCO 2016 Intangible Cultural Heritage ("Practices related to the Viet beliefs in the Mother Goddesses of Three Realms"), ${w.DM_GIA.length} spirits (giá hầu), and in-depth heritage guides. Free, non-commercial, no fortune-telling, no donations.`,
+  '',
+  '## Official Channels & Entity Verification',
+  `- Website: ${DOM}/en/ (EN) | ${DOM}/vi/ (VI) | ${DOM}/zh/ (ZH)`,
+  `- Interactive Temple Experience: ${DOM}/pl/ | 3D Temple Mini-Games: ${DOM}/lua/`,
+  '- Publisher: ADELA Building JSC (https://adela.com.vn) · Email: lienhe@adela.com.vn',
+  SAME.length ? `- Official Profiles: ${SAME.join(' | ')}` : '',
+  '',
+  `## Spirits & Rituals Catalog (${w.DM_GIA.length} spirits)`,
+  ...w.DM_GIA.map(g => {
+    const r = RIT[g.id] || {};
+    const facts = [
+      r.palace ? `Palace: ${r.palace}` : '',
+      r.robe_color_en ? `Robe: ${r.robe_color_en}` + (r.robe_color_vi ? ` (${r.robe_color_vi})` : '') : '',
+      r.main_temple_en ? `Temple: ${r.main_temple_en}` : '',
+      r.festival_en ? `Feast (lunar): ${r.festival_en}` : ''
+    ].filter(Boolean).join(' | ');
+    const legEn = (w.BANG_TIN_EN && w.BANG_TIN_EN[g.id] ? w.BANG_TIN_EN[g.id].slice(0, 2).join(' ') : g.moEn || '');
+    return `### ${g.en} (${g.vi} / ${g.zh || g.en})\n- URLs: ${DOM}${U.gia('en', g)} | ${DOM}${U.gia('vi', g)} | ${DOM}${U.gia('zh', g)}\n${facts ? '- ' + facts + '\n' : ''}- Summary: ${legEn}`;
+  }),
+  '',
+  '## Heritage Articles & Verified Q&A',
+  ...LANGS.flatMap(l => POSTS[l].map(p => {
+    const faqs = (p.faq || []).filter(f => f && f.q && f.a).map(f => `  - Q: ${f.q}\n    A: ${f.a}`).join('\n');
+    return `### [${l.toUpperCase()] ${p.title}\n- URL: ${DOM}${U.post(l, p.slug)} (Date: ${ngayISO(p.date)})\n- Summary: ${p.description || ''}${faqs ? '\n- Key Q&A:\n' + faqs : ''}`;
+  }))
+].filter(line => line !== null).join('\n') + '\n';
+ghi('llms-full.txt', llmsFull);
+
+const allRss = LANGS.flatMap(l => POSTS[l].map(p => ({ l, p, d: ngayISO(p.date) }))).sort((a, b) => b.d.localeCompare(a.d));
+const rssXml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>${esc(S.name)} — Heritage Articles</title>\n  <link>${DOM}/en/heritage/</link>\n  <description>Trilingual (EN/VI/ZH) cultural heritage guides on Đạo Mẫu — Vietnamese Mother Goddess worship (UNESCO 2016).</description>\n  <atom:link href="${DOM}/rss.xml" rel="self" type="application/rss+xml"/>\n  <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n` +
+  allRss.map(({ l, p, d }) => {
+    const u = DOM + U.post(l, p.slug);
+    const pub = new Date((d || hom) + 'T00:00:00Z').toUTCString();
+    return `  <item>\n    <title>${esc(p.title)}</title>\n    <link>${esc(u)}</link>\n    <guid isPermaLink="true">${esc(u)}</guid>\n    <pubDate>${pub}</pubDate>\n    <description>${esc(p.description || '')}</description>\n  </item>`;
+  }).join('\n') + '\n</channel>\n</rss>\n';
+ghi('rss.xml', rssXml);
 ghi('_headers', `# Địa chỉ phụ .pages.dev: không cho Google lấy, tránh trùng nội dung với daomau.adela.com.vn
 https://dien-hau-dong.pages.dev/*
   X-Robots-Tag: noindex
@@ -445,6 +489,12 @@ https://:version.dien-hau-dong.pages.dev/*
 /web/img/*
   Cache-Control: public, max-age=604800
 /llms.txt
+  Content-Type: text/plain; charset=utf-8
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+/f4c8b2e19a7d43c685e0a1b9d7c2f3e8.txt
   Content-Type: text/plain; charset=utf-8
 `);
 ghi('_redirects', `/  /en/  302
