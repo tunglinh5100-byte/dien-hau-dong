@@ -464,7 +464,7 @@ const llmsFull = [
   '## Heritage Articles & Verified Q&A',
   ...LANGS.flatMap(l => POSTS[l].map(p => {
     const faqs = (p.faq || []).filter(f => f && f.q && f.a).map(f => `  - Q: ${f.q}\n    A: ${f.a}`).join('\n');
-    return `### [${l.toUpperCase()] ${p.title}\n- URL: ${DOM}${U.post(l, p.slug)} (Date: ${ngayISO(p.date)})\n- Summary: ${p.description || ''}${faqs ? '\n- Key Q&A:\n' + faqs : ''}`;
+    return `### [${l.toUpperCase()}] ${p.title}\n- URL: ${DOM}${U.post(l, p.slug)} (Date: ${ngayISO(p.date)})\n- Summary: ${p.description || ''}${faqs ? '\n- Key Q&A:\n' + faqs : ''}`;
   }))
 ].filter(line => line !== null).join('\n') + '\n';
 ghi('llms-full.txt', llmsFull);
