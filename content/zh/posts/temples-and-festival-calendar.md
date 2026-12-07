@@ -5,9 +5,9 @@ en_slug: temples-and-festival-calendar
 vi_slug: den-phu-va-lich-tiec
 description: 越南最著名的圣母庙宇，以及农历一年中的主要祭日，从圣母月到各位王爷的庙会。
 category: 圣地庙宇
-cover: ''
-cover_alt: ''
-date: '2026-12-04'
+cover: /web/img/uploads/bai4-mau-thuong-ngan-mountain-goddess.webp
+cover_alt: '越南北部云雾青山间的传统木质山林圣母庙宇（AI生成文化插画）'
+date: '2026-12-07'
 published: true
 faq:
 - q: 最大的圣母庙是哪座？
@@ -39,3 +39,14 @@ faq:
 <tr><td>十月初十</td><td>十王爷</td></tr>
 <tr><td>十一月初二</td><td>上岸第二朝婆</td></tr></table>
 <p>部分神灵的传说和日期说法不一，详情请看各神驾页面。到庙里参观时，请衣着得体，保持安静，尊重正在祈祷的人。</p>
+<h2>庙宇指南与相关神驾档案</h2>
+<ul>
+  <li><a href="/zh/heritage/vietnam-cultural-travel-sacred-temples/">越南北部文化之旅：六大圣母古庙指南</a>（府曳庙、西湖府、保河庙、泷波庙）</li>
+  <li>了解主要供奉神驾：<a href="/zh/rituals/tam-toa-thanh-mau/">三座圣母</a>、<a href="/zh/rituals/chau-be-bac-le/">北丽小神女</a>、<a href="/zh/rituals/chau-de-nhi-thuong-ngan/">第二上千神女</a>、<a href="/zh/rituals/ong-hoang-bay/">七王爷</a>、<a href="/zh/rituals/ong-hoang-muoi/">十王爷</a>与<a href="/zh/rituals/co-chin-song-son/">九姑</a>。</li>
+  <li>在线免费游览<a href="/pl/?ngu=zh">四府互动庙宇庭院</a>。</li>
+</ul>
+
+<h2>权威参考资料</h2>
+<ul>
+  <li>越南国家旅游局 — <a href="https://vietnamtourism.gov.vn/" target="_blank" rel="noopener">vietnamtourism.gov.vn</a>；越南文化遗产局 — <a href="http://dsvh.gov.vn/" target="_blank" rel="noopener">dsvh.gov.vn</a>。</li>
+</ul>
