@@ -23,7 +23,7 @@ const POSTS = { en: dsMd('content/en/posts'), vi: dsMd('content/vi/posts'), zh: 
 for (const l of ['en', 'vi', 'zh']) POSTS[l] = POSTS[l].filter(p => p.published && p.slug && p.title).sort((a, b) => ngayISO(b.date).localeCompare(ngayISO(a.date)));
 const LANGS = ['en', 'vi', 'zh'], KHAC = { en: 'vi', vi: 'en', zh: 'vi' }; /* 04/12 anh Linh: thêm tiếng Trung giản thể (/zh/) */
 const HL = { en: 'en', vi: 'vi', zh: 'zh-Hans' }, NHAN = { en: 'EN', vi: 'VI', zh: '中文' };
-const ORG = { '@type': 'Organization', '@id': DOM + '/#org', name: 'ADELA Building JSC', alternateName: 'Công ty Cổ phần ADELA Building', url: 'https://adela.com.vn', email: 'lienhe@adela.com.vn', address: { '@type': 'PostalAddress', streetAddress: 'Số 15 CTT7 KĐT Kiến Hưng Luxury, phường Kiến Hưng', addressLocality: 'Hà Nội', addressCountry: 'VN' } };
+const ORG = { '@type': 'Organization', '@id': DOM + '/#org', name: 'ADELA Building JSC', alternateName: 'Công ty Cổ phần ADELA Building', url: 'https://adela.com.vn', logo: { '@type': 'ImageObject', url: DOM + '/favicon-512.png', width: 512, height: 512 }, email: 'lienhe@adela.com.vn', address: { '@type': 'PostalAddress', streetAddress: 'Số 15 CTT7 KĐT Kiến Hưng Luxury, phường Kiến Hưng', addressLocality: 'Hà Nội', addressCountry: 'VN' } };
 const OG = { en: 'en_US', vi: 'vi_VN', zh: 'zh_CN' };
 const SAME = [].concat(S.sameAs || [], S.tiktok ? [S.tiktok] : []).filter(u => /^https?:\/\//.test(u)); if (SAME.length) ORG.sameAs = SAME;
 /* Cụm thực thể văn hoá cho Google & AI (03/12 góp ý anh Tú) */
@@ -388,7 +388,7 @@ for (const [d, m] of Object.entries(GAME_SEO)) {
   if (!fs.existsSync(path.join(R, fp))) continue;
   let h0 = doc(fp);
   const gameLd = ldTag({ '@context': 'https://schema.org', '@type': 'VideoGame', name: m.title, description: m.description, url: m.url, image: abs('/web/img/og.jpg'), genre: ['Cultural Heritage', 'Educational Game', 'Interactive Simulation'], playMode: 'MultiPlayer', applicationCategory: 'Game', operatingSystem: 'Web Browser', isAccessibleForFree: true, inLanguage: ['vi', 'en', 'zh-Hans'], publisher: { '@id': DOM + '/#org' }, about: THUC_THE });
-  const seoBlock = `<!--SEO-->\n<meta name="description" content="${esc(m.description)}">\n<link rel="canonical" href="${esc(m.url)}">\n<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(S.name)}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.description)}"><meta property="og:url" content="${esc(m.url)}"><meta property="og:image" content="${esc(abs('/web/img/og.jpg'))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(m.title)}"><meta name="twitter:description" content="${esc(m.description)}"><meta name="twitter:image" content="${esc(abs('/web/img/og.jpg'))}">\n<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n${DO_LUONG}${gameLd}<!--/SEO-->`;
+  const seoBlock = `<!--SEO-->\n<meta name="description" content="${esc(m.description)}">\n<link rel="canonical" href="${esc(m.url)}">\n<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(S.name)}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.description)}"><meta property="og:url" content="${esc(m.url)}"><meta property="og:image" content="${esc(abs('/web/img/og.jpg'))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(m.title)}"><meta name="twitter:description" content="${esc(m.description)}"><meta name="twitter:image" content="${esc(abs('/web/img/og.jpg'))}">\n<link rel="shortcut icon" href="/favicon.ico"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">\n${DO_LUONG}${gameLd}<!--/SEO-->`;
   h0 = h0.includes('<!--SEO-->') ? thay(h0, '<!--SEO-->', '<!--/SEO-->', seoBlock) : h0.replace('</head>', seoBlock + '\n</head>');
   ghi(fp, h0);
   sitemap.push({ alt: { en: m.url }, pri: '0.85', mot: true });
@@ -414,7 +414,7 @@ for (const { alt, pri, mot } of sitemap) {
   }
 }
 ghi('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` + smLines.join('\n') + '\n</urlset>\n');
-const CHAN = 'Allow: /\nDisallow: /web/le\nDisallow: /dk\nDisallow: /g/\nDisallow: /tn/\n';
+const CHAN = 'Allow: /\nDisallow: /web/le\nDisallow: /dk\nDisallow: /dt\nDisallow: /g/\nDisallow: /tn/\n';
 ghi('robots.txt', `# Mở cho máy tìm kiếm và trợ lý AI đọc nội dung giới thiệu Đạo Mẫu\nUser-agent: *\n${CHAN}\nUser-agent: Googlebot\nUser-agent: Bingbot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: GPTBot\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: Google-Extended\nUser-agent: Applebot\nUser-agent: Applebot-Extended\n${CHAN}\nSitemap: ${DOM}/sitemap.xml\n`);
 ghi('llms.txt', `# Đạo Mẫu · Vietnamese Mother Goddess Worship (daomau.adela.com.vn)
 
@@ -487,6 +487,8 @@ https://:version.dien-hau-dong.pages.dev/*
 
 /web/le*
   X-Robots-Tag: noindex, follow
+/dt*
+  X-Robots-Tag: noindex, nofollow
 
 /web/img/*
   Cache-Control: public, max-age=604800
