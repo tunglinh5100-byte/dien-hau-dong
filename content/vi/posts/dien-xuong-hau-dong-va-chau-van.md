@@ -4,9 +4,9 @@ slug: dien-xuong-hau-dong-va-chau-van
 en_slug: hau-dong-and-chau-van
 description: Diễn xướng hầu đồng là gì, ai tham gia, một giá hầu diễn ra theo các bước nào và vì sao hát Chầu văn là linh hồn của nghi lễ.
 category: Nghệ thuật Chầu văn
-cover: ''
-cover_alt: ''
-date: '2026-12-01'
+cover: /web/img/uploads/bai5-chau-van-music-instruments-cover.webp
+cover_alt: 'Dàn nhạc cụ Hát Chầu văn cổ truyền gồm đàn nguyệt, phách, trống đế trên chiếu đền (Minh họa văn hóa tạo bằng AI)'
+date: '2026-12-07'
 published: true
 faq:
 - q: Giá hầu là gì?
@@ -33,3 +33,16 @@ faq:
 <h2>Hát Chầu văn</h2>
 <p>Chầu văn là thể loại hát dành cho nghi lễ thờ Mẫu. Mỗi giá có bản văn riêng kể công trạng, tính cách và cảnh sắc nơi vị Thánh ngự. Nhịp nhanh hay chậm của cung văn dẫn dắt điệu múa của thanh đồng, nên Chầu văn được coi là linh hồn của nghi lễ.</p>
 <p>Trên website này, bạn có thể vào chiếu ngồi và theo dõi trọn một giá hầu từ Thỉnh mời đến Xe giá.</p>
+<h2>Tìm hiểu chuyên sâu về Hầu đồng &amp; Hát Chầu văn</h2>
+<ul>
+  <li><a href="/vi/di-san/hat-chau-van-nhac-cu-va-lan-dieu-dao-mau/">Hát Chầu văn: Nhạc cụ, Làn điệu &amp; Nghệ thuật Đạo Mẫu</a> — đàn nguyệt, phách, trống đế và các làn điệu Bỉ, Dọc, Cờn, Xá.</li>
+  <li><a href="/vi/di-san/trang-phuc-hau-dong-va-bon-mau-sac-tu-phu/">Trang phục hầu đồng &amp; 4 màu sắc Tứ phủ</a> — ý nghĩa khăn áo và khăn phủ diện.</li>
+  <li>Xem chi tiết các giá tiêu biểu: <a href="/vi/gia/tam-toa-thanh-mau/">Tam Tòa Thánh Mẫu</a>, <a href="/vi/gia/ong-hoang-bay/">Ông Hoàng Bảy</a>, <a href="/vi/gia/ong-hoang-muoi/">Ông Hoàng Mười</a>, <a href="/vi/gia/co-bo-thoai-cung/">Cô Bơ Thoải Cung</a>, <a href="/vi/gia/co-doi-thuong-ngan/">Cô Đôi Thượng Ngàn</a>.</li>
+  <li>Dự giá hầu và chơi miễn phí tại <a href="/pl/?ngu=vi">Sân đền tương tác (Game Hầu đồng online)</a>.</li>
+</ul>
+
+<h2>Tài liệu tham khảo chính thống</h2>
+<ul>
+  <li>Hồ sơ UNESCO (2016) — <a href="https://ich.unesco.org/en/RL/practices-related-to-the-viet-beliefs-in-the-mother-goddesses-of-three-realms-01064" target="_blank" rel="noopener">ich.unesco.org (Ref. 01064)</a>.</li>
+  <li>Cục Di sản Văn hóa — <a href="http://dsvh.gov.vn/" target="_blank" rel="noopener">dsvh.gov.vn</a>; Cục Du lịch Quốc gia Việt Nam — <a href="https://vietnamtourism.gov.vn/" target="_blank" rel="noopener">vietnamtourism.gov.vn</a>.</li>
+</ul>
