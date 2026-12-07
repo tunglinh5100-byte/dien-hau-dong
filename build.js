@@ -23,11 +23,30 @@ const POSTS = { en: dsMd('content/en/posts'), vi: dsMd('content/vi/posts'), zh: 
 for (const l of ['en', 'vi', 'zh']) POSTS[l] = POSTS[l].filter(p => p.published && p.slug && p.title).sort((a, b) => ngayISO(b.date).localeCompare(ngayISO(a.date)));
 const LANGS = ['en', 'vi', 'zh'], KHAC = { en: 'vi', vi: 'en', zh: 'vi' }; /* 04/12 anh Linh: thêm tiếng Trung giản thể (/zh/) */
 const HL = { en: 'en', vi: 'vi', zh: 'zh-Hans' }, NHAN = { en: 'EN', vi: 'VI', zh: '中文' };
-const ORG = { '@type': 'Organization', '@id': DOM + '/#org', name: 'ADELA Building JSC', alternateName: 'Công ty Cổ phần ADELA Building', url: 'https://adela.com.vn', logo: { '@type': 'ImageObject', url: DOM + '/favicon-512.png', width: 512, height: 512 }, email: 'lienhe@adela.com.vn', address: { '@type': 'PostalAddress', streetAddress: 'Số 15 CTT7 KĐT Kiến Hưng Luxury, phường Kiến Hưng', addressLocality: 'Hà Nội', addressCountry: 'VN' } };
+const ORG = { '@type': 'Organization', '@id': DOM + '/#org', name: 'ADELA Building JSC', alternateName: 'Công ty Cổ phần ADELA Building', url: 'https://adela.com.vn', logo: { '@type': 'ImageObject', url: DOM + '/favicon-512.png', width: 512, height: 512 }, email: 'lienhe@adela.com.vn', address: { '@type': 'PostalAddress', streetAddress: 'Số 15 CTT7 KĐT Kiến Hưng Luxury, phường Kiến Hưng', addressLocality: 'Hà Nội', addressCountry: 'VN' }, areaServed: 'Worldwide' };
 const OG = { en: 'en_US', vi: 'vi_VN', zh: 'zh_CN' };
 const SAME = [].concat(S.sameAs || [], S.tiktok ? [S.tiktok] : []).filter(u => /^https?:\/\//.test(u)); if (SAME.length) ORG.sameAs = SAME;
 /* Cụm thực thể văn hoá cho Google & AI (03/12 góp ý anh Tú) */
 const THUC_THE = [{ '@type': 'Thing', name: 'Đạo Mẫu (Vietnamese Mother Goddess worship)', sameAs: 'https://en.wikipedia.org/wiki/%C4%90%E1%BA%A1o_M%E1%BA%ABu' }, { '@type': 'Thing', name: 'Hầu đồng', sameAs: 'https://en.wikipedia.org/wiki/H%E1%BA%A7u_%C4%91%E1%BB%93ng' }, { '@type': 'Thing', name: 'Chầu văn', sameAs: 'https://en.wikipedia.org/wiki/Ch%E1%BA%A7u_v%C4%83n' }];
+/* Geo Entity Schema (WGS84 GeoCoordinates + LandmarksOrHistoricalBuildings cho Google Knowledge Graph & AI Search) */
+const GEO_DEN = {
+  tamtoa: { name: 'Phủ Dầy (Quần thể di tích Phủ Chính Tiên Hương – Vân Cát)', en: 'Phủ Dầy Mother Goddess Sanctuary', loc: 'Vụ Bản, Nam Định', lat: 20.3533, lng: 106.0967 },
+  phutayho: { name: 'Phủ Tây Hồ', en: 'Phủ Tây Hồ (West Lake Mother Goddess Temple)', loc: 'Tây Hồ, Hà Nội', lat: 21.0664, lng: 105.8236 },
+  chuanh: { name: 'Đền Chúa Nguyệt Hồ (Từ Linh Nguyệt Hồ)', en: 'Nguyệt Hồ Temple', loc: 'Yên Thế, Bắc Giang', lat: 21.4580, lng: 106.1950 },
+  chuatb: { name: 'Đền Chúa Thác Bờ', en: 'Chúa Thác Bờ Temple', loc: 'Cao Phong – Đà Bắc, Hòa Bình', lat: 20.8175, lng: 105.2150 },
+  quannhat: { name: 'Đền Đồng Bằng', en: 'Đồng Bằng Temple', loc: 'Quỳnh Phụ, Thái Bình', lat: 20.6258, lng: 106.3860 },
+  quantam: { name: 'Đền Lảnh Giang', en: 'Lảnh Giang Temple', loc: 'Duy Tiên, Hà Nam', lat: 20.6272, lng: 105.9525 },
+  quanngu: { name: 'Đền Tranh (Đền Quan Lớn Tuần Tranh)', en: 'Tranh Temple', loc: 'Ninh Giang, Hải Dương', lat: 20.5489, lng: 106.4522 },
+  chaudn: { name: 'Đền Đông Cuông', en: 'Đông Cuông Temple', loc: 'Văn Yên, Yên Bái', lat: 21.8492, lng: 104.7570 },
+  chaulu: { name: 'Đền Chầu Lục (Lục Cung Linh Từ / Đền Chín Tư)', en: 'Chầu Lục Temple (Lục Cung Linh Từ)', loc: 'Hữu Lũng, Lạng Sơn', lat: 21.5620, lng: 106.3240 },
+  chaube: { name: 'Đền Bắc Lệ', en: 'Bắc Lệ Temple', loc: 'Hữu Lũng, Lạng Sơn', lat: 21.5154, lng: 106.4293 },
+  ongbay: { name: 'Đền Bảo Hà (Đền Ông Hoàng Bảy)', en: 'Bảo Hà Temple (Ông Hoàng Bảy)', loc: 'Bảo Yên, Lào Cai', lat: 22.0235, lng: 104.4412 },
+  ongmuoi: { name: 'Đền Ông Hoàng Mười', en: 'Ông Hoàng Mười Temple', loc: 'Hưng Nguyên, Nghệ An', lat: 18.6399, lng: 105.5325 },
+  cobo: { name: 'Đền Cô Bơ (Đền Ba Bông)', en: 'Cô Bơ Temple (Ba Bông)', loc: 'Hà Trung, Thanh Hóa', lat: 20.0850, lng: 105.8920 },
+  cosau: { name: 'Đền Chầu Lục – Cung Cô Sáu Sơn Trang', en: 'Cô Sáu Shrine at Chín Tư', loc: 'Hữu Lũng, Lạng Sơn', lat: 21.5620, lng: 106.3240 },
+  cochin: { name: 'Đền Sòng Sơn – Đền Cô Chín Giếng', en: 'Sòng Sơn & Cô Chín Temple', loc: 'Bỉm Sơn, Thanh Hóa', lat: 20.0825, lng: 105.8950 }
+};
+const placeLd = (d, l) => ({ '@type': 'LandmarksOrHistoricalBuildings', name: l === 'vi' ? d.name : d.en, address: { '@type': 'PostalAddress', addressLocality: d.loc, addressCountry: 'VN' }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lng } });
 /* Mã đo lường: điền trong Pages CMS (Cài đặt chung) thì mọi trang tự gắn */
 const DO_LUONG = (/^G-[A-Z0-9]+$/.test(S.ga4_id || '') ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${S.ga4_id}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${S.ga4_id}');</script>\n` : '') + (/^[a-f0-9]{20,}$/i.test(S.cf_analytics_token || '') ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${S.cf_analytics_token}"}'></script>\n` : '') + (S.bingVerify ? `<meta name="msvalidate.01" content="${esc(S.bingVerify)}">\n` : '');
 /* Đường dẫn từng trang theo ngôn ngữ (bắt đầu bằng /) */
@@ -177,7 +196,7 @@ for (const g of w.DM_GIA) {
     const tich = BTL[g.id] || [], nguon = BTL['nguon_' + g.id];
     const meta = { title: x.title || ten(g, l), description: x.description || mo(g, l), keywords: x.keywords, ogType: 'article' };
     const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Article', '@id': url + '#article', headline: meta.title, description: meta.description, image: abs(`/web/img/og/${g.id}.jpg`), inLanguage: HL[l], about: [g.vi, g.en].concat(THUC_THE), author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
+      Object.assign({ '@type': 'Article', '@id': url + '#article', headline: meta.title, description: meta.description, image: abs(`/web/img/og/${g.id}.jpg`), inLanguage: HL[l], about: [g.vi, g.en].concat(THUC_THE), author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url }, (r.geo_lat && r.geo_lng) ? { contentLocation: placeLd({ name: r.main_temple_vi || g.vi, en: r.main_temple_en || g.en, loc: 'Việt Nam', lat: +r.geo_lat, lng: +r.geo_lng }, l) } : GEO_DEN[g.id] ? { contentLocation: placeLd(GEO_DEN[g.id], l) } : {}),
       ORG,
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: ten(g, l), item: url }] }]
       .concat(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []) });
@@ -213,7 +232,7 @@ for (const l of LANGS) {
     const alt = Object.keys(alt0).length > 1 ? alt0 : null;
     const faq = (p.faq || []).filter(f => f && f.q && f.a), img = p.cover || '/web/img/og.jpg', d = ngayISO(p.date);
     const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Article', '@id': url + '#article', headline: p.title, description: p.description, image: abs(img), datePublished: d, dateModified: d, wordCount: String(p.body || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.bai > p:first-of-type'] }, about: THUC_THE, inLanguage: HL[l], author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
+      Object.assign({ '@type': 'Article', '@id': url + '#article', headline: p.title, description: p.description, image: abs(img), datePublished: d, dateModified: d, wordCount: String(p.body || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.bai > p:first-of-type'] }, about: THUC_THE, inLanguage: HL[l], author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url }, /temple|den-phu|du-lich-trai-nghiem|lieu-hanh/.test(p.slug) ? { spatialCoverage: { '@type': 'Place', name: 'Northern Vietnam', address: { '@type': 'PostalAddress', addressCountry: 'VN' } }, mentions: ['tamtoa', 'phutayho', 'chaube', 'chaudn', 'chuatb', 'ongbay', 'ongmuoi', 'cochin'].map(k => placeLd(GEO_DEN[k], l)) } : {}),
       ORG,
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: en0(l, 'Heritage', 'Di sản', '文化遗产'), item: DOM + U.posts(l) }, { '@type': 'ListItem', position: 3, name: p.title, item: url }] }]
       .concat(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []) });
@@ -509,7 +528,7 @@ const llmsFull = [
     const facts = [
       r.palace ? `Palace: ${r.palace}` : '',
       r.robe_color_en ? `Robe: ${r.robe_color_en}` + (r.robe_color_vi ? ` (${r.robe_color_vi})` : '') : '',
-      r.main_temple_en ? `Temple: ${r.main_temple_en}` : '',
+      r.main_temple_en ? `Temple: ${r.main_temple_en}` + (GEO_DEN[g.id] ? ` (GPS: ${GEO_DEN[g.id].lat}, ${GEO_DEN[g.id].lng})` : '') : '',
       r.festival_en ? `Feast (lunar): ${r.festival_en}` : ''
     ].filter(Boolean).join(' | ');
     const legEn = (w.BANG_TIN_EN && w.BANG_TIN_EN[g.id] ? w.BANG_TIN_EN[g.id].slice(0, 2).join(' ') : g.moEn || '');
