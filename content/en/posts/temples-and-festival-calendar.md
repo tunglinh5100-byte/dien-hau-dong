@@ -4,9 +4,9 @@ slug: temples-and-festival-calendar
 vi_slug: den-phu-va-lich-tiec
 description: The best-known Mother Goddess temples in Vietnam and the main feast days of the lunar year, from the Mother's month to the princes' festivals.
 category: Sacred Temples
-cover: ''
-cover_alt: ''
-date: '2026-12-01'
+cover: /web/img/uploads/bai4-mau-thuong-ngan-mountain-goddess.webp
+cover_alt: 'Antique Northern Vietnamese wooden mountain temple pavilion representing historic Đạo Mẫu sanctuaries (AI-generated cultural illustration)'
+date: '2026-12-07'
 published: true
 faq:
 - q: Which is the largest Mother Goddess temple?
@@ -38,3 +38,15 @@ faq:
 <tr><td>10th of the 10th month</td><td>Tenth Prince</td></tr>
 <tr><td>2nd of the 11th month</td><td>Second Royal Mountain Lady</td></tr></table>
 <p>For some spirits the legends and dates differ; see each ritual page for details. When visiting a temple, dress modestly, keep quiet and respect people at prayer.</p>
+<h2>Plan Your Cultural Visit &amp; Explore Deities</h2>
+<ul>
+  <li><a href="/en/heritage/vietnam-cultural-travel-sacred-temples/">Northern Vietnam Cultural Travel: 6 Sacred Đạo Mẫu Temples</a> — detailed route from Phủ Dầy and Phủ Tây Hồ to Bảo Hà and Thác Bờ.</li>
+  <li>Read the legends of key temple patrons: <a href="/en/rituals/tam-toa-thanh-mau/">Tam Tòa Thánh Mẫu</a>, <a href="/en/rituals/chau-be-bac-le/">Chầu Bé Bắc Lệ</a>, <a href="/en/rituals/chau-de-nhi-thuong-ngan/">Chầu Đệ Nhị Đông Cuông</a>, <a href="/en/rituals/ong-hoang-bay/">Ông Hoàng Bảy (Bảo Hà)</a>, <a href="/en/rituals/ong-hoang-muoi/">Ông Hoàng Mười (Nghệ An)</a>, and <a href="/en/rituals/co-chin-song-son/">Cô Chín Sòng Sơn</a>.</li>
+  <li>Visit digitally anytime at our free <a href="/pl/?ngu=en">Interactive Temple Courtyard</a>.</li>
+</ul>
+
+<h2>Official References &amp; Sources</h2>
+<ul>
+  <li>Vietnam National Authority of Tourism — <a href="https://vietnamtourism.gov.vn/" target="_blank" rel="noopener">vietnamtourism.gov.vn</a>.</li>
+  <li>Department of Cultural Heritage — <a href="http://dsvh.gov.vn/" target="_blank" rel="noopener">dsvh.gov.vn</a>; UNESCO ICH (2016) — <a href="https://ich.unesco.org/en/RL/practices-related-to-the-viet-beliefs-in-the-mother-goddesses-of-three-realms-01064" target="_blank" rel="noopener">ich.unesco.org</a>.</li>
+</ul>

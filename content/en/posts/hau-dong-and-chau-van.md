@@ -4,9 +4,9 @@ slug: hau-dong-and-chau-van
 vi_slug: dien-xuong-hau-dong-va-chau-van
 description: What happens in a hầu đồng ritual, who takes part, the steps of each spirit's appearance and why chầu văn music is the heart of the ceremony.
 category: Chầu Văn Music
-cover: ''
-cover_alt: ''
-date: '2026-12-01'
+cover: /web/img/uploads/bai5-chau-van-music-instruments-cover.webp
+cover_alt: 'Traditional Vietnamese Chầu Văn music ensemble instruments on a temple mat for a Hầu Đồng ceremony (AI-generated cultural illustration)'
+date: '2026-12-07'
 published: true
 faq:
 - q: What is a giá in hầu đồng?
@@ -33,3 +33,16 @@ faq:
 <h2>Chầu văn music</h2>
 <p>Chầu văn is the singing tradition of Mother Goddess worship. Each spirit has its own song, telling of its deeds, character and homeland. The tempo set by the musicians leads the medium's dance, which is why chầu văn is called the soul of the ritual.</p>
 <p>On this website you can take a seat on the mat and follow a full ritual from invocation to farewell.</p>
+<h2>Continue Exploring Hầu Đồng &amp; Chầu Văn</h2>
+<ul>
+  <li><a href="/en/heritage/chau-van-music-vietnam-instruments-melodies/">Chầu Văn Music Vietnam: Instruments, Melodies &amp; Craft</a> — deep dive into <i>đàn nguyệt</i>, <i>phách</i>, drums, and core melodies (<i>Cờn, Dọc, Xá</i>).</li>
+  <li><a href="/en/heritage/hau-dong-traditional-costumes-four-palaces-colors/">Hầu Đồng Costumes &amp; 4 Sacred Colors</a> — why mediums change robes behind the crimson <i>khăn phủ diện</i> veil.</li>
+  <li>Browse iconic ritual sequences: <a href="/en/rituals/tam-toa-thanh-mau/">Tam Tòa Thánh Mẫu</a>, <a href="/en/rituals/ong-hoang-bay/">Ông Hoàng Bảy</a>, <a href="/en/rituals/ong-hoang-muoi/">Ông Hoàng Mười</a>, <a href="/en/rituals/co-bo-thoai-cung/">Cô Bơ Thoải Cung</a>, and <a href="/en/rituals/co-doi-thuong-ngan/">Cô Đôi Thượng Ngàn</a>.</li>
+  <li>Step inside our free <a href="/pl/?ngu=en">Interactive Hầu Đồng Temple Experience</a> to follow a full sequence online.</li>
+</ul>
+
+<h2>Official References &amp; Sources</h2>
+<ul>
+  <li>UNESCO Intangible Cultural Heritage — <a href="https://ich.unesco.org/en/RL/practices-related-to-the-viet-beliefs-in-the-mother-goddesses-of-three-realms-01064" target="_blank" rel="noopener">Mother Goddesses of Three Realms Nomination File (2016)</a>.</li>
+  <li>Department of Cultural Heritage — <a href="http://dsvh.gov.vn/" target="_blank" rel="noopener">dsvh.gov.vn</a>; Vietnam National Authority of Tourism — <a href="https://vietnamtourism.gov.vn/" target="_blank" rel="noopener">vietnamtourism.gov.vn</a>.</li>
+</ul>
