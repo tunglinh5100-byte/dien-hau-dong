@@ -380,16 +380,18 @@ for (const k of ['about', 'privacy', 'terms']) {
 for (const d of ['pl', 'lua']) { if (!fs.existsSync(path.join(R, d))) continue;
   for (const f of fs.readdirSync(path.join(R, d)).filter(f => /\.(js|html)$/.test(f))) { const p = d + '/' + f, s0 = doc(p), s1 = s0.replace(/(['"`])\.\.\/\?(game=1)/g, '$1../cb?$2').replace(/(['"`])\.\.\/index\.html\?(game=1)/g, '$1../cb?$2'); if (s1 !== s0) ghi(p, s1); } }
 const GAME_SEO = {
-  pl: { url: DOM + '/pl/', title: 'Sân đền tương tác & Dự giá hầu trực tuyến | Đạo Mẫu', description: 'Tạo nhân vật, dạo sân đền cùng mọi người và vào Điện Tam Tòa Thánh Mẫu dự 22 giá Diễn xướng hầu đồng trực tuyến miễn phí.' },
-  lua: { url: DOM + '/lua/', title: 'Việc đền 3D – Trò chơi văn hóa Đạo Mẫu | ADELA', description: 'Trải nghiệm 13 mini-game 3D việc đền vui nhộn: dập lửa vàng mã, dọn chiếu, quét lá sân đền và sắp mâm lễ.' }
+  pl: { url: DOM + '/pl/', title: 'Game Hầu Đồng Online – Sân Đền Tương Tác Đạo Mẫu | ADELA', description: 'Chơi game hầu đồng online miễn phí: tạo nhân vật, dạo sân đền cùng mọi người và vào Điện Tam Tòa Thánh Mẫu trải nghiệm diễn xướng văn hóa UNESCO bằng tiếng Việt, Anh và Trung.' },
+  lua: { url: DOM + '/lua/', title: 'Game Việc Đền 3D – Trò Chơi Văn Hóa Đạo Mẫu | ADELA', description: 'Chơi 13 mini-game 3D việc đền văn hóa Đạo Mẫu miễn phí trên trình duyệt: dập lửa vàng mã, dọn chiếu, quét lá sân đền và sắp mâm lễ.' }
 };
 for (const [d, m] of Object.entries(GAME_SEO)) {
   const fp = d + '/index.html';
   if (!fs.existsSync(path.join(R, fp))) continue;
   let h0 = doc(fp);
-  const seoBlock = `<!--SEO-->\n<meta name="description" content="${esc(m.description)}">\n<link rel="canonical" href="${esc(m.url)}">\n<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(S.name)}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.description)}"><meta property="og:url" content="${esc(m.url)}"><meta property="og:image" content="${esc(abs('/web/img/og.jpg'))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(m.title)}"><meta name="twitter:description" content="${esc(m.description)}"><meta name="twitter:image" content="${esc(abs('/web/img/og.jpg'))}">\n<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n${DO_LUONG}<!--/SEO-->`;
+  const gameLd = ldTag({ '@context': 'https://schema.org', '@type': 'VideoGame', name: m.title, description: m.description, url: m.url, image: abs('/web/img/og.jpg'), genre: ['Cultural Heritage', 'Educational Game', 'Interactive Simulation'], playMode: 'MultiPlayer', applicationCategory: 'Game', operatingSystem: 'Web Browser', isAccessibleForFree: true, inLanguage: ['vi', 'en', 'zh-Hans'], publisher: { '@id': DOM + '/#org' }, about: THUC_THE });
+  const seoBlock = `<!--SEO-->\n<meta name="description" content="${esc(m.description)}">\n<link rel="canonical" href="${esc(m.url)}">\n<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(S.name)}"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.description)}"><meta property="og:url" content="${esc(m.url)}"><meta property="og:image" content="${esc(abs('/web/img/og.jpg'))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(m.title)}"><meta name="twitter:description" content="${esc(m.description)}"><meta name="twitter:image" content="${esc(abs('/web/img/og.jpg'))}">\n<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n${DO_LUONG}${gameLd}<!--/SEO-->`;
   h0 = h0.includes('<!--SEO-->') ? thay(h0, '<!--SEO-->', '<!--/SEO-->', seoBlock) : h0.replace('</head>', seoBlock + '\n</head>');
   ghi(fp, h0);
+  sitemap.push({ alt: { en: m.url }, pri: '0.85', mot: true });
 }
 
 /* 5. sitemap.xml, robots.txt, llms.txt, _headers, _redirects */
