@@ -5,9 +5,9 @@ en_slug: hau-dong-and-chau-van
 vi_slug: dien-xuong-hau-dong-va-chau-van
 description: 上童仪式中会发生什么，谁参与其中，每一驾神灵降临的步骤，以及为什么朝文音乐是仪式的核心。
 category: 朝文音乐
-cover: ''
-cover_alt: ''
-date: '2026-12-04'
+cover: /web/img/uploads/bai5-chau-van-music-instruments-cover.webp
+cover_alt: '摆放在古庙草席上的越南传统朝文乐器组合（AI生成文化插画）'
+date: '2026-12-07'
 published: true
 faq:
 - q: 上童中的“驾”是什么？
@@ -34,3 +34,15 @@ faq:
 <h2>朝文音乐</h2>
 <p>朝文（chầu văn）是圣母信仰的唱诵传统。每位神灵都有自己的曲子，讲述其功绩、性格和故乡。乐师掌握的节奏引领着灵媒的舞蹈，因此朝文被称为仪式的灵魂。</p>
 <p>在本网站上，你可以坐上席子，从请神到退驾完整观看一场仪式。</p>
+<h2>延伸阅读：候童仪式与朝文艺术</h2>
+<ul>
+  <li><a href="/zh/heritage/chau-van-music-vietnam-instruments-melodies/">越南朝文音乐：传统乐器、核心曲牌与非遗艺术</a></li>
+  <li><a href="/zh/heritage/hau-dong-traditional-costumes-four-palaces-colors/">越南候童传统服饰与四府四色象征</a></li>
+  <li>浏览代表神驾：<a href="/zh/rituals/tam-toa-thanh-mau/">三座圣母</a>、<a href="/zh/rituals/ong-hoang-bay/">七王爷</a>、<a href="/zh/rituals/ong-hoang-muoi/">十王爷</a>、<a href="/zh/rituals/co-bo-thoai-cung/">水宫三姑</a>与<a href="/zh/rituals/co-doi-thuong-ngan/">上千二姑</a>。</li>
+  <li>免费进入<a href="/pl/?ngu=zh">互动庙宇庭院</a>在线观看体验。</li>
+</ul>
+
+<h2>权威参考资料</h2>
+<ul>
+  <li>联合国教科文组织（2016）— <a href="https://ich.unesco.org/en/RL/practices-related-to-the-viet-beliefs-in-the-mother-goddesses-of-three-realms-01064" target="_blank" rel="noopener">ich.unesco.org</a>；越南文化遗产局 — <a href="http://dsvh.gov.vn/" target="_blank" rel="noopener">dsvh.gov.vn</a>。</li>
+</ul>
