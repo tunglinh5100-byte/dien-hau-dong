@@ -39,6 +39,7 @@ const U = {
   about: l => l === 'vi' ? '/vi/gioi-thieu/' : `/${l}/about/`,
   privacy: l => l === 'vi' ? '/vi/quyen-rieng-tu/' : `/${l}/privacy/`,
   terms: l => l === 'vi' ? '/vi/dieu-khoan/' : `/${l}/terms/`,
+  glossary: l => l === 'vi' ? '/vi/tu-dien/' : `/${l}/glossary/`,
 };
 /* Đường dẫn tương đối từ trang `tu` tới `den` (để chạy được cả trên GitHub Pages lẫn tên miền riêng) */
 const rel = (tu, den) => { const a = tu.split('/').filter(Boolean), b = den.split('/').filter(Boolean); let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return '../'.repeat(a.length - i) + b.slice(i).join('/') + (den.endsWith('/') && b.length > i ? '/' : '') || './'; };
@@ -125,7 +126,7 @@ for (const l of LANGS) {
     ORG,
     { '@type': 'CollectionPage', '@id': url, url, name: h.title, description: h.description, inLanguage: HL[l], isPartOf: { '@id': DOM + '/#site' }, primaryImageOfPage: abs('/web/img/og.jpg'),
       mainEntity: { '@type': 'ItemList', itemListElement: w.DM_GIA.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: ten(g, l), url: DOM + U.gia(l, g) })) } }] });
-  const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap"><h2>${en0(l, 'Learn about Đạo Mẫu', 'Tìm hiểu Đạo Mẫu', '了解越南母道')}</h2><ol class="bv">` + POSTS[l].slice(0, 6).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p><a class="nut phu" href="${rel(tu, U.posts(l))}">${en0(l, 'All articles', 'Tất cả bài viết', '全部文章')} →</a></p></div></section>` : '';
+  const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap"><h2>${en0(l, 'Learn about Đạo Mẫu', 'Tìm hiểu Đạo Mẫu', '了解越南母道')}</h2><ol class="bv">` + POSTS[l].slice(0, 10).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p style="display:flex;flex-wrap:wrap;gap:12px"><a class="nut phu" href="${rel(tu, U.posts(l))}">${en0(l, 'All articles', 'Tất cả bài viết', '全部文章')} →</a><a class="nut phu" href="${rel(tu, U.glossary(l))}">${en0(l, 'Đạo Mẫu Glossary (18 Terms)', 'Từ điển thuật ngữ Đạo Mẫu (18 mục)', '越南母道术语词典（18条）')} →</a></p></div></section>` : '';
   let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet, ngu: nutNgu(l, Object.fromEntries(LANGS.map(x => [x, U.home(x)])), tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/') + '?ngu=' + l, luaUrl: rel(tu, '/lua/') + '?ngu=' + l, /* 03/12: game song ngữ, vào từ trang EN thì game tiếng Anh */ tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
   s = thay(s, '<!--SEO-->', '<!--/SEO-->', dau(h, url, '/web/img/og.jpg', l, alt, ld));
   ghi(tu.slice(1) + 'index.html', s);
@@ -139,7 +140,7 @@ for (const l of LANGS) {
   ghi('web/le.html', s); }
 
 /* Khung chung cho các trang con */
-const CSS = `:root{--nen:#160807;--nen2:#241010;--vang:#e6b552;--vang2:#f6dc96;--chu:#f6ecdf;--mo:#c9b8a6;--vien:rgba(230,181,82,.28);--serif:'Noto Serif','Noto Serif SC','Songti SC','SimSun',Georgia,serif;--sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{max-width:980px;margin:0 auto;padding:0 20px}header{border-bottom:1px solid var(--vien)}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}header .logo{text-decoration:none;font:700 18px var(--serif);color:var(--vang2)}.phai{display:flex;align-items:center;gap:14px}.phai>a{text-decoration:none;font:500 14px var(--sans);color:var(--mo)}.nut-ngu{display:flex;border:1px solid var(--vien);border-radius:999px;overflow:hidden}.nut-ngu a{display:block;text-decoration:none;color:var(--mo);font:600 12px var(--sans);padding:6px 10px}.nut-ngu a.on{background:var(--vang);color:#2a1206}.vt{display:grid;grid-template-columns:320px 1fr;gap:36px;padding:40px 0}.vt img{width:100%;height:auto;border-radius:18px;border:1px solid var(--vien);display:block}h1{font:700 clamp(30px,5vw,46px)/1.15 var(--serif);margin:0 0 4px}.ten2{color:var(--vang2);font-weight:500;margin:0 0 16px}.mo{font-size:18px;color:#eadccd}.nut{display:inline-block;margin:18px 0 0;background:var(--vang);color:#2a1206;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:12px}h2{font:700 24px var(--serif);color:var(--vang2);margin:32px 0 10px}ul.tich{padding:0;list-style:none;margin:0}ul.tich li{padding:10px 0 10px 22px;position:relative;border-bottom:1px solid rgba(230,181,82,.12)}ul.tich li::before{content:'✦';position:absolute;left:0;color:var(--vang)}.nguon{color:var(--mo);font-size:13px;font-style:italic;margin-top:10px}.luu{color:var(--mo);font-size:14px;border-top:1px solid var(--vien);margin-top:36px;padding:20px 0}.khac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.khac a{text-decoration:none;font-size:13.5px;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;color:var(--mo)}.khac a:hover{color:var(--vang2);border-color:var(--vang)}.van{max-width:760px;padding:36px 0 20px}.van h2{font-size:21px;margin:28px 0 8px}.van p,.van li{color:#eadccd}.van .ngay{color:var(--mo);font-size:14px}.tt{border-collapse:collapse;margin:22px 0 0;width:100%;font-size:15px}.tt th,.tt td{text-align:left;padding:9px 12px;border-bottom:1px solid rgba(230,181,82,.15);vertical-align:top}.tt th{color:var(--mo);font-weight:500;width:42%}.bai{margin-top:18px;color:#eadccd}.bai table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}.bai th,.bai td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(230,181,82,.15);vertical-align:top}.bai th{color:var(--vang2)}.bai img{max-width:100%;height:auto;border-radius:12px}.bai h2,.bai h3{color:var(--vang2);font-family:var(--serif)}.faq details{border-bottom:1px solid rgba(230,181,82,.15);padding:10px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{color:#eadccd;margin:8px 0 0}.ds-bv{list-style:none;padding:0;margin:24px 0}.ds-bv li{border-bottom:1px solid var(--vien);padding:16px 0}.ds-bv a{text-decoration:none}.ds-bv b{display:block;font:600 20px var(--serif);color:var(--vang2)}.ds-bv span{color:var(--mo);font-size:15px}.cover{width:100%;height:auto;border-radius:16px;border:1px solid var(--vien);margin:8px 0 18px}footer{border-top:1px solid var(--vien);padding:20px 0 34px;color:#9d8c7c;font-size:13px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}footer a{text-decoration:none}footer a:hover{color:var(--vang2)}@media(max-width:720px){.vt{grid-template-columns:1fr;gap:20px;padding:24px 0}.vt img{max-width:300px;margin:0 auto}.phai>a{display:none}}`;
+const CSS = `:root{--nen:#160807;--nen2:#241010;--vang:#e6b552;--vang2:#f6dc96;--chu:#f6ecdf;--mo:#c9b8a6;--vien:rgba(230,181,82,.28);--serif:'Noto Serif','Noto Serif SC','Songti SC','SimSun',Georgia,serif;--sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}.wrap{max-width:980px;margin:0 auto;padding:0 20px}header{border-bottom:1px solid var(--vien)}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}header .logo{text-decoration:none;font:700 18px var(--serif);color:var(--vang2)}.phai{display:flex;align-items:center;gap:14px}.phai>a{text-decoration:none;font:500 14px var(--sans);color:var(--mo)}.nut-ngu{display:flex;border:1px solid var(--vien);border-radius:999px;overflow:hidden}.nut-ngu a{display:block;text-decoration:none;color:var(--mo);font:600 12px var(--sans);padding:6px 10px}.nut-ngu a.on{background:var(--vang);color:#2a1206}.vt{display:grid;grid-template-columns:320px 1fr;gap:36px;padding:40px 0}.vt img{width:100%;height:auto;border-radius:18px;border:1px solid var(--vien);display:block}h1{font:700 clamp(30px,5vw,46px)/1.15 var(--serif);margin:0 0 4px}.ten2{color:var(--vang2);font-weight:500;margin:0 0 16px}.mo{font-size:18px;color:#eadccd}.nut{display:inline-block;margin:18px 0 0;background:var(--vang);color:#2a1206;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:12px}h2{font:700 24px var(--serif);color:var(--vang2);margin:32px 0 10px}ul.tich{padding:0;list-style:none;margin:0}ul.tich li{padding:10px 0 10px 22px;position:relative;border-bottom:1px solid rgba(230,181,82,.12)}ul.tich li::before{content:'✦';position:absolute;left:0;color:var(--vang)}.nguon{color:var(--mo);font-size:13px;font-style:italic;margin-top:10px}.luu{color:var(--mo);font-size:14px;border-top:1px solid var(--vien);margin-top:36px;padding:20px 0}.khac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.khac a{text-decoration:none;font-size:13.5px;border:1px solid var(--vien);border-radius:999px;padding:6px 12px;color:var(--mo)}.khac a:hover{color:var(--vang2);border-color:var(--vang)}.van{max-width:760px;padding:36px 0 20px}.van h2{font-size:21px;margin:28px 0 8px}.van p,.van li{color:#eadccd}.van .ngay{color:var(--mo);font-size:14px}.tt{border-collapse:collapse;margin:22px 0 0;width:100%;font-size:15px}.tt th,.tt td{text-align:left;padding:9px 12px;border-bottom:1px solid rgba(230,181,82,.15);vertical-align:top}.tt th{color:var(--mo);font-weight:500;width:42%}.bai{margin-top:18px;color:#eadccd}.bai table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}.bai th,.bai td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(230,181,82,.15);vertical-align:top}.bai th{color:var(--vang2)}.bai img{max-width:100%;height:auto;border-radius:12px}.bai h2,.bai h3{color:var(--vang2);font-family:var(--serif)}.faq details{border-bottom:1px solid rgba(230,181,82,.15);padding:10px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{color:#eadccd;margin:8px 0 0}.ds-bv{list-style:none;padding:0;margin:24px 0}.ds-bv li{border-bottom:1px solid var(--vien);padding:16px 0}.ds-bv a{text-decoration:none}.ds-bv b{display:block;font:600 20px var(--serif);color:var(--vang2)}.ds-bv span{color:var(--mo);font-size:15px}.cover{width:100%;height:auto;border-radius:16px;border:1px solid var(--vien);margin:8px 0 18px}footer{border-top:1px solid var(--vien);padding:20px 0 34px;color:#9d8c7c;font-size:13px}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}footer a{text-decoration:none}footer a:hover{color:var(--vang2)}.toc{background:var(--nen2);border:1px solid var(--vien);border-radius:12px;padding:14px 18px;margin:16px 0 22px}.toc b{display:block;color:var(--vang2);font-family:var(--serif);margin-bottom:6px;font-size:15px}.toc ol{margin:0;padding-left:20px;font-size:14.5px;color:#eadccd}.toc li{margin:4px 0}.toc a{text-decoration:none}.toc a:hover{color:var(--vang2);text-decoration:underline}.gl-list dt{font:700 18px var(--serif);color:var(--vang2);margin:20px 0 6px;padding-top:12px;border-top:1px solid rgba(230,181,82,.15)}.gl-list dd{margin:0;color:#eadccd}@media(max-width:720px){.vt{grid-template-columns:1fr;gap:20px;padding:24px 0}.vt img{max-width:300px;margin:0 auto}.phai>a{display:none}}`;
 function trang(l, tu, alt, meta, img, ld, than) {
   const C = CHU[l];
   return `<!doctype html>
@@ -158,7 +159,7 @@ ${dau(meta, DOM + tu, img, l, alt, ld)}
 ${than}
 <p class="luu">${C.luuY}</p>
 </main>
-<footer><div class="wrap"><span>© 2026 ADELA Building JSC · <a href="https://adela.com.vn">adela.com.vn</a></span><span><a href="${rel(tu, U.about(l))}">${C.about}</a> · <a href="${rel(tu, U.privacy(l))}">${C.privacy}</a> · <a href="${rel(tu, U.terms(l))}">${C.terms}</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 ADELA Building JSC · <a href="https://adela.com.vn">adela.com.vn</a></span><span><a href="${rel(tu, U.glossary(l))}">${en0(l, 'Glossary', 'Từ điển', '词典')}</a> · <a href="${rel(tu, U.about(l))}">${C.about}</a> · <a href="${rel(tu, U.privacy(l))}">${C.privacy}</a> · <a href="${rel(tu, U.terms(l))}">${C.terms}</a></span></div></footer>
 </body>
 </html>
 `;
@@ -181,7 +182,7 @@ for (const g of w.DM_GIA) {
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: ten(g, l), item: url }] }]
       .concat(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []) });
     const than = `<article class="vt">
-<img src="${rel(tu, '/web/img/' + g.id + '.webp')}" alt="${esc(en ? `${g.en} (${g.vi}) – Đạo Mẫu ritual costume` : zh ? `${g.zh}（${g.vi}）– 上童仪式服饰` : `${g.vi} – khăn áo giá hầu`)}" width="480" height="640">
+<img src="${rel(tu, '/web/img/' + g.id + '.webp')}" fetchpriority="high" alt="${esc(en ? `${g.en} (${g.vi}) – Đạo Mẫu ritual costume` : zh ? `${g.zh}（${g.vi}）– 上童仪式服饰` : `${g.vi} – khăn áo giá hầu`)}" width="480" height="640">
 <div>
 <h1>${esc(ten(g, l))}</h1>
 <p class="ten2" lang="${KHAC[l]}">${esc(ten2(g, l))}</p>
@@ -197,7 +198,7 @@ ${faq.length ? `<h2>${en0(l, 'Frequently asked questions', 'Câu hỏi thường
 </article>`;
     ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, meta, `/web/img/og/${g.id}.jpg`, ld, than));
   }
-  sitemap.push({ alt, pri: '0.8' });
+  sitemap.push({ alt, pri: '0.8', img: abs('/web/img/' + g.id + '.webp'), imgTitle: g.en + ' (' + g.vi + ')' });
 }
 
 /* 3b. Bài viết di sản */
@@ -212,18 +213,27 @@ for (const l of LANGS) {
     const alt = Object.keys(alt0).length > 1 ? alt0 : null;
     const faq = (p.faq || []).filter(f => f && f.q && f.a), img = p.cover || '/web/img/og.jpg', d = ngayISO(p.date);
     const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Article', '@id': url + '#article', headline: p.title, description: p.description, image: abs(img), datePublished: d, dateModified: d, about: THUC_THE, inLanguage: HL[l], author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
+      { '@type': 'Article', '@id': url + '#article', headline: p.title, description: p.description, image: abs(img), datePublished: d, dateModified: d, wordCount: String(p.body || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.bai > p:first-of-type'] }, about: THUC_THE, inLanguage: HL[l], author: { '@id': DOM + '/#org' }, publisher: { '@id': DOM + '/#org' }, mainEntityOfPage: url },
       ORG,
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: en0(l, 'Heritage', 'Di sản', '文化遗产'), item: DOM + U.posts(l) }, { '@type': 'ListItem', position: 3, name: p.title, item: url }] }]
       .concat(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []) });
+    const tocItems = []; let hIdx = 0;
+    const bodyToc = String(p.body || '').replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (m, attrs, inner) => {
+      hIdx++; const id = 'sec-' + hIdx;
+      const clean = inner.replace(/<[^>]+>/g, '').trim();
+      tocItems.push({ id, title: clean });
+      return /id=/i.test(attrs) ? m : `<h2 id="${id}"${attrs}>${inner}</h2>`;
+    });
+    const tocHtml = tocItems.length >= 2 ? `<nav class="toc" aria-label="${en0(l, 'Table of contents', 'Mục lục bài viết', '文章目录')}"><b>${en0(l, 'Quick contents', 'Mục lục nhanh', '快速目录')}</b><ol>${tocItems.map(x => `<li><a href="#${x.id}">${esc(x.title)}</a></li>`).join('')}</ol></nav>` : '';
     const than = `<article class="van"><p class="ngay"><a href="${rel(tu, U.posts(l))}">${en0(l, 'Heritage', 'Di sản', '文化遗产')}</a>${p.category ? ' · ' + esc(p.category) : ''} · ${d}</p><h1>${esc(p.title)}</h1>
-${p.cover ? `<img class="cover" src="${esc(abs(p.cover))}" alt="${esc(p.cover_alt || p.title)}">` : ''}
-<div class="bai">${p.body || ''}</div>
+${p.cover ? `<img class="cover" src="${esc(abs(p.cover))}" alt="${esc(p.cover_alt || p.title)}" fetchpriority="high" width="1200" height="630">` : ''}
+${tocHtml}
+<div class="bai">${bodyToc}</div>
 ${faq.length ? `<h2>${en0(l, 'Frequently asked questions', 'Câu hỏi thường gặp', '常见问题')}</h2><div class="faq">${faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>` : ''}
 <p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a class="nut" href="${rel(tu, U.home(l))}#gia">${en0(l, 'Choose a ritual', 'Chọn giá hầu', '选择神驾')} →</a><a class="nut" style="background:transparent;color:var(--vang2);border:1px solid var(--vang)" href="${rel(tu, '/pl/')}?ngu=${l}">${en0(l, 'Interactive Temple Courtyard', 'Sân đền tương tác', '互动庙宇庭院')} →</a><a class="nut" style="background:transparent;color:var(--vang2);border:1px solid var(--vien)" href="${rel(tu, '/lua/')}?ngu=${l}">${en0(l, '3D Temple Mini-Games', 'Việc đền 3D', '3D庙宇小游戏')} →</a></p>
 ${POSTS[l].filter(q => q.slug !== p.slug).length ? `<h2>${en0(l, 'Related heritage articles', 'Bài viết di sản liên quan', '相关文化遗产文章')}</h2><ul class="ds-bv">${POSTS[l].filter(q => q.slug !== p.slug).slice(0, 3).map(q => `<li><a href="${rel(tu, U.post(l, q.slug))}"><b>${esc(q.title)}</b><span>${esc(q.description || '')}</span></a></li>`).join('')}</ul>` : ''}</article>`;
     ghi(tu.slice(1) + 'index.html', trang(l, tu, alt, { title: p.title.length > (l === 'zh' ? 26 : 52) ? p.title : p.title + (l === 'zh' ? ' | 越南母道' : ' | Đạo Mẫu'), description: p.description, ogType: 'article' }, img, ld, than));
-    sitemap.push({ alt: alt || { [l]: url }, pri: '0.7', mot: !alt });
+    sitemap.push({ alt: alt || { [l]: url }, pri: '0.7', mot: !alt, img: p.cover ? abs(p.cover) : null, imgTitle: p.cover_alt || p.title });
   }
   if (POSTS[l].length) { const tu = U.posts(l), t = en0(l, 'Đạo Mẫu heritage – articles', 'Di sản Đạo Mẫu – bài viết', '越南母道文化遗产 – 文章'), cb = LANGS.filter(x => POSTS[x].length), altB = cb.length > 1 ? Object.fromEntries(cb.map(x => [x, DOM + U.posts(x)])) : null;
     ghi(tu.slice(1) + 'index.html', trang(l, tu, altB, { title: t + ' | ADELA', description: en0(l, 'Articles about Đạo Mẫu, the Four Palaces, the hầu đồng performance and the temples of Vietnam.', 'Bài viết về tín ngưỡng thờ Mẫu, Tứ phủ, Diễn xướng hầu đồng và đền phủ Việt Nam.', '关于越南母道、四府、上童演唱仪式和越南庙宇的文章。') }, '/web/img/og.jpg', '',
@@ -376,6 +386,47 @@ for (const k of ['about', 'privacy', 'terms']) {
   sitemap.push({ alt, pri: k === 'about' ? '0.6' : '0.3' });
 }
 
+/* 4a. Từ điển Thuật ngữ Đạo Mẫu (18 thuật ngữ cốt lõi 3 ngôn ngữ EN / VI / ZH + DefinedTermSet + FAQPage cho AEO) */
+const GLOSSARY = [
+  { id: 'dao-mau', en: ['Đạo Mẫu', 'Vietnam\'s indigenous Mother Goddess worship honoring maternal nature deities and national heroes across cosmic realms, inscribed by UNESCO in 2016 as Intangible Cultural Heritage of Humanity.'], vi: ['Đạo Mẫu', 'Tín ngưỡng bản địa thuần Việt tôn thờ các vị Thánh Mẫu cai quản miền thiên nhiên và các nhân vật lịch sử có công với dân nước, được UNESCO ghi danh Di sản văn hóa phi vật thể đại diện của nhân loại năm 2016.'], zh: ['越南母道（Đạo Mẫu）', '越南本土圣母信仰，敬奉掌管自然空间与护佑苍生的圣母及民族先贤，2016年被联合国教科文组织列入人类非物质文化遗产代表作名录。'] },
+  { id: 'tu-phu', en: ['Tứ Phủ (Four Palaces)', 'The four cosmic realms of Đạo Mẫu—Thiên Phủ (Heaven, Red), Nhạc Phủ (Mountains & Forests, Green), Thoải Phủ (Water, White), and Địa Phủ (Earth, Yellow).'], vi: ['Tứ phủ', 'Hệ thống bốn miền vũ trụ trong Đạo Mẫu: Thiên phủ (Trời – Đỏ), Nhạc phủ (Rừng núi – Xanh lá), Thoải phủ (Sông nước – Trắng) và Địa phủ (Đất – Vàng).'], zh: ['四府（Tứ Phủ）', '越南母道中的四大宇宙空间：天府（天界，红）、岳府（山林，绿）、水府（江河，白）与地府（大地，黄）。'] },
+  { id: 'tam-phu', en: ['Tam Phủ (Three Realms)', 'The three core realms recognized in the 2016 UNESCO inscription—Heaven, Mountains & Forests, and Water—ruled by Tam Tòa Thánh Mẫu.'], vi: ['Tam phủ', 'Ba miền vũ trụ cốt lõi (Thiên phủ, Nhạc phủ, Thoải phủ) gắn với danh hiệu di sản UNESCO 2016 "Thực hành Tín ngưỡng thờ Mẫu Tam phủ của người Việt".'], zh: ['三府（Tam Phủ）', '天、山林、水三大核心空间，对应2016年联合国教科文组织“越南三府圣母信仰相关实践”非遗名录。'] },
+  { id: 'hau-dong', en: ['Hầu Đồng (Lên Đồng)', 'The signature ceremonial performance of Đạo Mẫu where a medium changes color-coded silk robes to embody spirits of the Four Palaces accompanied by Chầu Văn music and sacred dances.'], vi: ['Hầu đồng (Lên đồng)', 'Nghi lễ diễn xướng dân gian cốt lõi của Đạo Mẫu, trong đó thanh đồng thay khăn áo theo màu Tứ phủ để tái hiện hình tượng, điệu múa và điển tích các vị Thánh trong tiếng hát Chầu văn.'], zh: ['候童 / 上童（Hầu Đồng）', '越南母道最具代表性的礼仪表演艺术：灵媒随朝文音乐更换四府色彩礼袍，以舞蹈与礼仪再现诸位神灵的品格与传说。'] },
+  { id: 'chau-van', en: ['Chầu Văn (Hát Văn)', 'Traditional Vietnamese ritual folk music led by the đàn nguyệt moon lute, phách clappers, and drums, narrating spirit legends and pacing every Hầu Đồng sequence.'], vi: ['Hát Chầu văn (Hát văn)', 'Loại hình âm nhạc tín ngưỡng cổ truyền với đàn nguyệt, phách, trống đế và ca từ giàu chất thơ, kể sự tích các vị Thánh và dẫn nhịp trọn vẹn vấn hầu.'], zh: ['朝文音乐（Chầu Văn）', '以越南月琴、硬木拍板与礼鼓为主奏的传统礼仪音乐，通过诗歌吟唱传颂神灵事迹并掌控候童仪式节奏。'] },
+  { id: 'thanh-dong', en: ['Thanh Đồng (Spirit Medium)', 'The ceremonial practitioner (male or female) who performs Hầu Đồng sequences before the altar, preserving ritual etiquette, costume heritage, and community blessings.'], vi: ['Thanh đồng', 'Người thực hành nghi lễ hầu đồng trước điện thờ (gồm cả đồng nam và đồng nữ), đảm nhiệm việc gìn giữ nghi thức, khăn áo và diễn xướng chuẩn mực theo truyền thống.'], zh: ['灵媒（Thanh Đồng）', '在神坛前主持候童仪式的传承实践者（男女皆可），负责演绎服饰、舞蹈与传统礼仪。'] },
+  { id: 'cung-van', en: ['Cung Văn (Ritual Musicians)', 'Folk vocalists and instrumentalists seated beside the altar who play live Chầu Văn melodies and sing sacred biographies throughout a Hầu Đồng ceremony.'], vi: ['Cung văn', 'Các nghệ nhân vừa đàn vừa hát văn chầu bên cạnh điện thờ, trực tiếp điều phối tiết tấu, làn điệu và kể chuyện tích Thánh trong suốt buổi lễ.'], zh: ['供文乐师（Cung Văn）', '端坐于神坛一侧的传统乐师与吟唱者，现场演奏朝文曲牌并吟唱神灵传记。'] },
+  { id: 'hau-dang', en: ['Hầu Dâng (Ritual Attendants)', 'Trained assistants standing beside the medium to help swiftly change ceremonial robes, fold sashes, hand over dance props, and maintain altar order.'], vi: ['Hầu dâng', 'Những người phụ tá đứng bên cạnh thanh đồng để hỗ trợ thay khăn áo, trao đạo cụ múa (quạt, kiếm, mái chèo) và giữ sự trang nghiêm trong suốt vấn hầu.'], zh: ['侍仪人员（Hầu Dâng）', '立于灵媒身旁的专职助手，负责在红巾掩护下协助更换礼袍、递送道具并维持仪式秩序。'] },
+  { id: 'khan-phu-dien', en: ['Khăn Phủ Diện (Crimson Veil)', 'A square red silk veil draped gently over the medium\'s face and shoulders between spirit sequences, acting as a dignified symbolic curtain during costume transitions.'], vi: ['Khăn phủ diện', 'Tấm khăn lụa đỏ phủ nhẹ lên gương mặt thanh đồng giữa các giá hầu, đóng vai trò như bức màn trang nghiêm đánh dấu chuyển tiếp từ giá Thánh trước sang giá tiếp theo.'], zh: ['覆面红巾（Khăn Phủ Diện）', '在切换神驾时轻覆于灵媒面肩的红丝巾，犹如庄重的仪式帷幕，标志着进入下一位神灵序列。'] },
+  { id: 'gia-hau', en: ['Giá Hầu (Spirit Sequence)', 'An individual chapter within a Hầu Đồng ceremony honoring one specific deity—with its own palace color, embroidered tunic, Chầu Văn hymn, and dance props.'], vi: ['Giá hầu', 'Một phân đoạn riêng biệt trong vấn hầu tôn vinh một vị Thánh cụ thể, gắn với sắc áo, bài văn chầu, đạo cụ và điệu múa đặc trưng.'], zh: ['神驾 / 驾次（Giá Hầu）', '候童仪式中敬奉特定神灵的独立篇章，配有专属色彩礼袍、朝文曲牌与舞蹈道具。'] },
+  { id: 'tam-toa-thanh-mau', en: ['Tam Tòa Thánh Mẫu (Three Holy Mothers)', 'The supreme maternal triad of Đạo Mẫu: Mẫu Thượng Thiên (Heaven, Red), Mẫu Thượng Ngàn (Mountains & Forests, Green), and Mẫu Thoải (Water, White).'], vi: ['Tam Tòa Thánh Mẫu', 'Ba ngôi Thánh Mẫu tối cao trên điện thờ Đạo Mẫu: Mẫu Thượng Thiên (áo Đỏ), Mẫu Thượng Ngàn (áo Xanh lá) và Mẫu Thoải (áo Trắng).'], zh: ['三座圣母（Tam Tòa Thánh Mẫu）', '越南母道神坛最高的三位圣母：上天圣母（红）、上千圣母（绿）与水府圣母（白）。'] },
+  { id: 'mau-lieu-hanh', en: ['Thánh Mẫu Liễu Hạnh (Mother Liễu Hạnh)', 'The supreme Mother Goddess of Đạo Mẫu and sole female among Vietnam\'s Four Immortals (Tứ Bất Tử), revered for compassion, classical poetry, and women\'s dignity.'], vi: ['Thánh Mẫu Liễu Hạnh', 'Vị Thánh Mẫu tối tôn của Đạo Mẫu và là nữ thần duy nhất trong Tứ Bất Tử Việt Nam, gắn với đất Phủ Dầy (Nam Định), biểu trưng cho lòng nhân ái, thi ca và phẩm giá phụ nữ Việt.'], zh: ['柳杏圣母（Thánh Mẫu Liễu Hạnh）', '越南母道最高圣母，也是越南“四不死”中唯一的女神，象征慈悲济世、诗才与女性尊严。'] },
+  { id: 'tu-bat-tu', en: ['Tứ Bất Tử (Four Immortals)', 'Four foundational mythic protectors in Vietnamese culture: Tản Viên Sơn Thánh, Thánh Gióng, Chử Đồng Tử, and Mother Goddess Liễu Hạnh.'], vi: ['Tứ Bất Tử', 'Bốn vị thánh bất tử tiêu biểu trong tâm thức người Việt: Tản Viên Sơn Thánh, Thánh Gióng, Chử Đồng Tử và Thánh Mẫu Liễu Hạnh.'], zh: ['四不死（Tứ Bất Tử）', '越南民间信仰中的四位永恒圣贤：伞圆山圣、扶董天王圣勇、褚童子与柳杏圣母。'] },
+  { id: 'ngu-vi-ton-quan', en: ['Ngũ Vị Tôn Quan (Five Great Mandarins)', 'Five high-ranking celestial and historical mandarin guardians positioned directly below the Holy Mothers, overseeing justice, governance, and the Four Palaces.'], vi: ['Ngũ vị Tôn Quan', 'Năm vị Quan Lớn hàng đầu dưới ngôi Thánh Mẫu (từ Quan Lớn Đệ Nhất tới Quan Lớn Đệ Ngũ), đại diện cho kỷ cương, bảo hộ đất nước và cai quản các phủ.'], zh: ['五位尊官（Ngũ Vị Tôn Quan）', '位居圣母之下的五位高级尊官守护神，象征公正秩序与护国安民。'] },
+  { id: 'tien-phat-hau-mau', en: ['Tiền Phật Hậu Mẫu', 'Literally "Buddha in front, Mother Goddess in back"—a traditional Northern Vietnamese temple layout showing peaceful coexistence between Buddhism and indigenous Đạo Mẫu.'], vi: ['Tiền Phật hậu Mẫu', 'Kiến trúc thờ tự đặc trưng ở miền Bắc Việt Nam (thờ Phật ở chính điện phía trước, thờ Thánh Mẫu ở điện phía sau), thể hiện sự giao hòa uyển chuyển giữa Phật giáo và Đạo Mẫu bản địa.'], zh: ['前佛后母（Tiền Phật Hậu Mẫu）', '越南北部寺庙“佛殿在前、圣母殿在后”的经典格局，体现外来佛教与本土母道信仰的和谐共存。'] },
+  { id: 'phat-loc', en: ['Phát Lộc (Sharing Blessings)', 'The joyful moment near the close of a spirit sequence when small everyday tokens (fruit, cakes, tea) are shared with attendees to symbolize communal goodwill and gratitude.'], vi: ['Phát lộc', 'Nghi thức chia sẻ những phần quà nhỏ giản dị (hoa quả, bánh kẹo, chè) cho người dự lễ vào cuối giá hầu, mang ý nghĩa sẻ chia niềm vui và gắn kết cộng đồng.'], zh: ['赐福分礼（Phát Lộc）', '神驾临近尾声时向现场社区民众分发水果、茶点等小礼品的温馨环节，象征善意分享与团圆祝福。'] },
+  { id: 'dan-nguyet', en: ['Đàn Nguyệt (Moon Lute)', 'Vietnam\'s iconic round two-string lute with tall bamboo frets whose expressive pitch bends lead every Chầu Văn vocal melody.'], vi: ['Đàn nguyệt (Đàn kìm)', 'Cây đàn hai dây hộp tròn tựa mặt trăng với phím cao, là nhạc cụ giữ linh hồn giai điệu và luyến láy chủ đạo trong dàn nhạc Hát Chầu văn.'], zh: ['越南月琴（Đàn Nguyệt）', '圆如满月的传统双弦弹拨乐器，以细腻的按弦滑音引领所有朝文音乐声腔。'] },
+  { id: 'phu-day', en: ['Phủ Dầy (Nam Định)', 'Vietnam\'s largest historic sanctuary complex dedicated to Mother Goddess Liễu Hạnh, famous for its annual 3rd lunar month festival ("Tháng Ba giỗ Mẹ").'], vi: ['Phủ Dầy (Nam Định)', 'Quần thể di tích thờ Thánh Mẫu Liễu Hạnh lớn nhất cả nước tại Vụ Bản (Nam Định), nổi tiếng với lễ hội truyền thống tháng Ba âm lịch ("Tháng Tám giỗ Cha, tháng Ba giỗ Mẹ").'], zh: ['府曳庙群（Phủ Dầy）', '位于越南南定省务本县的柳杏圣母最大历史圣地，每年农历三月举办盛大庙会。'] }
+];
+{
+  const altG = Object.fromEntries(LANGS.map(x => [x, DOM + U.glossary(x)]));
+  for (const l of LANGS) {
+    const tu = U.glossary(l), url = DOM + tu;
+    const title = en0(l, 'Đạo Mẫu Cultural Glossary: 18 Key Terms Explained', 'Từ điển Thuật ngữ Đạo Mẫu – Tứ phủ (18 khái niệm chuẩn)', '越南母道文化术语词典：18个核心概念全解');
+    const desc = en0(l, 'Clear, verified definitions of 18 essential Đạo Mẫu terms: Tứ Phủ, Hầu Đồng, Chầu Văn, Thanh Đồng, Khăn Phủ Diện, Tam Tòa Thánh Mẫu, and Tứ Bất Tử.', 'Giải thích ngắn gọn, chuẩn văn hóa 18 thuật ngữ cốt lõi của Đạo Mẫu Tứ phủ: Hầu đồng, Chầu văn, Thanh đồng, Cung văn, Khăn phủ diện, Tam Tòa Thánh Mẫu, Tứ Bất Tử.', '简明权威解析越南母道与四府信仰18个核心文化术语：候童、朝文音乐、灵媒、供文乐师、覆面红巾、三座圣母与四不死。');
+    const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
+      { '@type': 'DefinedTermSet', '@id': url + '#glossary', name: title, description: desc, url, inLanguage: HL[l], publisher: { '@id': DOM + '/#org' }, about: THUC_THE,
+        hasDefinedTerm: GLOSSARY.map(g => ({ '@type': 'DefinedTerm', '@id': url + '#' + g.id, name: g[l][0], description: g[l][1], inDefinedTermSet: url + '#glossary' })) },
+      { '@type': 'FAQPage', mainEntity: GLOSSARY.slice(0, 10).map(g => ({ '@type': 'Question', name: en0(l, 'What is ' + g.en[0] + '?', g.vi[0] + ' là gì?', '什么是' + g.zh[0] + '？'), acceptedAnswer: { '@type': 'Answer', text: g[l][1] } })) },
+      ORG,
+      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Đạo Mẫu', item: DOM + U.home(l) }, { '@type': 'ListItem', position: 2, name: en0(l, 'Glossary', 'Từ điển thuật ngữ', '术语词典'), item: url }] }
+    ] });
+    const than = `<article class="van"><p class="ngay"><a href="${rel(tu, U.home(l))}">Đạo Mẫu</a> · ${en0(l, 'UNESCO 2016 Heritage Reference', 'Tư liệu Di sản UNESCO 2016', '联合国非遗参考词典')}</p><h1>${esc(title)}</h1><p>${esc(desc)}</p>
+<dl class="gl-list">${GLOSSARY.map(g => `<dt id="${g.id}">${esc(g[l][0])}</dt><dd>${esc(g[l][1])}</dd>`).join('')}</dl>
+<p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px"><a class="nut" href="${rel(tu, U.posts(l))}">${en0(l, 'Read all heritage articles', 'Đọc tất cả bài viết di sản', '阅读全部文化文章')} →</a><a class="nut" style="background:transparent;color:var(--vang2);border:1px solid var(--vang)" href="${rel(tu, '/pl/')}?ngu=${l}">${en0(l, 'Interactive Temple Courtyard', 'Sân đền tương tác', '互动庙宇庭院')} →</a></p></article>`;
+    ghi(tu.slice(1) + 'index.html', trang(l, tu, altG, { title, description: desc, ogType: 'website' }, '/web/img/uploads/bai3-tu-phu-four-palaces-costumes-cover.webp', ld, than));
+  }
+  sitemap.push({ alt: altG, pri: '0.85', img: abs('/web/img/uploads/bai3-tu-phu-four-palaces-costumes-cover.webp'), imgTitle: 'Đạo Mẫu Cultural Glossary — Four Palaces Heritage' });
+}
 /* 4b. Web game /pl: trên tên miền này / chuyển sang /en/, nên phòng lễ của game gọi /cb (cb.html) thay cho gốc ../ (góp ý anh Tú 02/12) */
 for (const d of ['pl', 'lua']) { if (!fs.existsSync(path.join(R, d))) continue;
   for (const f of fs.readdirSync(path.join(R, d)).filter(f => /\.(js|html)$/.test(f))) { const p = d + '/' + f, s0 = doc(p), s1 = s0.replace(/(['"`])\.\.\/\?(game=1)/g, '$1../cb?$2').replace(/(['"`])\.\.\/index\.html\?(game=1)/g, '$1../cb?$2'); if (s1 !== s0) ghi(p, s1); } }
@@ -398,22 +449,23 @@ for (const [d, m] of Object.entries(GAME_SEO)) {
 const hom = new Date().toISOString().slice(0, 10);
 const daCo = new Set();
 const smLines = [];
-for (const { alt, pri, mot } of sitemap) {
+for (const { alt, pri, mot, img, imgTitle } of sitemap) {
+  const imgTag = img ? `\n    <image:image><image:loc>${esc(img)}</image:loc>${imgTitle ? `<image:title>${esc(imgTitle)}</image:title>` : ''}</image:image>` : '';
   if (mot) {
     for (const u of Object.values(alt)) {
       if (daCo.has(u)) continue; daCo.add(u);
-      smLines.push(`  <url><loc>${u}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority></url>`);
+      smLines.push(`  <url><loc>${u}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority>${imgTag}\n  </url>`);
     }
   } else {
     const co = LANGS.filter(x => alt[x]);
     for (const l of co) {
       const u = alt[l];
       if (!u || daCo.has(u)) continue; daCo.add(u);
-      smLines.push(`  <url><loc>${u}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority>\n${co.map(x => `    <xhtml:link rel="alternate" hreflang="${HL[x]}" href="${alt[x]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${alt.en || alt[co[0]]}"/>\n  </url>`);
+      smLines.push(`  <url><loc>${u}</loc><lastmod>${hom}</lastmod><priority>${pri}</priority>\n${co.map(x => `    <xhtml:link rel="alternate" hreflang="${HL[x]}" href="${alt[x]}"/>`).join('\n')}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${alt.en || alt[co[0]]}"/>${imgTag}\n  </url>`);
     }
   }
 }
-ghi('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` + smLines.join('\n') + '\n</urlset>\n');
+ghi('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` + smLines.join('\n') + '\n</urlset>\n');
 const CHAN = 'Allow: /\nDisallow: /web/le\nDisallow: /dk\nDisallow: /dt\nDisallow: /g/\nDisallow: /tn/\n';
 ghi('robots.txt', `# Mở cho máy tìm kiếm và trợ lý AI đọc nội dung giới thiệu Đạo Mẫu\nUser-agent: *\n${CHAN}\nUser-agent: Googlebot\nUser-agent: Bingbot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: GPTBot\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: Google-Extended\nUser-agent: Applebot\nUser-agent: Applebot-Extended\n${CHAN}\nSitemap: ${DOM}/sitemap.xml\n`);
 ghi('llms.txt', `# Đạo Mẫu · Vietnamese Mother Goddess Worship (daomau.adela.com.vn)
@@ -423,7 +475,8 @@ ghi('llms.txt', `# Đạo Mẫu · Vietnamese Mother Goddess Worship (daomau.ade
 Website văn hóa song ngữ giới thiệu tín ngưỡng thờ Mẫu Tam phủ của người Việt (di sản UNESCO 2016). Người xem chọn 1 trong 22 giá hầu và dự trọn một giá Diễn xướng hầu đồng trực tuyến.
 
 ## Main pages
-- [Home (English)](${DOM}/en/): choose a ritual among 22 spirits
+- [Home (English)](${DOM}/en/): choose a ritual among ${w.DM_GIA.length} spirits
+- [Cultural Glossary (18 Key Terms)](${DOM}/en/glossary/) · [Từ điển thuật ngữ](${DOM}/vi/tu-dien/) · [术语词典](${DOM}/zh/glossary/)
 - [Trang chủ (Tiếng Việt)](${DOM}/vi/): chọn giá hầu
 - [About & sources](${DOM}/en/about/) · [Giới thiệu & nguồn tư liệu](${DOM}/vi/gioi-thieu/)
 - [Interactive Temple Courtyard & Hầu Đồng Experience](${DOM}/pl/): create a character and follow a ritual inside each shrine
@@ -462,6 +515,9 @@ const llmsFull = [
     const legEn = (w.BANG_TIN_EN && w.BANG_TIN_EN[g.id] ? w.BANG_TIN_EN[g.id].slice(0, 2).join(' ') : g.moEn || '');
     return `### ${g.en} (${g.vi} / ${g.zh || g.en})\n- URLs: ${DOM}${U.gia('en', g)} | ${DOM}${U.gia('vi', g)} | ${DOM}${U.gia('zh', g)}\n${facts ? '- ' + facts + '\n' : ''}- Summary: ${legEn}`;
   }),
+  '',
+  '## Cultural Glossary (18 Verified Definitions)',
+  ...GLOSSARY.map(g => `- **** ( / ): `),
   '',
   '## Heritage Articles & Verified Q&A',
   ...LANGS.flatMap(l => POSTS[l].map(p => {
