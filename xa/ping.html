@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Đo độ trễ điều khiển</title>
+<style>body{font:16px Segoe UI,Arial;background:#1c0f0b;color:#f6eee6;padding:16px}b{color:#f0c040}</style></head><body>
+<h2>Đo độ trễ điều khiển /xa</h2><div id="o">Đang nối…</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient('https://buqoemwqduyeqlkjrkul.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1cW9lbXdxZHV5ZXFsa2pya3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDQ1NDgsImV4cCI6MjExMTU4MDU0OH0.CEgyBmLLinA4at0_oDuFfbnrv_cxHWeA8odaTMkCaD4');
+const k = sb.channel('ping-' + Math.random().toString(36).slice(2), { config: { broadcast: { self: true } } }), ds = [], o = document.getElementById('o');
+k.on('broadcast', { event: 'p' }, m => { ds.push(performance.now() - m.payload.t); const a = ds.slice().sort((x, y) => x - y); o.innerHTML = 'Số lần: <b>' + ds.length + '</b><br>Trễ khứ hồi giữa: <b>' + Math.round(a[a.length >> 1]) + ' ms</b><br>Thấp nhất: ' + Math.round(a[0]) + ' ms · Cao nhất: <b>' + Math.round(a[a.length - 1]) + ' ms</b>'; document.title = 'PING ' + Math.round(a[a.length >> 1]) + '/' + Math.round(a[a.length - 1]); });
+k.subscribe(s => { if (s === 'SUBSCRIBED') { o.textContent = 'Đã nối, đang đo…'; let n = 0; const iv = setInterval(() => { k.send({ type: 'broadcast', event: 'p', payload: { t: performance.now() } }); if (++n >= 30) clearInterval(iv); }, 300); } else o.textContent = 'Trạng thái: ' + s; });
+</script></body></html>
