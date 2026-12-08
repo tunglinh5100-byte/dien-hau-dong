@@ -59,6 +59,9 @@ const U = {
   privacy: l => l === 'vi' ? '/vi/quyen-rieng-tu/' : `/${l}/privacy/`,
   terms: l => l === 'vi' ? '/vi/dieu-khoan/' : `/${l}/terms/`,
   glossary: l => l === 'vi' ? '/vi/tu-dien/' : `/${l}/glossary/`,
+  festivals: l => l === 'vi' ? '/vi/lich-tiec/' : `/${l}/festivals/`,
+  map: l => l === 'vi' ? '/vi/ban-do/' : `/${l}/map/`,
+  dataset: l => l === 'vi' ? '/vi/du-lieu-mo/' : `/${l}/dataset/`,
 };
 /* Đường dẫn tương đối từ trang `tu` tới `den` (để chạy được cả trên GitHub Pages lẫn tên miền riêng) */
 const rel = (tu, den) => { const a = tu.split('/').filter(Boolean), b = den.split('/').filter(Boolean); let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return '../'.repeat(a.length - i) + b.slice(i).join('/') + (den.endsWith('/') && b.length > i ? '/' : '') || './'; };
@@ -145,7 +148,7 @@ for (const l of LANGS) {
     ORG,
     { '@type': 'CollectionPage', '@id': url, url, name: h.title, description: h.description, inLanguage: HL[l], isPartOf: { '@id': DOM + '/#site' }, primaryImageOfPage: abs('/web/img/og.jpg'),
       mainEntity: { '@type': 'ItemList', itemListElement: w.DM_GIA.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: ten(g, l), url: DOM + U.gia(l, g) })) } }] });
-  const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap"><h2>${en0(l, 'Learn about Đạo Mẫu', 'Tìm hiểu Đạo Mẫu', '了解越南母道')}</h2><ol class="bv">` + POSTS[l].slice(0, 10).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p style="display:flex;flex-wrap:wrap;gap:12px"><a class="nut phu" href="${rel(tu, U.posts(l))}">${en0(l, 'All articles', 'Tất cả bài viết', '全部文章')} →</a><a class="nut phu" href="${rel(tu, U.glossary(l))}">${en0(l, 'Đạo Mẫu Glossary (18 Terms)', 'Từ điển thuật ngữ Đạo Mẫu (18 mục)', '越南母道术语词典（18条）')} →</a></p></div></section>` : '';
+  const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap"><h2>${en0(l, 'Learn about Đạo Mẫu', 'Tìm hiểu Đạo Mẫu', '了解越南母道')}</h2><ol class="bv">` + POSTS[l].slice(0, 10).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p style="display:flex;flex-wrap:wrap;gap:12px"><a class="nut phu" href="${rel(tu, U.posts(l))}">${en0(l, 'All articles', 'Tất cả bài viết', '全部文章')} →</a><a class="nut phu" href="${rel(tu, U.glossary(l))}">${en0(l, 'Đạo Mẫu Glossary (18 Terms)', 'Từ điển thuật ngữ Đạo Mẫu (18 mục)', '越南母道术语词典（18条）')} →</a><a class="nut phu" href="${rel(tu, U.festivals(l))}">${en0(l, 'Festival Calendar 2026–2028', 'Lịch Tiệc Âm–Dương 2026–2028', '庙会日历 2026–2028')} →</a><a class="nut phu" href="${rel(tu, U.map(l))}">${en0(l, '14 Sacred Shrines Map', 'Bản đồ 14 Đền Phủ', '14座古庙地图')} →</a><a class="nut phu" href="${rel(tu, U.dataset(l))}">${en0(l, 'Open Dataset (JSON/CSV)', 'Kho Dữ liệu Mở (JSON/CSV)', '开放数据集')} →</a></p></div></section>` : '';
   let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet, ngu: nutNgu(l, Object.fromEntries(LANGS.map(x => [x, U.home(x)])), tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/') + '?ngu=' + l, luaUrl: rel(tu, '/lua/') + '?ngu=' + l, /* 03/12: game song ngữ, vào từ trang EN thì game tiếng Anh */ tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
   s = thay(s, '<!--SEO-->', '<!--/SEO-->', dau(h, url, '/web/img/og.jpg', l, alt, ld));
   ghi(tu.slice(1) + 'index.html', s);
@@ -446,6 +449,8 @@ const GLOSSARY = [
   }
   sitemap.push({ alt: altG, pri: '0.85', img: abs('/web/img/uploads/bai3-tu-phu-four-palaces-costumes-cover.webp'), imgTitle: 'Đạo Mẫu Cultural Glossary — Four Palaces Heritage' });
 }
+/* 4a-bis. Công cụ tương tác: Lịch Tiệc Âm-Dương, Bản đồ 14 Đền Phủ & Kho Dữ liệu Mở */
+require('./web/hub-tools')({ DOM, LANGS, HL, ORG, THUC_THE, GEO_DEN, GLOSSARY, U, rel, esc, en0, abs, ldTag, trang, ghi, sitemap, w, RIT });
 /* 4b. Web game /pl: trên tên miền này / chuyển sang /en/, nên phòng lễ của game gọi /cb (cb.html) thay cho gốc ../ (góp ý anh Tú 02/12) */
 for (const d of ['pl', 'lua']) { if (!fs.existsSync(path.join(R, d))) continue;
   for (const f of fs.readdirSync(path.join(R, d)).filter(f => /\.(js|html)$/.test(f))) { const p = d + '/' + f, s0 = doc(p), s1 = s0.replace(/(['"`])\.\.\/\?(game=1)/g, '$1../cb?$2').replace(/(['"`])\.\.\/index\.html\?(game=1)/g, '$1../cb?$2'); if (s1 !== s0) ghi(p, s1); } }
@@ -487,7 +492,7 @@ for (const { alt, pri, mot, img, imgTitle } of sitemap) {
 }
 ghi('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` + smLines.join('\n') + '\n</urlset>\n');
 const CHAN = 'Allow: /\nDisallow: /web/le\nDisallow: /dk\nDisallow: /dt\nDisallow: /g/\nDisallow: /tn/\n';
-ghi('robots.txt', `# Mở cho máy tìm kiếm và trợ lý AI đọc nội dung giới thiệu Đạo Mẫu\nUser-agent: *\n${CHAN}\nUser-agent: Googlebot\nUser-agent: Bingbot\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: GPTBot\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: Google-Extended\nUser-agent: Applebot\nUser-agent: Applebot-Extended\n${CHAN}\nSitemap: ${DOM}/sitemap.xml\n`);
+ghi('robots.txt', `# Mở cho máy tìm kiếm và trợ lý AI đọc nội dung giới thiệu Đạo Mẫu\nUser-agent: *\n${CHAN}\nUser-agent: Googlebot\nUser-agent: Bingbot\nUser-agent: Baiduspider\nUser-agent: YisouSpider\nUser-agent: Sogou web spider\nUser-agent: Bytespider\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: GPTBot\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: ClaudeBot\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: Google-Extended\nUser-agent: Applebot\nUser-agent: Applebot-Extended\n${CHAN}\nSitemap: ${DOM}/sitemap.xml\n`);
 ghi('llms.txt', `# Đạo Mẫu · Vietnamese Mother Goddess Worship (daomau.adela.com.vn)
 
 > Trilingual (English / Tiếng Việt / 简体中文) cultural website by ADELA Building JSC introducing Đạo Mẫu, the worship of the Mother Goddesses of the Three Realms, recognised by UNESCO in 2016 as Intangible Cultural Heritage of Humanity ("Practices related to the Viet beliefs in the Mother Goddesses of Three Realms"). Visitors pick one of 22 spirits (giá hầu) and follow an online ritual of the hầu đồng performance (Diễn xướng hầu đồng) from invocation to farewell. The site does not accept gifts or donations, does not tell fortunes and offers no spiritual services.
@@ -497,6 +502,9 @@ Website văn hóa song ngữ giới thiệu tín ngưỡng thờ Mẫu Tam phủ
 ## Main pages
 - [Home (English)](${DOM}/en/): choose a ritual among ${w.DM_GIA.length} spirits
 - [Cultural Glossary (18 Key Terms)](${DOM}/en/glossary/) · [Từ điển thuật ngữ](${DOM}/vi/tu-dien/) · [术语词典](${DOM}/zh/glossary/)
+- [Festival Calendar 2026–2028 (Lunar to Solar & .ics)](${DOM}/en/festivals/) · [Lịch Tiệc Âm–Dương](${DOM}/vi/lich-tiec/) · [庙会日历](${DOM}/zh/festivals/)
+- [Interactive Map of 14 Sacred Shrines (GPS)](${DOM}/en/map/) · [Bản đồ 14 Đền Phủ](${DOM}/vi/ban-do/) · [14座古庙地图](${DOM}/zh/map/)
+- [Open Cultural Heritage Dataset (CC BY 4.0 · JSON/CSV)](${DOM}/en/dataset/) · [Full JSON](${DOM}/data/daomau-heritage-dataset.json) · [Shrines CSV](${DOM}/data/daomau-shrines-geo.csv)
 - [Trang chủ (Tiếng Việt)](${DOM}/vi/): chọn giá hầu
 - [About & sources](${DOM}/en/about/) · [Giới thiệu & nguồn tư liệu](${DOM}/vi/gioi-thieu/)
 - [Interactive Temple Courtyard & Hầu Đồng Experience](${DOM}/pl/): create a character and follow a ritual inside each shrine
@@ -537,7 +545,7 @@ const llmsFull = [
   }),
   '',
   '## Cultural Glossary (18 Verified Definitions)',
-  ...GLOSSARY.map(g => `- **** ( / ): `),
+  ...GLOSSARY.map(g => `- **${g.en[0]}** (${g.vi[0]} / ${g.zh[0]}): ${g.en[1]}`),
   '',
   '## Heritage Articles & Verified Q&A',
   ...LANGS.flatMap(l => POSTS[l].map(p => {
@@ -574,6 +582,12 @@ https://:version.dien-hau-dong.pages.dev/*
   Content-Type: text/plain; charset=utf-8
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
+/data/*.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+/data/*.csv
+  Content-Type: text/csv; charset=utf-8
+  Access-Control-Allow-Origin: *
 /f4c8b2e19a7d43c685e0a1b9d7c2f3e8.txt
   Content-Type: text/plain; charset=utf-8
 `);
