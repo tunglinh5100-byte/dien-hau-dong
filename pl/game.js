@@ -11,7 +11,7 @@
   const NHOM_DIEN = [['Tam Tòa Thánh Mẫu', [['tamtoa', 'Thỉnh Tam Tòa Thánh Mẫu']]],
     ['Chúa Bà', [['chualm', 'Chúa Lê Mại A', 'a'], ['chualm', 'Chúa Lê Mại B', 'b'], ['chuanh', 'Chúa Đệ Nhị Nguyệt Hồ'], ['chuatb', 'Chúa Thác Bờ'], ['chuanp', 'Chúa Bà Năm Phương A', 'a'], ['chuanp', 'Chúa Bà Năm Phương B', 'b']]],
     ['Ngũ vị Quan Lớn', [['quannhat', 'Quan Lớn Đệ Nhất'], ['quannhi', 'Quan Lớn Đệ Nhị'], ['quantam', 'Quan Lớn Đệ Tam'], ['quantu', 'Quan Lớn Đệ Tứ'], ['quanngu', 'Quan Lớn Đệ Ngũ']]],
-    ['Tứ phủ Chầu Bà', [['chaudn', 'Chầu Đệ Nhị Thượng Ngàn'], ['chaulu', 'Chầu Lục Cung Nương'], ['chaube', 'Chầu Bé Bắc Lệ', 'a']]],
+    ['Tứ phủ Chầu Bà', [['chaudn', 'Chầu Đệ Nhị Thượng Ngàn'], ['chaulu', 'Chầu Lục Cung Nương'], ['chaumuoi', 'Chầu Mười Đồng Mỏ'], ['chaube', 'Chầu Bé Bắc Lệ', 'a']]],
     ['Ông Hoàng', [['ongbo', 'Quan Hoàng Bơ'], ['ongbay', 'Ông Hoàng Bảy'], ['ongmuoi', 'Ông Hoàng Mười']]],
     ['Tứ phủ Thánh Cô', [['codoi2', 'Cô Đôi Thượng Ngàn'], ['cobo', 'Cô Bơ Thoải Cung'], ['cosau', 'Cô Sáu Sơn Trang'], ['cochin', 'Cô Chín Sòng Sơn A', 'a'], ['cochin', 'Cô Chín Sòng Sơn B', 'b'], ['cobe2', 'Cô Bé Thượng Ngàn']]],
     ['Thánh Cậu', [['caube', 'Cậu Bé Bản Đền']]]];
