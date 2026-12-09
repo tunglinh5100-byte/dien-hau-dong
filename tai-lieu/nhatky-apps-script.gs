@@ -33,6 +33,10 @@ function caiDat() { const sh = bangTinh_(); Logger.log('Google Sheet: ' + sh.get
 function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
+    // 09/12 (mail anh Tú): chống spam. Máy live gửi 15 giây/lần, nên cho tối đa 12 lần / phút.
+    const c = CacheService.getScriptCache(), kPhut = 'nk_p_' + Math.floor(Date.now() / 60000), soPhut = +(c.get(kPhut) || 0);
+    if (soPhut >= 12) return ContentService.createTextOutput('qua nhieu');
+    c.put(kPhut, String(soPhut + 1), 120);
     const ds = JSON.parse(e.postData.contents || '[]');
     if (!Array.isArray(ds) || !ds.length) return ContentService.createTextOutput('rong');
     const sh = bangTinh_();

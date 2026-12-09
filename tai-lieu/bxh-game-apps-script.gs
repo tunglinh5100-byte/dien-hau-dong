@@ -34,6 +34,11 @@ function doPost(e) {
   try {
     const r = JSON.parse(e.postData.contents || '{}');
     const ten = String(r.ten || '').trim().slice(0, 30); if (!ten) return ContentService.createTextOutput('thieu ten');
+    // 09/12 (mail anh Tú): chống gửi điểm ảo liên tục. Mỗi tên tối đa 1 lần / 15 giây; cả bảng tối đa 60 lần / phút.
+    const c = CacheService.getScriptCache(), kTen = 'bxh_t_' + Utilities.base64EncodeWebSafe(ten), kPhut = 'bxh_p_' + Math.floor(Date.now() / 60000);
+    if (c.get(kTen)) return ContentService.createTextOutput('cham lai');
+    const soPhut = +(c.get(kPhut) || 0); if (soPhut >= 60) return ContentService.createTextOutput('qua nhieu');
+    c.put(kTen, '1', 15); c.put(kPhut, String(soPhut + 1), 120);
     const so = (v, max) => Math.max(-100, Math.min(max, Math.round(+v || 0)));
     const dong = [new Date(), ten, String(r.gia || '').slice(0, 20), String(r.giaTen || '').slice(0, 60), so(r.diem, 300), so(r.loc, 200), so(r.dung, 10), so(r.nhiemVu, 100), so(r.bay, 50), String(r.nguon || '').slice(0, 60)]
       .map(v => typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v); // không để Sheet hiểu chữ thành công thức
