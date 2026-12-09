@@ -599,5 +599,7 @@ ghi('_redirects', `/  /en/  302
 /gia/:slug  /en/rituals/:slug/  301
 /privacy  /en/privacy/  301
 /terms  /en/terms/  301
+/vi/gia/co-bo/  /vi/gia/co-bo-thoai-cung/  301
+/vi/gia/co-bo  /vi/gia/co-bo-thoai-cung/  301
 `);
 console.log('Xong:', LANGS.length, 'trang chủ,', w.DM_GIA.length * LANGS.length, 'trang giá, sitemap.xml (' + (typeof daCo !== 'undefined' ? daCo.size : sitemap.length * LANGS.length) + ' URL), robots.txt, llms.txt, _headers, _redirects');
