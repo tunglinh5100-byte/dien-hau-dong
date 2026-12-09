@@ -48,6 +48,8 @@ const GEO_DEN = {
 };
 const placeLd = (d, l) => ({ '@type': 'LandmarksOrHistoricalBuildings', name: l === 'vi' ? d.name : d.en, address: { '@type': 'PostalAddress', addressLocality: d.loc, addressCountry: 'VN' }, geo: { '@type': 'GeoCoordinates', latitude: d.lat, longitude: d.lng } });
 /* Mã đo lường: điền trong Pages CMS (Cài đặt chung) thì mọi trang tự gắn */
+/* 09/12 (mail anh Tú): copy đoạn > 80 ký tự thì tự nối dòng nguồn; không chặn bôi đen, không chặn bot */
+const COPY_NGUON = `<script>document.addEventListener('copy',function(e){try{var t=String(getSelection()||'');if(t.length<=80||!e.clipboardData)return;var u=location.href.split('#')[0];e.clipboardData.setData('text/plain',t+'\\n\\nNguồn: Đạo Mẫu · ADELA ('+u+')');e.preventDefault()}catch(_){}});</script>\n`;
 const DO_LUONG = (/^G-[A-Z0-9]+$/.test(S.ga4_id || '') ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${S.ga4_id}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${S.ga4_id}');</script>\n` : '') + (/^[a-f0-9]{20,}$/i.test(S.cf_analytics_token || '') ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${S.cf_analytics_token}"}'></script>\n` : '') + (S.bingVerify ? `<meta name="msvalidate.01" content="${esc(S.bingVerify)}">\n` : '');
 /* Đường dẫn từng trang theo ngôn ngữ (bắt đầu bằng /) */
 const U = {
@@ -77,7 +79,7 @@ ${alt ? LANGS.filter(x => alt[x]).map(x => `<link rel="alternate" hreflang="${HL
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(abs(img))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(o.title)}"><meta name="twitter:description" content="${esc(o.description)}"><meta name="twitter:image" content="${esc(abs(img))}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#160807"><link rel="alternate" type="application/rss+xml" title="${esc(S.name)} RSS" href="${DOM}/rss.xml">
-${S.googleVerify ? `<meta name="google-site-verification" content="${esc(S.googleVerify)}">\n` : ''}${DO_LUONG}${them || ''}<!--/SEO-->`;
+${S.googleVerify ? `<meta name="google-site-verification" content="${esc(S.googleVerify)}">\n` : ''}${DO_LUONG}${COPY_NGUON}${them || ''}<!--/SEO-->`;
 }
 const en0 = (l, a, b, c) => l === 'en' ? a : l === 'zh' ? (c == null ? a : c) : b; /* chữ 3 thứ tiếng: (en, vi, zh) */
 const ldTag = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>\n`;
@@ -569,6 +571,32 @@ https://dien-hau-dong.pages.dev/*
 https://:version.dien-hau-dong.pages.dev/*
   X-Robots-Tag: noindex
 
+# 09/12 (mail anh Tú): lớp bảo mật chung. CSP mới chạy thử (Report-Only: chỉ ghi lỗi ở Console, chưa chặn); sạch 24h mới đổi sang Content-Security-Policy.
+# camera/micro để (self) vì /gc dùng camera trước điện thoại.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com https://static.cloudflareinsights.com https://translate.google.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://tunglinh5100-byte.github.io; connect-src 'self' https://buqoemwqduyeqlkjrkul.supabase.co wss://buqoemwqduyeqlkjrkul.supabase.co wss://ws.eulerstream.com ws://localhost:21213 https://script.google.com https://script.googleusercontent.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://cloudflareinsights.com https://ntfy.sh https://cdn.jsdelivr.net https://unpkg.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
+
+# Công cụ nội bộ (điều khiển live, cài quà, tạo đền): không cho Google lấy
+/xa*
+  X-Robots-Tag: noindex, nofollow
+/dk*
+  X-Robots-Tag: noindex, nofollow
+/trinh-ky*
+  X-Robots-Tag: noindex, nofollow
+/gd/cai*
+  X-Robots-Tag: noindex, nofollow
+/tao-den*
+  X-Robots-Tag: noindex, nofollow
+/g/*
+  X-Robots-Tag: noindex, nofollow
+/tn/*
+  X-Robots-Tag: noindex, nofollow
+
 /web/le*
   X-Robots-Tag: noindex, follow
 /dt*
@@ -602,4 +630,26 @@ ghi('_redirects', `/  /en/  302
 /vi/gia/co-bo/  /vi/gia/co-bo-thoai-cung/  301
 /vi/gia/co-bo  /vi/gia/co-bo-thoai-cung/  301
 `);
+/* 09/12 (mail anh Tú): thư mục dist/ chỉ chứa file phục vụ người xem; Cloudflare Pages lấy dist/ làm thư mục xuất bản.
+   Bỏ ra: build.js, package*.json, .pages.yml, content/ (bài .md), tools/, tai-lieu/, README, web/seo.json, file .md/.py/.gs.
+   Dùng liên kết cứng (hard link) nên không tốn thêm dung lượng; lỗi thì chép thường. */
+{
+  const DIST = path.join(R, 'dist');
+  const BO_GOC = new Set(['.git', '.github', 'node_modules', 'dist', 'build.js', 'package.json', 'package-lock.json', '.pages.yml', 'content', 'tools', 'tai-lieu', 'README.md', '.gitignore', '.nojekyll', '__pycache__']);
+  const BO_FILE = new Set(['web/seo.json']);
+  const boQua = (rel, ten) => (rel.indexOf('/') < 0 && BO_GOC.has(rel)) || BO_FILE.has(rel) || ten === '__pycache__' || ten === '.DS_Store' || /\.(md|py|gs)$/i.test(ten);
+  fs.rmSync(DIST, { recursive: true, force: true });
+  let soFile = 0;
+  const chep = (rel) => {
+    const src = path.join(R, rel), dst = path.join(DIST, rel);
+    for (const d of fs.readdirSync(src, { withFileTypes: true })) {
+      const r2 = rel ? rel + '/' + d.name : d.name;
+      if (boQua(r2, d.name)) continue;
+      if (d.isDirectory()) { fs.mkdirSync(path.join(DIST, r2), { recursive: true }); chep(r2); }
+      else if (d.isFile()) { const a = path.join(R, r2), b = path.join(DIST, r2); try { fs.linkSync(a, b); } catch (e) { fs.copyFileSync(a, b); } soFile++; }
+    }
+  };
+  fs.mkdirSync(DIST, { recursive: true }); chep('');
+  console.log('dist/:', soFile, 'file');
+}
 console.log('Xong:', LANGS.length, 'trang chủ,', w.DM_GIA.length * LANGS.length, 'trang giá, sitemap.xml (' + (typeof daCo !== 'undefined' ? daCo.size : sitemap.length * LANGS.length) + ' URL), robots.txt, llms.txt, _headers, _redirects');
