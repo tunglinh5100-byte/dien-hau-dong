@@ -37,9 +37,9 @@ button{cursor:pointer}
 <div class="hd"><button data-k=" ">✋ Làm việc</button><button data-k="Escape">✖ Đóng</button></div>
 <div class="o" id="tayO" style="border-color:#7dd3fc"><b>🖐 Điều khiển bằng tay (camera)</b> <span class="nho">thêm 10/12 · mặc định tắt, chỉ chạy trên trang này, không hiện lên live</span><br>
 <button class="b" id="tayBat" style="margin-top:6px">📷 Bật camera</button> <button class="b" id="tayXoay" style="margin-top:6px;background:#555;color:#fff">🔄 Xoay hình 180°</button>
-<div style="position:relative;width:100%;max-width:300px;aspect-ratio:4/3;margin-top:8px;background:#000;border-radius:10px;overflow:hidden;display:none" id="tayKhung"><video id="tayVid" playsinline muted style="display:none"></video><canvas id="tayHinh" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><canvas id="tayXuong" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><div id="tayVong" style="position:absolute;left:76%;top:70%;width:26%;height:30%;transform:translate(-50%,-50%);border:2px dashed rgba(255,227,154,.6);border-radius:50%;pointer-events:none"></div></div>
+<div style="position:relative;width:100%;max-width:300px;aspect-ratio:4/3;margin-top:8px;background:#000;border-radius:10px;overflow:hidden;display:none" id="tayKhung"><video id="tayVid" playsinline muted style="display:none"></video><canvas id="tayHinh" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><canvas id="tayXuong" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas></div>
 <div id="tayTT" style="margin-top:6px;padding:6px 8px;background:#000;border-radius:8px;font:700 13px sans-serif;color:#9fe39f">Chưa bật</div>
-<div class="nho" style="margin-top:6px">• <b>Đi lại</b>: để tay phải thấp ở góc dưới bên phải khung (vòng tròn nét đứt), xòe tay rồi đẩy nhẹ ra khỏi vòng → nhân vật đi theo hướng tay. Tay về giữa vòng → đứng lại. Không cần giơ tay cao, không che mặt.<br>
+<div class="nho" style="margin-top:6px">• <b>Đi lại</b>: chỉ ngón trỏ theo hướng muốn đi (👉 phải, 👈 trái, 👆 lên, 👇 xuống, chỉ chéo = đi chéo) → nhân vật đi. Cổ tay để yên, không cần đưa cả tay. Xòe cả bàn tay → đứng lại.<br>
 • <b>Làm việc</b> (nhặt lộc, xin lộc…): nắm tay lại giữ 1 giây = bấm Space.<br>
 • <b>Trả lời câu hỏi</b>: giơ 1 ngón = <b>A</b>, 2 ngón = <b>B</b>, 3 ngón = <b>C</b>, giữ yên 1 giây. Không bấm chuột vào đáp án nữa (tránh nhầm).<br>
 • <b>Oẳn tù tì với Cậu</b>: ra ✊ búa / ✌️ kéo / 🖐 bao, giữ yên 1 giây.</div></div>
@@ -115,7 +115,6 @@ function dang(n) { if (n.so <= 1 && !n.tro && !n.giua) return 'bua'; if (n.tro &
 let giuCu = '', giuTu = 0, daBam = '';
 function on(dinh, now, lam, ms = 1000) { if (dinh !== giuCu) { giuCu = dinh; giuTu = now; daBam = ''; return 0; } if (!dinh) return 0; if (daBam === dinh) return 1; const p = (now - giuTu) / ms; if (p >= 1) { daBam = dinh; lam(); } return Math.min(1, p); }
 window.laCau = h => !!(h && h.a && !/^(Nhiệm vụ|Xin lộc)/.test(h.c || ''));
-const VONG = { x: 0.76, y: 0.70 };
 const OAN = { keo: ['1', '✌️ Kéo'], bua: ['2', '✊ Búa'], bao: ['3', '🖐 Bao'] };
 function xuLy(ds, now) {
   const hoi = window.HOI_NAY || null, oan = hoi && /oẳn tù tì/i.test(hoi.c || '');
@@ -127,11 +126,12 @@ function xuLy(ds, now) {
   let iP = 0; ds.forEach((d, i) => { if (d[9].x < ds[iP][9].x) iP = i; }); /* lấy tay nằm bên phải nhất (hình soi gương) */ const h = ds[iP], x0 = n[iP];
   if (x0.so <= 1 && !x0.tro) { datPhim([]); const p = on('nam', now, () => bam(' '), 1000); tt('✊ Làm việc' + (p >= 1 ? ' ✅' : ' … ' + Math.round(p * 100) + '%')); return; }
   on('', now);
-  /* 10/12 16h anh Linh: vòng điều khiển dời xuống góc dưới bên phải khung (tay phải để thấp, không che mặt, đỡ mỏi). Toạ độ theo hình soi gương: x = 1 - x gốc */
-  const cx = 1 - (h[0].x + h[9].x) / 2, cy = (h[0].y + h[9].y) / 2, dx = cx - VONG.x, dy = cy - VONG.y;
-  if (dx < -0.32 || dy < -0.38) { datPhim([]); tt('🖐 Đưa tay phải xuống vòng góc dưới bên phải để đi'); return; } /* tay ở xa vòng (đang giơ lên chỗ khác) thì không đi */
-  const ks = []; if (Math.abs(dx) > 0.09) ks.push(dx > 0 ? 'ArrowRight' : 'ArrowLeft'); if (Math.abs(dy) > 0.1) ks.push(dy > 0 ? 'ArrowDown' : 'ArrowUp');
-  datPhim(ks); tt(ks.length ? 'Đi ' + ks.map(k => ({ ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓' })[k]).join('') : '🖐 Đứng yên (tay trong vòng)');
+  /* 10/12 16h10 anh Linh: vòng tròn bắt di chuyển cả cánh tay, mỏi → bỏ vòng. Giờ chỉ cần CHỈ NGÓN TRỎ theo hướng muốn đi (cổ tay để yên trên bàn được); xòe cả bàn tay = đứng lại */
+  const chi = x0.tro && !x0.giua && !x0.nhan && !x0.ut;
+  if (!chi) { datPhim([]); tt('🖐 Đứng yên — chỉ ngón trỏ theo hướng muốn đi'); return; }
+  const vx = -(h[8].x - h[5].x), vy = h[8].y - h[5].y, dai = Math.hypot(vx, vy) || 1; /* hướng ngón trỏ, theo hình soi gương */
+  const ks = []; if (Math.abs(vx) / dai > 0.45) ks.push(vx > 0 ? 'ArrowRight' : 'ArrowLeft'); if (Math.abs(vy) / dai > 0.45) ks.push(vy > 0 ? 'ArrowDown' : 'ArrowUp');
+  datPhim(ks); tt('👉 Đi ' + ks.map(k => ({ ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓' })[k]).join(''));
 }
 function ve(ds) { xg.clearRect(0, 0, 640, 480); xg.strokeStyle = '#7CFF9B'; xg.lineWidth = 3; xg.fillStyle = '#FFD27A';
   const C = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
