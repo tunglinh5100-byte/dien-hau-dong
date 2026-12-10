@@ -42,7 +42,19 @@
         { p: 'en/map/index.html', l: 'en' },
         { p: 'zh/map/index.html', l: 'zh' }
       ]
-    }
+    },
+  {
+    id: 'CFHsTAxmkcA',
+    dur: 'PT57S',
+    uploadDate: '2026-12-09T01:22:38Z',
+    title: { vi: 'Giá Chúa Thác Bờ Sông Đà – Mái Chèo Uy Linh Tứ Phủ', en: 'Lady Chúa Thác Bờ of the Đà River – Sacred Guardian of Vietnam\'s Four Palaces', zh: '泷波女主（Chúa Thác Bờ）– 越南沱江四府女守护神' },
+    desc: { vi: 'Video ngắn giới thiệu giá hầu Chúa Thác Bờ vùng sông Đà (Hòa Bình) trong hệ thống 7 ban điện thần Đạo Mẫu Tứ phủ (UNESCO 2016).', en: 'Short cultural highlight of Lady Chúa Thác Bờ of the Đà River (Hòa Bình) in Vietnam\'s UNESCO-inscribed Đạo Mẫu Four Palaces pantheon.', zh: '展示越南联合国非遗四府道母神系中和平省沱江泷波女主（Chúa Thác Bờ）的文化短视频。' },
+    pages: [
+      { p: 'vi/gia/chua-thac-bo/index.html', l: 'vi' },
+      { p: 'en/rituals/chua-thac-bo/index.html', l: 'en' },
+      { p: 'zh/rituals/chua-thac-bo/index.html', l: 'zh' }
+    ]
+  }
   ];
 
   for (const v of YT_VIDEOS) {
