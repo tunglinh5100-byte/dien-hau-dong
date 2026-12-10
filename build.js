@@ -23,7 +23,7 @@ const POSTS = { en: dsMd('content/en/posts'), vi: dsMd('content/vi/posts'), zh: 
 for (const l of ['en', 'vi', 'zh']) POSTS[l] = POSTS[l].filter(p => p.published && p.slug && p.title).sort((a, b) => ngayISO(b.date).localeCompare(ngayISO(a.date)));
 const LANGS = ['en', 'vi', 'zh'], KHAC = { en: 'vi', vi: 'en', zh: 'vi' }; /* 04/12 anh Linh: thêm tiếng Trung giản thể (/zh/) */
 const HL = { en: 'en', vi: 'vi', zh: 'zh-Hans' }, NHAN = { en: 'EN', vi: 'VI', zh: '中文' };
-const ORG = { '@type': 'Organization', '@id': DOM + '/#org', name: 'ADELA Building JSC', alternateName: 'Công ty Cổ phần ADELA Building', url: 'https://adela.com.vn', logo: { '@type': 'ImageObject', url: DOM + '/favicon-512.png', width: 512, height: 512 }, email: 'lienhe@adela.com.vn', address: { '@type': 'PostalAddress', streetAddress: 'Số 15 CTT7 KĐT Kiến Hưng Luxury, phường Kiến Hưng', addressLocality: 'Hà Nội', addressCountry: 'VN' }, areaServed: 'Worldwide' };
+const ORG = { '@type': 'Organization', '@id': DOM + '/#org', name: 'Đạo Mẫu · ADELA', alternateName: 'ADELA Building JSC – Dự án Di sản Đạo Mẫu', url: DOM + '/', parentOrganization: { '@type': 'Organization', '@id': 'https://adela.com.vn/#organization', name: 'ADELA Building JSC', url: 'https://adela.com.vn/' }, logo: { '@type': 'ImageObject', url: DOM + '/favicon-512.png', width: 512, height: 512 }, email: 'lienhe@adela.com.vn', address: { '@type': 'PostalAddress', streetAddress: 'Số 15 CTT7 KĐT Kiến Hưng Luxury, phường Kiến Hưng', addressLocality: 'Hà Nội', addressCountry: 'VN' }, areaServed: 'Worldwide' };
 const OG = { en: 'en_US', vi: 'vi_VN', zh: 'zh_CN' };
 const SAME = [].concat(S.sameAs || [], S.tiktok ? [S.tiktok] : []).filter(u => /^https?:\/\//.test(u)); if (SAME.length) ORG.sameAs = SAME;
 /* Cụm thực thể văn hoá cho Google & AI (03/12 góp ý anh Tú) */
@@ -145,13 +145,37 @@ for (const l of LANGS) {
     return `<div class="nhom"><h3>${esc(l === 'vi' ? n.vi : l === 'zh' ? (n.zh || n.en) : n.en)}<small lang="${KHAC[l]}">${esc(l === 'vi' ? n.en : n.vi)}</small></h3><div class="luoi${gs.length === 1 ? ' mot' : ''}">` +
       gs.map(g => `<a class="the" href="${room(tu, g, l)}"><div class="anh" role="img" aria-label="${esc(ten(g, l) + ' – ' + ten2(g, l))}" style="background-image:url(${rel(tu, '/web/img/' + g.id + '.webp')})"><span class="mau" style="background:${esc(g.ao)}"></span></div><div class="chu"><div class="ten">${esc(ten(g, l))}</div><div class="ten2" lang="${KHAC[l]}">${esc(ten2(g, l))}</div><div class="mo">${esc(mo(g, l))}</div><div class="vao">${C.vao} <span aria-hidden="true">→</span></div></div></a>`).join('') + '</div></div>'; }).join('');
   const tatca = `<nav class="tat-ca" aria-label="${C.tatca}"><b>${C.tatca} · ${C.legend}</b><div>` + w.DM_GIA.map(g => `<a href="${rel(tu, U.gia(l, g))}">${esc(ten(g, l))}<small lang="${KHAC[l]}"> · ${esc(ten2(g, l))}</small></a>`).join('') + '</div></nav>';
+  const HOME_FAQ = {
+    en: [
+      { q: 'What is Đạo Mẫu (Vietnamese Mother Goddess worship)?', a: 'Đạo Mẫu is Vietnam\'s indigenous Mother Goddess tradition honoring maternal deities governing Heaven, Mountains & Forests, Water, and Earth (Four Palaces / Tứ Phủ), inscribed by UNESCO in 2016 as Intangible Cultural Heritage of Humanity.' },
+      { q: 'What happens during a Hầu Đồng ritual?', a: 'Hầu Đồng is a living ceremonial performance where a spirit medium (Thanh Đồng), accompanied by live Chầu Văn folk music and ceremonial attendants (Hầu Dâng), embodies revered historical and natural deities through symbolic costumes, dances, and blessings.' },
+      { q: 'What are the Four Palaces (Tứ Phủ) and their colors?', a: 'The Four Palaces symbolize four natural realms: Heaven (Thiên Phủ, crimson red), Mountains & Forests (Nhạc Phủ, forest green), Water (Thoải Phủ, pure white), and Earth (Địa Phủ, imperial yellow).' },
+      { q: 'Is the Đạo Mẫu · ADELA digital heritage platform free to use?', a: 'Yes. All 22 trilingual ritual guides, cultural articles, the 2026–2028 festival calendar, the 14-shrine map, open data, and 3D temple experiences are 100% free, non-commercial, and educational—with no donations or fortune-telling services.' }
+    ],
+    vi: [
+      { q: 'Tín ngưỡng Thờ Mẫu (Đạo Mẫu) của người Việt là gì?', a: 'Đạo Mẫu là tín ngưỡng bản địa tôn vinh các vị Thánh Mẫu và chư vị anh linh cai quản bốn miền tự nhiên Trời, Rừng núi, Sông nước, Đất đai (Tứ phủ), được UNESCO ghi danh là Di sản Văn hóa Phi vật thể đại diện của nhân loại năm 2016.' },
+      { q: 'Nghi lễ Hầu đồng và Hát Chầu văn có ý nghĩa gì?', a: 'Hầu đồng là nghệ thuật diễn xướng dân gian tổng hợp kết hợp trang phục bốn màu Tứ phủ, vũ đạo ước lệ và âm nhạc Chầu văn sống động nhằm tưởng nhớ tiền nhân, gửi gắm ước vọng bình an và gắn kết cộng đồng.' },
+      { q: 'Hệ thống 7 ban và 36 giá đồng trong Tứ phủ gồm những hàng bậc nào?', a: 'Điện thần Đạo Mẫu sắp xếp tôn ti từ trên xuống dưới gồm 7 ban: Thánh Mẫu, Chúa Bà, Ngũ Vị Tôn Quan, Tứ Phủ Chầu Bà, Hàng Ông Hoàng, Tứ Phủ Thánh Cô và Tứ Phủ Thánh Cậu; "36 giá đồng" là con số biểu tượng cho sự đầy đủ, viên mãn.' },
+      { q: 'Trải nghiệm văn hóa Đạo Mẫu trên daomau.adela.com.vn có mất phí không?', a: 'Hoàn toàn miễn phí. Toàn bộ thư viện 22 giá hầu song ngữ, bài viết di sản, lịch tiệc 2026–2028, bản đồ 14 đền phủ, kho dữ liệu mở và sân đền 3D được xây dựng vì mục đích giáo dục, bảo tồn văn hóa — không nhận quyên góp hay dịch vụ bói toán.' }
+    ],
+    zh: [
+      { q: '什么是越南道母信仰（四府圣母信仰）？', a: '道母（Đạo Mẫu）是越南本土崇奉天、山林、江河、大地四府圣母与护国英灵的传统文化，并于2016年入选联合国教科文组织人类非物质文化遗产代表作名录。' },
+      { q: '越南候同仪式（Hầu Đồng）与供文音乐有何特色？', a: '候同是融合四府红绿白黄传统服饰、古典舞姿与现场月琴供文音乐（Chầu Văn）的活态非遗艺术，由主祭、乐师与助礼协作呈现，寄托平安与感恩先贤之情。' },
+      { q: '四府（Tứ Phủ）的四种代表色彩分别象征什么？', a: '天府为朱红色，山林岳府为翠绿色，江河水府为纯白色，大地地府为明黄色，直观区分每位神格所属的自然界域。' },
+      { q: 'daomau.adela.com.vn 上的数字博物馆和3D体验是否免费？', a: '完全免费。全站22位神驾三语档案、2026–2028庙会日历、14座圣殿互动地图、开放数据集及3D互动古庙均为纯文化教育与非遗保护项目，不接受任何商业捐助。' }
+    ]
+  }[l] || [];
   const ld = ldTag({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', '@id': DOM + '/#site', name: S.name, url: DOM + '/', inLanguage: ['en', 'vi', 'zh-Hans'], description: seo.pages.home.en.description, publisher: { '@id': DOM + '/#org' }, about: THUC_THE },
     ORG,
     { '@type': 'CollectionPage', '@id': url, url, name: h.title, description: h.description, inLanguage: HL[l], isPartOf: { '@id': DOM + '/#site' }, primaryImageOfPage: abs('/web/img/og.jpg'),
-      mainEntity: { '@type': 'ItemList', itemListElement: w.DM_GIA.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: ten(g, l), url: DOM + U.gia(l, g) })) } }] });
+      speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '#di-san h2', '#home-faq'] },
+      mainEntity: { '@type': 'ItemList', itemListElement: w.DM_GIA.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: ten(g, l), url: DOM + U.gia(l, g) })) } },
+    { '@type': 'FAQPage', '@id': url + '#faq', inLanguage: HL[l], mainEntity: HOME_FAQ.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }
+  ] });
+  const homeFaqHtml = `<section class="cach" id="home-faq" style="padding-top:10px"><div class="wrap"><h2>${en0(l, 'Frequently Asked Questions', 'Câu hỏi thường gặp về Đạo Mẫu', '关于越南道母的常见问题')}</h2><div style="display:grid;gap:10px;margin-top:14px">` + HOME_FAQ.map(f => `<details style="background:rgba(36,16,16,.78);border:1px solid rgba(230,181,82,.28);border-radius:12px;padding:12px 16px"><summary style="cursor:pointer;font-weight:600;color:#f6dc96">${esc(f.q)}</summary><p style="margin:8px 0 0;color:#eadccd;line-height:1.65">${esc(f.a)}</p></details>`).join('') + `</div></div></section>`;
   const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap"><h2>${en0(l, 'Learn about Đạo Mẫu', 'Tìm hiểu Đạo Mẫu', '了解越南母道')}</h2><ol class="bv">` + POSTS[l].slice(0, 10).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p style="display:flex;flex-wrap:wrap;gap:12px"><a class="nut phu" href="${rel(tu, U.posts(l))}">${en0(l, 'All articles', 'Tất cả bài viết', '全部文章')} →</a><a class="nut phu" href="${rel(tu, U.glossary(l))}">${en0(l, 'Đạo Mẫu Glossary (18 Terms)', 'Từ điển thuật ngữ Đạo Mẫu (18 mục)', '越南母道术语词典（18条）')} →</a><a class="nut phu" href="${rel(tu, U.festivals(l))}">${en0(l, 'Festival Calendar 2026–2028', 'Lịch Tiệc Âm–Dương 2026–2028', '庙会日历 2026–2028')} →</a><a class="nut phu" href="${rel(tu, U.map(l))}">${en0(l, '14 Sacred Shrines Map', 'Bản đồ 14 Đền Phủ', '14座古庙地图')} →</a><a class="nut phu" href="${rel(tu, U.dataset(l))}">${en0(l, 'Open Dataset (JSON/CSV)', 'Kho Dữ liệu Mở (JSON/CSV)', '开放数据集')} →</a></p></div></section>` : '';
-  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet, ngu: nutNgu(l, Object.fromEntries(LANGS.map(x => [x, U.home(x)])), tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/') + '?ngu=' + l, luaUrl: rel(tu, '/lua/') + '?ngu=' + l, /* 03/12: game song ngữ, vào từ trang EN thì game tiếng Anh */ tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
+  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet: baiviet + homeFaqHtml, ngu: nutNgu(l, Object.fromEntries(LANGS.map(x => [x, U.home(x)])), tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/') + '?ngu=' + l, luaUrl: rel(tu, '/lua/') + '?ngu=' + l, /* 03/12: game song ngữ, vào từ trang EN thì game tiếng Anh */ tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
   s = thay(s, '<!--SEO-->', '<!--/SEO-->', dau(h, url, '/web/img/og.jpg', l, alt, ld));
   ghi(tu.slice(1) + 'index.html', s);
   sitemap.push({ alt, pri: '1.0' });
@@ -579,7 +603,7 @@ https://:version.dien-hau-dong.pages.dev/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com https://static.cloudflareinsights.com https://translate.google.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://tunglinh5100-byte.github.io; connect-src 'self' https://buqoemwqduyeqlkjrkul.supabase.co wss://buqoemwqduyeqlkjrkul.supabase.co wss://ws.eulerstream.com ws://localhost:21213 https://script.google.com https://script.googleusercontent.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://cloudflareinsights.com https://ntfy.sh https://cdn.jsdelivr.net https://unpkg.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com https://static.cloudflareinsights.com https://translate.google.com https://translate.googleapis.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://tunglinh5100-byte.github.io https://*.supabase.co; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co wss://ws.eulerstream.com ws://localhost:21213 https://script.google.com https://script.googleusercontent.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://cloudflareinsights.com https://ntfy.sh https://cdn.jsdelivr.net https://unpkg.com https://*.tile.openstreetmap.org; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
 
 # Công cụ nội bộ (điều khiển live, cài quà, tạo đền): không cho Google lấy
 /xa*
@@ -618,6 +642,8 @@ https://:version.dien-hau-dong.pages.dev/*
   Access-Control-Allow-Origin: *
 /f4c8b2e19a7d43c685e0a1b9d7c2f3e8.txt
   Content-Type: text/plain; charset=utf-8
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
 `);
 ghi('_redirects', `/  /en/  302
 /web  /en/  301
@@ -629,6 +655,31 @@ ghi('_redirects', `/  /en/  302
 /terms  /en/terms/  301
 /vi/gia/co-bo/  /vi/gia/co-bo-thoai-cung/  301
 /vi/gia/co-bo  /vi/gia/co-bo-thoai-cung/  301
+`);
+/* 10/12 (Bảo mật 6/6 + khóa Soft-404): tạo 404.html & /.well-known/security.txt trước khi xuất dist/ */
+ghi('404.html', `<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>404 – Không tìm thấy trang | Đạo Mẫu · ADELA</title>
+<meta name="robots" content="noindex, nofollow">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#160807;color:#f6ecdf;font:16px/1.6 system-ui,-apple-system,sans-serif;padding:24px;text-align:center}.box{max-width:520px;background:#241010;border:1px solid rgba(230,181,82,.35);border-radius:18px;padding:32px 26px}h1{margin:0 0 8px;font:700 44px/1.1 Georgia,serif;color:#f6dc96}p{margin:0 0 22px;color:#c9b8a6}.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}a{display:inline-block;padding:10px 18px;border-radius:10px;background:#e6b552;color:#2a1206;font-weight:600;text-decoration:none}a.sub{background:transparent;color:#f6dc96;border:1px solid rgba(230,181,82,.45)}</style>
+</head>
+<body>
+<main class="box">
+<h1>404</h1>
+<p>Trang bạn tìm không tồn tại hoặc đã được di chuyển.<br>The page you requested could not be found.</p>
+<div class="btns"><a href="/vi/">Trang chủ Tiếng Việt</a><a class="sub" href="/en/">English Home</a><a class="sub" href="/zh/">中文首页</a></div>
+</main>
+</body>
+</html>
+`);
+ghi('.well-known/security.txt', `Contact: mailto:lienhe@adela.com.vn
+Preferred-Languages: vi, en, zh
+Canonical: https://daomau.adela.com.vn/.well-known/security.txt
+Policy: https://daomau.adela.com.vn/en/privacy/
+Expires: 2027-12-31T23:59:59.000Z
 `);
 /* 09/12 (mail anh Tú): thư mục dist/ chỉ chứa file phục vụ người xem; Cloudflare Pages lấy dist/ làm thư mục xuất bản.
    Bỏ ra: build.js, package*.json, .pages.yml, content/ (bài .md), tools/, tai-lieu/, README, web/seo.json, file .md/.py/.gs.
