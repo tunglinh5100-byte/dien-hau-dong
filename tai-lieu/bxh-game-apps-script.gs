@@ -44,8 +44,9 @@ function doPost(e) {
 
 // Bộ câu hỏi Q&A chị Quỳnh soạn: tab "Q&A" trong Google Sheet "Kịch bản giá hầu" (sửa trên Sheet là game đọc ngay)
 const HOI_SHEET = '12rsT5c_jzCNcXmyAc-Xy6ksmXjBfic_QuYQwO3cYD2g';
-function hoi_() { const v = SpreadsheetApp.openById(HOI_SHEET).getSheetByName('Q&A').getDataRange().getDisplayValues().slice(1); let gia = ''; const out = [];
-  v.forEach(r => { if (String(r[0]).trim()) gia = String(r[0]).trim(); const cau = String(r[1] || '').trim(), dap = String(r[5] || '').trim().toUpperCase(); if (!cau || !/^[ABC]$/.test(dap)) return; out.push({ gia, cau, a: [r[2], r[3], r[4]].map(x => String(x).trim()), dung: 'ABC'.indexOf(dap) }); });
+function hoi_() { const all = SpreadsheetApp.openById(HOI_SHEET).getSheetByName('Q&A').getDataRange().getDisplayValues(); const v = all.slice(1); let gia = ''; const out = [];
+  /* 10/12: tab Q&A có thêm cột STT ở đầu → tự nhận: dòng tiêu đề ô A1 là "STT" thì lùi 1 cột */ const o = /^stt$/i.test(String(all[0] && all[0][0] || '').trim()) ? 1 : 0;
+  v.forEach(r => { if (String(r[o]).trim()) gia = String(r[o]).trim(); const cau = String(r[o + 1] || '').trim(), dap = String(r[o + 5] || '').trim().toUpperCase(); if (!cau || !/^[ABC]$/.test(dap) || /^(tên giá|câu hỏi|stt)$/i.test(cau)) return; out.push({ gia, cau, a: [r[o + 2], r[o + 3], r[o + 4]].map(x => String(x).trim()), dung: 'ABC'.indexOf(dap) }); });
   return out; }
 function doGet(e) {
   if (e && e.parameter && e.parameter.hoi) return ContentService.createTextOutput(JSON.stringify(hoi_())).setMimeType(ContentService.MimeType.JSON);
