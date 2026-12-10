@@ -23,7 +23,7 @@ button{cursor:pointer}
 </style></head><body>
 <div class="wrap">
 <div class="trai">
-<h1>🎮 Điều khiển game từ xa <span style="font:600 11px sans-serif;opacity:.6">bản 05/12</span></h1>
+<h1>🎮 Điều khiển game từ xa <span style="font:600 11px sans-serif;opacity:.6">bản 10/12</span></h1>
 <div class="o">Mã: <span class="ma" id="ma"></span> &nbsp; <button class="b" id="doi">Đổi mã</button><br>
 <span id="tt">⏳ Chưa thấy game…</span><div id="dsGame" style="font:600 13px sans-serif;color:#ffd27a;margin:4px 0"></div><div id="hoiBox" style="display:none;margin:8px 0;padding:10px;border:2px solid #f2c94c;border-radius:12px;background:#2a0c07"><div style="font:700 14px sans-serif;color:#ffe39a;margin-bottom:8px"></div><div style="display:flex;flex-wrap:wrap;gap:6px"></div></div></div>
 <div class="o" style="border-color:#9fe0a8"><b>⌨️ Gõ chữ vào game</b> (vd tên nhân vật): bấm vào ô nhập trên khung dọc trước, rồi gõ ở đây và bấm Gửi.<br><input class="lk" id="chu" placeholder="Gõ tên / chữ…" style="width:68%"> <button class="b" id="guiChu">Gửi</button></div>
@@ -35,6 +35,14 @@ button{cursor:pointer}
 <b>Chuột / chạm</b>: bấm vào khung dọc bên cạnh đúng chỗ muốn bấm trên màn game (nút, cửa đền, menu…).</div>
 <div class="dpad"><span></span><button data-k="ArrowUp">▲</button><span></span><button data-k="ArrowLeft">◀</button><button data-k="Enter" style="font-size:15px">OK</button><button data-k="ArrowRight">▶</button><span></span><button data-k="ArrowDown">▼</button><span></span></div>
 <div class="hd"><button data-k=" ">✋ Làm việc</button><button data-k="Escape">✖ Đóng</button></div>
+<div class="o" id="tayO" style="border-color:#7dd3fc"><b>🖐 Điều khiển bằng tay (camera)</b> <span class="nho">thêm 10/12 · mặc định tắt, chỉ chạy trên trang này, không hiện lên live</span><br>
+<button class="b" id="tayBat" style="margin-top:6px">📷 Bật camera</button> <button class="b" id="tayXoay" style="margin-top:6px;background:#555;color:#fff">🔄 Xoay hình 180°</button>
+<div style="position:relative;width:100%;max-width:300px;aspect-ratio:4/3;margin-top:8px;background:#000;border-radius:10px;overflow:hidden;display:none" id="tayKhung"><video id="tayVid" playsinline muted style="display:none"></video><canvas id="tayHinh" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><canvas id="tayXuong" width="640" height="480" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><div id="tayVong" style="position:absolute;left:50%;top:50%;width:30%;height:40%;transform:translate(-50%,-50%);border:2px dashed rgba(255,227,154,.6);border-radius:50%;pointer-events:none"></div></div>
+<div id="tayTT" style="margin-top:6px;padding:6px 8px;background:#000;border-radius:8px;font:700 13px sans-serif;color:#9fe39f">Chưa bật</div>
+<div class="nho" style="margin-top:6px">• <b>Đi lại</b>: xòe 1 bàn tay, đưa tay ra khỏi vòng tròn giữa khung → nhân vật đi theo hướng tay (sang trái/phải/lên/xuống). Tay về giữa vòng hoặc bỏ tay xuống → đứng lại.<br>
+• <b>Làm việc</b> (nhặt lộc, xin lộc…): nắm tay lại giữ 1 giây = bấm Space.<br>
+• <b>Trả lời câu hỏi / chọn</b>: giơ số ngón tay bằng số đáp án (1, 2, 3, 4… đếm cả 2 tay), giữ yên 1 giây.<br>
+• <b>Oẳn tù tì với Cậu</b>: ra ✊ búa / ✌️ kéo / 🖐 bao, giữ yên 1 giây.</div></div>
 </div>
 <div class="pad" id="pad"><img id="anh" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;opacity:.95"><div id="nuts" style="position:absolute;inset:0;pointer-events:none"></div><span id="padChu">Khung màn game (dọc 9:16)<br>Bấm vào đây đúng chỗ muốn bấm trên game</span></div>
 </div>
@@ -62,7 +70,7 @@ function veGame() { const ds = chonGame(), el = $('dsGame'); if (!el) return; if
   el.innerHTML = '⚠️ Có ' + ds.length + ' game cùng mã ' + esc(MA) + ' đang chạy. Thường là LIVE Studio còn nguồn Liên kết ở cảnh khác hoặc máy/tab khác đang mở – xoá bớt cho còn 1. Đang điều khiển game có ✅:<br>' + ds.map(([k, g]) => '<button data-g2="' + esc(k) + '" style="margin:3px 4px 0 0;padding:4px 8px;border-radius:8px;border:2px solid ' + (k === DICH ? '#7dff9a' : '#e6b552') + ';background:' + (k === DICH ? '#1f4d2a' : '#3f0e08') + ';color:#fff;font:700 12px sans-serif">' + (k === DICH ? '✅ ' : '') + esc(g.w) + '×' + esc(g.h) + ' · ' + (g.fps == null ? '?' : esc(g.fps)) + ' khung/giây' + ((g.fps || 0) < 10 ? ' (không hiện)' : '') + '</button>').join('');
   el.querySelectorAll('[data-g2]').forEach(b => b.onclick = () => { DICH = b.dataset.g2; DICH_TAY = true; veGame(); }); }
 setInterval(veGame, 2000);
-function nhanTin({ payload: d }) { if (!d || d.tu !== 'game') return; if (d.gid && DICH && d.gid !== DICH && (d.t === 'anh' || d.t === 'o')) { if (d.t === 'o' && !GAMES[d.gid]) GAMES[d.gid] = { t0: Date.now() }; if (d.t === 'o') Object.assign(GAMES[d.gid], { t: Date.now(), w: d.w, h: d.h, url: d.url || '', fps: d.fps, an: d.an, vao: d.vao }); return; } if (d.t === 'o' && HOI_T && (!DICH || d.gid === DICH)) { TRE.push(performance.now() - HOI_T); if (TRE.length > 10) TRE.shift(); HOI_T = 0; } if (d.t === 'o' && d.gid) { if (!GAMES[d.gid]) GAMES[d.gid] = { t0: Date.now() }; Object.assign(GAMES[d.gid], { t: Date.now(), w: d.w, h: d.h, url: d.url || '', fps: d.fps, an: d.an, vao: d.vao }); if (!DICH) veGame(); } if (d.t === 'anh') { { const hb = $('hoiBox'); if (hb) { if (d.hoi && d.hoi.a) { hb.style.display = ''; hb.firstChild.textContent = d.hoi.c; hb.lastChild.innerHTML = d.hoi.a.map((a, i) => '<button data-tl="' + (i + 1) + '" style="flex:1;min-width:30%;padding:12px 6px;border-radius:10px;border:2px solid #e6b552;background:#3f0e08;color:#fff;font:800 15px sans-serif">' + (i + 1) + '. ' + String(a).replace(/[<>&]/g, '') + '</button>').join(''); hb.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { const k = b.dataset.tl; giu[k] = 1; guiPhim(); setTimeout(() => { delete giu[k]; guiPhim(); }, 150); b.style.background = '#1f4d2a'; }); } else hb.style.display = 'none'; } } $('anh').src = d.img; $('padChu').style.display = 'none'; $('nuts').innerHTML = (d.nut || []).map(([x, y, w, h, t]) => '<div style="position:absolute;left:' + x * 100 + '%;top:' + y * 100 + '%;width:' + w * 100 + '%;height:' + h * 100 + '%;border:2px solid #ffe39a;border-radius:6px;background:rgba(255,227,154,.12);color:#fff;font:700 10px sans-serif;overflow:hidden;text-shadow:0 1px 2px #000;box-sizing:border-box;padding:1px 3px">' + t.replace(/</g, '&lt;') + '</div>').join(''); lanCuoi = Date.now(); return; } lanCuoi = Date.now(); $('tt').textContent = '✅ Đã nối game: ' + decodeURIComponent((d.url || '').replace(/\?.*/, '')) + ' (' + d.w + '×' + d.h + ')' + (d.an ? ' · trang game đang ở chế độ ẩn' : '') + (d.fps != null ? ' · game ' + d.fps + ' khung/giây' + (d.fps < 20 ? ' ⚠️ MÁY ĐANG NẶNG' : '') : '') + (TRE.length ? ' · lệnh trễ ' + Math.round(TRE.reduce((a, b) => a + b, 0) / TRE.length) + 'ms (cao nhất ' + Math.round(Math.max(...TRE)) + 'ms)' : '') + (d.ndk > 1 ? ' ⚠️ Có ' + d.ndk + ' trang điều khiển cùng mã ' + MA + ' – tắt các trang /xa khác (máy khác, điện thoại) kẻo nhân vật tự đi' : ''); }
+function nhanTin({ payload: d }) { if (!d || d.tu !== 'game') return; if (d.gid && DICH && d.gid !== DICH && (d.t === 'anh' || d.t === 'o')) { if (d.t === 'o' && !GAMES[d.gid]) GAMES[d.gid] = { t0: Date.now() }; if (d.t === 'o') Object.assign(GAMES[d.gid], { t: Date.now(), w: d.w, h: d.h, url: d.url || '', fps: d.fps, an: d.an, vao: d.vao }); return; } if (d.t === 'o' && HOI_T && (!DICH || d.gid === DICH)) { TRE.push(performance.now() - HOI_T); if (TRE.length > 10) TRE.shift(); HOI_T = 0; } if (d.t === 'o' && d.gid) { if (!GAMES[d.gid]) GAMES[d.gid] = { t0: Date.now() }; Object.assign(GAMES[d.gid], { t: Date.now(), w: d.w, h: d.h, url: d.url || '', fps: d.fps, an: d.an, vao: d.vao }); if (!DICH) veGame(); } if (d.t === 'anh') { window.HOI_NAY = d.hoi || null; { const hb = $('hoiBox'); if (hb) { if (d.hoi && d.hoi.a) { hb.style.display = ''; hb.firstChild.textContent = d.hoi.c; hb.lastChild.innerHTML = d.hoi.a.map((a, i) => '<button data-tl="' + (i + 1) + '" style="flex:1;min-width:30%;padding:12px 6px;border-radius:10px;border:2px solid #e6b552;background:#3f0e08;color:#fff;font:800 15px sans-serif">' + (i + 1) + '. ' + String(a).replace(/[<>&]/g, '') + '</button>').join(''); hb.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { const k = b.dataset.tl; giu[k] = 1; guiPhim(); setTimeout(() => { delete giu[k]; guiPhim(); }, 150); b.style.background = '#1f4d2a'; }); } else hb.style.display = 'none'; } } $('anh').src = d.img; $('padChu').style.display = 'none'; $('nuts').innerHTML = (d.nut || []).map(([x, y, w, h, t]) => '<div style="position:absolute;left:' + x * 100 + '%;top:' + y * 100 + '%;width:' + w * 100 + '%;height:' + h * 100 + '%;border:2px solid #ffe39a;border-radius:6px;background:rgba(255,227,154,.12);color:#fff;font:700 10px sans-serif;overflow:hidden;text-shadow:0 1px 2px #000;box-sizing:border-box;padding:1px 3px">' + t.replace(/</g, '&lt;') + '</div>').join(''); lanCuoi = Date.now(); return; } lanCuoi = Date.now(); $('tt').textContent = '✅ Đã nối game: ' + decodeURIComponent((d.url || '').replace(/\?.*/, '')) + ' (' + d.w + '×' + d.h + ')' + (d.an ? ' · trang game đang ở chế độ ẩn' : '') + (d.fps != null ? ' · game ' + d.fps + ' khung/giây' + (d.fps < 20 ? ' ⚠️ MÁY ĐANG NẶNG' : '') : '') + (TRE.length ? ' · lệnh trễ ' + Math.round(TRE.reduce((a, b) => a + b, 0) / TRE.length) + 'ms (cao nhất ' + Math.round(Math.max(...TRE)) + 'ms)' : '') + (d.ndk > 1 ? ' ⚠️ Có ' + d.ndk + ' trang điều khiển cùng mã ' + MA + ' – tắt các trang /xa khác (máy khác, điện thoại) kẻo nhân vật tự đi' : ''); }
 function noi() { noiT = Date.now(); san = false; try { if (ch && sb) sb.removeChannel(ch); } catch (e) {} try { sb && sb.realtime && sb.realtime.disconnect(); } catch (e) {}
   sb = sb || supabase.createClient('https://buqoemwqduyeqlkjrkul.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1cW9lbXdxZHV5ZXFsa2pya3VsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDQ1NDgsImV4cCI6MjExMTU4MDU0OH0.CEgyBmLLinA4at0_oDuFfbnrv_cxHWeA8odaTMkCaD4', { realtime: { params: { eventsPerSecond: 20 } } });
   const k = sb.channel('xa-' + MA, { config: { broadcast: { self: false } } }); ch = k; k.on('broadcast', { event: 'x' }, nhanTin);
@@ -85,4 +93,59 @@ const GIA_DS = [['tamtoa', 'Tam Tòa Thánh Mẫu'], ['chualm.a', 'Chúa Lê M�
 const TP_GIA = Q.get('dk') || 'dienhau-linhxo-7q4k';
 $('dsGia').innerHTML = GIA_DS.map(([id, t]) => '<button class="b" style="padding:6px 9px;font-size:12px" data-g="' + id + '">' + t + '</button>').join('');
 document.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => { const t = b.textContent; $('ttGia').textContent = 'Đang gửi: Thỉnh ' + t + '…'; gui({ t: 'thinh', g: b.dataset.g }); /* 04/12 21h: game đang ở sân đền thì tự vào thẳng đền giá này */ try { const r = await fetch('https://ntfy.sh/' + TP_GIA, { method: 'POST', body: 'g:' + b.dataset.g }); $('ttGia').textContent = r.ok ? '✅ Đã thỉnh ' + t + ' (' + new Date().toLocaleTimeString('vi-VN') + ')' : '❌ Lỗi gửi, bấm lại'; } catch (e) { $('ttGia').textContent = '❌ Lỗi mạng, bấm lại'; } });
-</script></body></html>
+</script>
+<script type="module">
+/* 10/12 anh Linh: điều khiển game bằng cử chỉ 10 đầu ngón tay qua camera (MediaPipe Hand Landmarker, miễn phí). Chỉ đổi thành phím/số gửi đi như bàn phím, game không phải sửa */
+const $t = id => document.getElementById(id), VER = '0.10.14';
+window.dbg = (...a) => console.debug('[mediapipe]', ...a); /* bản MediaPipe này gọi dbg() mà không khai báo */
+const tt = s => { $t('tayTT').textContent = s; };
+let lm = null, chay = false, rot = 0; try { rot = +localStorage.getItem('xa_tay_xoay') || 0; } catch (e) {}
+let tuXoay = !localStorage.getItem('xa_tay_xoay'), khongThay = 0;
+const vid = $t('tayVid'), hinh = $t('tayHinh'), hg = hinh.getContext('2d'), xg = $t('tayXuong').getContext('2d');
+$t('tayXoay').onclick = () => { tuXoay = false; rot = rot ? 0 : 180; try { localStorage.setItem('xa_tay_xoay', rot); } catch (e) {} };
+/* phím do tay giữ — gộp vào giu của trang để dùng chung đường gửi */
+const tayGiu = new Set();
+function datPhim(ks) { const moi = new Set(ks); let doi = false; tayGiu.forEach(k => { if (!moi.has(k)) { tayGiu.delete(k); delete giu[k]; doi = true; } }); moi.forEach(k => { if (!tayGiu.has(k)) { tayGiu.add(k); giu[k] = 1; doi = true; } }); if (doi) guiPhim(); }
+function bam(k) { giu[k] = 1; guiPhim(); setTimeout(() => { delete giu[k]; guiPhim(); }, 150); }
+/* ngón duỗi: đầu ngón xa cổ tay hơn khớp giữa (không phụ thuộc tay nghiêng) */
+const kc = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function ngon(h) { const w = h[0], r = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([t, p]) => kc(h[t], w) > kc(h[p], w) * 1.12); const cai = kc(h[4], h[17]) > kc(h[3], h[17]) * 1.08 && kc(h[4], h[5]) > kc(h[0], h[5]) * 0.45; return { cai, tro: r[0], giua: r[1], nhan: r[2], ut: r[3], so: r.filter(Boolean).length + (cai ? 1 : 0) }; }
+function dang(n) { if (n.so <= 1 && !n.tro && !n.giua) return 'bua'; if (n.tro && n.giua && !n.nhan && !n.ut) return 'keo'; if (n.so >= 4 && n.tro && n.giua && n.nhan && n.ut) return 'bao'; return ''; }
+/* giữ yên 1 giây mới tính, tránh bấm nhầm */
+let giuCu = '', giuTu = 0, daBam = '';
+function on(dinh, now, lam, ms = 1000) { if (dinh !== giuCu) { giuCu = dinh; giuTu = now; daBam = ''; return 0; } if (!dinh) return 0; if (daBam === dinh) return 1; const p = (now - giuTu) / ms; if (p >= 1) { daBam = dinh; lam(); } return Math.min(1, p); }
+const OAN = { keo: ['1', '✌️ Kéo'], bua: ['2', '✊ Búa'], bao: ['3', '🖐 Bao'] };
+function xuLy(ds, now) {
+  const hoi = window.HOI_NAY || null, oan = hoi && /oẳn tù tì/i.test(hoi.c || '');
+  if (!ds.length) { datPhim([]); on('', now); tt('🖐 Chưa thấy tay'); return; }
+  const n = ds.map(ngon);
+  if (oan) { datPhim([]); const d = dang(n[0]); const p = on(d ? 'oan:' + d : '', now, () => bam(OAN[d][0])); tt(d ? 'Oẳn tù tì: ' + OAN[d][1] + (p >= 1 ? ' ✅ đã ra' : ' … giữ yên ' + Math.round(p * 100) + '%') : 'Oẳn tù tì: ra ✊ búa / ✌️ kéo / 🖐 bao'); return; }
+  if (hoi && hoi.a) { datPhim([]); const so = n.reduce((s, x) => s + x.so, 0), max = hoi.a.length; const ok = so >= 1 && so <= max; const p = on(ok ? 'so:' + so : '', now, () => bam(String(so))); tt(ok ? 'Chọn đáp án ' + so + (p >= 1 ? ' ✅ đã chọn' : ' … giữ yên ' + Math.round(p * 100) + '%') : 'Giơ 1–' + max + ' ngón để chọn (đang thấy ' + so + ')'); return; }
+  /* đi lại: tay xòe, lệch khỏi vòng giữa → giữ phím mũi tên; nắm tay giữ 1 giây → Space */
+  const h = ds[0], x0 = n[0];
+  if (x0.so <= 1 && !x0.tro) { datPhim([]); const p = on('nam', now, () => bam(' '), 1000); tt('✊ Làm việc' + (p >= 1 ? ' ✅' : ' … ' + Math.round(p * 100) + '%')); return; }
+  on('', now);
+  const cx = (h[0].x + h[9].x) / 2, cy = (h[0].y + h[9].y) / 2, dx = 0.5 - cx, dy = cy - 0.5; /* dx > 0: tay sang phải người ngồi (hình soi gương) */
+  const ks = []; if (Math.abs(dx) > 0.15) ks.push(dx > 0 ? 'ArrowRight' : 'ArrowLeft'); if (Math.abs(dy) > 0.2) ks.push(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+  datPhim(ks); tt(ks.length ? 'Đi ' + ks.map(k => ({ ArrowRight: '→', ArrowLeft: '←', ArrowUp: '↑', ArrowDown: '↓' })[k]).join('') : '🖐 Đứng yên (tay trong vòng)');
+}
+function ve(ds) { xg.clearRect(0, 0, 640, 480); xg.strokeStyle = '#7CFF9B'; xg.lineWidth = 3; xg.fillStyle = '#FFD27A';
+  const C = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
+  ds.forEach(h => { C.forEach(([a, b]) => { xg.beginPath(); xg.moveTo(h[a].x * 640, h[a].y * 480); xg.lineTo(h[b].x * 640, h[b].y * 480); xg.stroke(); }); [4, 8, 12, 16, 20].forEach(i => { xg.beginPath(); xg.arc(h[i].x * 640, h[i].y * 480, 7, 0, 7); xg.fill(); }); }); }
+let tLast = -1;
+function vong() { if (!chay) return; if (vid.readyState >= 2 && vid.currentTime !== tLast) { tLast = vid.currentTime; const now = performance.now();
+    hg.save(); if (rot) { hg.translate(640, 480); hg.rotate(Math.PI); } hg.drawImage(vid, 0, 0, 640, 480); hg.restore();
+    const r = lm.detectForVideo(hinh, now), ds = r.landmarks || []; ve(ds);
+    if (!ds.length && tuXoay) { if (!khongThay) khongThay = now; else if (now - khongThay > 2500) { rot = rot ? 0 : 180; khongThay = now; } } else if (ds.length) { khongThay = 0; if (tuXoay) { tuXoay = false; try { localStorage.setItem('xa_tay_xoay', rot); } catch (e) {} } }
+    xuLy(ds, now); }
+  requestAnimationFrame(vong); }
+async function bat() { if (chay) { chay = false; datPhim([]); try { vid.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {} $t('tayKhung').style.display = 'none'; $t('tayBat').textContent = '📷 Bật camera'; tt('Đã tắt'); return; }
+  try { tt('Đang mở camera…'); const s = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false }); vid.srcObject = s; await vid.play(); $t('tayKhung').style.display = 'block';
+    if (!lm) { tt('Đang tải bộ nhận dạng tay (lần đầu ~5–10 giây)…'); const { FilesetResolver, HandLandmarker } = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}/vision_bundle.mjs`); const fs = await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}/wasm`);
+      const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2 });
+      try { lm = await HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { lm = await HandLandmarker.createFromOptions(fs, o('CPU')); } }
+    chay = true; $t('tayBat').textContent = '⏹ Tắt camera'; tt('Sẵn sàng — đưa tay vào khung'); vong();
+  } catch (e) { console.error(e); tt('Lỗi: ' + (e && e.name === 'NotAllowedError' ? 'chưa cho phép quyền camera (bấm biểu tượng camera trên thanh địa chỉ → Cho phép)' : (e && e.message) || e)); } }
+$t('tayBat').onclick = bat;
+</script>
+</body></html>
