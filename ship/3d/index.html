@@ -208,11 +208,11 @@ async function nutTay() { if (TAY.on) { TAY.on = false; const s = $('vid').srcOb
 $('nutTay').onclick = nutTay; $('nutDao').onclick = () => { TAY.guong = !TAY.guong; localStorage.setItem('ship_tay_guong', TAY.guong ? '1' : '0'); $('camKhung').classList.toggle('thuong', !TAY.guong); bao(TAY.guong ? '⇄ Soi gương' : '⇄ Không soi gương'); };
 const gx = x => TAY.guong ? 1 - x : x;
 function nhanTay(n) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState < 2 || n - (TAY.tH || 0) < 33) return; TAY.tH = n;
-  try { const r = TAY.hl.detectForVideo(v, n); TAY.n++; TAY.loi = ''; TAY.lm = (r.landmarks && r.landmarks[0]) || null; if (TAY.lm) { TAY.seen = n; lamCuChi(cuChi(TAY.lm), n); hat(n); } else { TAY.hist = []; TAY.cho = null; HD.cuChi = ''; HD.daLam = ''; } } catch (e) { TAY.loi = (e && e.message) || String(e); }
+  try { const r = TAY.hl.detectForVideo(v, n); TAY.n++; TAY.loi = ''; TAY.lm = (r.landmarks && r.landmarks[0]) || null; if (TAY.lm) { TAY.seen = n; lamCuChi(cuChi(TAY.lm), n); hat(n); } else { TAY.hist = []; HD.cuChi = ''; HD.daLam = ''; } } catch (e) { TAY.loi = (e && e.message) || String(e); }
   $('camTT').style.display = TAY.loi || n - (TAY.seen || 0) > 2500 ? 'block' : 'none'; $('camTT').textContent = `📷 ${v.videoWidth}×${v.videoHeight} · tay ${TAY.n}${TAY.lm ? ' · thấy tay' : ''}${TAY.loi ? ' · lỗi: ' + TAY.loi.slice(0, 40) : ''}`; }
 /* 23h28 anh Linh: thêm cử chỉ tay → hành động của Quỳnh.  ✌️ chữ V: xe nhảy qua ổ gà/rào · ✊ nắm tay: bóp phanh (giữ tối đa 3 giây) · 👍 like: Quỳnh vẫy chào + rắc lộc · 👉 hất ngón trỏ: sang làn */
 const HD = { phanh: false, nhay: -1e9, chao: -1e9, boc: -1, x2: -1, coi: -1e9, cuChi: '', tuLuc: 0, daLam: '', thayHD: -1e9, hien: '', hienLuc: 0, cd: { v: 900, rock: 12000, goi: 8000, ok: 20000, like: 15000 }, luc: { v: -1e9, rock: -1e9, goi: -1e9, ok: -1e9, like: -1e9 } };
-const HANH = ['v', 'rock', 'goi', 'ok', 'like', 'nam'];
+const HANH = ['v', 'rock', 'goi', 'ok', 'like'];   // nắm tay / dáng lưng chừng KHÔNG chặn việc lái
 const kc = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function duoi(L, tip, pip) { return kc(L[tip], L[0]) > kc(L[pip], L[0]) * 1.12; }
 function cuChi(L) { const tay = kc(L[0], L[9]) || .1, i = duoi(L, 8, 6), m = duoi(L, 12, 10), r = duoi(L, 16, 14), p = duoi(L, 20, 18);
@@ -235,11 +235,12 @@ function lamCuChi(g, t) { if (HANH.includes(g)) HD.thayHD = t;   // vừa thấy
   else if (g === 'like') { HD.chao = t; for (let k = 0; k < 6; k++) them('loc', k % 3, -40 - k * 9); tone(988, .1); tone(1318, .15); } }
 function dongDuong() { for (const o of VAT) { if (o.an || !o.xe && o.loai !== 'trau' || o.lane !== lane || o.z < -50 || o.z > 1) continue;   // bóp còi: xe & trâu phía trước dạt sang làn khác
   const ds = [0, 1, 2].filter(l => l !== lane).sort((a, b) => VAT.filter(q => q.lane === a && Math.abs(q.z - o.z) < 6).length - VAT.filter(q => q.lane === b && Math.abs(q.z - o.z) < 6).length || Math.abs(a - lane) - Math.abs(b - lane)); o.lane = ds[0]; o.dat = 1; } }
-function hat(t) { const x = gx(TAY.lm[8].x); TAY.hist.push({ t, x }); while (TAY.hist.length && t - TAY.hist[0].t > 260) TAY.hist.shift();   // HẤT ngón trỏ → đổi 1 làn
-  if (TAY.cho && t >= TAY.cho.t) { const c = TAY.cho; TAY.cho = null; if (t - HD.thayHD > 330 && !HANH.includes(HD.cuChi)) doiLan(c.dir); }   // chờ 130ms: nếu thực ra là đang giơ cử chỉ thì không đổi làn
-  if (t - HD.thayHD < 600 || HANH.includes(HD.cuChi)) { TAY.hist = []; TAY.cho = null; return; }
-  const cu = TAY.hist.find(h => t - h.t <= 170) || TAY.hist[0]; if (!cu || t < TAY.chan) return; const dx = x - cu.x; if (Math.abs(dx) < .07) return; const dir = dx > 0 ? 1 : -1;
-  if (dir === -TAY.lastDir && t - TAY.lastFlick < 420) return; TAY.lastFlick = t; TAY.lastDir = dir; TAY.chan = t + 240; TAY.hist = []; TAY.cho = { t: t + 130, dir }; }
+function hat(t) { const x = gx(TAY.lm[8].x); TAY.hist.push({ t, x }); while (TAY.hist.length && t - TAY.hist[0].t > 260) TAY.hist.shift();   // HẤT ngón trỏ / cả bàn tay → đổi 1 làn
+  if (HANH.includes(HD.cuChi)) { TAY.hist = []; TAY.cho = null; return; }
+  const cu = TAY.hist.find(h => t - h.t <= 170) || TAY.hist[0]; if (!cu || t < TAY.chan) return; const dx = x - cu.x; if (Math.abs(dx) < .06) return; const dir = dx > 0 ? 1 : -1;
+  if (dir === -TAY.lastDir && t - TAY.lastFlick < 420) return; TAY.lastFlick = t; TAY.lastDir = dir; TAY.chan = t + 240; TAY.hist = []; TAY.cho = { t0: t, t: t + 120, dir }; }
+function chotLan(n) { const c = TAY.cho; if (!c || n < c.t) return; TAY.cho = null;   // chốt đổi làn sau 0,12s, kể cả khi tay mờ/mất khung — trừ khi trong lúc đó thấy dáng cử chỉ (✌️🤘🤙👌👍)
+  if (HD.thayHD < c.t0 - 150) doiLan(c.dir); }
 function veBanTay(dt) {   // dựng bàn tay 3D từ 21 khớp tay thật, lơ lửng trên đầu Quỳnh; dây từ đầu ngón xuống người & xe
   const thay = TAY.on && TAY.lm && performance.now() - TAY.seen < 500; BAN.visible = thay; DAY.forEach(d => d.l.visible = thay && st !== 'ready'); if (!thay) return;
   const L = TAY.lm, c = L[9], S = 4.2;   // tâm bàn tay = khớp gốc ngón giữa; cỡ tay ~ 2,5 đơn vị
@@ -256,7 +257,7 @@ function veBanTay(dt) {   // dựng bàn tay 3D từ 21 khớp tay thật, lơ l
 /* ---------- vòng lặp ---------- */
 let diemLe = 0; const clock = new THREE.Clock(); let lastHud = 0;
 function loop() { const dt = Math.min(.05, clock.getDelta()), n = performance.now(); requestAnimationFrame(loop);
-  nhanTay(n);
+  nhanTay(n); chotLan(n);
   const play = st === 'play'; if (play) T += dt * 1000;
   const v = play ? tocDo() : 6; dist += v * dt;
   if (play) { diemLe += v * dt * 1.2 * (HD.x2 > T ? 2 : 1); if (diemLe >= 10) { score += Math.floor(diemLe / 10) * 10; diemLe %= 10; } }
