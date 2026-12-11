@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Shipper Né Chướng Ngại · Live</title>
+<title>Giao Lễ Về Đền · Live</title>
 <style>
 html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #c{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"B
 </div></div>
 <div id="thu"></div>
 <script>
-/* 11/12/2026 anh Linh: game né chướng ngại — LUẬT như trò đua xe trên máy chơi game cầm tay 30–40k ngày xưa
+/* 11/12/2026 anh Linh: game "Giao Lễ Về Đền" (đổi tên 9h53 cho gắn với điện hầu) — né chướng ngại — LUẬT như trò đua xe trên máy chơi game cầm tay 30–40k ngày xưa
    (3 làn, xe lao xuống, đổi làn để né, càng lâu càng nhanh, tính điểm); giao diện vẽ minh hoạ sáng đẹp, KHÔNG cần giống máy game.
    Quỳnh lái xe shipper. Người xem live thả hoa, thả tim, tặng quà để thêm chướng ngại cản Quỳnh. Sự kiện live qua TikFinity (ws://localhost:21213) như /pl.
    Phím: ← → (A D) đổi làn · Space bắt đầu/chơi lại · P tạm dừng · M tắt/bật tiếng · S cài quà. Chạm nửa trái/phải màn hình cũng đổi làn.
@@ -122,7 +122,7 @@ function crash() {
   obs = obs.filter(o => Math.abs(o.y - PY) > 260);
   if (hearts <= 0) gameOver();
 }
-function levelUp() { level++; SND.lv(); banner = { txt: `Đơn ${level - 1} đã vào tủ ADELA ✓`, sub: `Level ${level} · xe chạy nhanh hơn!`, until: performance.now() + 2600 }; lockers.push({ y: -260, side: level % 2 }); }
+function levelUp() { level++; SND.lv(); banner = { txt: `Mâm lễ ${level - 1} đã gửi tủ ADELA cổng đền ✓`, sub: `Level ${level} · xe chạy nhanh hơn!`, until: performance.now() + 2600 }; lockers.push({ y: -260, side: level % 2 }); }
 function gameOver() { st = 'over'; SND.over(); if (score > hi) { hi = score; localStorage.setItem('ship_hi', hi); banner = { txt: 'KỶ LỤC MỚI!', sub: score + ' điểm', until: performance.now() + 4500 }; } }
 function start() { reset(); st = 'play'; SND.start(); }
 function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); feed = feed.filter(f => now - f.at < 6000); draw(now); }
@@ -275,9 +275,9 @@ function draw(now) {
   // ---------- HUD (dưới vùng 10% trên cùng) ----------
   g.fillStyle = 'rgba(255,251,242,.97)'; rr(30, 196, W - 60, 118, 30); g.fill();
   const lg = g.createLinearGradient(52, 214, 52, 296); lg.addColorStop(0, '#D8443A'); lg.addColorStop(1, '#8E1F18'); g.fillStyle = lg; rr(52, 214, 82, 82, 22); g.fill();
-  text('🛵', 93, 270, 44, '#fff', { a: 'center' });
-  text('SHIPPER NÉ CHƯỚNG NGẠI', 152, 250, 33, '#3B2A20', { w: 900, max: 560 });
-  g.fillStyle = '#3B2A20'; rr(152, 264, 168, 34, 12); g.fill(); text(`LEVEL ${level} · Đơn ${Math.max(0, level - 1)}`, 236, 289, 19, '#FFF3DE', { a: 'center', w: 800 });
+  text('🏮', 93, 270, 42, '#fff', { a: 'center' });
+  text('GIAO LỄ VỀ ĐỀN', 152, 250, 36, '#3B2A20', { w: 900, max: 560 });
+  g.fillStyle = '#3B2A20'; rr(152, 264, 168, 34, 12); g.fill(); text(`LEVEL ${level} · Mâm ${Math.max(0, level - 1)}`, 236, 289, 19, '#FFF3DE', { a: 'center', w: 800 });
   for (let i = 0; i < 3; i++) text(i < hearts ? '❤️' : '🤍', 340 + i * 40, 292, 28, '#000');
   g.fillStyle = '#FFF5F3'; rr(W - 330, 212, 140, 86, 20); g.fill(); g.strokeStyle = '#F0C4BE'; g.lineWidth = 3; g.stroke();
   text('ĐIỂM', W - 260, 238, 16, '#A3261F', { a: 'center', w: 900 }); text(String(score), W - 260, 284, 40, '#C8382C', { a: 'center', w: 900, max: 130 });
@@ -307,14 +307,14 @@ function draw(now) {
   if (st !== 'play') {
     const big = st === 'over';
     g.fillStyle = 'rgba(255,251,242,.97)'; rr(130, 640, W - 260, big ? 560 : 400, 40); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke();
-    if (st === 'ready') { text('QUỲNH ĐI SHIP', W / 2, 730, 30, '#A3261F', { a: 'center', w: 900 }); text('Né chướng ngại', W / 2, 810, 62, '#3B2A20', { a: 'center', w: 900 });
-      text('Đổi làn ← →  ·  né càng lâu càng nhiều điểm', W / 2, 870, 26, '#7A6552', { a: 'center', w: 700 });
+    if (st === 'ready') { text('QUỲNH CHỞ ĐỒ LỄ VỀ ĐIỆN HẦU', W / 2, 730, 30, '#A3261F', { a: 'center', w: 900 }); text('Giao lễ về đền', W / 2, 810, 62, '#3B2A20', { a: 'center', w: 900 });
+      text('Đổi làn ← → né chướng ngại · giữ mâm lễ nguyên vẹn', W / 2, 870, 26, '#7A6552', { a: 'center', w: 700 });
       text('Người xem thả hoa, thả tim, tặng quà để cản Quỳnh!', W / 2, 912, 25, '#7A6552', { a: 'center', w: 700 });
       if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 950, 400, 64, 32); g.fill(); text('Bấm Space để chạy', W / 2, 993, 28, '#fff', { a: 'center', w: 900 }); } }
-    if (st === 'pause') { text('Tạm dừng', W / 2, 800, 64, '#3B2A20', { a: 'center', w: 900 }); text('Quỳnh đang giao lưu · bấm Space chạy tiếp', W / 2, 870, 28, '#7A6552', { a: 'center', w: 700 }); }
+    if (st === 'pause') { text('Tạm dừng', W / 2, 800, 64, '#3B2A20', { a: 'center', w: 900 }); text('Quỳnh dừng chân giao lưu · bấm Space đi tiếp', W / 2, 870, 28, '#7A6552', { a: 'center', w: 700 }); }
     if (st === 'over') {
       text('HẾT TIM!', W / 2, 730, 30, '#A3261F', { a: 'center', w: 900 }); text(`${score} điểm`, W / 2, 810, 68, '#3B2A20', { a: 'center', w: 900 });
-      text(`${level - 1} đơn vào tủ ADELA · kỷ lục ${hi}`, W / 2, 862, 28, '#7A6552', { a: 'center', w: 700 });
+      text(`${level - 1} mâm lễ về đền · kỷ lục ${hi}`, W / 2, 862, 28, '#7A6552', { a: 'center', w: 700 });
       const t3 = [...pha.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
       text(t3.length ? 'Cảm ơn đội phá đường' : 'Chưa ai phá đường, thả quà ván sau nhé!', W / 2, 930, 28, '#3B2A20', { a: 'center', w: 800 });
       t3.forEach(([n, c], i) => text(`${['🥇', '🥈', '🥉'][i]} ${n} · ${c} chướng ngại`, W / 2, 982 + i * 46, 30, '#3B2A20', { a: 'center', w: 800 }));
