@@ -851,7 +851,8 @@ const DK = (() => {
     if (id) { if (daNhan.has(id)) return; daNhan.add(id); if (daNhan.size > 300) daNhan = new Set([...daNhan].slice(-150)); }   // nhận cả 2 kênh thì chỉ làm 1 lần
     lanCuoi = performance.now();
     if ($('cfg').classList.contains('on') && m !== 'caidong') $('cfg').classList.remove('on');
-    if (m === 'trai') phim('ArrowLeft'); else if (m === 'phai') phim('ArrowRight');
+    if (/^lan:[0-2]$/.test(m)) { if (st === 'play') { const n = HL.dao ? 2 - +m[4] : +m[4]; if (n !== lane) { lane = n; SND.move(); } } }   // ngón tay qua webcam: chỉ thẳng làn
+    else if (m === 'trai') phim('ArrowLeft'); else if (m === 'phai') phim('ArrowRight');
     else if (m === 'len') phim('ArrowUp'); else if (m === 'xuong') phim('ArrowDown');
     else if (m === 'ok') phim(' ');
     else if (m === 'dung') { if (st === 'play') action(); }
