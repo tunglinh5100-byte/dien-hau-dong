@@ -189,12 +189,19 @@ const MO_HINH = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker
 const NOI = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
 const VANG = new THREE.MeshStandardMaterial({ color: '#f6d58a', emissive: '#c98a2e', emissiveIntensity: .75, metalness: .5, roughness: .35, transparent: true, opacity: .95 });
 const BAN = new THREE.Group(); BAN.visible = false; scene.add(BAN);
-const XUONG = NOI.map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, 1, 8), VANG); BAN.add(m); return m; });
-const KHOP = Array.from({ length: 21 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry([4, 8, 12, 16, 20].includes(i) ? .13 : .1, 10, 8), VANG); BAN.add(m); return m; });
-const LONG = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffd68c', transparent: true, opacity: .22, side: THREE.DoubleSide })); BAN.add(LONG);
+const GLOW = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,250,225,1)'); g.addColorStop(.2, 'rgba(255,214,110,.9)'); g.addColorStop(.5, 'rgba(240,150,30,.35)'); g.addColorStop(1, 'rgba(230,120,20,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const sang = (sc, op = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, transparent: true, opacity: op, depthWrite: false, depthTest: false })); s.scale.set(sc, sc, 1); return s; };
+// 23h? / 6h01 anh Linh: bàn tay & dây kiểu ánh sáng ảo như bản trước, không phải bàn tay xương thật
+const XUONG = NOI.map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6), new THREE.MeshBasicMaterial({ color: '#ffd77a', transparent: true, opacity: .75, depthWrite: false })); BAN.add(m);
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 1, 8), new THREE.MeshBasicMaterial({ color: '#f0a030', transparent: true, opacity: .18, depthWrite: false })); m.add(h); return m; });
+const KHOP = Array.from({ length: 21 }, (_, i) => { const dau = [4, 8, 12, 16, 20].includes(i), m = sang(dau ? .85 : .42, dau ? .95 : .75); BAN.add(m); return m; });
+const HAOQ = sang(4.2, .3); BAN.add(HAOQ);   // quầng sáng cả bàn tay
+const BUI = []; // bụi sáng rơi từ đầu ngón
+const LONG = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffd68c', transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })); BAN.add(LONG);
 const DEN_TAY = new THREE.PointLight('#ffcf7a', 6, 8); BAN.add(DEN_TAY);
 const ICON = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); ICON.scale.set(1.1, 1.1, 1); ICON.position.set(1.9, 1.2, 0); BAN.add(ICON);
-const DAY = [[4, 'trai'], [8, 'dau'], [12, 'phai'], [16, 'thung']].map(([i, d]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(3 * 13), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#ffe7a8' })); scene.add(l); l.visible = false; return { i, d, l }; });
+const DAY = [[4, 'trai'], [8, 'dau'], [12, 'phai'], [16, 'thung']].map(([i, d]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(3 * 13), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#ffe08a', transparent: true, opacity: .95, depthWrite: false })); scene.add(l); l.visible = false;
+  const hat = Array.from({ length: 13 }, () => { const s = sang(.32, .4); s.visible = false; scene.add(s); return s; }); return { i, d, l, hat }; });
 const P3 = Array.from({ length: 21 }, () => new THREE.Vector3()), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 async function nutTay() { if (TAY.on) { TAY.on = false; const s = $('vid').srcObject; if (s) s.getTracks().forEach(t => t.stop()); $('camKhung').style.display = 'none'; $('cc').style.display = 'none'; $('nutTay').classList.remove('gon'); $('camTT').style.display = 'none'; $('nutDao').style.display = 'none'; $('nutTay').textContent = '🪢 Bật bàn tay'; BAN.visible = false; DAY.forEach(d => d.l.visible = false); return; }
   if (TAY.mo) return; TAY.mo = true; $('nutTay').textContent = '⏳ Đang mở camera…'; $('camTT').style.display = 'block'; $('camTT').textContent = 'Đang tải bộ nhận tay (lần đầu ~8 MB)…';
@@ -215,18 +222,19 @@ const HD = { phanh: false, nhay: -1e9, chao: -1e9, boc: -1, x2: -1, coi: -1e9, c
 const HANH = ['v', 'rock', 'goi', 'ok', 'like'];   // nắm tay / dáng lưng chừng KHÔNG chặn việc lái
 const kc = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function duoi(L, tip, pip) { return kc(L[tip], L[0]) > kc(L[pip], L[0]) * 1.12; }
-function cuChi(L) { const tay = kc(L[0], L[9]) || .1, i = duoi(L, 8, 6), m = duoi(L, 12, 10), r = duoi(L, 16, 14), p = duoi(L, 20, 18);
+function cuChi(L) { const tay = kc(L[0], L[9]) || .1; if (kc(L[5], L[17]) < tay * .42) return 'nghieng';   // bàn tay quay nghiêng (đang lia) → chỉ lái, không coi là cử chỉ
+  const gap = (tip, pip) => kc(L[tip], L[0]) <= kc(L[pip], L[0]),  i = duoi(L, 8, 6), m = duoi(L, 12, 10), r = duoi(L, 16, 14), p = duoi(L, 20, 18);
   const cai = kc(L[4], L[5]) > tay * .45 && kc(L[4], L[17]) > kc(L[3], L[17]) * 1.05;
   if (kc(L[4], L[8]) < tay * .32 && m && r && p) return 'ok';
   if (i && m && !r && !p) return 'v';
-  if (i && !m && !r && p) return 'rock';
-  if (!i && !m && !r && p && cai) return 'goi';
+  if (i && p && gap(12, 10) && gap(16, 14)) return 'rock';
+  if (p && cai && gap(8, 6) && gap(12, 10) && gap(16, 14)) return 'goi';
   if (!i && !m && !r && !p) return cai && L[4].y < L[5].y - tay * .25 ? 'like' : 'nam';
   if (i && !m && !r && !p) return 'tro';
   if (i && m && r && p) return 'xoe'; return 'khac'; }
 function lamCuChi(g, t) { if (HANH.includes(g)) HD.thayHD = t;   // vừa thấy dáng hành động → khoá hất ngón một lúc
   if (g !== HD.cuChi) { HD.cuChi = g; HD.tuLuc = t; if (g !== HD.daLam) HD.daLam = ''; return; }
-  if (t - HD.tuLuc < 200 || g === HD.daLam) return; HD.daLam = g; if (st !== 'play' || !(g in HD.cd) || t - HD.luc[g] < HD.cd[g]) return;
+  if (t - HD.tuLuc < 230 || g === HD.daLam) return; HD.daLam = g; if (st !== 'play' || !(g in HD.cd) || t - HD.luc[g] < HD.cd[g]) return;
   HD.luc[g] = t; HD.hien = g; HD.hienLuc = t;
   if (g === 'v') { HD.nhay = t; tone(700, .12, 'triangle', .05); tone(1050, .15, 'triangle', .04); }
   else if (g === 'rock') { HD.boc = T + 4000; HD.x2 = T + 4000; tone(330, .25, 'sawtooth', .05); tone(495, .3, 'sawtooth', .04); }
@@ -235,25 +243,26 @@ function lamCuChi(g, t) { if (HANH.includes(g)) HD.thayHD = t;   // vừa thấy
   else if (g === 'like') { HD.chao = t; for (let k = 0; k < 6; k++) them('loc', k % 3, -40 - k * 9); tone(988, .1); tone(1318, .15); } }
 function dongDuong() { for (const o of VAT) { if (o.an || !o.xe && o.loai !== 'trau' || o.lane !== lane || o.z < -50 || o.z > 1) continue;   // bóp còi: xe & trâu phía trước dạt sang làn khác
   const ds = [0, 1, 2].filter(l => l !== lane).sort((a, b) => VAT.filter(q => q.lane === a && Math.abs(q.z - o.z) < 6).length - VAT.filter(q => q.lane === b && Math.abs(q.z - o.z) < 6).length || Math.abs(a - lane) - Math.abs(b - lane)); o.lane = ds[0]; o.dat = 1; } }
-function hat(t) { const x = gx(TAY.lm[8].x); TAY.hist.push({ t, x }); while (TAY.hist.length && t - TAY.hist[0].t > 260) TAY.hist.shift();   // HẤT ngón trỏ / cả bàn tay → đổi 1 làn
+function hat(t) { const x = gx((TAY.lm[9].x * 2 + TAY.lm[0].x) / 3); /* theo lòng bàn tay: gập ngón làm cử chỉ không làm lòng bàn tay chạy */ TAY.hist.push({ t, x }); while (TAY.hist.length && t - TAY.hist[0].t > 260) TAY.hist.shift();   // HẤT ngón trỏ / cả bàn tay → đổi 1 làn
   if (HANH.includes(HD.cuChi)) { TAY.hist = []; TAY.cho = null; return; }
-  const cu = TAY.hist.find(h => t - h.t <= 170) || TAY.hist[0]; if (!cu || t < TAY.chan) return; const dx = x - cu.x; if (Math.abs(dx) < .06) return; const dir = dx > 0 ? 1 : -1;
-  if (dir === -TAY.lastDir && t - TAY.lastFlick < 420) return; TAY.lastFlick = t; TAY.lastDir = dir; TAY.chan = t + 240; TAY.hist = []; TAY.cho = { t0: t, t: t + 120, dir }; }
+  const cu = TAY.hist.find(h => t - h.t <= 170) || TAY.hist[0]; if (!cu || t < TAY.chan) return; const dx = x - cu.x; if (Math.abs(dx) < .045) return; const dir = dx > 0 ? 1 : -1;
+  if (dir === -TAY.lastDir && t - TAY.lastFlick < 420) return; TAY.lastFlick = t; TAY.lastDir = dir; TAY.chan = t + 240; TAY.hist = []; TAY.cho = { t0: t, t: t + (t - HD.thayHD > 500 ? 50 : 120), dir }; chotLan(t); }   // tay đang lái bình thường → đổi làn ngay, không chờ
 function chotLan(n) { const c = TAY.cho; if (!c || n < c.t) return; TAY.cho = null;   // chốt đổi làn sau 0,12s, kể cả khi tay mờ/mất khung — trừ khi trong lúc đó thấy dáng cử chỉ (✌️🤘🤙👌👍)
   if (HD.thayHD < c.t0 - 150) doiLan(c.dir); }
 function veBanTay(dt) {   // dựng bàn tay 3D từ 21 khớp tay thật, lơ lửng trên đầu Quỳnh; dây từ đầu ngón xuống người & xe
-  const thay = TAY.on && TAY.lm && performance.now() - TAY.seen < 500; BAN.visible = thay; DAY.forEach(d => d.l.visible = thay && st !== 'ready'); if (!thay) return;
+  const thay = TAY.on && TAY.lm && performance.now() - TAY.seen < 500; BAN.visible = thay; DAY.forEach(d => { d.l.visible = thay && st !== 'ready'; d.hat.forEach(h => h.visible = d.l.visible); }); if (!thay) return;
   const L = TAY.lm, c = L[9], S = 4.2;   // tâm bàn tay = khớp gốc ngón giữa; cỡ tay ~ 2,5 đơn vị
   for (let i = 0; i < 21; i++) { const p = L[i]; _v.set((gx(p.x) - gx(c.x)) * S, -(p.y - c.y) * S * 1.05, -(p.z - c.z) * S * .9); P3[i].lerp(_v, P3[i].lengthSq() ? .55 : 1); }
   BAN.position.set(px * .9, 7.7 + Math.sin(performance.now() / 600) * .08, -2.2);   // cao hẳn lên, không che đường
   { const e = performance.now() - HD.hienLuc < 1200 && { v: '✌️', rock: '🤘', goi: '🤙', ok: '👌', like: '👍' }[HD.hien]; ICON.visible = !!e; if (e && ICON.material.map !== emoTex(e)) { ICON.material.map = emoTex(e); ICON.material.needsUpdate = true; } }
-  KHOP.forEach((m, i) => m.position.copy(P3[i]));
+  KHOP.forEach((m, i) => m.position.copy(P3[i])); HAOQ.position.copy(P3[9]); HAOQ.material.opacity = .22 + Math.sin(performance.now() / 260) * .07;
+  if (Math.random() < .35) { const k = [4, 8, 12, 16, 20][Math.floor(Math.random() * 5)], b = sang(.2 + Math.random() * .18, .9); b.position.copy(P3[k]).applyMatrix4(BAN.matrixWorld); b.userData.v = new THREE.Vector3((Math.random() - .5) * .6, -1.2 - Math.random(), (Math.random() - .5) * .4); b.userData.t = .9; scene.add(b); BUI.push(b); }
   NOI.forEach(([a, b], k) => { const m = XUONG[k]; _a.subVectors(P3[b], P3[a]); const len = _a.length() || .001; m.position.copy(P3[a]).addScaledVector(_a, .5); m.scale.set(1, len, 1); m.quaternion.setFromUnitVectors(_up, _a.normalize()); });
   const lg = [0, 1, 5, 9, 13, 17]; const pos = new Float32Array(3 * 4 * 3); [[0, 1, 5], [0, 5, 9], [0, 9, 13], [0, 13, 17]].forEach((tri, t) => tri.forEach((k, j) => { pos.set([P3[k].x, P3[k].y, P3[k].z], (t * 3 + j) * 3); })); LONG.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); LONG.geometry.computeVertexNormals();
   XE.updateMatrixWorld(); BAN.updateMatrixWorld(); const tg = performance.now() / 300;
-  DAY.forEach(({ i, d, l }, k) => { const A = KHOP[i].getWorldPosition(new THREE.Vector3()), B = XE.userData.diem[d].clone().applyMatrix4(XE.matrixWorld), arr = l.geometry.attributes.position.array;
+  DAY.forEach(({ i, d, l, hat: dom }, k) => { const A = KHOP[i].getWorldPosition(new THREE.Vector3()), B = XE.userData.diem[d].clone().applyMatrix4(XE.matrixWorld), arr = l.geometry.attributes.position.array;
     for (let s = 0; s <= 12; s++) { const u = s / 12, vong = Math.sin(u * Math.PI) * (.35 + Math.sin(tg + k) * .06); arr[s * 3] = A.x + (B.x - A.x) * u + (lane * 2.8 - 2.8 - px) * -.15 * Math.sin(u * Math.PI); arr[s * 3 + 1] = A.y + (B.y - A.y) * u - vong; arr[s * 3 + 2] = A.z + (B.z - A.z) * u; }
-    l.geometry.attributes.position.needsUpdate = true; }); }
+    l.geometry.attributes.position.needsUpdate = true; dom.forEach((h, s) => { h.position.set(arr[s * 3], arr[s * 3 + 1], arr[s * 3 + 2]); h.material.opacity = .12 + .5 * Math.max(0, Math.sin(tg * 2 - s * .7 + k)); }); }); }
 /* ---------- vòng lặp ---------- */
 let diemLe = 0; const clock = new THREE.Clock(); let lastHud = 0;
 function loop() { const dt = Math.min(.05, clock.getDelta()), n = performance.now(); requestAnimationFrame(loop);
@@ -264,7 +273,7 @@ function loop() { const dt = Math.min(.05, clock.getDelta()), n = performance.no
   TD.offset.y += v * dt / 20; TR.offset.y += v * dt / 6;
   for (const o of deco) { o.position.z += v * dt; if (o.position.z > 12) { o.position.z -= 26 * 8.5; } }
   CONG.position.z += v * dt; if (CONG.position.z > 15) CONG.position.z = -400;
-  px += (LANE[lane] - px) * Math.min(1, dt * 7); XE.position.x = px; const lech = LANE[lane] - px;
+  px += (LANE[lane] - px) * Math.min(1, dt * 11); XE.position.x = px; const lech = LANE[lane] - px;
   XE.rotation.z += (Math.max(-.42, Math.min(.42, lech * -.2)) - XE.rotation.z) * Math.min(1, dt * 9); XE.rotation.y = lech * .07;   // nghiêng người & xe khi ôm cua
   const ng = XE.userData.nguoi, tk = (n - HD.nhay) / 750, dangNhay = tk >= 0 && tk < 1;
   const boc = play && HD.boc > T; XE.rotation.x += ((boc ? .42 + Math.sin(n / 120) * .04 : 0) - XE.rotation.x) * Math.min(1, dt * 7);   // 🤘 bốc đầu
@@ -288,6 +297,7 @@ function loop() { const dt = Math.min(.05, clock.getDelta()), n = performance.no
     if (o.z > 14) { NHOM.remove(o.o); VAT.splice(i, 1); } }
   if (play) { stage = Math.floor(T / 35000); if (score >= mocDiem) { mocDiem += 1000; for (let i = 0; i < 12; i++) phao(); tone(660, .12); tone(880, .2); pop('🎉 ' + (mocDiem - 1000).toLocaleString('vi-VN') + ' điểm!'); CONG.position.z = -60; } }
   for (let i = PHAO.length - 1; i >= 0; i--) { const p = PHAO[i]; p.userData.t -= dt; p.userData.v.y -= 9 * dt; p.position.addScaledVector(p.userData.v, dt); if (p.userData.t <= 0) { scene.remove(p); PHAO.splice(i, 1); } }
+  for (let i = BUI.length - 1; i >= 0; i--) { const b = BUI[i]; b.userData.t -= dt; b.position.addScaledVector(b.userData.v, dt); b.material.opacity = Math.max(0, b.userData.t); if (b.userData.t <= 0) { scene.remove(b); b.material.dispose(); BUI.splice(i, 1); } }
   for (let i = BAY.length - 1; i >= 0; i--) { const b = BAY[i]; b.userData.t -= dt; b.position.y += dt * 1.6; b.material.opacity = Math.min(1, b.userData.t * 2.5); if (b.userData.t <= 0) { scene.remove(b); BAY.splice(i, 1); } }
   if (TAY.on) for (const k in HD.cd) { const e = $('c_' + k); e.classList.toggle('cho', st === 'play' && n - HD.luc[k] < HD.cd[k]); e.classList.toggle('vua', n - HD.luc[k] < 700); }
   veBanTay(dt);
