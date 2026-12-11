@@ -36,7 +36,12 @@
     lastResult: null,
     wsUrl: 'ws://localhost:21213/',
     wsConnected: false,
-    recentFeed: [] // recent matched/chat log for admin monitor
+    recentFeed: [], // recent matched/chat log for admin monitor
+    // 11/12 (anh Linh): 'host' = gom bình luận, Quỳnh bấm "Chốt 10 giây" mới tìm người đúng sớm nhất; 'auto' = ai đúng trước là chốt luôn
+    judgeMode: 'host',
+    answerLog: [],      // bình luận của câu hiện tại: { user, t, correct }
+    chotEndsAt: 0,
+    session: null       // phiên live hiện tại (để không lặp câu + báo cáo)
   };
 
   let timerHandle = null;
@@ -166,6 +171,119 @@
   }
 
   // --- Load Question & Journey Travel Animation ---
+  // ================= PHIÊN LIVE: chọn câu không lặp, đan xen dạng câu, thống kê =================
+  const REPORT_TOPIC = 'linhxo-36cuaden-baocao';
+  const SESSION_LEN = 36;
+  const STAGE_POINTS = { 1: 100, 2: 150, 3: 160, 4: 200 };
+  const TYPE_GROUP = { rebus: 'hinh', cloud: 'may', tray: 'so', verse: 'chu' };
+  const TYPE_RULE = {
+    rebus: '🖼️ NHÌN HÌNH ĐOÁN TÊN · 💬 GÕ ĐÁP ÁN VÀO BÌNH LUẬN · ❤️ THẢ TIM MỞ CHỮ',
+    cloud: '❤️ THẢ TIM THỔI TAN MÂY MỞ TRANH · 💬 GÕ TÊN ĐỀN ĐOÁN NGAY',
+    tray: '🔢 ĐOÁN SỐ · GÕ SỐ 1–6 CHỈ MÓN SAI TRONG MÂM LỄ',
+    verse: '✍️ ĐIỀN CHỮ CÒN THIẾU · 💬 GÕ VÀO BÌNH LUẬN'
+  };
+  const today = () => new Date().toLocaleDateString('sv-SE');
+  const qidOf = q => q.qid || ('q' + q.id);
+  function loadJSON(k, d) { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (_) { return d; } }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+
+  // Đan xen: mỗi dạng câu rải đều theo vị trí lý tưởng, rồi tách các câu cùng dạng đứng liền nhau
+  function interleave(list) {
+    const groups = {};
+    list.forEach(q => { const g = TYPE_GROUP[q.type] || q.type; (groups[g] = groups[g] || []).push(q); });
+    const L = list.length, placed = [];
+    Object.values(groups).forEach(arr => arr.forEach((q, k) => placed.push({ q, pos: (k + 0.5) / arr.length * L + Math.random() * 0.6 })));
+    placed.sort((a, b) => a.pos - b.pos);
+    const out = placed.map(p => p.q);
+    const g = q => TYPE_GROUP[q.type] || q.type;
+    for (let i = 1; i < out.length; i++) {
+      if (g(out[i]) !== g(out[i - 1])) continue;
+      for (let j = i + 1; j < out.length; j++) {
+        if (g(out[j]) !== g(out[i - 1]) && (j + 1 >= out.length || g(out[i]) !== g(out[j + 1]) || true)) { const t = out[i]; out[i] = out[j]; out[j] = t; break; }
+      }
+    }
+    return out;
+  }
+
+  function buildSession(pool) {
+    const usage = loadJSON('h36_usage', {}), d = today();
+    const usedToday = q => usage[qidOf(q)] && usage[qidOf(q)].lastDate === d;
+    const rank = q => { const u = usage[qidOf(q)] || { count: 0, lastDate: '' }; return [u.count, u.lastDate]; };
+    const byRank = arr => arr.map(q => ({ q, r: rank(q), x: Math.random() }))
+      .sort((a, b) => a.r[0] - b.r[0] || (a.r[1] < b.r[1] ? -1 : a.r[1] > b.r[1] ? 1 : 0) || a.x - b.x).map(o => o.q);
+    const fresh = byRank(pool.filter(q => !usedToday(q)));
+    const chosen = fresh.slice(0, SESSION_LEN);
+    let reused = 0;
+    if (chosen.length < SESSION_LEN) {
+      const rest = byRank(pool.filter(q => !chosen.includes(q)));
+      while (chosen.length < SESSION_LEN && rest.length) { chosen.push(rest.shift()); reused++; }
+    }
+    const ordered = interleave(chosen);
+    const L = ordered.length;
+    const questions = ordered.map((q, i) => {
+      const stage = Math.min(4, Math.floor(i / Math.max(1, L / 4)) + 1);
+      const topic = String(q.topic || '')
+        .replace(/\s*·?\s*Chốt Miền \d+\s*·?/i, ' ·').replace(/x2 Điểm\s*·\s*/i, '')
+        .replace(/Điểm\s*\d+/i, 'Điểm ' + (i + 1)).replace(/·\s*·/g, '·');
+      return Object.assign({}, q, { id: i + 1, qid: qidOf(q), stage, topic, points: i === L - 1 ? 300 : (STAGE_POINTS[stage] || 100) });
+    });
+    return { questions, freshCount: fresh.length, reused, poolSize: pool.length };
+  }
+
+  function startSession() {
+    const built = buildSession(state.pool);
+    state.bank = Object.assign({}, state.bankRaw, { questions: built.questions });
+    state.session = {
+      id: Date.now(), date: today(), start: new Date().toISOString(),
+      opened: [], winners: 0, noWinner: 0, reported: false,
+      freshAtStart: built.freshCount, reused: built.reused, poolSize: built.poolSize
+    };
+    // Hết câu mới trong ngày (phải dùng lại câu cũ) -> báo ngay để Tú, Quỳnh bổ sung
+    if (built.reused > 0) {
+      const flagKey = 'h36_hetcau_' + today();
+      if (!localStorage.getItem(flagKey)) {
+        try { localStorage.setItem(flagKey, '1'); } catch (_) {}
+        sendReport({ kind: 'het_cau', date: today(), poolSize: built.poolSize, freshToday: built.freshCount, reused: built.reused });
+      }
+    }
+  }
+
+  function markOpened(q) {
+    const s = state.session; if (!s || !q) return;
+    const id = qidOf(q);
+    if (s.opened.includes(id)) return;
+    s.opened.push(id);
+    const usage = loadJSON('h36_usage', {});
+    const u = usage[id] || { count: 0, lastDate: '' };
+    u.count += 1; u.lastDate = today();
+    usage[id] = u; saveJSON('h36_usage', usage);
+  }
+
+  // Gửi báo cáo qua ntfy.sh (miễn phí) — Tường Vy đọc rồi mail cho Tú, Quỳnh
+  function sendReport(obj) {
+    const body = JSON.stringify(Object.assign({ app: 'tim-ve-cua-den' }, obj));
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon('https://ntfy.sh/' + REPORT_TOPIC, new Blob([body], { type: 'text/plain' }))) return;
+    } catch (_) {}
+    try { fetch('https://ntfy.sh/' + REPORT_TOPIC, { method: 'POST', body, keepalive: true }).catch(() => {}); } catch (_) {}
+  }
+  function reportSession() {
+    const s = state.session;
+    if (!s || s.reported || !s.opened.length) return;
+    s.reported = true;
+    const usage = loadJSON('h36_usage', {});
+    const counts = {};
+    s.opened.forEach(id => { counts[id] = (usage[id] || {}).count || 1; });
+    const log = loadJSON('h36_sessions', []);
+    log.push({ id: s.id, date: s.date, start: s.start, end: new Date().toISOString(), opened: s.opened, winners: s.winners });
+    saveJSON('h36_sessions', log.slice(-60));
+    const sessionsToday = log.filter(x => x.date === s.date).length;
+    const freshLeft = state.pool.filter(q => !(usage[qidOf(q)] && usage[qidOf(q)].lastDate === today())).length;
+    sendReport({ kind: 'phien', date: s.date, start: s.start, end: new Date().toISOString(), sessionNo: sessionsToday,
+      opened: s.opened, counts, winners: s.winners, noWinner: s.noWinner, poolSize: s.poolSize, freshLeftToday: freshLeft, reused: s.reused });
+  }
+  window.addEventListener('pagehide', reportSession);
+
   function loadQuestion(index, autoStart = false, mode = null) {
     if (!state.bank) return;
     clearTimeout(autoNextHandle);
@@ -181,6 +299,9 @@
     state.cloudsCleared = 0;
     state.hintLevel = 0;
     state.revealedLetterIndexes = [];
+    state.answerLog = [];
+    state.chotEndsAt = 0;
+    clearInterval(chotTick); clearTimeout(chotHandle);
     if (mode) state.viewMode = mode;
 
     if (q.type === 'cloud') {
@@ -198,6 +319,7 @@
       state.viewMode = 'puzzle';
       window.GameSound.playNewQuestion();
       window.GameSound.playTempleMusic(q);
+      markOpened(q);
       startTimer();
     } else {
       stopTimer();
@@ -440,6 +562,14 @@
       matched = candidates.some(c => c.length >= 2 && hasWord(normComment, c));
     }
 
+    if (state.judgeMode === 'host') {
+      // Chỉ gom lại; Quỳnh bấm "Chốt 10 giây" mới tìm người đúng sớm nhất
+      if (state.viewMode === 'puzzle') state.answerLog.push({ user, t: Date.now(), correct: matched });
+      state.recentFeed[0].matched = matched;
+      renderJudgeBar();
+      broadcastState();
+      return;
+    }
     if (matched) {
       state.recentFeed[0].matched = true;
       revealAnswer(user, false);
@@ -448,12 +578,52 @@
     }
   }
 
+  // ---- Chốt đáp án trong 10 giây ----
+  let chotHandle = null, chotTick = null;
+  function startChot(seconds = 10) {
+    if (state.revealed || state.showFinal || state.viewMode !== 'puzzle' || state.chotEndsAt) return;
+    state.chotEndsAt = Date.now() + seconds * 1000;
+    window.GameSound.playReveal();
+    renderJudgeBar(); broadcastState();
+    chotTick = setInterval(() => {
+      const left = Math.ceil((state.chotEndsAt - Date.now()) / 1000);
+      if (left > 0 && left <= 5) window.GameSound.playTick();
+      renderJudgeBar(); broadcastState();
+    }, 1000);
+    chotHandle = setTimeout(finishChot, seconds * 1000);
+  }
+  function finishChot() {
+    clearInterval(chotTick); clearTimeout(chotHandle);
+    const hit = state.answerLog.filter(a => a.correct).sort((a, b) => a.t - b.t)[0];
+    state.chotEndsAt = 0;
+    revealAnswer(hit ? hit.user : null, !hit);
+  }
+  function uniqueAnswerers() { return new Set(state.answerLog.map(a => a.user)).size; }
+  let judgeBar = null;
+  function renderJudgeBar() {
+    if (!judgeBar) return;
+    const show = state.viewMode === 'puzzle' && !state.revealed && !state.showFinal && state.judgeMode === 'host';
+    judgeBar.style.display = show ? 'block' : 'none';
+    if (!show) return;
+    const n = uniqueAnswerers();
+    if (state.chotEndsAt) {
+      const left = Math.max(0, Math.ceil((state.chotEndsAt - Date.now()) / 1000));
+      judgeBar.className = 'judge-bar chot';
+      judgeBar.textContent = `⏳ CHỐT ĐÁP ÁN SAU ${left} GIÂY · ai chưa trả lời nhanh lên! · 💬 ${n} người đã trả lời`;
+    } else {
+      judgeBar.className = 'judge-bar';
+      judgeBar.textContent = n ? `💬 ${n} người đã trả lời · người đúng SỚM NHẤT sẽ thắng khi Host chốt` : '💬 Gõ đáp án vào bình luận · người đúng sớm nhất thắng khi Host chốt';
+    }
+  }
+
   // --- Reveal Answer + 5s Cultural Fact Card ---
   function revealAnswer(winnerName = null, isTimeUp = false) {
     const q = currentQ();
     if (!q || state.revealed) return;
     stopTimer();
+    clearInterval(chotTick); clearTimeout(chotHandle); state.chotEndsAt = 0;
     state.revealed = true;
+    if (state.session) { if (winnerName) state.session.winners += 1; else state.session.noWinner += 1; }
     state.cloudsCleared = 4;
     const wasNew = !state.completedNodes.has(state.currentIndex);
     state.completedNodes.add(state.currentIndex);
@@ -504,7 +674,7 @@
   function showFinalPodium(flag) {
     stopTimer();
     state.showFinal = Boolean(flag);
-    if (state.showFinal) window.GameSound.playWin();
+    if (state.showFinal) { window.GameSound.playWin(); reportSession(); }
     render();
     broadcastState();
   }
@@ -517,6 +687,9 @@
     state.adelaModal = null;
     state.lastResult = null;
     state.recentFeed = [];
+    // Phiên mới: gửi báo cáo phiên cũ, chọn bộ câu mới (không lặp câu đã dùng trong ngày)
+    reportSession();
+    startSession();
     loadQuestion(0, false, 'map');
   }
 
@@ -791,7 +964,7 @@
       ? (state.carriedBlessings >= 3
           ? `🎒 NẶNG LỘC (${state.carriedBlessings} túi) · ĐI CHẬM RỒI! GÕ "GỬI TỦ ADELA" ĐỂ NHẸ BƯỚC!`
           : `🗺️ TÌM VỀ CỬA ĐỀN (36 ĐIỂM) · ĐÃ MỞ ${state.completedNodes.size}/36 ĐIỂM · GÕ "GỬI TỦ ADELA" KHI NẶNG LỘC!`)
-      : st.rule;
+      : (TYPE_RULE[q.type] || st.rule);
     el.topicBadge.textContent = q.topic;
     el.ptsBadge.textContent = `🏆 +${q.points} điểm nhanh nhất`;
 
@@ -872,6 +1045,7 @@
 
     renderLeaderboard();
     renderWSStatus();
+    renderJudgeBar();
   }
 
   // --- Sync with Admin Panel ---
@@ -905,7 +1079,12 @@
         scores: state.scores,
         wsUrl: state.wsUrl,
         wsConnected: state.wsConnected,
-        recentFeed: state.recentFeed.slice(0, 12)
+        recentFeed: state.recentFeed.slice(0, 12),
+        judgeMode: state.judgeMode,
+        answerers: uniqueAnswerers(),
+        chotLeft: state.chotEndsAt ? Math.max(0, Math.ceil((state.chotEndsAt - Date.now()) / 1000)) : 0,
+        sessionList: state.bank ? state.bank.questions.map(q => q.answerText || q.answer) : [],
+        sessionInfo: state.session ? { opened: state.session.opened.length, freshAtStart: state.session.freshAtStart, poolSize: state.session.poolSize, reused: state.session.reused } : null
       }
     };
     if (channel) channel.postMessage(payload);
@@ -952,13 +1131,15 @@
         render();
         broadcastState();
         break;
+      case 'CHOT_10S': startChot(10); break;
+      case 'JUDGE_MODE': state.judgeMode = state.judgeMode === 'host' ? 'auto' : 'host'; renderJudgeBar(); broadcastState(); break;
       case 'BGM_VOL':
         window.GameSound.setBgmVol(window.GameSound.bgmVol + (Number(cmd.step) || 0));
         if (window.GameSound.bgmEnabled && window.GameSound.enabled) window.GameSound.playTempleMusic(currentQ());
         broadcastState();
         break;
       case 'BGM_MODE':
-        window.GameSound.setMode(window.GameSound.mode === 'ma' ? 'den' : 'ma', state.viewMode === 'puzzle' ? currentQ() : null);
+        { const order = ['truyen', 'ma', 'den']; window.GameSound.setMode(order[(order.indexOf(window.GameSound.mode) + 1) % 3], state.viewMode === 'puzzle' ? currentQ() : null); }
         if (state.viewMode !== 'puzzle' && window.GameSound.bgmEnabled && window.GameSound.enabled) window.GameSound.playTempleMusic(currentQ());
         render();
         broadcastState();
@@ -987,7 +1168,7 @@
 
   // --- Local Keyboard Shortcuts & Hover Buttons ---
   document.getElementById('btnOpenAdmin').addEventListener('click', () => {
-    window.open('admin.html', 'dhdd_admin', 'width=1020,height=780');
+    window.open('dk/', 'dhdd_admin', 'width=1020,height=780');
   });
   document.getElementById('btnToggleGuides').addEventListener('click', () => {
     state.showSafeGuides = !state.showSafeGuides;
@@ -1030,6 +1211,13 @@
       </div>`;
       return;
     }
+    // Kho câu = toàn bộ; mỗi phiên chọn 36 câu chưa dùng trong ngày, đan xen dạng câu
+    state.bankRaw = state.bank;
+    state.pool = state.bank.questions.slice();
+    startSession();
+    judgeBar = document.createElement('div');
+    judgeBar.className = 'judge-bar';
+    el.hintBox.parentNode.insertBefore(judgeBar, el.hintBox);
     // Optional URL param ?q=11&mode=puzzle&done=5&guides=0 for instant testing / OBS clean mode
     const params = new URLSearchParams(window.location.search);
     if (params.get('guides') === '0') state.showSafeGuides = false;

@@ -54,7 +54,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền thiêng bên ngã ba sông ở Hà Trung, Thanh Hóa · Thuộc hàng Thoải Phủ",
       "hint2": "Tên đền có 3 tiếng, gắn với hình ảnh thuyền rồng và hoa sen trắng",
       "fact": "Đền Cô Bơ (Hàn Sơn, Thanh Hóa) thờ Cô Bơ Thoải Phủ, nổi tiếng linh thiêng và cảnh sông nước thanh bình.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q01"
     },
     {
       "id": 2,
@@ -75,7 +76,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Món lễ mở đầu không thể thiếu khi dâng hương ở hầu hết các đền phủ Việt Nam",
       "hint2": "Dân gian có câu 'Miếng ... là đầu câu chuyện'",
       "fact": "Trầu cau têm cánh phượng là lễ vật giản dị nhưng biểu trưng cho lòng thành kính đầu tiên khi vào cửa đền.",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q02"
     },
     {
       "id": 3,
@@ -97,7 +99,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền lớn ở huyện Quỳnh Phụ (Thái Bình cũ), thờ Vua Cha Bát Hải Động Đình",
       "hint2": "Tên đền gồm 3 tiếng, tiếng cuối nghĩa là \"phẳng\" (Đ _ _   Đ _ _ _   B _ _ _)",
       "fact": "Đền Đồng Bằng (Quỳnh Phụ, Thái Bình cũ) thờ Vua Cha Bát Hải Động Đình, vị vua cai quản miền sông nước trong Tứ Phủ.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q03"
     },
     {
       "id": 4,
@@ -120,7 +123,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền bên sông Luộc ở huyện Ninh Giang (Hải Dương cũ)",
       "hint2": "Thờ Quan Lớn Đệ Ngũ, tên đền trùng với tên dòng sông Tranh (Đ _ _   T _ _ _   T _ _ _ _)",
       "fact": "Đền Quan Lớn Tuần Tranh (Ninh Giang, Hải Dương cũ) thờ Quan Lớn Đệ Ngũ Tuần Tranh, một vị Quan Lớn thuộc Thoải Phủ.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q04"
     },
     {
       "id": 5,
@@ -143,7 +147,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền bên lòng hồ thủy điện sông Đà (Hòa Bình cũ), khách thường đi thuyền tới lễ",
       "hint2": "Tên đền gắn với một thác nước dữ trên sông Đà xưa (Đ _ _   C _ _ _   T _ _ _   B _)",
       "fact": "Đền Chúa Thác Bờ nằm bên lòng hồ sông Đà; muốn tới lễ, khách thập phương thường đi thuyền trên hồ thủy điện Hòa Bình.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q05"
     },
     {
       "id": 6,
@@ -164,7 +169,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Gồm năm loại trái cây tươi sạch bày gọn gàng dâng lên ban thờ",
       "hint2": "Tượng trưng cho ngũ hành và mong ước bình an, đủ đầy",
       "fact": "Khi dâng hoa quả cửa đền nên chọn quả tươi nguyên vẹn, màu hài hòa, tránh quả gai nhọn hay quá chín nẫu.",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q06"
     },
     {
       "id": 7,
@@ -187,7 +193,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền nổi tiếng có dòng suối trong vắt gần Đền Sòng ở Bỉm Sơn, Thanh Hóa",
       "hint2": "Tên đền gắn với số 9 và sắc hồng đào dịu dàng",
       "fact": "Đền Cô Chín Giếng (Bỉm Sơn, Thanh Hóa) gắn với dòng suối chín giếng quanh năm nước trong xanh.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q07"
     },
     {
       "id": 8,
@@ -210,7 +217,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi miếu nổi tiếng dưới chân Núi Sam, Châu Đốc, An Giang",
       "hint2": "Lễ vía Bà vào cuối tháng Tư âm lịch, khách hành hương khắp Nam Bộ đổ về (B _   C _ _ _   X _)",
       "fact": "Lễ hội Vía Bà Chúa Xứ Núi Sam (Châu Đốc, An Giang) diễn ra vào cuối tháng Tư âm lịch, là lễ hội tín ngưỡng lớn nhất Nam Bộ.",
-      "musicTheme": "dia_phu"
+      "musicTheme": "dia_phu",
+      "qid": "q08"
     },
     {
       "id": 9,
@@ -233,7 +241,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền nổi tiếng ven sông Hồng ở huyện Bảo Yên, Lào Cai",
       "hint2": "Nơi thờ vị danh tướng được nhân dân tôn kính gọi là Ông Hoàng Bảy",
       "fact": "Đền Bảo Hà (Lào Cai) thờ Thần Vệ Quốc Hoàng Bảy, người có công bảo vệ biên cương vùng Tây Bắc.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q09"
     },
     {
       "id": 10,
@@ -250,7 +259,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Tỉnh Lạng Sơn · Thờ Mẫu Thượng Ngàn · Lễ vật chuộng màu xanh lá",
       "hint2": "Tên đền gồm 3 tiếng (Đ _ _   B _ _   L _)",
       "fact": "Đền Bắc Lệ nằm trên đồi cao rợp bóng cây cổ thụ, là điểm hành hương lớn đầu xuân xứ Lạng.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q10"
     },
     {
       "id": 11,
@@ -267,7 +277,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Thuộc huyện Vụ Bản, Nam Định · Gồm Phủ Tiên Hương, Phủ Vân Cát và Lăng Mẫu",
       "hint2": "Tên di tích gồm 2 tiếng (P _ _   D _ _)",
       "fact": "Lễ hội Phủ Dầy vào tháng 3 Âm lịch có nghi thức rước Mẫu thỉnh kinh và kéo chữ rất trang trọng.",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q11"
     },
     {
       "id": 12,
@@ -286,7 +297,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Đền nằm bên bờ sông Lam, nhìn ra dãy núi Hồng Lĩnh · Có chậu cúc vàng rực rỡ",
       "hint2": "Gắn với vị Thánh áo vàng xứ Nghệ (Đ _ _   Ô _ _   H _ _ _ _   M _ _ _)",
       "fact": "Lễ hội đền Ông Hoàng Mười diễn ra vào ngày 10 tháng 10 Âm lịch hằng năm rất đông du khách thập phương.",
-      "musicTheme": "dia_phu"
+      "musicTheme": "dia_phu",
+      "qid": "q12"
     },
     {
       "id": 13,
@@ -303,7 +315,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Nằm trên bán đảo xanh mát bên mặt hồ lớn ở Thủ đô Hà Nội, trước cửa có hồ sen",
       "hint2": "Tên gồm 3 tiếng (P _ _   T _ _   H _)",
       "fact": "Phủ Tây Hồ gắn với truyền thuyết cuộc gặp gỡ thơ văn giữa Thánh Mẫu Liễu Hạnh và Trạng Bùng Phùng Khắc Khoan.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q13"
     },
     {
       "id": 14,
@@ -320,7 +333,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Nằm trên ngọn đồi cao nhìn thẳng ra vịnh Bái Tử Long xanh biếc ở Cẩm Phả",
       "hint2": "Thờ Hưng Nhượng Đại Vương Trần Quốc Tảng (Đ _ _   C _ _   Ô _ _)",
       "fact": "Đền Cửa Ông (Quảng Ninh) nổi tiếng với thế tựa sơn hướng hải cực kỳ uy nghiêm và thoáng đãng.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q14"
     },
     {
       "id": 15,
@@ -337,7 +351,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Nằm bên khúc quanh sông Hồng ở Văn Yên, Yên Bái · Có cây mít cổ thụ hàng trăm năm",
       "hint2": "Đền thờ Mẫu Đệ Nhị Thượng Ngàn (Đ _ _   Đ _ _ _   C _ _ _ _)",
       "fact": "Đền Đông Cuông (Yên Bái) được xem là một trong những nơi phát tích linh thiêng của tín ngưỡng thờ Mẫu Thượng Ngàn.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q15"
     },
     {
       "id": 16,
@@ -355,7 +370,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền nổi tiếng ở thị xã Bỉm Sơn, Thanh Hóa · Nằm ngay gần Đền Cô Chín Giếng",
       "hint2": "Dân gian có câu 'Đền ... thiêng nhất xứ Thanh'",
       "fact": "Đền Sòng Sơn thờ Thánh Mẫu Liễu Hạnh, thường được du khách kết hợp đi lễ cùng Đền Cô Chín và Đền Cô Bơ.",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q16"
     },
     {
       "id": 17,
@@ -374,7 +390,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền lớn nằm tại thị trấn cửa khẩu phía Bắc tỉnh Lạng Sơn",
       "hint2": "Gắn với câu ca 'Đồng Đăng có phố Kỳ Lừa...'",
       "fact": "Đền Mẫu Đồng Đăng (Cao Lộc, Lạng Sơn) hội chính vào mùng 10 tháng Giêng, thu hút đông đảo người trẩy hội.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q17"
     },
     {
       "id": 18,
@@ -393,7 +410,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Thuộc xã Hiền Lương, huyện Hạ Hòa, Phú Thọ · Thờ Quốc Mẫu sinh ra bọc trăm trứng",
       "hint2": "Tổ Mẫu của dân tộc Việt Nam (Đ _ _   M _ _   Â _   C _)",
       "fact": "Đền Mẫu Âu Cơ (Phú Thọ) tổ chức lễ Tiên Công vào mùng 7 tháng Giêng với nghi lễ tế nữ quan trang trọng.",
-      "musicTheme": "dia_phu"
+      "musicTheme": "dia_phu",
+      "qid": "q18"
     },
     {
       "id": 19,
@@ -414,7 +432,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Chỉ tháng diễn ra hội chính Phủ Dầy (Nam Định) thờ Thánh Mẫu Liễu Hạnh",
       "hint2": "Đếm sau tháng Hai là tháng mấy?",
       "fact": "'Tháng Tám giỗ Cha, tháng Ba giỗ Mẹ' chỉ ngày giỗ Đức Thánh Trần (20/8 ÂL) và Mẫu Liễu Hạnh (3/3 ÂL).",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q19"
     },
     {
       "id": 20,
@@ -469,7 +488,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Đề bài ghi rõ đây là mâm lễ CHAY dâng ban Mẫu",
       "hint2": "Nhìn kỹ món ở hàng dưới bên trái (số 4)",
       "fact": "Ban Tam Bảo và ban Mẫu thanh tịnh thường chuộng lễ chay gọn sạch, không đặt đồ mặn lẫn lộn.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q20"
     },
     {
       "id": 21,
@@ -490,7 +510,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Màu đặc trưng của Phủ Thượng Ngàn (Nhạc Phủ) trong bộ 4 màu Tứ Phủ",
       "hint2": "Màu của cây cối núi rừng (4 chữ cái)",
       "fact": "Bốn màu Tứ Phủ chuẩn gồm: Đỏ (Thiên Phủ), Xanh lá (Nhạc Phủ), Trắng (Thoải Phủ), Vàng (Địa Phủ).",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q21"
     },
     {
       "id": 22,
@@ -544,7 +565,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Dâng lễ cửa đền luôn quý nhất ở sự tươi mới, tự nhiên và thành tâm",
       "hint2": "Món ở góc trên bên phải (số 3) không phải hoa tươi thật",
       "fact": "Đi lễ đền chùa nên dâng hoa tươi tự nhiên (sen, cúc, huệ...), tránh dùng hoa nhựa hay hoa giả.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q22"
     },
     {
       "id": 23,
@@ -564,7 +586,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngọn núi đá mang hình người mẹ bồng con nổi tiếng của xứ Lạng",
       "hint2": "Tên gồm 2 tiếng (T _   T _ _)",
       "fact": "Xứ Lạng không chỉ có câu ca Kỳ Lừa - Tam Thanh mà còn nổi tiếng với Đền Mẫu Đồng Đăng và Đền Bắc Lệ.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q23"
     },
     {
       "id": 24,
@@ -618,7 +641,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Tiền công đức nên bỏ gọn vào hòm công đức của nhà đền thay vì đặt tràn lan",
       "hint2": "Xem kỹ ô số 5 ở hàng dưới chính giữa",
       "fact": "Bỏ tiền công đức gọn vào hòm quy định giúp ban thờ trang nghiêm, sạch đẹp và đúng nét văn minh cửa đền.",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q24"
     },
     {
       "id": 25,
@@ -638,7 +662,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Màu đặc trưng của Thoải Phủ (miền sông nước) trong Tứ Phủ",
       "hint2": "Màu tinh khôi của hoa sen trắng, hoa huệ (5 chữ cái)",
       "fact": "Sắc trắng tượng trưng cho sự trong trẻo của miền Thoải Phủ (sông nước), gắn liền với hình tượng Cô Bơ Bông.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q25"
     },
     {
       "id": 26,
@@ -692,7 +717,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Dâng hoa quả cửa đền nên chọn quả tròn trịa, hương thơm thanh nhẹ",
       "hint2": "Nhìn ô số 2 hàng trên chính giữa",
       "fact": "Theo tập quán đi lễ thanh lịch, người ta tránh bày quả có gai sắc nhọn hoặc mùi quá nồng lên ban thờ chung.",
-      "musicTheme": "dia_phu"
+      "musicTheme": "dia_phu",
+      "qid": "q26"
     },
     {
       "id": 27,
@@ -746,28 +772,31 @@ window.QUESTIONS_BANK = {
       "hint1": "Thiên Phủ chuộng màu Đỏ son, không phải màu Xanh lá của Nhạc Phủ",
       "hint2": "Kiểm tra món ở góc dưới cùng bên phải (số 6)",
       "fact": "Việc chuẩn bị đúng màu Phủ (Đỏ - Xanh - Trắng - Vàng) thể hiện sự tinh tế và am hiểu văn hóa truyền thống.",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q27"
     },
     {
       "id": 28,
       "stage": 4,
       "type": "rebus",
-      "topic": "🔥 Điểm 28 · x2 Điểm · Di sản UNESCO",
+      "topic": "🔥 Điểm 28 · Di sản UNESCO",
       "points": 200,
-      "answer": "TỨ PHỦ",
+      "answer": "TAM PHỦ",
       "aliases": [
-        "tu phu",
-        "dao mau tu phu"
+        "tam phu",
+        "dao mau tam phu",
+        "tho mau tam phu"
       ],
       "clues": [
         "oan_do",
         "oan_xanh",
         "oan_trang"
       ],
-      "hint1": "Hệ thống bốn miền Thiên, Địa, Thoải, Nhạc trong tín ngưỡng thờ Mẫu Việt Nam",
-      "hint2": "Tên gồm 2 tiếng (T _   P _ _)",
+      "hint1": "Tên gọi chung các miền phủ trong tín ngưỡng thờ Mẫu, gắn với Tam tòa Thánh Mẫu (Thiên, Thượng Ngàn, Thoải)",
+      "hint2": "Tên gồm 2 tiếng, chữ đầu là con số 3 (T _ _   P _ _)",
       "fact": "Thực hành Tín ngưỡng thờ Mẫu Tam phủ của người Việt đã được UNESCO ghi danh là Di sản văn hóa phi vật thể (2016).",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q28"
     },
     {
       "id": 29,
@@ -788,7 +817,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền cổ kính bên sông Hồng thuộc thành phố Yên Bái, thờ Mẫu Đệ Nhị Thượng Ngàn",
       "hint2": "Tên đền gồm 3 tiếng (Đ _ _   T _ _ _   Q _ _ _)",
       "fact": "Đền Tuần Quán nằm ở cửa ngõ thành phố Yên Bái, nổi tiếng với không gian thanh tịnh nhìn ra sông Hồng.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q29"
     },
     {
       "id": 30,
@@ -809,7 +839,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Một trong ba ngôi đền thờ Mẫu nổi tiếng nhất đất Tuyên Quang (cùng Đền Thượng, Đền Ỷ La)",
       "hint2": "Tên rất ngắn gồm 2 tiếng nằm ngay bên bờ sông Lô (Đ _ _   H _)",
       "fact": "Lễ hội rước Mẫu Đền Hạ - Đền Thượng - Đền Ỷ La vào tháng 2 Âm lịch là nét đẹp văn hóa lớn của Tuyên Quang.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q30"
     },
     {
       "id": 31,
@@ -829,7 +860,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền thiêng giữa trung tâm thành phố Hải Phòng, thờ Nữ tướng Lê Chân",
       "hint2": "Tên đền gồm 2 tiếng (Đ _ _   N _ _ _)",
       "fact": "Đền Nghè thờ Nữ tướng Lê Chân — người có công khai phá lập nên vùng đất Hải Phòng ngày nay.",
-      "musicTheme": "thien_phu"
+      "musicTheme": "thien_phu",
+      "qid": "q31"
     },
     {
       "id": 32,
@@ -850,7 +882,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền cổ ở thị xã Hoàng Mai, đứng đầu câu ca 'Nhất Cờn, nhì Quả, tam Bạch Mã...'",
       "hint2": "Tên đền chỉ gồm 2 tiếng (Đ _ _   C _ _)",
       "fact": "Đền Cờn (Hoàng Mai, Nghệ An) là một trong bốn ngôi đền thiêng nổi tiếng bậc nhất xứ Nghệ xưa.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q32"
     },
     {
       "id": 33,
@@ -871,7 +904,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền nằm trên đảo Ngọc giữa Hồ Hoàn Kiếm, đi qua cầu Thê Húc đỏ son và có Tháp Bút",
       "hint2": "Tên đền gồm 3 tiếng (Đ _ _   N _ _ _   S _ _)",
       "fact": "Đền Ngọc Sơn thờ Văn Xương Đế Quân và Hưng Đạo Đại Vương Trần Quốc Tuấn, là biểu tượng văn hiến của Hà Nội.",
-      "musicTheme": "thoai_phu"
+      "musicTheme": "thoai_phu",
+      "qid": "q33"
     },
     {
       "id": 34,
@@ -892,7 +926,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Ngôi đền nổi tiếng ở làng Cổ Mễ, Bắc Ninh, đầu năm nhiều người kinh doanh tới lễ",
       "hint2": "Tên đền gắn với vị nữ nhân có công trông coi kho lương thực thời Lý",
       "fact": "Đền Bà Chúa Kho (Bắc Ninh) tưởng nhớ người phụ nữ đảm đang có công tổ chức sản xuất và giữ kho lương cho triều đình.",
-      "musicTheme": "dia_phu"
+      "musicTheme": "dia_phu",
+      "qid": "q34"
     },
     {
       "id": 35,
@@ -914,7 +949,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Loại hình âm nhạc truyền thống dùng đàn nguyệt, trống, phách gắn liền với lễ hội đền phủ",
       "hint2": "Tên gồm 2 tiếng (H _ _   V _ _ hoặc Chầu Văn)",
       "fact": "Nghệ thuật Hát Văn (Chầu Văn) có giai điệu giàu nhạc tính, ca ngợi công đức các vị Thánh và vẻ đẹp quê hương đất nước.",
-      "musicTheme": "nhac_phu"
+      "musicTheme": "nhac_phu",
+      "qid": "q35"
     },
     {
       "id": 36,
@@ -936,7 +972,8 @@ window.QUESTIONS_BANK = {
       "hint1": "Khu di tích lịch sử trên núi Nghĩa Lĩnh, Phú Thọ · Ngày Giỗ Tổ 10 tháng 3 Âm lịch",
       "hint2": "'Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ...'",
       "fact": "Đền Hùng (Việt Trì, Phú Thọ) là cội nguồn thiêng liêng của dân tộc Việt Nam — Chúc mừng cả phòng đã phá đảo 36/36 Cửa Đền!",
-      "musicTheme": "dia_phu"
+      "musicTheme": "dia_phu",
+      "qid": "q36"
     }
   ]
 };

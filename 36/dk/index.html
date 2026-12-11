@@ -57,9 +57,14 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
   <button class="xanhla" id="bMo" data-k="TOGGLE_PAUSE">🚪 Mở cửa đền<span class="vd">mở câu đố cho cả phòng đoán</span></button>
   <button class="nau" data-k="TRAVEL_NEXT">🚶 Đền tiếp theo<span class="vd">Hành Giả đi sang điểm sau</span></button>
 </div>
+<button class="do" data-k="CHOT_10S" id="bChot10" style="margin-top:12px;min-height:84px;font-size:21px;border-radius:20px">⏳ Chốt đáp án (10 giây)<span class="vd" id="chotVd">đếm 10 giây trên live, rồi người bình luận ĐÚNG SỚM NHẤT thắng</span></button>
+<div class="g2" style="margin-top:10px">
+  <button class="xam" data-k="PREV_Q">⏮ Câu trước<span class="vd">quay lại câu vừa rồi</span></button>
+  <button class="xam" data-k="JUDGE_MODE" id="bJudge">⚖️ Cách chốt<span class="vd" id="judgeVd">--</span></button>
+</div>
 <div class="g3" style="margin-top:10px">
   <button class="vang" data-k="HINT_OR_CLOUD">💡 Gợi ý<span class="vd">mở chữ / tan 1 mây</span></button>
-  <button class="do" data-k="REVEAL_WIN">✅ Mở đáp án<span class="vd">không ai đoán được</span></button>
+  <button class="do" data-k="REVEAL_WIN">✅ Mở đáp án<span class="vd">mở ngay, không chấm ai</span></button>
   <button class="xam" data-k="TOGGLE_MAP">🗺️ Bản đồ<span class="vd">xem / quay lại đền</span></button>
 </div>
 
@@ -88,14 +93,14 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
 <h2>🎛️ Màn hình & âm thanh</h2>
 <div class="g2">
   <button class="xanh" data-k="TOGGLE_BGM" id="bNhac">🎵 Nhạc nền<span class="vd" id="bNhacVd">bật / tắt</span></button>
-  <button class="xanh" data-k="BGM_MODE" id="bLoai" style="grid-column:1/-1">👻 Đổi loại nhạc<span class="vd" id="bLoaiVd">nhạc kể chuyện ma ⇄ nhạc riêng từng đền</span></button>
+  <button class="xanh" data-k="BGM_MODE" id="bLoai" style="grid-column:1/-1">👻 Đổi loại nhạc<span class="vd" id="bLoaiVd">truyện ma → nhạc rùng rợn → nhạc từng đền</span></button>
   <button class="xanh" data-k="BGM_VOL" data-st="-0.5">🔉 Nhạc nhỏ lại</button>
   <button class="xanh" data-k="BGM_VOL" data-st="0.5">🔊 Nhạc to lên<span class="vd" id="bVolVd">mức --</span></button>
   <button class="xanh" data-k="TOGGLE_SOUND" id="bTieng">🔊 Hiệu ứng tiếng<span class="vd" id="bTiengVd">bật / tắt</span></button>
   <button class="tim" data-k="TOGGLE_AUTONEXT" id="bTu2">🔁 Tự sang đền<span class="vd" id="bAutoVd">sau 6,5 giây khi có đáp án</span></button>
   <button class="tim" data-k="TOGGLE_GUIDES" id="bKhung">📐 Khung căn<span class="vd" id="bKhungVd">ẩn / hiện nét đứt</span></button>
   <button class="vang" data-k="SHOW_FINAL">👑 Bảng Vàng Top 5<span class="vd">bật / tắt</span></button>
-  <button class="do" id="bReset">↺ Chơi lại từ đầu<span class="vd">xoá điểm, về Điểm 1</span></button>
+  <button class="do" id="bReset">↺ Phiên live mới<span class="vd">xoá điểm, bộ câu mới chưa dùng hôm nay</span></button>
 </div>
 
 <h2>🔌 Nối bình luận & tim tự động (TikFinity)</h2>
@@ -109,13 +114,16 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
 
 <div class="ghi">
 <b>Cách dùng:</b> mở game trong live như bình thường (link <code>/36/?guides=0</code> trong TikTok LIVE Studio), mở trang này trên điện thoại hoặc máy khác. Ô trạng thái chuyển xanh "đã nối game" là điều khiển được.<br>
-<b>Một vòng chơi:</b> 🚪 Mở cửa đền → khán giả gõ đáp án vào bình luận, ai đúng trước được điểm, game tự hiện đáp án và tích văn hoá → 🚶 Đền tiếp theo. Không giới hạn giờ: câu để mở đến khi có người đúng, hoặc Quỳnh bấm ✅ Mở đáp án.<br>
+<b>Một vòng chơi:</b> 🚪 Mở cửa đền → khán giả gõ đáp án vào bình luận (bình luận đúng hiện màu xanh ở bảng này, trên live không lộ) → khi thấy đủ người trả lời, Quỳnh bấm <b>⏳ Chốt đáp án</b>: live đếm 10 giây cho người chậm chân, hết giờ game chọn người bình luận ĐÚNG SỚM NHẤT, hiện tên và đáp án → 🚶 Đền tiếp theo. Không giới hạn giờ.<br>
+<b>Cách chốt:</b> nút ⚖️ đổi giữa "Quỳnh bấm chốt" (mặc định) và "tự chốt ngay khi có người đúng" (kiểu cũ).<br>
+<b>⏮ Câu trước:</b> quay lại câu vừa qua nếu lỡ bấm sang.<br>
+<b>Bộ câu mỗi phiên:</b> mỗi lần mở game hoặc bấm ↺ Phiên live mới, game chọn 36 câu chưa dùng trong ngày, đan xen các dạng (đuổi hình, đoán số, thả tim mở tranh, điền chữ). Hết câu mới thì game dùng lại câu cũ ít dùng nhất và tự báo để Tú, Quỳnh bổ sung. Bấm 👑 Bảng Vàng cuối phiên là game gửi báo cáo phiên.<br>
 <b>Nhạc nền:</b> mặc định là nhạc kể chuyện ma (tự tạo trong trình duyệt, không dính bản quyền TikTok). Bấm 👻 để đổi sang nhạc riêng từng đền của anh Tú. Bấm 🔉/🔊 để chỉnh nhạc nhỏ/to (mức 0,5 đến 4). Nếu không nghe tiếng, bấm chuột 1 lần vào màn game trong TikTok LIVE Studio.<br>
 <b>Gợi ý:</b> game tự mở gợi ý 1 sau 1 phút, gợi ý 2 sau 2 phút, sau đó mỗi phút lộ thêm 1 chữ. Bấm 💡 để mở sớm. Miền 2 là tranh phủ mây: thả tim (hoặc bấm +100 tim) để tan từng lớp.<br>
 <b>Lộc & tủ ADELA:</b> qua mỗi đền Hành Giả được ban 1 lộc, mang càng nhiều đi càng chậm. Khán giả gõ "gửi tủ" hoặc Quỳnh bấm 📦 để cất lộc vào tủ ADELA.<br>
 <b>Chốt tay:</b> khi TikFinity chưa nối, Quỳnh đọc bình luận rồi bấm "Chốt" cạnh tên người đúng, hoặc gõ tên vào ô.<br>
 <b>TikFinity:</b> mở TikFinity trên máy live, nối kênh, bật WebSocket (cổng 21213), rồi bấm "Kết nối TikFinity" ở đây.<br>
-Trên máy tính có thể dùng phím: Space mở đền/tạm dừng, N đền tiếp theo, G gợi ý, A gửi lộc, R mở đáp án, M bản đồ.<br>
+Trên máy tính có thể dùng phím: Space mở đền/tạm dừng, C chốt 10 giây, B câu trước, N đền tiếp theo, G gợi ý, A gửi lộc, R mở đáp án, M bản đồ.<br>
 Kênh: <code id="kenh"></code>
 </div>
 <div id="st">Sẵn sàng</div>
@@ -128,8 +136,8 @@ Kênh: <code id="kenh"></code>
   const st = $('st'), ket = $('ket');
   $('kenh').textContent = (window.H36Net && H36Net.kenh) || '';
   const TEN = { TOGGLE_PAUSE: 'Mở đền / tạm dừng', TRAVEL_NEXT: 'Đền tiếp theo', HINT_OR_CLOUD: 'Gợi ý', REVEAL_WIN: 'Mở đáp án / chốt', TOGGLE_MAP: 'Bản đồ',
-    ADD_HEARTS: 'Thêm tim', DEPOSIT_ADELA: 'Gửi lộc tủ ADELA', GOTO_STAGE: 'Chuyển miền', GOTO_Q: 'Chuyển câu', TOGGLE_BGM: 'Nhạc nền', BGM_MODE: 'Đổi loại nhạc', BGM_VOL: 'Chỉnh âm lượng nhạc', TOGGLE_SOUND: 'Hiệu ứng tiếng',
-    TOGGLE_AUTONEXT: 'Tự sang đền', TOGGLE_GUIDES: 'Khung căn', SHOW_FINAL: 'Bảng Vàng', RESET_SCORES: 'Chơi lại', WS_CONNECT: 'Nối TikFinity', WS_DISCONNECT: 'Ngắt TikFinity', REQUEST_STATE: '' };
+    ADD_HEARTS: 'Thêm tim', DEPOSIT_ADELA: 'Gửi lộc tủ ADELA', GOTO_STAGE: 'Chuyển miền', GOTO_Q: 'Chuyển câu', TOGGLE_BGM: 'Nhạc nền', CHOT_10S: 'Chốt đáp án 10 giây', JUDGE_MODE: 'Đổi cách chốt', PREV_Q: 'Câu trước', BGM_MODE: 'Đổi loại nhạc', BGM_VOL: 'Chỉnh âm lượng nhạc', TOGGLE_SOUND: 'Hiệu ứng tiếng',
+    TOGGLE_AUTONEXT: 'Tự sang đền', TOGGLE_GUIDES: 'Khung căn', SHOW_FINAL: 'Bảng Vàng', RESET_SCORES: 'Phiên live mới', WS_CONNECT: 'Nối TikFinity', WS_DISCONNECT: 'Ngắt TikFinity', REQUEST_STATE: '' };
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('dhdd_live_sync_v1') : null;
   function gui(action, extra) {
     const m = Object.assign({ action }, extra || {}, { _t: Date.now() + Math.random() });
@@ -149,9 +157,9 @@ Kênh: <code id="kenh"></code>
   }));
   let resetLuc = 0;
   $('bReset').onclick = () => {
-    if (Date.now() - resetLuc < 4000) { gui('RESET_SCORES'); resetLuc = 0; $('bReset').firstChild.textContent = '↺ Chơi lại từ đầu'; return; }
+    if (Date.now() - resetLuc < 4000) { gui('RESET_SCORES'); resetLuc = 0; $('bReset').firstChild.textContent = '↺ Phiên live mới'; return; }
     resetLuc = Date.now(); $('bReset').firstChild.textContent = '⚠️ Bấm lần nữa để xoá';
-    setTimeout(() => { if (resetLuc) $('bReset').firstChild.textContent = '↺ Chơi lại từ đầu'; resetLuc = 0; }, 4000);
+    setTimeout(() => { if (resetLuc) $('bReset').firstChild.textContent = '↺ Phiên live mới'; resetLuc = 0; }, 4000);
   };
   $('bChot').onclick = () => { const t = $('ten').value.trim(); gui('REVEAL_WIN', { winner: t || null }); $('ten').value = ''; };
   $('bWs').onclick = () => gui('WS_CONNECT', { url: 'ws://localhost:21213/' });
@@ -160,11 +168,12 @@ Kênh: <code id="kenh"></code>
   $('bDi').onclick = () => { gui('GOTO_Q', { index: Number($('chon').value), autoStart: false }); chonLuc = 0; };
   window.__chot = u => gui('REVEAL_WIN', { winner: u });
 
-  function napCau(qs) {
-    if (!qs || !qs.length || $('chon').options.length) return;
-    $('chon').innerHTML = qs.map((q, i) => `<option value="${i}">Điểm ${String(i + 1).padStart(2, '0')} · ${q.answerText || q.answer}</option>`).join('');
+  let dsCu = '';
+  function napCau(ds) {
+    if (!ds || !ds.length) return;
+    const k = ds.join('|'); if (k === dsCu) return; dsCu = k;
+    $('chon').innerHTML = ds.map((a, i) => `<option value="${i}">Điểm ${String(i + 1).padStart(2, '0')} · ${esc(a)}</option>`).join('');
   }
-  fetch('../questions_bank.json').then(r => r.json()).then(b => napCau(b.questions)).catch(() => {});
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let lanCuoi = 0;
@@ -182,13 +191,19 @@ Kênh: <code id="kenh"></code>
     $('pLoc').textContent = `🎒 ${s.carriedBlessings || 0} lộc · 📦 ${s.storedInAdela || 0}`;
     $('pNhac').textContent = s.bgmEnabled ? `🎵 ${s.musicName || 'Nhạc đền'}` : '🔇 Tắt nhạc';
     $('daM').textContent = q.answerText || q.answer;
+    napCau(s.sessionList);
+    const host = s.judgeMode !== 'auto';
+    $('judgeVd').textContent = host ? 'đang: Quỳnh bấm chốt · bấm để đổi sang tự chốt khi có người đúng' : 'đang: tự chốt khi có người đúng · bấm để đổi sang Quỳnh chốt';
+    $('bChot10').style.display = host ? '' : 'none';
+    $('chotVd').textContent = s.chotLeft ? `đang đếm: còn ${s.chotLeft} giây · ${s.answerers || 0} người đã trả lời` : `${s.answerers || 0} người đã trả lời · bấm để đếm 10 giây rồi chọn người đúng sớm nhất`;
+    if (s.sessionInfo) $('ttA').textContent += ` · kho ${s.sessionInfo.poolSize} câu` + (s.sessionInfo.reused ? ` · ⚠️ ${s.sessionInfo.reused} câu dùng lại (hết câu mới)` : '');
     $('daH').innerHTML = `<b>Gợi ý 1:</b> ${esc(q.hint1)}<br><b>Gợi ý 2:</b> ${esc(q.hint2)}`;
     $('daF').textContent = '📖 ' + (q.fact || '');
     $('bMo').firstChild.textContent = s.viewMode === 'map' ? '🚪 Mở cửa đền' : (s.paused && !s.revealed ? '▶ Tiếp tục' : '⏸ Tạm dừng');
     $('bMo').querySelector('.vd').textContent = s.viewMode === 'map' ? 'mở câu đố cho cả phòng đoán' : (s.paused && !s.revealed ? 'cho đoán tiếp' : 'dừng tự mở gợi ý một lát');
     $('bTuVd').textContent = (s.carriedBlessings || 0) > 0 ? `đang mang ${s.carriedBlessings} lộc` : 'đang nhẹ, chưa có lộc';
     $('bNhacVd').textContent = s.bgmEnabled ? 'đang BẬT' : 'đang TẮT';
-    $('bLoaiVd').textContent = s.bgmMode === 'den' ? 'đang: nhạc riêng từng đền · bấm để đổi sang nhạc kể chuyện ma' : 'đang: nhạc kể chuyện ma · bấm để đổi sang nhạc từng đền';
+    $('bLoaiVd').textContent = 'đang: ' + ({ truyen: 'truyện ma Gọi hồn con trai', ma: 'nhạc rùng rợn tự tạo', den: 'nhạc riêng từng đền' }[s.bgmMode] || '--') + ' · bấm để đổi';
     $('bVolVd').textContent = 'mức ' + (s.bgmVol || 2) + ' / 4';
     $('bTiengVd').textContent = s.soundEnabled ? 'đang BẬT' : 'đang TẮT';
     $('bAutoVd').textContent = s.autoNext ? 'đang BẬT (6,5 giây)' : 'đang TẮT · Quỳnh tự bấm';
@@ -217,7 +232,7 @@ Kênh: <code id="kenh"></code>
   window.addEventListener('keydown', e => {
     if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
-    const map = { ' ': 'TOGGLE_PAUSE', n: 'TRAVEL_NEXT', g: 'HINT_OR_CLOUD', a: 'DEPOSIT_ADELA', r: 'REVEAL_WIN', m: 'TOGGLE_MAP' };
+    const map = { ' ': 'TOGGLE_PAUSE', c: 'CHOT_10S', b: 'PREV_Q', n: 'TRAVEL_NEXT', g: 'HINT_OR_CLOUD', a: 'DEPOSIT_ADELA', r: 'REVEAL_WIN', m: 'TOGGLE_MAP' };
     if (map[k]) { e.preventDefault(); gui(map[k]); }
   });
 })();

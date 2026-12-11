@@ -12,7 +12,9 @@ class GameSound {
     this.step = 0;
     this.audioEl = null;
     // 11/12 (anh Linh): chế độ nhạc nền — 'ma' = nhạc kể chuyện ma (mặc định), 'den' = nhạc riêng từng đền của anh Tú
-    this.mode = 'ma';
+    // 'truyen' = truyện ma Gọi hồn con trai (file Quỳnh gửi, mặc định) · 'ma' = nhạc rùng rợn tự tạo · 'den' = nhạc từng đền
+    this.mode = 'truyen';
+    this.truyenEl = null;
     this.drone = null;
     // Âm lượng nhạc nền (nhân), chỉnh từ bảng điều khiển: 0.5 → 4
     this.bgmVol = 2;
@@ -88,6 +90,25 @@ class GameSound {
   setBgmVol(v) {
     this.bgmVol = Math.max(0.5, Math.min(4, Math.round(v * 100) / 100));
     if (this.bgmBus) this.bgmBus.gain.value = this.bgmVol;
+    if (this.truyenEl) this.truyenEl.volume = this._truyenVol();
+  }
+  _truyenVol() { return Math.min(1, 0.3 * this.bgmVol); }
+
+  // Truyện ma phát nối tiếp (nhớ chỗ đang nghe, tải lại trang vẫn nghe tiếp)
+  _playTruyen() {
+    if (this.truyenEl) { if (this.truyenEl.paused) this.truyenEl.play().catch(() => {}); return; }
+    const a = new Audio('truyen-ma.ogg');
+    a.loop = true; a.preload = 'auto'; a.volume = this._truyenVol();
+    a.addEventListener('loadedmetadata', () => { try { const t = Number(localStorage.getItem('h36_truyen_t')) || 0; if (t > 0 && t < a.duration - 5) a.currentTime = t; } catch (_) {} }, { once: true });
+    this._truyenSave = setInterval(() => { try { localStorage.setItem('h36_truyen_t', String(Math.floor(a.currentTime))); } catch (_) {} }, 5000);
+    this.truyenEl = a;
+    a.play().catch(() => {});
+  }
+  _stopTruyen() {
+    if (!this.truyenEl) return;
+    try { localStorage.setItem('h36_truyen_t', String(Math.floor(this.truyenEl.currentTime))); this.truyenEl.pause(); } catch (_) {}
+    clearInterval(this._truyenSave);
+    this.truyenEl = null;
   }
 
   _tone(freq, duration, type = 'sine', vol = 0.08, delay = 0, dest = null) {
@@ -189,12 +210,13 @@ class GameSound {
   }
 
   setMode(mode, currentQuestion = null) {
-    this.mode = mode === 'den' ? 'den' : 'ma';
+    this.mode = ['truyen', 'ma', 'den'].includes(mode) ? mode : 'truyen';
     this.stopMusic();
     if (this.bgmEnabled && this.enabled && currentQuestion) this.playTempleMusic(currentQuestion);
   }
 
   getThemeInfo(question) {
+    if (this.mode === 'truyen') return { key: 'truyen', name: 'Truyện ma: Gọi hồn con trai' };
     if (this.mode === 'ma') return { key: 'ke_chuyen_ma', ...this.THEMES.ke_chuyen_ma };
     const key = (question && question.musicTheme) || this._inferTheme(question);
     return { key, ...(this.THEMES[key] || this.THEMES.thien_phu) };
@@ -215,6 +237,14 @@ class GameSound {
       return this.getThemeInfo(question);
     }
 
+    if (this.mode === 'truyen') {
+      if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+      this._stopDrone();
+      this._playTruyen();
+      this.currentTheme = 'truyen';
+      return this.getThemeInfo(question);
+    }
+    this._stopTruyen();
     // Option 1: Custom MP3/OGG per temple if provided in questions_bank.json ("bgmUrl")
     if (this.mode === 'den' && question && question.bgmUrl) {
       if (this.currentBgmUrl !== question.bgmUrl) {
@@ -252,6 +282,7 @@ class GameSound {
 
   stopMusic() {
     this._stopDrone();
+    this._stopTruyen();
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
       this.bgmTimer = null;
@@ -259,12 +290,6 @@ class GameSound {
     if (this.audioEl) {
       try { this.audioEl.pause(); this.audioEl.currentTime = 0; } catch (_) {}
       this.audioEl = null;
-    // 11/12 (anh Linh): chế độ nhạc nền — 'ma' = nhạc kể chuyện ma (mặc định), 'den' = nhạc riêng từng đền của anh Tú
-    this.mode = 'ma';
-    this.drone = null;
-    // Âm lượng nhạc nền (nhân), chỉnh từ bảng điều khiển: 0.5 → 4
-    this.bgmVol = 2;
-    this.bgmBus = null;
     }
     this.currentTheme = null;
     this.currentBgmUrl = null;
