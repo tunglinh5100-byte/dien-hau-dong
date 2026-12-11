@@ -34,7 +34,21 @@
     connected: () => ok,
     onCmd(f) { cmdFns.push(f); },
     onState(f) { stFns.push(f); },
-    pubCmd(m) { if (cl && ok) cl.publish(T_LENH, JSON.stringify(m), { qos: 0 }); },
+    // MQTT là kênh chính; mất MQTT thì gửi dự phòng qua ntfy.sh (bản free giới hạn số tin/ngày nên chỉ dùng khi cần)
+    pubCmd(m) {
+      if (cl && ok) { cl.publish(T_LENH, JSON.stringify(m), { qos: 0 }); return 'mqtt'; }
+      fetch('https://ntfy.sh/' + KENH, { method: 'POST', body: JSON.stringify(m) }).catch(() => {});
+      return 'ntfy';
+    },
+    listenNtfy() {
+      (function ntfy() {
+        try {
+          const es = new EventSource('https://ntfy.sh/' + KENH + '/sse');
+          es.onmessage = e => { try { const m = JSON.parse(JSON.parse(e.data).message || '{}'); cmdFns.forEach(f => { try { f(m); } catch (_) {} }); } catch (_) {} };
+          es.onerror = () => { es.close(); setTimeout(ntfy, 15000); };
+        } catch (_) {}
+      })();
+    },
     // gom trạng thái tối đa ~4 lần/giây để không dồn tin
     pubState(st) { pending = st; if (!stTimer) stTimer = setTimeout(flushState, 250); }
   };

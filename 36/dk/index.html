@@ -1,3 +1,221 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Bảng điều khiển · Tìm Về Cửa Đền</title>
-<script>location.replace('../admin.html' + location.search);</script></head>
-<body><a href="../admin.html">Mở bảng điều khiển</a></body></html>
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Điều khiển · Tìm Về Cửa Đền</title>
+<!-- 11/12/2026 anh Linh: bảng điều khiển game "Tìm Về Cửa Đền" (game của anh Tú) theo kiểu /ship/dk:
+     mở trên điện thoại hoặc máy khác, gửi lệnh qua MQTT công cộng HiveMQ (miễn phí, nhanh);
+     mất MQTT thì gửi dự phòng qua ntfy.sh. Bảng cũ của anh Tú vẫn ở ../admin.html -->
+<style>
+:root{--bg:#1d0b08;--card:#2c120d;--gold:#f2cf72;--txt:#f6e9d6;--green:#23853f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 12px 48px;max-width:560px;margin:auto;touch-action:manipulation}
+h1{font-size:19px;color:var(--gold);margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+h1 small{font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:#444;color:#fff;margin-left:auto}
+h1 small.ok{background:var(--green)}h1 small.xau{background:#9a6a10}
+h2{font-size:14px;color:var(--gold);margin:16px 0 8px;letter-spacing:.3px}
+button{border:0;border-radius:16px;padding:15px 10px;font:800 17px/1.2 inherit;color:#fff;background:#3a1a14;box-shadow:0 3px 0 rgba(0,0,0,.45);width:100%;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:active{transform:translateY(3px);box-shadow:none;filter:brightness(1.25)}
+button .vd{display:block;font-size:11.5px;font-weight:500;color:#ffe9a8;margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card{background:var(--card);border:1px solid #5a2a1c;border-radius:16px;padding:10px 14px}
+#tt .a{font-size:13px;color:#d9b98a}#tt .b{font-size:20px;font-weight:800;margin-top:2px}#tt .c{font-size:14.5px;margin-top:3px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pills span{background:#3d1c14;border-radius:99px;padding:3px 9px;font-size:13px;font-weight:700}
+#da{margin-top:10px;border:2px solid #e6b552;background:#2a1a10}
+#da .k{font-size:12.5px;color:#d9b98a}#da .m{font-size:26px;font-weight:900;color:#ffe08a;margin:2px 0 4px}#da .h{font-size:13.5px;line-height:1.45}#da .f{font-size:13px;color:#9fe0b4;margin-top:6px;line-height:1.4}
+.chinh{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.chinh button{min-height:96px;font-size:20px;border-radius:20px}
+.xanhla{background:linear-gradient(#2f9a4c,#1d6b33)}.nau{background:linear-gradient(#4a2219,#2e130d);border:2px solid #7a3f22}.vang{background:linear-gradient(#a8791c,#7a5210)}
+.do{background:linear-gradient(#c0392b,#8e1f16)}.xanh{background:#1f5f7a}.tim{background:#5a2d6b}.xam{background:#444}.adela{background:linear-gradient(135deg,#0f7c8a,#178a56)}
+input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-radius:12px;border:1px solid #6a3a28;background:#1d0b08;color:#fff}
+.hang{display:grid;grid-template-columns:1fr 120px;gap:8px;margin-top:8px}
+#feed .it{display:flex;align-items:center;gap:8px;border-top:1px solid #3d1c14;padding:8px 0}#feed .it:first-child{border-top:0}
+#feed .it div{flex:1;font-size:14px;overflow:hidden}#feed .it b{color:#ffe9a8}#feed .it.dung div{color:#7fe0a0}
+#feed .it button{width:auto;padding:9px 12px;font-size:13px;border-radius:10px}
+#bxh div{display:flex;justify-content:space-between;font-size:14.5px;padding:5px 0;border-top:1px solid #3d1c14}#bxh div:first-child{border-top:0}
+#st{position:fixed;left:0;right:0;bottom:0;background:rgba(10,4,3,.94);color:var(--gold);font-size:13px;text-align:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.ghi{font-size:12.5px;opacity:.78;line-height:1.55;margin-top:16px}.ghi code{background:#3a1a14;padding:1px 5px;border-radius:5px}
+.trong{font-size:13px;opacity:.6;padding:6px 0}
+</style></head><body>
+<h1>🏯 Điều khiển · Tìm Về Cửa Đền <small id="ket">đang nối…</small></h1>
+
+<div class="card" id="tt">
+  <div class="a" id="ttA">Trạng thái game</div>
+  <div class="b" id="ttB">Đang tìm game…</div>
+  <div class="c" id="ttC">Mở game trong live trước, bảng này sẽ tự thấy.</div>
+  <div class="pills"><span id="pGio">⏱ --</span><span id="pTim">❤️ --</span><span id="pLoc">🎒 --</span><span id="pNhac">🎵 --</span></div>
+</div>
+
+<div class="card" id="da">
+  <div class="k" id="daK">ĐÁP ÁN (chỉ Quỳnh thấy, không hiện trên live)</div>
+  <div class="m" id="daM">—</div>
+  <div class="h" id="daH"></div>
+  <div class="f" id="daF"></div>
+</div>
+
+<div class="chinh">
+  <button class="xanhla" id="bMo" data-k="TOGGLE_PAUSE">🚪 Mở cửa đền<span class="vd">bắt đầu đếm 45 giây</span></button>
+  <button class="nau" data-k="TRAVEL_NEXT">🚶 Đền tiếp theo<span class="vd">Hành Giả đi sang điểm sau</span></button>
+</div>
+<div class="g3" style="margin-top:10px">
+  <button class="vang" data-k="HINT_OR_CLOUD">💡 Gợi ý<span class="vd">mở chữ / tan 1 mây</span></button>
+  <button class="do" data-k="REVEAL_WIN">✅ Mở đáp án<span class="vd">không ai đoán được</span></button>
+  <button class="xam" data-k="TOGGLE_MAP">🗺️ Bản đồ<span class="vd">xem / quay lại đền</span></button>
+</div>
+
+<h2>❤️ Thêm tim (thay khán giả khi live vắng) · 📦 Tủ ADELA</h2>
+<div class="g3">
+  <button class="tim" data-k="ADD_HEARTS" data-n="25">+25 tim</button>
+  <button class="tim" data-k="ADD_HEARTS" data-n="100">+100 tim<span class="vd">tan 1 lớp mây</span></button>
+  <button class="adela" data-k="DEPOSIT_ADELA" id="bTu">📦 Gửi lộc<span class="vd" id="bTuVd">vào tủ ADELA</span></button>
+</div>
+
+<h2>🏆 Chốt người thắng bằng tay</h2>
+<div class="card">
+  <div id="feed"><div class="trong">Chưa có bình luận. Bình luận khán giả sẽ hiện ở đây, bấm "Chốt" để trao điểm.</div></div>
+  <div class="hang"><input id="ten" placeholder="Tên người đoán đúng (vd @lan123)"><button class="xanhla" id="bChot" style="padding:11px 6px;font-size:15px">🏆 Chốt</button></div>
+</div>
+
+<h2>🧭 Chuyển câu / chuyển miền</h2>
+<div class="g4">
+  <button class="xam" data-k="GOTO_STAGE" data-s="1" style="font-size:14px">Miền 1</button>
+  <button class="xam" data-k="GOTO_STAGE" data-s="2" style="font-size:14px">Miền 2</button>
+  <button class="xam" data-k="GOTO_STAGE" data-s="3" style="font-size:14px">Miền 3</button>
+  <button class="xam" data-k="GOTO_STAGE" data-s="4" style="font-size:14px">Miền 4</button>
+</div>
+<div class="hang"><select id="chon"></select><button class="xam" id="bDi" style="padding:11px 6px;font-size:15px">Đi tới</button></div>
+
+<h2>🎛️ Màn hình & âm thanh</h2>
+<div class="g2">
+  <button class="xanh" data-k="TOGGLE_BGM" id="bNhac">🎵 Nhạc nền<span class="vd" id="bNhacVd">bật / tắt</span></button>
+  <button class="xanh" data-k="BGM_MODE" id="bLoai" style="grid-column:1/-1">👻 Đổi loại nhạc<span class="vd" id="bLoaiVd">nhạc kể chuyện ma ⇄ nhạc riêng từng đền</span></button>
+  <button class="xanh" data-k="TOGGLE_SOUND" id="bTieng">🔊 Hiệu ứng tiếng<span class="vd" id="bTiengVd">bật / tắt</span></button>
+  <button class="tim" data-k="TOGGLE_AUTONEXT" id="bTu2">🔁 Tự sang đền<span class="vd" id="bAutoVd">sau 6,5 giây khi có đáp án</span></button>
+  <button class="tim" data-k="TOGGLE_GUIDES" id="bKhung">📐 Khung căn<span class="vd" id="bKhungVd">ẩn / hiện nét đứt</span></button>
+  <button class="vang" data-k="SHOW_FINAL">👑 Bảng Vàng Top 5<span class="vd">bật / tắt</span></button>
+  <button class="do" id="bReset">↺ Chơi lại từ đầu<span class="vd">xoá điểm, về Điểm 1</span></button>
+</div>
+
+<h2>🔌 Nối bình luận & tim tự động (TikFinity)</h2>
+<div class="g2">
+  <button class="xanhla" id="bWs">Kết nối TikFinity<span class="vd" id="wsVd">chưa nối</span></button>
+  <button class="xam" data-k="WS_DISCONNECT">Ngắt</button>
+</div>
+
+<h2>📊 Bảng điểm</h2>
+<div class="card" id="bxh"><div class="trong">Chưa có điểm.</div></div>
+
+<div class="ghi">
+<b>Cách dùng:</b> mở game trong live như bình thường (link <code>/36/?guides=0</code> trong TikTok LIVE Studio), mở trang này trên điện thoại hoặc máy khác. Ô trạng thái chuyển xanh "đã nối game" là điều khiển được.<br>
+<b>Một vòng chơi:</b> 🚪 Mở cửa đền → khán giả gõ đáp án vào bình luận, ai đúng trước được điểm, game tự hiện đáp án và tích văn hoá → 🚶 Đền tiếp theo. Hết 45 giây không ai đúng thì game tự mở đáp án.<br>
+<b>Nhạc nền:</b> mặc định là nhạc kể chuyện ma (tự tạo trong trình duyệt, không dính bản quyền TikTok). Bấm 👻 để đổi sang nhạc riêng từng đền của anh Tú. Nhạc chỉ bắt đầu khi mở cửa đền đầu tiên; nếu không nghe tiếng, bấm chuột 1 lần vào màn game trong TikTok LIVE Studio.<br>
+<b>Gợi ý:</b> game tự mở gợi ý ở giây 25 và giây 10. Bấm 💡 để mở sớm. Miền 2 là tranh phủ mây: thả tim (hoặc bấm +100 tim) để tan từng lớp.<br>
+<b>Lộc & tủ ADELA:</b> qua mỗi đền Hành Giả được ban 1 lộc, mang càng nhiều đi càng chậm. Khán giả gõ "gửi tủ" hoặc Quỳnh bấm 📦 để cất lộc vào tủ ADELA.<br>
+<b>Chốt tay:</b> khi TikFinity chưa nối, Quỳnh đọc bình luận rồi bấm "Chốt" cạnh tên người đúng, hoặc gõ tên vào ô.<br>
+<b>TikFinity:</b> mở TikFinity trên máy live, nối kênh, bật WebSocket (cổng 21213), rồi bấm "Kết nối TikFinity" ở đây.<br>
+Trên máy tính có thể dùng phím: Space mở đền/tạm dừng, N đền tiếp theo, G gợi ý, A gửi lộc, R mở đáp án, M bản đồ.<br>
+Kênh: <code id="kenh"></code>
+</div>
+<div id="st">Sẵn sàng</div>
+
+<script src="../../ship/mqtt.min.js"></script>
+<script src="../net.js?v=20261211e"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const st = $('st'), ket = $('ket');
+  $('kenh').textContent = (window.H36Net && H36Net.kenh) || '';
+  const TEN = { TOGGLE_PAUSE: 'Mở đền / tạm dừng', TRAVEL_NEXT: 'Đền tiếp theo', HINT_OR_CLOUD: 'Gợi ý', REVEAL_WIN: 'Mở đáp án / chốt', TOGGLE_MAP: 'Bản đồ',
+    ADD_HEARTS: 'Thêm tim', DEPOSIT_ADELA: 'Gửi lộc tủ ADELA', GOTO_STAGE: 'Chuyển miền', GOTO_Q: 'Chuyển câu', TOGGLE_BGM: 'Nhạc nền', BGM_MODE: 'Đổi loại nhạc', TOGGLE_SOUND: 'Hiệu ứng tiếng',
+    TOGGLE_AUTONEXT: 'Tự sang đền', TOGGLE_GUIDES: 'Khung căn', SHOW_FINAL: 'Bảng Vàng', RESET_SCORES: 'Chơi lại', WS_CONNECT: 'Nối TikFinity', WS_DISCONNECT: 'Ngắt TikFinity', REQUEST_STATE: '' };
+  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('dhdd_live_sync_v1') : null;
+  function gui(action, extra) {
+    const m = Object.assign({ action }, extra || {}, { _t: Date.now() + Math.random() });
+    let duong = 'mqtt';
+    if (window.H36Net) duong = H36Net.pubCmd(m);
+    if (bc) bc.postMessage(m);
+    try { localStorage.setItem('dhdd_cmd', JSON.stringify(m)); } catch (_) {}
+    if (TEN[action]) st.textContent = (duong === 'ntfy' ? '✓ Đã gửi (dự phòng): ' : '✓ Đã gửi: ') + TEN[action];
+  }
+
+  document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.k;
+    if (k === 'ADD_HEARTS') gui(k, { amount: Number(b.dataset.n), user: '@phong_live' });
+    else if (k === 'GOTO_STAGE') gui(k, { stage: Number(b.dataset.s) });
+    else gui(k);
+  }));
+  let resetLuc = 0;
+  $('bReset').onclick = () => {
+    if (Date.now() - resetLuc < 4000) { gui('RESET_SCORES'); resetLuc = 0; $('bReset').firstChild.textContent = '↺ Chơi lại từ đầu'; return; }
+    resetLuc = Date.now(); $('bReset').firstChild.textContent = '⚠️ Bấm lần nữa để xoá';
+    setTimeout(() => { if (resetLuc) $('bReset').firstChild.textContent = '↺ Chơi lại từ đầu'; resetLuc = 0; }, 4000);
+  };
+  $('bChot').onclick = () => { const t = $('ten').value.trim(); gui('REVEAL_WIN', { winner: t || null }); $('ten').value = ''; };
+  $('bWs').onclick = () => gui('WS_CONNECT', { url: 'ws://localhost:21213/' });
+  let chonLuc = 0;
+  $('chon').addEventListener('change', () => { chonLuc = Date.now(); });
+  $('bDi').onclick = () => { gui('GOTO_Q', { index: Number($('chon').value), autoStart: false }); chonLuc = 0; };
+  window.__chot = u => gui('REVEAL_WIN', { winner: u });
+
+  function napCau(qs) {
+    if (!qs || !qs.length || $('chon').options.length) return;
+    $('chon').innerHTML = qs.map((q, i) => `<option value="${i}">Điểm ${String(i + 1).padStart(2, '0')} · ${q.answerText || q.answer}</option>`).join('');
+  }
+  fetch('../questions_bank.json').then(r => r.json()).then(b => napCau(b.questions)).catch(() => {});
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let lanCuoi = 0;
+  function ve(s) {
+    if (!s || !s.question) return;
+    lanCuoi = Date.now();
+    ket.textContent = 'đã nối game'; ket.className = 'ok';
+    const q = s.question;
+    $('ttA').textContent = `Miền ${s.stage.id}/4 · ${s.stage.name} · đã mở ${s.completedCount || 0}/36`;
+    $('ttB').textContent = `Điểm ${s.currentIndex + 1}/${s.totalQuestions} · ${q.topic.replace(/^\S+\s*/, '').replace(/^Điểm \d+\s*·\s*/, '')}`;
+    $('ttC').textContent = s.showFinal ? '👑 Đang hiện Bảng Vàng' : s.viewMode === 'map' ? '🗺️ Đang ở bản đồ · bấm "Mở cửa đền"'
+      : s.revealed ? '✓ Đã có đáp án · bấm "Đền tiếp theo"' : s.paused ? '⏸ Đang tạm dừng' : '▶ Đang đếm giờ, khán giả đang đoán';
+    $('pGio').textContent = `⏱ ${s.timeLeft}s`;
+    $('pTim').textContent = `❤️ ${s.hearts}/${s.heartTarget}`;
+    $('pLoc').textContent = `🎒 ${s.carriedBlessings || 0} lộc · 📦 ${s.storedInAdela || 0}`;
+    $('pNhac').textContent = s.bgmEnabled ? `🎵 ${s.musicName || 'Nhạc đền'}` : '🔇 Tắt nhạc';
+    $('daM').textContent = q.answerText || q.answer;
+    $('daH').innerHTML = `<b>Gợi ý 1:</b> ${esc(q.hint1)}<br><b>Gợi ý 2:</b> ${esc(q.hint2)}`;
+    $('daF').textContent = '📖 ' + (q.fact || '');
+    $('bMo').firstChild.textContent = s.viewMode === 'map' ? '🚪 Mở cửa đền' : (s.paused && !s.revealed ? '▶ Tiếp tục' : '⏸ Tạm dừng');
+    $('bMo').querySelector('.vd').textContent = s.viewMode === 'map' ? 'bắt đầu đếm 45 giây' : (s.paused && !s.revealed ? 'đếm giờ tiếp' : 'dừng đồng hồ một lát');
+    $('bTuVd').textContent = (s.carriedBlessings || 0) > 0 ? `đang mang ${s.carriedBlessings} lộc` : 'đang nhẹ, chưa có lộc';
+    $('bNhacVd').textContent = s.bgmEnabled ? 'đang BẬT' : 'đang TẮT';
+    $('bLoaiVd').textContent = s.bgmMode === 'den' ? 'đang: nhạc riêng từng đền · bấm để đổi sang nhạc kể chuyện ma' : 'đang: nhạc kể chuyện ma · bấm để đổi sang nhạc từng đền';
+    $('bTiengVd').textContent = s.soundEnabled ? 'đang BẬT' : 'đang TẮT';
+    $('bAutoVd').textContent = s.autoNext ? 'đang BẬT (6,5 giây)' : 'đang TẮT · Quỳnh tự bấm';
+    $('bKhungVd').textContent = s.showSafeGuides ? 'đang HIỆN · bấm để ẩn khi live' : 'đã ẩn (sạch live)';
+    $('wsVd').textContent = s.wsConnected ? '🟢 đã nối' : 'chưa nối';
+    if (document.activeElement !== $('chon') && Date.now() - chonLuc > 8000) $('chon').value = String(s.currentIndex);
+    const f = s.recentFeed || [];
+    $('feed').innerHTML = f.length ? f.slice(0, 8).map(it => `<div class="it ${it.matched ? 'dung' : ''}"><div><b>${esc(it.user)}</b> ${esc(it.text)}</div><button class="xanhla" onclick="__chot(${esc(JSON.stringify(it.user))})">Chốt</button></div>`).join('')
+      : '<div class="trong">Chưa có bình luận. Bình luận khán giả sẽ hiện ở đây, bấm "Chốt" để trao điểm.</div>';
+    const xs = Object.entries(s.scores || {}).filter(e => e[1].points > 0).sort((a, b) => b[1].points - a[1].points).slice(0, 10);
+    $('bxh').innerHTML = xs.length ? xs.map(([u, v], i) => `<div><span>${i + 1}. ${esc(u)}</span><b>${v.points} đ</b></div>`).join('') : '<div class="trong">Chưa có điểm.</div>';
+  }
+  if (window.H36Net) H36Net.onState(ve);
+  if (bc) bc.onmessage = e => { if (e.data && e.data.type === 'STATE_UPDATE') ve(e.data.state); };
+  window.addEventListener('storage', e => { if (e.key === 'dhdd_last_state' && e.newValue) { try { ve(JSON.parse(e.newValue)); } catch (_) {} } });
+  try { const c = localStorage.getItem('dhdd_last_state'); if (c) ve(JSON.parse(c)); } catch (_) {}
+
+  setInterval(() => {
+    if (Date.now() - lanCuoi > 6000) {
+      ket.textContent = window.H36Net && H36Net.connected() ? 'chờ game…' : 'đang nối…'; ket.className = 'xau';
+      gui('REQUEST_STATE');
+    }
+  }, 2500);
+  gui('REQUEST_STATE');
+
+  window.addEventListener('keydown', e => {
+    if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    const map = { ' ': 'TOGGLE_PAUSE', n: 'TRAVEL_NEXT', g: 'HINT_OR_CLOUD', a: 'DEPOSIT_ADELA', r: 'REVEAL_WIN', m: 'TOGGLE_MAP' };
+    if (map[k]) { e.preventDefault(); gui(map[k]); }
+  });
+})();
+</script>
+</body></html>

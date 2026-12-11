@@ -900,6 +900,7 @@
         autoNext: state.autoNext,
         soundEnabled: window.GameSound.enabled,
         bgmEnabled: window.GameSound.bgmEnabled,
+        bgmMode: window.GameSound.mode,
         musicName: (window.GameSound && window.GameSound.getThemeInfo) ? window.GameSound.getThemeInfo(currentQ()).name : '',
         hearts: state.hearts,
         heartTarget: state.heartTarget,
@@ -955,6 +956,12 @@
         render();
         broadcastState();
         break;
+      case 'BGM_MODE':
+        window.GameSound.setMode(window.GameSound.mode === 'ma' ? 'den' : 'ma', state.viewMode === 'puzzle' ? currentQ() : null);
+        if (state.viewMode !== 'puzzle' && window.GameSound.bgmEnabled && window.GameSound.enabled) window.GameSound.playTempleMusic(currentQ());
+        render();
+        broadcastState();
+        break;
       case 'TOGGLE_BGM':
         window.GameSound.setBgmEnabled(!window.GameSound.bgmEnabled, currentQ());
         render();
@@ -970,7 +977,7 @@
   if (channel) {
     channel.onmessage = (evt) => handleCommand(evt.data);
   }
-  if (window.H36Net) window.H36Net.onCmd(handleCommand);
+  if (window.H36Net) { window.H36Net.onCmd(handleCommand); window.H36Net.listenNtfy(); }
   window.addEventListener('storage', (e) => {
     if (e.key === 'dhdd_cmd' && e.newValue) {
       try { handleCommand(JSON.parse(e.newValue)); } catch (_) {}

@@ -11,8 +11,21 @@ class GameSound {
     this.bgmTimer = null;
     this.step = 0;
     this.audioEl = null;
+    // 11/12 (anh Linh): chế độ nhạc nền — 'ma' = nhạc kể chuyện ma (mặc định), 'den' = nhạc riêng từng đền của anh Tú
+    this.mode = 'ma';
+    this.drone = null;
 
     this.THEMES = {
+      ke_chuyen_ma: {
+        name: 'Nhạc kể chuyện ma',
+        tempoMs: 900,
+        // Nốt đàn thưa, giọng thứ u ám (A3 C4 E4 F4 B3 ... có nhiều khoảng lặng)
+        melody: [220.0, 0, 261.63, 0, 329.63, 349.23, 0, 0, 246.94, 0, 220.0, 0, 0, 207.65, 0, 0,
+                 220.0, 0, 329.63, 0, 311.13, 0, 261.63, 0, 246.94, 0, 0, 0, 174.61, 0, 164.81, 0],
+        wave: 'triangle',
+        perc: 'ma',
+        vol: 0.05
+      },
       thien_phu: {
         name: 'Điệu Đàn Tranh Thiên Phủ',
         tempoMs: 460,
@@ -118,12 +131,57 @@ class GameSound {
     } else if (percStyle === 'bell' && stepIdx % 8 === 0) {
       this._tone(261.63, 1.3, 'sine', 0.025, 0);
       this._tone(523.25, 0.9, 'sine', 0.014, 0);
+    } else if (percStyle === 'ma') {
+      if (stepIdx % 16 === 4) this._tone(98.0, 3.2, 'sine', 0.03, 0);          // chuông trầm xa
+      if (stepIdx % 32 === 20) this._wind(4.5);                                  // gió rít
+      if (stepIdx % 32 === 9) { this._tone(1760, 0.5, 'sine', 0.006, 0); this._tone(1864.7, 0.5, 'sine', 0.005, 0.03); } // tiếng leng keng lạnh
     } else if (percStyle === 'chime' && stepIdx % 8 === 0) {
       this._tone(1318.5, 0.65, 'sine', 0.014, 0);
     }
   }
 
+  // Gió rít: nhiễu trắng qua bộ lọc, to dần rồi nhỏ dần
+  _wind(dur) {
+    if (!this.bgmEnabled || !this.enabled) return;
+    const ctx = this._ensureCtx(); if (!ctx) return;
+    const now = ctx.currentTime, n = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 6;
+    f.frequency.setValueAtTime(380, now); f.frequency.linearRampToValueAtTime(900, now + dur * 0.5); f.frequency.linearRampToValueAtTime(420, now + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.035, now + dur * 0.45); g.gain.linearRampToValueAtTime(0.0001, now + dur);
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(now); src.stop(now + dur + 0.05);
+  }
+
+  // Tiếng ù trầm chạy liên tục bên dưới (2 nốt lệch nhau một chút, phập phồng chậm)
+  _startDrone() {
+    if (this.drone) return;
+    const ctx = this._ensureCtx(); if (!ctx) return;
+    const now = ctx.currentTime, out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, now); out.gain.linearRampToValueAtTime(0.05, now + 3);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.02;
+    lfo.connect(lg); lg.connect(out.gain);
+    const oscs = [55, 55.6, 82.4].map(fq => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = fq; o.connect(out); o.start(now); return o; });
+    out.connect(ctx.destination); lfo.start(now);
+    this.drone = { out, oscs: oscs.concat([lfo]) };
+  }
+  _stopDrone() {
+    if (!this.drone) return;
+    const ctx = this.ctx, d = this.drone; this.drone = null;
+    try { const now = ctx.currentTime; d.out.gain.cancelScheduledValues(now); d.out.gain.setValueAtTime(d.out.gain.value, now); d.out.gain.linearRampToValueAtTime(0.0001, now + 0.8);
+      d.oscs.forEach(o => o.stop(now + 0.9)); } catch (_) {}
+  }
+
+  setMode(mode, currentQuestion = null) {
+    this.mode = mode === 'den' ? 'den' : 'ma';
+    this.stopMusic();
+    if (this.bgmEnabled && this.enabled && currentQuestion) this.playTempleMusic(currentQuestion);
+  }
+
   getThemeInfo(question) {
+    if (this.mode === 'ma') return { key: 'ke_chuyen_ma', ...this.THEMES.ke_chuyen_ma };
     const key = (question && question.musicTheme) || this._inferTheme(question);
     return { key, ...(this.THEMES[key] || this.THEMES.thien_phu) };
   }
@@ -144,7 +202,7 @@ class GameSound {
     }
 
     // Option 1: Custom MP3/OGG per temple if provided in questions_bank.json ("bgmUrl")
-    if (question && question.bgmUrl) {
+    if (this.mode === 'den' && question && question.bgmUrl) {
       if (this.currentBgmUrl !== question.bgmUrl) {
         this.stopMusic();
         this.currentBgmUrl = question.bgmUrl;
@@ -172,12 +230,14 @@ class GameSound {
       this.step += 1;
     };
 
+    if (info.key === 'ke_chuyen_ma') this._startDrone();
     tick();
     this.bgmTimer = setInterval(tick, info.tempoMs);
     return info;
   }
 
   stopMusic() {
+    this._stopDrone();
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
       this.bgmTimer = null;
@@ -185,6 +245,9 @@ class GameSound {
     if (this.audioEl) {
       try { this.audioEl.pause(); this.audioEl.currentTime = 0; } catch (_) {}
       this.audioEl = null;
+    // 11/12 (anh Linh): chế độ nhạc nền — 'ma' = nhạc kể chuyện ma (mặc định), 'den' = nhạc riêng từng đền của anh Tú
+    this.mode = 'ma';
+    this.drone = null;
     }
     this.currentTheme = null;
     this.currentBgmUrl = null;
