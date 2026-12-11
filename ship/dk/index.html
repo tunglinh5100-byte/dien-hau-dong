@@ -130,7 +130,7 @@ const TT_DS = [['gio', '🌪️', 'Gió ngang', 5, 1, 'Gió đẩy xe trôi sang
   ['bao', '🌀', 'Bão về đền', 15, 1000, 'Gió + mưa + vật cản dày gấp đôi; sống sót thì ×2 điểm đền'], ['dem', '🌑', 'Đêm thiêng', 20, 29999, 'Màn hình tối, chỉ thấy vùng đèn pha; xong được khiên 10s + 5 lộc']];
 const GIUP_DS = [['mang', '🫰', '+1 mạng', 5, 'Cứu Quỳnh thêm 1 mạng (tối đa 5)'], ['khien', '🛡️', 'Khiên 6 giây', 1, 'Đâm vào vật cản không mất mạng'], ['don', '🍩', 'Dọn sạch đường', 30, 'Xoá hết vật cản đang có'],
   ['hut', '🫶', 'Nam châm hút lễ', 100, 'Hút lễ cả 3 làn 10 giây'], ['loc', '🔫', 'Mưa lộc', 500, 'Bao lộc rơi khắp đường']];
-const T_CFG = 'dtho/' + KENH + '/cfg', T_CFGH = 'dtho/' + KENH + '/cfgh';
+const T_CFG = 'dtho/' + KENH + '/cfg', T_CFGH = 'dtho/' + KENH + '/cfgh', T_RTC = 'dtho/' + KENH + '/rtc/';
 TT_DS.forEach(([k, ic, ten]) => { TEN['tt:' + k] = ten; const b = document.createElement('button'); b.style.background = '#6b2a20'; b.dataset.k = 'tt:' + k; b.innerHTML = ic + ' ' + ten; $('ttNut').appendChild(b); });
 const o = (id, ic, ten, phu, ghi) => `<div class="hang"><div class="t">${ic} ${ten}<span>${phu}</span></div><div class="g">${ghi}</div><input id="${id}"></div>`;
 $('cqGiup').innerHTML = GIUP_DS.map(([k, ic, ten, xu, ghi]) => o('c_' + k, ic, ten, '~' + xu + ' xu', ghi)).join('');
@@ -146,14 +146,29 @@ $('cqLuu').addEventListener('click', () => {
   cl.publish(T_CFG, JSON.stringify(j), { qos: 1 }); dangSua = false; luuLuc = Date.now(); $('cqTB').textContent = '✓ Đã gửi, game trong live đổi ngay (' + new Date().toLocaleTimeString('vi-VN') + ')'; if (navigator.vibrate) navigator.vibrate(30); });
 let cl = null, tt = null, ttLuc = 0, dem = 0;
 try { cl = mqtt.connect(MQ, { clientId: 'dtho-dk-' + Math.random().toString(36).slice(2, 8), reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30 });
-  cl.on('connect', () => { cl.subscribe([T_TT, T_CFGH]); veKet(); }); cl.on('close', veKet); cl.on('offline', veKet); cl.on('error', () => {});
-  cl.on('message', (t, b) => { try { if (t === T_CFGH) { napCfg(JSON.parse(String(b))); return; } tt = JSON.parse(String(b)); ttLuc = Date.now() - (tt.at || 0) > 20000 ? 0 : Date.now(); ve(); } catch (e) {} });
+  cl.on('connect', () => { cl.subscribe([T_TT, T_CFGH]); veKet(); setTimeout(noiThang, 600); }); cl.on('close', veKet); cl.on('offline', veKet); cl.on('error', () => {});
+  cl.on('message', (t, b) => { try { if (RTC.id && t === T_RTC + 'answer/' + RTC.id) { nhanAnswer(JSON.parse(String(b))); return; } if (t === T_CFGH) { napCfg(JSON.parse(String(b))); return; } tt = JSON.parse(String(b)); ttLuc = Date.now() - (tt.at || 0) > 20000 ? 0 : Date.now(); ve(); } catch (e) {} });
 } catch (e) {}
+/* 11/12 16h12: nối thẳng tới máy live bằng WebRTC (cùng wifi: trễ vài mili giây). MQTT chỉ để bắt tay; chưa nối được thì vẫn gửi qua MQTT như cũ. */
+const RTC = { pc: null, dc: null, id: '', mo: false, thu: 0 };
+async function noiThang() { if (!window.RTCPeerConnection || !cl || !cl.connected || (RTC.dc && RTC.dc.readyState === 'open') || RTC.mo) return; RTC.mo = true;
+  try { if (RTC.pc) try { RTC.pc.close(); } catch (e) {}
+    RTC.id = Math.random().toString(36).slice(2, 10); cl.subscribe(T_RTC + 'answer/' + RTC.id);
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); RTC.pc = pc;
+    const dc = pc.createDataChannel('lenh', { ordered: false, maxRetransmits: 0 }); RTC.dc = dc; dc.onopen = veKet; dc.onclose = () => { veKet(); setTimeout(noiThang, 3000); };
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
+    cl.publish(T_RTC + 'offer', JSON.stringify({ id: RTC.id, sdp: pc.localDescription.sdp }), { qos: 1 });
+    setTimeout(() => { if (!(RTC.dc && RTC.dc.readyState === 'open') && ++RTC.thu < 6) { RTC.mo = false; noiThang(); } }, 9000);
+  } catch (e) {} RTC.mo = false; }
+async function nhanAnswer(a) { try { if (RTC.pc && a.sdp && RTC.pc.signalingState === 'have-local-offer') await RTC.pc.setRemoteDescription({ type: 'answer', sdp: a.sdp }); } catch (e) {} }
+const thang = () => RTC.dc && RTC.dc.readyState === 'open';
 const LAI = new Set(['trai', 'phai', 'len', 'xuong', 'lan:0', 'lan:1', 'lan:2']);
 async function gui(k) {
   const id = Date.now().toString(36) + (dem++).toString(36), m = k + '|' + id; if (navigator.vibrate) navigator.vibrate(15);
   let ok = false;
-  if (cl && cl.connected) { try { cl.publish(T_LENH, m, { qos: 0 }); ok = true; } catch (e) {} }
+  if (thang()) { try { RTC.dc.send(m); ok = true; } catch (e) {} }
+  if (cl && cl.connected) { try { cl.publish(T_LENH, m, { qos: 0 }); ok = true; } catch (e) {} }   // gửi cả 2 đường, game tự bỏ lệnh trùng (cùng mã)
   if (!ok || !LAI.has(k)) {   // lệnh bấm ít (chạy, quà, menu) gửi thêm qua ntfy cho chắc; lái xe chỉ đi MQTT cho nhanh
     if (!ok) stEl.textContent = 'Đang gửi qua đường dự phòng: ' + TEN[k] + '…';
     fetch('https://ntfy.sh/' + KENH, { method: 'POST', body: m }).then(r => { if (!ok) stEl.textContent = r.ok ? '✓ Đã gửi (dự phòng): ' + TEN[k] : 'Lỗi gửi, bấm lại'; }).catch(() => { if (!ok) stEl.textContent = 'Không gửi được, kiểm tra mạng rồi bấm lại'; });
@@ -235,7 +250,7 @@ function ve() {
 }
 function veKet() {
   const k = $('ket'), moi = Date.now() - ttLuc < 7000;
-  if (cl && cl.connected && moi) { k.textContent = 'đã nối game'; k.className = 'ok'; }
+  if (cl && cl.connected && moi) { k.textContent = thang() ? '⚡ nối thẳng' : 'đã nối game'; k.className = 'ok'; }
   else if (cl && cl.connected) { k.textContent = 'chưa thấy game'; k.className = 'xau'; if (ttLuc) $('ttC').textContent = 'Mất tín hiệu game hơn 7 giây: game trong live còn mở không?'; }
   else { k.textContent = 'mất mạng · dùng dự phòng'; k.className = ''; }
 }
