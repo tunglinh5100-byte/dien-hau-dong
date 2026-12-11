@@ -71,7 +71,7 @@ $('f_ok').onclick = () => {
   localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); $('cfg').classList.remove('on');
 };
 $('f_xoa').onclick = () => { if (confirm('Xoá bảng vàng buổi live hôm nay?')) { BUOI = moiBuoi(); luuBuoi(); } };
-$('f_lv1').onclick = () => { if (confirm('Cho Quỳnh chơi lại từ Level 1 (xe số ban đầu)?')) { TIEN = { level: 1, xe: 0, den: 0 }; luuTien(); level = 1; xe = 0; denIdx = 0; st = 'ready'; $('cfg').classList.remove('on'); } };
+$('f_lv1').onclick = () => { if (confirm('Cho Quỳnh chơi lại từ Level 1 (xe số ban đầu)?')) { Object.assign(TIEN, { level: 1, xe: 0, den: 0, chon: {} }); luuTien(); level = 1; xe = 0; denIdx = 0; st = 'ready'; $('cfg').classList.remove('on'); } };
 if (Q.get('cai') === '1') moCfg();
 
 /* ---------- bảng vàng cả buổi live (lưu theo ngày) ---------- */
@@ -141,8 +141,8 @@ const MUS = (() => {
 /* ---------- đường, làn, cân chỉnh độ khó ---------- */
 const ROAD_L = 270, ROAD_R = 810, LANE_W = 180, LANE_X = [360, 540, 720];
 const PY = 1275;                                   // tâm xe Quỳnh (trên vùng bình luận TikTok)
-const OB = { car: { w: 118, h: 196 }, moto: { w: 66, h: 132 }, lach: { w: 66, h: 132 }, hole: { w: 120, h: 84 }, dog: { w: 110, h: 92 }, cone: { w: 150, h: 56 }, wall: { w: 118, h: 196 }, trau: { w: 120, h: 150 } };
-const NAME = { hole: 'ổ gà', moto: 'xe máy', lach: 'xe lạng lách', car: 'ô tô', wall: 'đoàn xe', dog: 'chó chạy qua', cone: 'rào chắn', trau: 'trâu' };
+const OB = { kieu: { w: 140, h: 250 }, car: { w: 118, h: 196 }, moto: { w: 66, h: 132 }, lach: { w: 66, h: 132 }, hole: { w: 120, h: 84 }, dog: { w: 110, h: 92 }, cone: { w: 150, h: 56 }, wall: { w: 118, h: 196 }, trau: { w: 120, h: 150 } };
+const NAME = { kieu: 'đoàn rước kiệu', hole: 'ổ gà', moto: 'xe máy', lach: 'xe lạng lách', car: 'ô tô', wall: 'đoàn xe', dog: 'chó chạy qua', cone: 'rào chắn', trau: 'trâu' };
 const CAR_COL = ['#3B82C4', '#E5484D', '#F2B233', '#5FB36B', '#8E6BBE', '#F4F1EA', '#2B2B2B'];
 /* 10h24 anh Linh: chia LEVEL, mỗi level 3 ĐỀN. Mỗi đền có nhiệm vụ: nhặt đủ N lễ vật trên đường + đạt đủ điểm của đền đó.
    Qua đủ 3 đền = qua level → được tặng xe mới, áo mũ mới, có thêm chức năng (thêm mạng, hút đồ, khiên…).
@@ -165,7 +165,16 @@ const XE = [
   { ten: 'Xe hoa rước lễ', body: '#F3A6B8', mu: '#D33A2C', mo: 'Hút lễ vật cả 3 làn + bắt đầu 5 mạng', hoa: true },
 ];
 const xeNow = () => XE[Math.min(XE.length - 1, xe)];
-const coPerk = k => xe >= k;                        // 1: +mạng · 2: hút · 3: khiên đầu đền · 4: x1.2 · 5: hút xa + 5 mạng
+/* 10h50 anh Linh: lên Level 4 mở NHÀ XE ở màn hình chính để thay xe, thay áo, mũ, thùng lễ. Đồ mua bằng Lộc nhặt trên đường. */
+const TU_DO = {
+  xe: { ten: 'Xe', ds: XE.map((x, i) => ({ id: i, ten: x.ten.split(' · ')[0], mau: x.body, lv: i + 1, kieu: ['so', 'cub', 'ga', 'ga', 'pkl', 'hoa'][i] })) },
+  ao: { ten: 'Áo', ds: [{ id: 'xanh', ten: 'Áo xanh lá', mau: '#2E9E4F', gia: 0 }, { id: 'do', ten: 'Áo đỏ', mau: '#D33A2C', gia: 0 }, { id: 'cam', ten: 'Áo cam shipper', mau: '#E8692E', gia: 30 }, { id: 'trang', ten: 'Áo trắng Thoải', mau: '#F4F1EA', gia: 40 }, { id: 'vang', ten: 'Áo vàng', mau: '#E8B320', gia: 40 }, { id: 'the', ten: 'Áo the đen', mau: '#2B2724', gia: 60 }, { id: 'aodai', ten: 'Áo dài đỏ thêu', mau: '#B12A20', gia: 100, theu: true }] },
+  mu: { ten: 'Mũ', ds: [{ id: 'xanh', ten: 'Mũ xanh', mau: '#2E9E4F', gia: 0 }, { id: 'do', ten: 'Mũ đỏ', mau: '#D33A2C', gia: 0 }, { id: 'vang', ten: 'Mũ vàng', mau: '#F2B233', gia: 20 }, { id: 'trang', ten: 'Mũ trắng', mau: '#F4F1EA', gia: 20 }, { id: 'nonla', ten: 'Nón lá', mau: '#E3CB8F', gia: 50, non: true }, { id: 'hoa', ten: 'Mũ cài hoa', mau: '#F3A6B8', gia: 80, hoa: true }] },
+  thung: { ten: 'Thùng lễ', ds: [{ id: 'vang', ten: 'Thùng vàng nơ đỏ', gia: 0 }, { id: 'loc', ten: 'Thùng đỏ chữ Lộc', gia: 30 }, { id: 'gio', ten: 'Giỏ hoa', gia: 50 }, { id: 'mam', ten: 'Mâm ngũ quả', gia: 70 }, { id: 'adela', ten: 'Tủ ADELA mini', gia: 120 }] },
+};
+const TAB = ['xe', 'ao', 'mu', 'thung'];
+const MO_NHAXE = 4;                                 // level mở Nhà xe
+const coPerk = k => xe >= k;   // chức năng theo xe cao nhất đã nhận (xe chọn để chạy chỉ là ngoại hình)                        // 1: +mạng · 2: hút · 3: khiên đầu đền · 4: x1.2 · 5: hút xa + 5 mạng
 const startHearts = () => coPerk(5) ? 5 : coPerk(1) ? 4 : 3;
 const denNow = () => { const L = DEN[(level - 1) % DEN.length][denIdx], k = Math.floor((level - 1) / DEN.length); return { ...L, diem: Math.round(L.diem * (1 + k * 0.5)), can: L.can + k * 3 }; };
 const NGHI_MS = 3000;                              // nghỉ ngắn khi tới đền mới: đường thoáng, chỉ có lễ vật
@@ -187,18 +196,20 @@ const canhIdx = () => stage() % CANH.length;   // mỗi đền một cảnh đư
 let st = 'ready';                 // ready | play | pause | over
 let lane = 1, px = LANE_X[1], score = 0, hi = +localStorage.getItem('ship_hi') || 0;
 const TIEN_KEY = 'ship_tiendo_' + new Date().toLocaleDateString('sv');
-let TIEN = Object.assign({ level: 1, xe: 0, den: 0 }, JSON.parse(localStorage.getItem(TIEN_KEY) || '{}'));
+let TIEN = Object.assign({ level: 1, xe: 0, den: 0, loc: 0, own: {}, chon: {} }, JSON.parse(localStorage.getItem(TIEN_KEY) || '{}'));
 const luuTien = () => { try { localStorage.setItem(TIEN_KEY, JSON.stringify(TIEN)); } catch (e) {} };
-let hearts = 3, level = TIEN.level, xe = TIEN.xe, denIdx = 0, denScore = 0, denItems = 0, denDone = 0, rewardAt = 0, passed = 0, inv = 0, shake = 0, streak = 0, bestStreak = 0, mamRun = 0;
+let tienHen = 0; const luuTienHen = () => { clearTimeout(tienHen); tienHen = setTimeout(luuTien, 800); };
+let hearts = 3, level = TIEN.level, xe = TIEN.xe, denIdx = TIEN.den || 0, denScore = 0, denItems = 0, denDone = 0, rewardAt = 0, passed = 0, inv = 0, shake = 0, streak = 0, bestStreak = 0, mamRun = 0;
 let obs = [], items = [], queue = [], feed = [], pha = new Map(), cuu = new Map(), sparks = [], deco = [], lockers = [];
 let shieldUntil = 0, boostUntil = 0, rushUntil = 0, nghiUntil = 0, banner = null, nextGap = 500, sinceSpawn = 0, likeAcc = 0, lastLikeMoto = 0;
 let T = 0, last = performance.now(), roadOff = 0, groundMix = 1, prevCanh = 0, curCanh = 0;
 function reset() {
-  lane = 1; px = LANE_X[1]; score = 0; level = TIEN.level; xe = TIEN.xe; hearts = startHearts(); denIdx = TIEN.den || 0; denScore = 0; denItems = 0; denDone = 0; passed = 0; inv = 0; streak = 0; bestStreak = 0; mamRun = 0;
+  lane = 1; px = LANE_X[1]; score = 0; level = TIEN.level; xe = TIEN.xe; hearts = startHearts(); denIdx = TIEN.den || 0; kieuDaRa = false; goldUntil = 0; denScore = 0; denItems = 0; denDone = 0; passed = 0; inv = 0; streak = 0; bestStreak = 0; mamRun = 0;
   obs = []; items = []; boostUntil = 0; rushUntil = 0; shieldUntil = 0; nghiUntil = T + 1500; sinceSpawn = 0; nextGap = 500;
   pha = new Map(); cuu = new Map(); queue = queue.slice(0, CFG.max); prevCanh = curCanh = canhIdx(); groundMix = 1; if (coPerk(3)) shieldUntil = T + 6000;
 }
-const mult = () => Math.min(3, 1 + Math.floor(streak / 8) * 0.5) * (T < rushUntil ? 1.5 : 1) * (coPerk(4) ? 1.2 : 1);
+let goldUntil = 0, kieuDaRa = false;
+const mult = () => Math.min(3, 1 + Math.floor(streak / 8) * 0.5) * (T < rushUntil ? 1.5 : 1) * (coPerk(4) ? 1.2 : 1) * (T < goldUntil ? 2 : 1);
 
 /* ---------- vẽ sẵn hình (sprite) để nhẹ máy khi live ---------- */
 const SPR = new Map();
@@ -283,10 +294,50 @@ function drawSen(x, y) { // hoa sen
 
 const S_CAR = c => spr('car' + c, 150, 230, (x, y) => drawCar(x, y, c));
 const S_MOTO = (h, b) => spr('moto' + h + b, 110, 190, (x, y) => drawMoto(x, y, h, b, false, false));
-const S_ME = (k = xe) => { const X = XE[Math.min(XE.length - 1, k)]; return spr('me' + k, 120, 210, (x, y) => { drawMoto(x, y, X.mu, X.body, true, true); if (X.hoa) [[-24, 52], [0, 62], [24, 52], [-30, 34], [30, 34]].forEach(([a, b], i) => { g.fillStyle = ['#F3A6B8', '#F6C453', '#fff', '#E5484D', '#F3A6B8'][i]; g.beginPath(); g.arc(x + a, y + b, 8, 0, 7); g.fill(); }); }); };
+function chon(tab) { const ds = TU_DO[tab].ds, id = TIEN.chon[tab]; if (tab === 'xe') return ds[Math.min(xe, id ?? xe)]; return ds.find(d => d.id === id) || ds[tab === 'ao' ? (xe >= 1 ? 1 : 0) : tab === 'mu' ? (xe >= 1 ? 1 : 0) : 0]; }
+function drawRider(x, y, X, A, M, Tg) { // xe nhìn từ trên, đầu xe hướng lên
+  const s = -1, dai = X.kieu === 'pkl' ? 1.15 : 1, rong = X.kieu === 'ga' || X.kieu === 'hoa' ? 1.18 : 1;
+  shadow(x, y, 70 * rong, 150 * dai);
+  g.fillStyle = '#2B2724'; rr(x - 10, y + s * 56 * dai - 14, 20, 32, 8); g.fill(); rr(x - 10, y - s * 60 * dai - 16, 20, 32, 8); g.fill();
+  g.fillStyle = X.mau; rr(x - 22 * rong, y - 52 * dai, 44 * rong, 104 * dai, 20); g.fill(); g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = 3; g.stroke();
+  if (X.kieu === 'pkl') { g.fillStyle = 'rgba(255,255,255,.35)'; rr(x - 6, y - 50, 12, 90, 6); g.fill(); }
+  if (X.kieu === 'cub') { g.fillStyle = '#F4F1EA'; rr(x - 16, y - 14, 32, 30, 10); g.fill(); }
+  g.fillStyle = '#3B2A20'; rr(x - 42, y + s * 46 * dai - 5, 84, 10, 5); g.fill();
+  g.fillStyle = '#FFF6C8'; g.beginPath(); g.arc(x, y + s * 64 * dai, 8, 0, 7); g.fill();
+  // thùng lễ phía sau
+  const by = y - s * 54 * dai;
+  if (Tg.id === 'vang') { g.fillStyle = '#F2B233'; rr(x - 30, by - 30, 60, 56, 8); g.fill(); g.strokeStyle = '#B9862A'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#C8382C'; g.fillRect(x - 6, by - 30, 12, 56); g.fillRect(x - 30, by - 6, 60, 10); }
+  if (Tg.id === 'loc') { g.fillStyle = '#C8382C'; rr(x - 30, by - 30, 60, 56, 8); g.fill(); g.fillStyle = '#F6C453'; g.beginPath(); g.arc(x, by - 2, 16, 0, 7); g.fill(); g.fillStyle = '#C8382C'; g.font = `900 18px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('福', x, by - 1); }
+  if (Tg.id === 'gio') { g.fillStyle = '#B07A45'; g.beginPath(); g.ellipse(x, by, 32, 28, 0, 0, 7); g.fill(); [['#F3A6B8', -14, -8], ['#F6C453', 10, -12], ['#E5484D', 0, 8], ['#fff', 16, 8], ['#F3A6B8', -14, 12]].forEach(([c, a, b]) => { g.fillStyle = c; g.beginPath(); g.arc(x + a, by + b, 9, 0, 7); g.fill(); }); }
+  if (Tg.id === 'mam') { g.fillStyle = '#9E2B25'; g.beginPath(); g.arc(x, by, 32, 0, 7); g.fill(); [['#F0B23A', -12, -6], ['#E9852C', 12, -6], ['#8BC34A', 0, 8], ['#E5484D', 0, -16]].forEach(([c, a, b]) => { g.fillStyle = c; g.beginPath(); g.arc(x + a, by + b, 11, 0, 7); g.fill(); }); }
+  if (Tg.id === 'adela') { g.fillStyle = '#C9CDD2'; rr(x - 28, by - 34, 56, 64, 6); g.fill(); g.strokeStyle = '#7A8089'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.strokeRect(x - 24, by - 30 + i * 20, 22, 18); g.strokeRect(x + 2, by - 30 + i * 20, 22, 18); } g.fillStyle = '#2E9E4F'; g.fillRect(x + 6, by - 26, 14, 10); }
+  // áo
+  g.fillStyle = A.mau; g.beginPath(); g.ellipse(x, y + s * 4, 27, 31, 0, 0, 7); g.fill(); if (A.mau === '#F4F1EA') { g.strokeStyle = '#B8A88C'; g.lineWidth = 2; g.stroke(); }
+  if (A.theu) { g.strokeStyle = '#F6C453'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 14, 0, 7); g.stroke(); }
+  g.fillStyle = A.mau; g.beginPath(); g.ellipse(x - 24, y - 26, 9, 22, 0.4, 0, 7); g.ellipse(x + 24, y - 26, 9, 22, -0.4, 0, 7); g.fill();   // tay
+  // mũ
+  if (M.non) { g.fillStyle = '#E3CB8F'; g.beginPath(); g.arc(x, y - 16, 34, 0, 7); g.fill(); g.strokeStyle = '#C9A45A'; g.lineWidth = 2; for (let r = 10; r < 34; r += 8) { g.beginPath(); g.arc(x, y - 16, r, 0, 7); g.stroke(); } g.fillStyle = '#F1DDAA'; g.beginPath(); g.arc(x, y - 16, 5, 0, 7); g.fill(); }
+  else { g.fillStyle = M.mau; g.beginPath(); g.arc(x, y - 16, 23, 0, 7); g.fill(); if (M.mau === '#F4F1EA') { g.strokeStyle = '#B8A88C'; g.lineWidth = 2; g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(x - 7, y - 22, 7, 5, -0.5, 0, 7); g.fill(); g.fillStyle = '#1E2A33'; g.beginPath(); g.ellipse(x, y - 34, 13, 6, 0, 0, 7); g.fill();
+    if (M.hoa) [[-14, -4], [14, -4], [0, 2]].forEach(([a, b], i) => { g.fillStyle = ['#F3A6B8', '#F6C453', '#fff'][i]; g.beginPath(); g.arc(x + a, y - 16 + b, 7, 0, 7); g.fill(); }); }
+  if (X.kieu === 'hoa') [[-26, 56], [0, 66], [26, 56], [-34, 30], [34, 30]].forEach(([a, b], i) => { g.fillStyle = ['#F3A6B8', '#F6C453', '#fff', '#E5484D', '#F3A6B8'][i]; g.beginPath(); g.arc(x + a, y + b, 9, 0, 7); g.fill(); });
+}
+const S_ME = (k) => { const X = k != null ? TU_DO.xe.ds[Math.min(XE.length - 1, k)] : chon('xe'), A = chon('ao'), M = chon('mu'), Tg = chon('thung');
+  return spr(`me|${X.id}|${A.id}|${M.id}|${Tg.id}`, 140, 230, (x, y) => drawRider(x, y, X, A, M, Tg)); };
+const S_ME_OLD = (k = xe) => { const X = XE[Math.min(XE.length - 1, k)]; return spr('me' + k, 120, 210, (x, y) => { drawMoto(x, y, X.mu, X.body, true, true); if (X.hoa) [[-24, 52], [0, 62], [24, 52], [-30, 34], [30, 34]].forEach(([a, b], i) => { g.fillStyle = ['#F3A6B8', '#F6C453', '#fff', '#E5484D', '#F3A6B8'][i]; g.beginPath(); g.arc(x + a, y + b, 8, 0, 7); g.fill(); }); }); };
 const S_HOLE = () => spr('hole', 190, 120, (x, y) => drawHole(x, y));
 const S_DOG = f => spr('dog' + f, 180, 120, (x, y) => drawDog(x, y, f));
 const S_CONE = () => spr('cone', 180, 100, (x, y) => drawCone(x, y));
+function drawKieu(x, y) { // kiệu rước nhìn từ trên: mái đỏ viền vàng, 4 người khiêng áo đỏ
+  shadow(x, y, 150, 250);
+  [[-46, -86], [46, -86], [-46, 86], [46, 86]].forEach(([a, b]) => { g.fillStyle = '#C8382C'; g.beginPath(); g.ellipse(x + a, y + b, 20, 18, 0, 0, 7); g.fill(); g.fillStyle = '#F6C453'; g.beginPath(); g.arc(x + a, y + b, 11, 0, 7); g.fill(); });
+  g.strokeStyle = '#8A5A2E'; g.lineWidth = 8; g.beginPath(); g.moveTo(x - 46, y - 110); g.lineTo(x - 46, y + 110); g.moveTo(x + 46, y - 110); g.lineTo(x + 46, y + 110); g.stroke();
+  g.fillStyle = '#B12A20'; rr(x - 40, y - 66, 80, 132, 12); g.fill(); g.strokeStyle = '#F6C453'; g.lineWidth = 5; g.stroke();
+  g.fillStyle = '#D33A2C'; g.beginPath(); g.moveTo(x - 52, y - 50); g.lineTo(x, y - 82); g.lineTo(x + 52, y - 50); g.lineTo(x + 52, y + 50); g.lineTo(x, y + 82); g.lineTo(x - 52, y + 50); g.closePath(); g.fill(); g.strokeStyle = '#F6C453'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = '#F6C453'; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); g.fillStyle = '#B12A20'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill();
+  ['#D33A2C', '#F2B233', '#2E9E4F', '#3B82C4', '#F4F1EA'].forEach((c, i) => { g.fillStyle = c; g.fillRect(x - 70, y - 120 + i * 9, 22, 9); g.fillRect(x + 48, y - 120 + i * 9, 22, 9); });
+}
+const S_KIEU = () => spr('kieu', 200, 290, (x, y) => drawKieu(x, y));
 const S_TRAU = () => spr('trau', 160, 220, (x, y) => drawTrau(x, y));
 const S_LOC = () => spr('loc', 90, 100, (x, y) => drawLoc(x, y));
 const S_SEN = () => spr('sen', 110, 100, (x, y) => drawSen(x, y));
@@ -304,7 +355,8 @@ function drawLe(x, y) { // mâm lễ nhỏ
 }
 const S_MA = () => spr('ma', 100, 110, (x, y) => drawMa(x, y));
 const S_LE = () => spr('le', 110, 100, (x, y) => drawLe(x, y));
-const S_ITEM = k => k === 'sen' ? S_SEN() : k === 'ma' ? S_MA() : k === 'le' ? S_LE() : S_LOC();
+const S_VANG = () => spr('vang', 110, 110, (x, y) => { g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(x + 4, y + 34, 32, 9, 0, 0, 7); g.fill(); const gr = g.createRadialGradient(x - 10, y - 10, 4, x, y, 36); gr.addColorStop(0, '#FFF2B0'); gr.addColorStop(1, '#E2A21E'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); g.strokeStyle = '#B9862A'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#B12A20'; g.font = `900 34px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('祿', x, y + 2); });
+const S_ITEM = k => k === 'vang' ? S_VANG() : k === 'sen' ? S_SEN() : k === 'ma' ? S_MA() : k === 'le' ? S_LE() : S_LOC();
 function S_TAG(name, col) { if (SPR.size > 420) for (const k of [...SPR.keys()]) if (k.startsWith('tagr')) SPR.delete(k); return spr('tag' + col + name, 360, 48, (x, y) => { g.font = `800 26px ${FONT}`; const t = (col === 'r' ? '🎁 ' : '') + name, w = Math.min(350, g.measureText(t).width + 30); g.fillStyle = col === 'r' ? 'rgba(200,56,44,.95)' : 'rgba(46,158,79,.96)'; rr(x - w / 2, 4, w, 40, 20); g.fill(); text(t, x, 33, 26, '#fff', { a: 'center', max: 330 }); }); }
 function S_EMO(e, size) { return spr('emo' + e + size, size + 12, size + 12, (x, y) => { g.font = `${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, x, y + 2); }); }
 
@@ -336,7 +388,7 @@ for (let y = -200; y < H + 200; y += 150) deco.push(newDeco(y));
 let topDecoY = -200;
 
 /* ---------- sinh chướng ngại (luôn chừa ít nhất 1 làn trống để né) ---------- */
-function laneBusy(l, y0, y1, self) { return obs.some(o => o !== self && o.lanes.includes(l) && o.y - o.h / 2 <= y1 && o.y + o.h / 2 >= y0); }
+function laneBusy(l, y0, y1, self) { return obs.some(o => o !== self && o.lanes.includes(l) && (o.t === 'kieu' ? o.y - o.h / 2 < H : o.y - o.h / 2 <= y1 && o.y + o.h / 2 >= y0)); }   // kiệu đi chậm: chặn cả làn tới khi qua hẳn
 function trySpawn(t, lanes, by, gift) {
   const h = OB[t].h, y = -h / 2 - 40, y0 = y - h / 2 - 260, y1 = y + h / 2 + 260;
   if (lanes.some(l => laneBusy(l, y0, y1))) return false;
@@ -348,13 +400,14 @@ function trySpawn(t, lanes, by, gift) {
   if (!gift && Math.random() < 0.55) { const free = [0, 1, 2].filter(l => !lanes.includes(l) && !laneBusy(l, y0, y1)); if (free.length) themLe(free[rnd(free.length)], y - 60); }
   return true;
 }
-function themLe(l, y) { const m = denNow().mon, ks = ['loc', 'ma', 'le', 'sen'].filter(k => k !== m); items.push({ k: Math.random() < 0.7 ? m : ks[rnd(3)], lane: l, x: LANE_X[l], y }); }
+function themLe(l, y) { const m = denNow().mon, ks = ['loc', 'ma', 'le', 'sen'].filter(k => k !== m); items.push({ k: Math.random() < 0.03 ? 'vang' : Math.random() < 0.7 ? m : ks[rnd(3)], lane: l, x: LANE_X[l], y }); }
 function pick2() { const a = [0, 1, 2]; a.splice(rnd(3), 1); return a; }
 function spawn() {
   const now = T, mg = minGap();
   if (now < nghiUntil) { if (sinceSpawn > 240) { themLe(rnd(3), -60); sinceSpawn = 0; } return; }
   if (sinceSpawn < mg) return;
   if (queue.length) { const q = queue[0]; if (trySpawn(q.t, q.t === 'wall' ? pick2() : [rnd(3)], q.by, true)) { queue.shift(); if (q.boost) boostUntil = Math.max(boostUntil, now) + 6000; } return; }
+  if (denIdx === 2 && level >= 2 && !kieuDaRa && now > nghiUntil + 9000) { if (trySpawn('kieu', [rnd(3)], null, false)) { kieuDaRa = true; bao('🎌 Đoàn rước kiệu đi qua! Đi rất chậm, chiếm cả làn — tránh sang làn khác'); } return; }
   if (sinceSpawn >= nextGap) {
     const pool = CANH[canhIdx()].loai; let t = pool[rnd(pool.length)];
     if (t === 'moto' && level >= 4 && Math.random() < 0.3) t = 'lach';
@@ -366,7 +419,7 @@ function spawn() {
 function update(dt) {
   const now = performance.now();
   if (st === 'play') T += dt * 1000;   // đồng hồ trong game: dừng khi tạm dừng
-  const v = st === 'play' ? speed() : st === 'pause' ? 0 : st === 'reward' ? 320 : 240, dy = v * dt;
+  const v = st === 'play' ? speed() : st === 'pause' ? 0 : st === 'reward' ? 320 : st === 'garage' ? 120 : 240, dy = v * dt;
   roadOff = (roadOff + dy) % 120;
   // cảnh bên đường: đổi chặng thì cảnh mới trôi vào dần
   const ci = canhIdx(); if (ci !== curCanh && st === 'play') { prevCanh = curCanh; curCanh = ci; groundMix = 0; }
@@ -376,7 +429,7 @@ function update(dt) {
   while (topDecoY > -200) { topDecoY -= 110 + rnd(80); deco.push(newDeco(topDecoY)); }
   for (const l of lockers) l.y += dy; if (lockers.length && lockers[0].y > H + 300) lockers.shift();
   for (const o of obs) {
-    o.y += dy;
+    o.y += o.t === 'kieu' ? dy * 0.55 : dy;
     if (o.t === 'lach' && o.doi && o.y > o.doi) { // xe lạng lách đổi làn (chỉ khi vẫn chừa 1 làn trống)
       const cur = o.lanes[0], opts = [cur - 1, cur + 1].filter(l => l >= 0 && l <= 2 && !laneBusy(l, o.y - o.h / 2 - 220, o.y + o.h / 2 + 220, o));
       const ok = opts.filter(nl => [0, 1, 2].some(l => l !== nl && !laneBusy(l, o.y - o.h / 2 - 220, o.y + o.h / 2 + 220, o)));
@@ -388,19 +441,20 @@ function update(dt) {
   px += (LANE_X[lane] - px) * Math.min(1, dt * 16);
   if (st === 'play') {
     sinceSpawn += dy;
-    for (let i = obs.length - 1; i >= 0; i--) { const o = obs[i]; if (o.y - o.h / 2 > H) { obs.splice(i, 1); passed++; streak++; bestStreak = Math.max(bestStreak, streak); cong(Math.round((o.gift ? 30 : 15) * mult())); SND.pass(); } }
+    for (let i = obs.length - 1; i >= 0; i--) { const o = obs[i]; if (o.y - o.h / 2 > H) { obs.splice(i, 1); passed++; streak++; bestStreak = Math.max(bestStreak, streak); cong(Math.round((o.t === 'kieu' ? 150 : o.gift ? 30 : 15) * mult())); SND.pass(); } }
     const hut = coPerk(5) ? 2 : coPerk(2) ? 1 : 0, m = denNow().mon;
     for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.y > H + 60) { items.splice(i, 1); continue; }
       if (hut && it.y > PY - 330 && it.y < PY + 40 && Math.abs(it.x - px) <= 180 * hut + 10) it.x += (px - it.x) * Math.min(1, dt * 9);   // nam châm
-      if (Math.abs(it.x - px) < 80 && Math.abs(it.y - PY) < 90) { items.splice(i, 1); const nv = it.k === m, pts = Math.round((nv ? 100 : 30) * mult()); if (nv && st === 'play') denItems++; cong(pts); SND.coin();
+      if (Math.abs(it.x - px) < 80 && Math.abs(it.y - PY) < 90) { items.splice(i, 1); const nv = it.k === m, pts = Math.round((nv ? 100 : 30) * mult()); if (nv && st === 'play') denItems++; cong(pts); SND.coin(); TIEN.loc = (TIEN.loc || 0) + (it.k === 'vang' ? 5 : it.k === 'sen' ? 2 : 1); luuTienHen();
+        if (it.k === 'vang') { goldUntil = T + 10000; bao('✨ Quỳnh nhặt được LỘC VÀNG → x2 điểm 10 giây!'); }
         no(it.x, it.y, 10, it.k === 'sen' ? ['#F3A6B8', '#fff', '#F2C94C'] : ['#F6C453', '#fff', '#D33A2C']); pops.push({ x: it.x, y: it.y - 40, t: (nv ? MON[m] + ' ' : '') + '+' + pts, at: now }); } }
     const D = denNow(); if (denScore >= D.diem && denItems >= D.can && st === 'play') denXong();
     spawn();
     if (inv <= 0) { const o = hit(); if (o) { if (T < shieldUntil) phaVo(o); else crash(); } }
-  } else if (st === 'ready' || st === 'over' || st === 'reward') {
+  } else if (st === 'ready' || st === 'over' || st === 'reward' || st === 'garage') {
     for (let i = obs.length - 1; i >= 0; i--) if (obs[i].y - obs[i].h / 2 > H) obs.splice(i, 1);
     items = items.filter(it => it.y < H + 60);
-    sinceSpawn += dy; if (st !== 'reward' && sinceSpawn > 420 && Math.random() < 0.03) trySpawn(['car', 'moto', 'hole'][rnd(3)], [rnd(3)], null, false);
+    sinceSpawn += dy; if (st !== 'reward' && st !== 'garage' && sinceSpawn > 420 && Math.random() < 0.03) trySpawn(['car', 'moto', 'hole'][rnd(3)], [rnd(3)], null, false);
   }
   inv = Math.max(0, inv - dt); shake = Math.max(0, shake - dt);
   if (!LITE) { for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt + dy; s.vy += 900 * dt; s.life -= dt; } sparks = sparks.filter(s => s.life > 0); if (sparks.length > 160) sparks.splice(0, sparks.length - 160); } else sparks.length = 0;
@@ -422,7 +476,7 @@ function denXong() {
   const D = denNow(); SND.lv(); mamRun++; denDone++; BUOI.mam++; luuBuoi();
   lockers.push({ y: -260, side: denIdx % 2 }); no(px, PY - 60, 30, ['#F6C453', '#fff', '#9BE3B2']);
   if (denIdx < 2) {
-    denIdx++; denScore = 0; denItems = 0; nghiUntil = T + NGHI_MS; obs = obs.filter(o => o.y < 0); TIEN.den = denIdx; luuTien();   // hết mạng thì chơi lại từ đền này
+    kieuDaRa = false; denIdx++; denScore = 0; denItems = 0; nghiUntil = T + NGHI_MS; obs = obs.filter(o => o.y < 0); TIEN.den = denIdx; luuTien();   // hết mạng thì chơi lại từ đền này
     const N = denNow(); if (coPerk(3)) shieldUntil = Math.max(shieldUntil, T + 6000);
     if (denIdx === 2) rushUntil = T + NGHI_MS + 25000;
     banner = { txt: `Đã dâng lễ tại ${D.ten} ✓`, sub: `Tiếp: ${N.ten} · nhặt ${N.can} ${MON[N.mon]}${denIdx === 2 ? ' · GIỜ CAO ĐIỂM x1.5' : ''}`, until: performance.now() + 3000 };
@@ -430,7 +484,7 @@ function denXong() {
 }
 function levelXong(D) {
   const xeTruoc = xe; level++; xe = Math.min(XE.length - 1, xe + 1);
-  TIEN = { level, xe, den: 0 }; luuTien();
+  Object.assign(TIEN, { level, xe, den: 0 }); if (xe !== xeTruoc) TIEN.chon.xe = xe; luuTien();
   if (xe !== xeTruoc) hearts = Math.max(hearts, startHearts());
   denIdx = 0; denScore = 0; denItems = 0; obs = []; nghiUntil = T + NGHI_MS + 1500;
   st = 'reward'; rewardAt = performance.now(); rewardInfo = { lv: level - 1, den: D.ten, moi: xe !== xeTruoc ? XE[xe] : null };
@@ -453,18 +507,38 @@ function loop(now) {
   fpsAvg = fpsAvg * 0.95 + (1000 / Math.max(1, raw)) * 0.05;
   if (!LITE && fpsAvg < 42) { if (!slowSince) slowSince = now; else if (now - slowSince > 3000) { LITE = true; liteAt = now; console.warn('Máy chậm → bật chế độ nhẹ'); } } else slowSince = 0;
   if (LITE && Q.get('nhe') !== '1' && fpsAvg > 57 && now - liteAt > 15000) { LITE = false; }   // máy ổn lại thì bật lại hiệu ứng
-  if (st === 'reward' && now - rewardAt > 7000) tiepTuc();
+  if (st === 'reward' && now - rewardAt > (rewardInfo && rewardInfo.lv === MO_NHAXE - 1 ? 9000 : 7000)) tiepTuc();
   try { update(dt); feed = feed.filter(f => now - f.at < 6000); draw(now); }
   catch (e) { if (errCount++ < 20) console.error('Lỗi khung hình (game vẫn chạy tiếp):', e); }
 }
 
 /* ---------- điều khiển ---------- */
 function move(d) { if (st !== 'play') return; const n = Math.max(0, Math.min(2, lane + d)); if (n !== lane) { lane = n; SND.move(); } }
-function action() { if (st === 'ready' || st === 'over') start(); else if (st === 'reward') tiepTuc(); else if (st === 'play') st = 'pause'; else if (st === 'pause') { st = 'play'; MUS.start(); } }
+let gTab = 0, gSel = 0, gMsg = null;
+function moNhaXe() { if (TIEN.level < MO_NHAXE) { bao(`🔒 Nhà xe mở khi lên Level ${MO_NHAXE}`); return; } if (st !== 'ready' && st !== 'over') return; st = 'garage'; gTab = 0; gSel = TU_DO.xe.ds.indexOf(chon('xe')); }
+function dongNhaXe() { if (st === 'garage') st = 'ready'; }
+function gItem() { return TU_DO[TAB[gTab]].ds[gSel]; }
+function gTrangThai(tab, it) { // 'dang' đang dùng · 'co' đã có · 'mua' mua được · 'khoa'
+  if (tab === 'xe') return it.id <= xe ? (chon('xe').id === it.id ? 'dang' : 'co') : 'khoa';
+  const own = it.gia === 0 || (TIEN.own[tab] || []).includes(it.id); if (chon(tab).id === it.id) return 'dang'; return own ? 'co' : 'mua';
+}
+function gChon() {
+  const tab = TAB[gTab], it = gItem(), tt = gTrangThai(tab, it);
+  if (tt === 'khoa') { gMsg = { t: `Qua Level ${it.lv - 1} để nhận ${it.ten}`, at: performance.now() }; return; }
+  if (tt === 'mua') { if ((TIEN.loc || 0) < it.gia) { gMsg = { t: `Cần ${it.gia} lộc · đang có ${TIEN.loc || 0}`, at: performance.now() }; tone(220, 0.15, 'square', 0.04); return; }
+    TIEN.loc -= it.gia; (TIEN.own[tab] = TIEN.own[tab] || []).push(it.id); SND.coin(); gMsg = { t: `Đã mua ${it.ten}!`, at: performance.now() }; }
+  TIEN.chon[tab] = it.id; luuTien(); SND.lv();
+}
+function action() { if (st === 'garage') return gChon(); if (st === 'ready' || st === 'over') start(); else if (st === 'reward') tiepTuc(); else if (st === 'play') st = 'pause'; else if (st === 'pause') { st = 'play'; MUS.start(); } }
 function tiepTuc() { if (st !== 'reward') return; st = 'play'; obs = []; nghiUntil = T + NGHI_MS; const N = denNow(); if (coPerk(3)) shieldUntil = T + 6000; banner = { txt: `Level ${level} · ${N.ten}`, sub: `Nhặt ${N.can} ${MON[N.mon]} · đạt ${N.diem.toLocaleString('vi-VN')} điểm`, until: performance.now() + 3000 }; }
 addEventListener('keydown', e => {
   if ($('cfg').classList.contains('on')) return;
   const k = e.key.toLowerCase();
+  if (st === 'garage') { const n = TU_DO[TAB[gTab]].ds.length;
+    if (k === 'arrowleft' || k === 'a') { gSel = (gSel + n - 1) % n; SND.move(); } else if (k === 'arrowright' || k === 'd') { gSel = (gSel + 1) % n; SND.move(); }
+    else if (k === 'arrowup' || k === 'w' || k === 'arrowdown' || k === 's') { gTab = (gTab + (k === 'arrowup' || k === 'w' ? 3 : 1)) % 4; const t = TAB[gTab]; gSel = Math.max(0, TU_DO[t].ds.indexOf(chon(t))); SND.move(); }
+    else if (k === ' ' || k === 'enter') { e.preventDefault(); if (!e.repeat) gChon(); } else if (k === 'g' || k === 'escape') dongNhaXe(); return; }
+  if (k === 'g') { moNhaXe(); return; }
   if (k === 'arrowleft' || k === 'a') move(-1);
   else if (k === 'arrowright' || k === 'd') move(1);
   else if (k === ' ' || k === 'enter') { e.preventDefault(); if (!e.repeat) action(); }
@@ -473,7 +547,10 @@ addEventListener('keydown', e => {
   else if (k === 'n') { const on = MUS.toggle(); bao(on ? '🎵 Bật nhạc nền' : '🔇 Tắt nhạc nền'); }
   else if (k === 's') moCfg();
 });
-cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W; if (st !== 'play') return action(); move(x < W / 2 ? -1 : 1); });
+cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  if (st === 'garage') { if (y > 470 && y < 540) { gTab = Math.max(0, Math.min(3, Math.floor((x - 130) / 205))); const t = TAB[gTab]; gSel = Math.max(0, TU_DO[t].ds.indexOf(chon(t))); } else if (y > 960 && y < 1150) { const n = TU_DO[TAB[gTab]].ds.length; gSel = Math.max(0, Math.min(n - 1, Math.floor((x - 110) / (860 / n)))); gChon(); } else if (y > 1250) dongNhaXe(); return; }
+  if ((st === 'ready' || st === 'over') && y > 1280 && y < 1380) return moNhaXe();
+  if (st !== 'play') return action(); move(x < W / 2 ? -1 : 1); });
 
 /* ---------- quà người xem ---------- */
 function them(t, by, n = 1, extra = {}) { let k = 0; for (let i = 0; i < n && queue.length < CFG.max; i++, k++) queue.push({ t, by, ...extra }); pha.set(by, (pha.get(by) || 0) + n); BUOI.pha[by] = (BUOI.pha[by] || 0) + n; luuBuoi(); SND.gift(); }
@@ -536,7 +613,9 @@ function drawObs(o) {
     else if (o.t === 'dog') put(S_DOG(o.flip), x, y);
     else if (o.t === 'cone') put(S_CONE(), x, y);
     else if (o.t === 'trau') put(S_TRAU(), x, y);
+    else if (o.t === 'kieu') put(S_KIEU(), x, y, 0.95);
   });
+  if (o.t === 'kieu') { const x2 = (LANE_X[o.lanes[0]] + LANE_X[o.lanes[o.lanes.length - 1]]) / 2; put(S_TAG('Đoàn rước kiệu · đi chậm', 'r'), x2, o.y - o.h / 2 - 40); }
   if (o.by) { const x = o.lanes.length > 1 ? (LANE_X[o.lanes[0]] + LANE_X[o.lanes[1]]) / 2 : lanePos(o, o.lanes[0]); put(S_TAG(o.by, 'r'), x, o.y - o.h / 2 - 34); }
 }
 function draw(now) {
@@ -570,8 +649,9 @@ function draw(now) {
   text('GIAO LỄ VỀ ĐỀN', 152, 250, 36, '#3B2A20', { w: 900, max: 380 });
   g.fillStyle = '#3B2A20'; rr(152, 264, 168, 34, 12); g.fill(); text(`LEVEL ${level} · Đền ${denIdx + 1}/3`, 236, 289, 19, '#FFF3DE', { a: 'center', w: 800 });
   for (let i = 0; i < Math.max(3, hearts); i++) put(S_EMO(i < hearts ? (i >= 3 ? '💚' : '❤️') : '🤍', 26), 350 + i * 36, 281);
+  if (st === 'play' || st === 'pause') { g.fillStyle = '#FFF1CC'; rr(540, 262, 150, 36, 18); g.fill(); text(`🧧 ${TIEN.loc || 0}`, 615, 288, 20, '#A3261F', { a: 'center', w: 900 }); }
   const m = mult(); if (st === 'play' && m > 1) { g.fillStyle = T < rushUntil ? '#C8382C' : '#F2B233'; rr(540, 214, 150, 40, 20); g.fill(); text(`x${m} điểm`, 615, 243, 22, T < rushUntil ? '#fff' : '#3B2A20', { a: 'center', w: 900 }); }
-  if (st === 'play' && streak >= 5) text(`Né liền ${streak}`, 615, 290, 19, '#7A6552', { a: 'center', w: 800 });
+
   g.fillStyle = '#FFF5F3'; rr(W - 330, 212, 140, 86, 20); g.fill(); g.strokeStyle = '#F0C4BE'; g.lineWidth = 3; g.stroke();
   text('ĐIỂM', W - 260, 238, 16, '#A3261F', { a: 'center', w: 900 }); text(String(score), W - 260, 284, 40, '#C8382C', { a: 'center', w: 900, max: 130 });
   g.fillStyle = '#A3261F'; rr(W - 178, 212, 130, 86, 20); g.fill();
@@ -608,6 +688,7 @@ function draw(now) {
   if (st === 'play') {
     const tags = [];
     if (T < rushUntil && T > nghiUntil) tags.push(['🚦 GIỜ CAO ĐIỂM x1.5 ' + Math.ceil((rushUntil - T) / 1000) + 's', '#C8382C', '#fff']);
+    if (T < goldUntil) tags.push([`✨ LỘC VÀNG x2 ${Math.ceil((goldUntil - T) / 1000)}s`, '#E2A21E', '#3B2A20']);
     if (T < shieldUntil) tags.push([`🛡️ KHIÊN ${Math.ceil((shieldUntil - T) / 1000)}s`, '#5B9BD5', '#fff']);
     if (T < boostUntil && Math.floor(now / 250) % 2) tags.push(['⚡ TĂNG TỐC!', '#F2B233', '#3B2A20']);
     tags.forEach(([tx, bg, fg], i) => { g.font = `900 28px ${FONT}`; const w = g.measureText(tx).width + 44; g.fillStyle = bg; rr(W / 2 - 80 - w / 2, 620 + i * 66, w, 56, 28); g.fill(); text(tx, W / 2 - 80, 659 + i * 66, 28, fg, { a: 'center', w: 900 }); });
@@ -623,11 +704,35 @@ function draw(now) {
       text('PHẦN THƯỞNG: ' + R2.moi.ten.toUpperCase(), W / 2, 1066, 30, '#23853F', { a: 'center', w: 900, max: 820 });
       text('✨ ' + R2.moi.mo, W / 2, 1112, 27, '#3B2A20', { a: 'center', w: 800, max: 820 }); }
     else { put(S_ME(xe), W / 2, 880, 1.7); text('Xe đã max · giữ nguyên mọi chức năng', W / 2, 1080, 28, '#23853F', { a: 'center', w: 800 }); }
-    text(`Lên LEVEL ${level}: ${denNow().ten} · xe chạy nhanh hơn`, W / 2, 1170, 25, '#7A6552', { a: 'center', w: 800, max: 820 });
+    text(R2.lv === MO_NHAXE - 1 ? `🏍️ ĐÃ MỞ NHÀ XE! Hết ván bấm G để thay xe, áo, mũ` : `Lên LEVEL ${level}: ${denNow().ten} · xe chạy nhanh hơn`, W / 2, 1170, 25, R2.lv === MO_NHAXE - 1 ? '#C8382C' : '#7A6552', { a: 'center', w: 900, max: 820 });
     text(`Tự chạy tiếp sau ${Math.max(0, Math.ceil((7000 - (now - rewardAt)) / 1000))} giây · Space để đi ngay`, W / 2, 1222, 22, '#A3261F', { a: 'center', w: 800 });
     g.globalAlpha = 1;
   }
-  if (st !== 'play' && st !== 'reward') {
+  if (st === 'garage') {
+    g.fillStyle = 'rgba(255,251,242,.98)'; rr(70, 330, W - 140, 1090, 44); g.fill(); g.strokeStyle = '#F6C453'; g.lineWidth = 6; g.stroke();
+    text('🏍️ NHÀ XE CỦA QUỲNH', W / 2, 400, 44, '#A3261F', { a: 'center', w: 900 });
+    g.fillStyle = '#C8382C'; rr(W / 2 - 110, 418, 220, 40, 20); g.fill(); text(`🧧 ${TIEN.loc || 0} lộc`, W / 2, 447, 24, '#fff', { a: 'center', w: 900 });
+    TAB.forEach((t, i) => { const x = 130 + i * 205; g.fillStyle = i === gTab ? '#3B2A20' : '#F1E6D3'; rr(x, 474, 190, 58, 22); g.fill(); text(TU_DO[t].ten, x + 95, 513, 26, i === gTab ? '#F8D58C' : '#7A6552', { a: 'center', w: 900 }); });
+    // xem trước: đang thử món được chọn
+    const tab = TAB[gTab], it = gItem(), cur = TIEN.chon[tab]; TIEN.chon[tab] = it.id; const prev = S_ME(); TIEN.chon[tab] = cur; if (cur === undefined) delete TIEN.chon[tab];
+    if (tab === 'xe' && it.id > xe) { g.globalAlpha = 0.35; }
+    g.fillStyle = '#FFF1CC'; g.beginPath(); g.arc(W / 2, 740, 170, 0, 7); g.fill(); put(prev, W / 2, 740, 2); g.globalAlpha = 1;
+    const tt = gTrangThai(tab, it);
+    text(it.ten, W / 2, 950, 34, '#3B2A20', { a: 'center', w: 900, max: 860 });
+    if (tab === 'xe') text(XE[it.id].mo ? '✨ ' + XE[it.id].mo : 'Xe khởi đầu', W / 2, 988, 23, '#23853F', { a: 'center', w: 700, max: 860 });
+    const ds = TU_DO[tab].ds, cw = 860 / ds.length;
+    ds.forEach((d, i) => { const x = 110 + i * cw, s2 = gTrangThai(tab, d); g.fillStyle = i === gSel ? '#FFE7A8' : '#fff'; rr(x + 4, 1010, cw - 8, 130, 18); g.fill(); g.strokeStyle = i === gSel ? '#E2A21E' : '#E4D6BD'; g.lineWidth = i === gSel ? 5 : 2; g.stroke();
+      if (d.mau) { g.fillStyle = d.mau; g.beginPath(); g.arc(x + cw / 2, 1052, 22, 0, 7); g.fill(); if (d.mau === '#F4F1EA') { g.strokeStyle = '#B8A88C'; g.lineWidth = 2; g.stroke(); } }
+      else put(S_ITEM(['loc', 'loc', 'sen', 'le', 'ma'][i] || 'loc'), x + cw / 2, 1052, 0.42);
+      const lab = s2 === 'dang' ? '✓ đang dùng' : s2 === 'co' ? 'đã có' : s2 === 'mua' ? `🧧 ${d.gia}` : `🔒 Lv${d.lv - 1}`;
+      text(lab, x + cw / 2, 1112, 18, s2 === 'dang' ? '#23853F' : s2 === 'khoa' ? '#A89C8B' : '#3B2A20', { a: 'center', w: 800, max: cw - 14 }); });
+    const btn = tt === 'dang' ? 'Đang dùng' : tt === 'co' ? 'Space: Dùng món này' : tt === 'mua' ? `Space: Mua ${it.gia} lộc` : `Qua Level ${it.lv - 1} để mở`;
+    g.fillStyle = tt === 'khoa' ? '#A89C8B' : tt === 'dang' ? '#23853F' : '#C8382C'; rr(W / 2 - 230, 1168, 460, 62, 31); g.fill(); text(btn, W / 2, 1209, 28, '#fff', { a: 'center', w: 900 });
+    text('← → chọn món · ↑ ↓ đổi mục · G đóng Nhà xe', W / 2, 1272, 22, '#7A6552', { a: 'center', w: 700 });
+    text('Nhặt bao lộc, hoa sen, lộc vàng trên đường để có thêm lộc', W / 2, 1306, 21, '#A89C8B', { a: 'center', w: 600 });
+    if (gMsg && now - gMsg.at < 2200) { g.fillStyle = 'rgba(59,42,32,.94)'; rr(W / 2 - 300, 1330, 600, 56, 28); g.fill(); text(gMsg.t, W / 2, 1367, 24, '#F8D58C', { a: 'center', w: 800, max: 580 }); }
+  }
+  if (st !== 'play' && st !== 'reward' && st !== 'garage') {
     const big = st === 'over';
     g.fillStyle = 'rgba(255,251,242,.97)'; rr(110, 620, W - 220, big ? 640 : 460, 40); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke();
     if (st === 'ready') { text('QUỲNH CHỞ ĐỒ LỄ VỀ ĐIỆN HẦU', W / 2, 710, 30, '#A3261F', { a: 'center', w: 900 }); text('Giao lễ về đền', W / 2, 790, 62, '#3B2A20', { a: 'center', w: 900 });
@@ -652,6 +757,8 @@ function draw(now) {
       if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 1196, 400, 52, 26); g.fill(); text(`Space: chơi lại ${DEN[(TIEN.level - 1) % DEN.length][TIEN.den || 0].ten}`, W / 2, 1231, 26, '#fff', { a: 'center', w: 900, max: 380 }); }
     }
   }
+  if (st === 'ready' || st === 'over') { const mo = TIEN.level >= MO_NHAXE; g.fillStyle = mo ? '#3B2A20' : 'rgba(59,42,32,.55)'; rr(W / 2 - 250, 1290, 500, 70, 35); g.fill();
+    text(mo ? `🏍️ G: Nhà xe · thay xe, áo, mũ  ·  🧧 ${TIEN.loc || 0}` : `🔒 Nhà xe mở ở Level ${MO_NHAXE} · 🧧 ${TIEN.loc || 0} lộc`, W / 2, 1335, 25, mo ? '#F8D58C' : '#E9DCC6', { a: 'center', w: 900, max: 470 }); }
   if (banner && now < banner.until) { const by = st === 'over' ? 450 : 640, tt = (now - (banner.until - 2600)) / 300, sc = Math.min(1, Math.max(.6, tt));
     g.save(); g.translate(W / 2, by + 70); g.scale(sc, sc); g.fillStyle = '#23853F'; rr(-410, -70, 820, 140, 34); g.fill(); g.strokeStyle = '#9BE3B2'; g.lineWidth = 5; g.stroke();
     text(banner.txt, 0, -6, 38, '#fff', { a: 'center', w: 900, max: 780 }); text(banner.sub, 0, 44, 28, '#DFF7E6', { a: 'center', w: 700, max: 780 }); g.restore(); }
