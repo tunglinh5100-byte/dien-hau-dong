@@ -7,6 +7,7 @@ const seg = new SelfieSegmentation({ locateFile: f => f });
 seg.setOptions({ modelSelection: 1 });
 seg.onResults(r => { try { P.ghepNguoi(r); } catch (e) { console.error('ghepNguoi', e); } });
 (function vong() { const T = P.TAY, n = performance.now();
-  if (T && T.on && T.v && T.v.readyState >= 2 && !ban && n - luc > Math.max(P.__lite && P.__lite() ? 90 : 50, cost * 5)) { ban = true; luc = n; const v = T.v; if (C.width !== v.videoWidth / 2) { C.width = v.videoWidth / 2; C.height = v.videoHeight / 2; } X.drawImage(v, 0, 0, C.width, C.height); seg.send({ image: C }).catch(() => {}).finally(() => { ban = false; cost = cost * 0.8 + (performance.now() - n) * 0.2; }); }
+  const yeu = P.DT_YEU_ || P.matchMedia('(pointer:coarse)').matches;
+  if (T && T.on && T.v && T.v.readyState >= 2 && !ban && !T.bH && n - luc > Math.max(yeu ? 110 : P.__lite && P.__lite() ? 90 : 60, cost * 5)) {   /* không chạy cùng lúc với bộ nhận tay */ ban = true; luc = n; T.bS = true; const v = T.v; const cw = 256; if (C.width !== cw) { C.width = cw; C.height = Math.round(cw * v.videoHeight / v.videoWidth) || 192; } X.drawImage(v, 0, 0, C.width, C.height); seg.send({ image: C }).catch(() => {}).finally(() => { ban = false; T.bS = false; cost = cost * 0.8 + (performance.now() - n) * 0.2; }); }
   requestAnimationFrame(vong); })();
 </script>
