@@ -2,6 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Làm Dâu Trăm Họ · Live</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap">
 <style>
 html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #c{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -51,7 +52,7 @@ html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"B
 const Q = new URLSearchParams(location.search);
 const cv = document.getElementById('c'), CTX = cv.getContext('2d', { alpha: false });
 let g = CTX;
-const W = 1080, H = 1920, FONT = '"Be Vietnam Pro",system-ui,"Segoe UI",sans-serif';
+const W = 1080, H = 1920, FONT = '"SF Pro Display",-apple-system,"Be Vietnam Pro","Segoe UI",system-ui,sans-serif';
 function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`; }
 addEventListener('resize', fit); fit();
 const rnd = n => Math.floor(Math.random() * n);
@@ -465,7 +466,7 @@ const S_ITEM = k => spr('xu' + k, 130, 130, (x, y) => { // đồ nhặt được
   const c = S_ITEM0(k); g.drawImage(c, x - c.width * 0.33, y - c.height * 0.33 - 2, c.width * 0.66, c.height * 0.66); });
 const S_VANG = () => spr('vang', 110, 110, (x, y) => { g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.ellipse(x + 4, y + 34, 32, 9, 0, 0, 7); g.fill(); const gr = g.createRadialGradient(x - 10, y - 10, 4, x, y, 36); gr.addColorStop(0, '#FFF2B0'); gr.addColorStop(1, '#E2A21E'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); g.strokeStyle = '#B9862A'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#B12A20'; g.font = `900 34px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('祿', x, y + 2); });
 const S_ITEM0 = k => k === 'vang' ? S_VANG() : k === 'sen' ? S_SEN() : k === 'ma' ? S_MA() : k === 'le' ? S_LE() : S_LOC();
-function S_TAG(name, col) { if (SPR.size > 420) for (const k of [...SPR.keys()]) if (k.startsWith('tagr') || k.startsWith('tagv')) SPR.delete(k); return spr('tag' + col + name, 360, 48, (x, y) => { g.font = `800 26px ${FONT}`; const t = (col === 'r' ? '🎁 ' : '') + name, w = Math.min(350, g.measureText(t).width + 30); g.fillStyle = col === 'r' ? 'rgba(200,56,44,.95)' : col === 'v' ? 'rgba(232,181,78,.97)' : 'rgba(46,158,79,.96)'; rr(x - w / 2, 4, w, 40, 20); g.fill(); text(t, x, 33, 26, col === 'v' ? '#3B2A20' : '#fff', { a: 'center', max: 330 }); }); }
+function S_TAG(name, col) { if (SPR.size > 420) for (const k of [...SPR.keys()]) if (k.startsWith('tagr') || k.startsWith('tagv')) SPR.delete(k); return spr('tag' + col + name, 360, 48, (x, y) => { g.font = `700 24px ${FONT}`; const t = name, w = Math.min(350, g.measureText(t).width + 32); g.fillStyle = col === 'r' ? 'rgba(186,58,46,.92)' : col === 'v' ? 'rgba(242,196,107,.96)' : 'rgba(34,120,70,.92)'; rr(x - w / 2, 6, w, 38, 19); g.fill(); text(t, x, 33, 24, col === 'v' ? '#2A1D12' : '#fff', { a: 'center', w: 700, max: 330 }); }); }
 function S_EMO(e, size) { return spr('emo' + e + size, size + 12, size + 12, (x, y) => { g.font = `${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, x, y + 2); }); }
 
 /* cảnh bên đường: vẽ sẵn từng loại */
@@ -890,155 +891,164 @@ function draw(now) {
   if (st === 'play' && T < shieldUntil) { const left = shieldUntil - T; if (left > 1500 || Math.floor(now / 120) % 2) { g.strokeStyle = 'rgba(91,155,213,.9)'; g.lineWidth = 8; g.fillStyle = 'rgba(155,200,240,.22)'; g.beginPath(); g.arc(px, PY, 100 + Math.sin(now / 120) * 4, 0, 7); g.fill(); g.stroke(); } }
   if (st !== 'ready') put(S_TAG('Quỳnh', 'g'), px, PY + 112);
   if (sparks.length) { for (const s of sparks) { g.globalAlpha = Math.min(1, s.life * 2); g.fillStyle = s.c; g.fillRect(s.x - 6, s.y - 6, 12, 12); } g.globalAlpha = 1; }
-  for (const p of pops) { const d = p.dai || 900, a = 1 - (now - p.at) / d; if (a <= 0) continue; g.globalAlpha = Math.min(1, a * 1.6); if (p.mau) { g.font = `900 ${p.to}px ${FONT}`; const w = g.measureText(p.t).width + 40; g.fillStyle = 'rgba(255,255,255,.92)'; rr(Math.min(W - w - 10, Math.max(10, p.x - w / 2)), p.y - (1 - a) * 40 - p.to - 4, w, p.to + 22, 18); g.fill(); text(p.t, Math.min(W - w / 2 - 10, Math.max(10 + w / 2, p.x)), p.y - (1 - a) * 40 + 6, p.to, p.mau, { a: 'center', w: 900 }); } else text(p.t, p.x, p.y - (1 - a) * 60, 40, '#F6C453', { a: 'center', w: 900 }); } g.globalAlpha = 1;
+  for (const p of pops) { const d = p.dai || 900, a = 1 - (now - p.at) / d; if (a <= 0) continue; g.globalAlpha = Math.min(1, a * 1.6); if (p.mau) { const co = Math.min(36, p.to); g.font = `800 ${co}px ${FONT}`; const w = g.measureText(p.t).width + 48, cx = Math.min(W - w / 2 - 24, Math.max(24 + w / 2, p.x)), yy = p.y - (1 - a) * 40; g.fillStyle = 'rgba(20,15,11,.82)'; rr(cx - w / 2, yy - co - 6, w, co + 26, (co + 26) / 2); g.fill(); text(p.t, cx, yy + 6, co, p.mau === '#E5484D' ? '#FF7A6E' : p.mau === '#5B9BD5' ? '#8EC5FF' : p.mau, { a: 'center', w: 800 }); } else { g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8; text(p.t, p.x, p.y - (1 - a) * 60, 34, '#FFE7A8', { a: 'center', w: 800 }); g.restore(); } } g.globalAlpha = 1;
   if (curCanh === 'mua' && !LITE) { g.strokeStyle = 'rgba(210,225,240,.45)'; g.lineWidth = 2; g.beginPath(); const o = (now * 1.3) % 120; for (let i = 0; i < 90; i++) { const x = (i * 137) % W, y = ((i * 233) % H + o * (1 + (i % 3))) % H; g.moveTo(x, y); g.lineTo(x - 10, y + 34); } g.stroke(); g.fillStyle = 'rgba(40,55,70,.12)'; g.fillRect(-20, -20, W + 40, H + 40); }
   if (performance.now() < setUntil) { g.fillStyle = `rgba(255,255,255,${(setUntil - performance.now()) / 420 * 0.55})`; g.fillRect(-20, -20, W + 40, H + 40); }
   if (performance.now() < flashUntil) { g.fillStyle = `rgba(229,72,77,${(flashUntil - performance.now()) / 450 * 0.35})`; g.fillRect(-20, -20, W + 40, H + 40); }
   g.restore();
 
-  // ---------- vignette + chiều sâu (11/12 13h34 góp ý Tú: đỡ phẳng, đỡ mỏi mắt) ----------
+  veGiaoDien(now);
+}
+/* ================= GIAO DIỆN TRÊN MÀN HÌNH (11/12 13h56 anh Linh: tối ưu chữ & khung theo chuẩn Apple) =================
+   Nguyên tắc: 1 kiểu khung kính mờ dùng chung · 4 cỡ chữ (tiêu đề 56–64 · lớn 30–34 · thân 24–26 · chú thích 19–20)
+   · lề đều 24 · chữ trắng/xám nhạt trên nền tối, vàng đồng làm điểm nhấn · không nhấp nháy gắt (chỉ thở nhẹ) · ít chữ cùng lúc */
+const UI = { kinh: 'rgba(20,15,11,.68)', vien: 'rgba(255,255,255,.10)', chu: '#FFFFFF', phu: 'rgba(255,255,255,.62)', vang: '#F2C46B', xanh: '#5BD08A', do: '#FF6B5E', L: 24 };
+function kinh(x, y, w, h, r = 28, a) { g.fillStyle = a || UI.kinh; rr(x, y, w, h, r); g.fill(); g.strokeStyle = UI.vien; g.lineWidth = 2; g.stroke(); }
+function nut(x, y, w, h, nhan, kieu = 'vang', co = 26) { const tho = kieu === 'vang' ? 1 + Math.sin(performance.now() / 600) * 0.015 : 1;   // nút chính "thở" nhẹ thay vì nhấp nháy
+  g.save(); g.translate(x + w / 2, y + h / 2); g.scale(tho, tho); g.fillStyle = kieu === 'vang' ? UI.vang : kieu === 'do' ? '#D9483B' : 'rgba(255,255,255,.12)'; rr(-w / 2, -h / 2, w, h, h / 2); g.fill();
+  text(nhan, 0, co * 0.36, co, kieu === 'vang' ? '#2A1D12' : '#fff', { a: 'center', w: 800, max: w - 30 }); g.restore(); }
+function thanh(x, y, w, p, mau = UI.vang) { g.fillStyle = 'rgba(255,255,255,.14)'; rr(x, y, w, 8, 4); g.fill(); g.fillStyle = p >= 1 ? UI.xanh : mau; rr(x, y, Math.max(8, w * Math.min(1, p)), 8, 4); g.fill(); }
+function vienNhe(tx, y, co, mau, nen) { g.font = `800 ${co}px ${FONT}`; const cam = Q.get('cam') !== '0' && y + co * 2 > CAM_Y && y < CAM_Y + 330, trai = cam ? 280 : UI.L, w = Math.min(W - UI.L - trai, g.measureText(tx).width + co * 1.6), x = Math.max(trai, W / 2 - w / 2);   // né khung cam
+  kinh(x, y, w, co * 2, co, nen); text(tx, x + w / 2, y + co * 1.36, co, mau, { a: 'center', w: 800, max: w - 30 }); }
+const MEO = () => [`💚 ${tenQua(CFG.mang)}: +1 mạng cho Quỳnh`, `🛡️ ${tenQua(CFG.khien)}: bật khiên 6 giây`, `🍩 ${tenQua(CFG.don)}: dọn sạch đường`, '🌹 Hoa hồng & 🎁 quà: thả chướng ngại', `❤️ Còn 1 mạng: thả đủ ${CFG.tim} tim là cứu được`];
+function veGiaoDien(now) {
   if (!LITE) put(S_VIG(), W / 2, H / 2);
-  // ---------- HUD gọn: 1 thanh tối + 1 dải nhiệm vụ + luật chơi luôn hiện (dưới vùng 10% trên cùng) ----------
-  const NAU = 'rgba(38,24,17,.86)';
-  g.fillStyle = NAU; rr(24, 196, W - 48, 110, 26); g.fill(); g.strokeStyle = 'rgba(232,181,78,.55)'; g.lineWidth = 2; g.stroke();
-  text('LÀM DÂU TRĂM HỌ', 50, 240, 28, '#F3CF7A', { w: 900, max: 330 });
-  text(`Level ${level} · Đền ${denIdx + 1}/3 · 🧧 ${TIEN.loc || 0}`, 50, 284, 24, '#EFE2CC', { w: 700, max: 340 });
-  const rung = performance.now() < timRung ? Math.sin(performance.now() / 30) * 6 : 0, nT = Math.max(3, hearts), tw = 46;
-  for (let i = 0; i < nT; i++) put(S_EMO(i < hearts ? (i >= 3 ? '💚' : '❤️') : '🤍', 36), 560 - (nT - 1) * tw / 2 + i * tw + rung, 252);
-  if (hearts <= 1 && st === 'play') text('SẮP NGÃ!', 560, 296, 18, '#FF8A7A', { a: 'center', w: 900 });
-  text(score.toLocaleString('vi-VN'), W - 52, 254, 44, '#FFFFFF', { a: 'right', w: 900, max: 260 });
-  text(`điểm · kỷ lục ${hi.toLocaleString('vi-VN')}`, W - 52, 290, 19, '#CDBB9E', { a: 'right', w: 700, max: 300 });
-  if (st === 'play' || st === 'pause') { const D = denNow(), pI = Math.min(1, denItems / D.can), pD = Math.min(1, denScore / D.diem);
-    g.fillStyle = NAU; rr(24, 314, W - 48, 96, 24); g.fill();
-    text('📍 ' + D.ten, 48, 352, 27, '#F3CF7A', { w: 900, max: 360 });
-    const conGio = gioHet ? Math.max(0, gioHet - T) : GIO_MS(), gs = Math.ceil(conGio / 1000);
-    if (gioHet && conGio <= 0) text('⌛ lỡ giờ lành', 48, 392, 20, '#B9A88E', { w: 700 });
-    else { const do_ = gs <= 10, nhay = do_ && Math.floor(performance.now() / 250) % 2; g.fillStyle = do_ ? (nhay ? '#E5484D' : '#9E2A22') : gs <= 20 ? '#B7791F' : '#2F7A45'; rr(46, 368, 180, 32, 16); g.fill(); text(`⏳ Giờ lành ${gs}s`, 136, 392, 20, '#fff', { a: 'center', w: 900 }); }
-    put(S_ITEM(D.mon), 430, 362, 0.46);
-    text(`${Math.min(denItems, D.can)}/${D.can} ${MON[D.mon]}`, 466, 356, 25, '#fff', { w: 900, max: 230 });
-    g.fillStyle = 'rgba(255,255,255,.14)'; rr(466, 372, 210, 14, 7); g.fill(); g.fillStyle = pI >= 1 ? '#6CC98A' : '#E8B54E'; rr(466, 372, Math.max(14, 210 * pI), 14, 7); g.fill();
-    text(`${Math.min(denScore, D.diem).toLocaleString('vi-VN')} / ${D.diem.toLocaleString('vi-VN')} điểm`, 706, 356, 25, '#fff', { w: 900, max: 330 });
-    g.fillStyle = 'rgba(255,255,255,.14)'; rr(706, 372, 326, 14, 7); g.fill(); g.fillStyle = pD >= 1 ? '#6CC98A' : '#E8B54E'; rr(706, 372, Math.max(14, 326 * pD), 14, 7); g.fill();
-    const m = mult(); if (m > 1) { g.fillStyle = T < rushUntil ? '#C8382C' : '#C99A3A'; rr(466, 388, 130, 20, 10); g.fill(); text(`x${m} điểm`, 531, 404, 16, '#fff', { a: 'center', w: 900 }); } }
-  // luật chơi siêu ngắn, luôn hiện (người mới vào 3 giây hiểu ngay)
-  if (st !== 'garage' && st !== 'reset') { const ly = st === 'play' || st === 'pause' ? 418 : 314;
-    g.fillStyle = 'rgba(120,32,24,.86)'; rr(24, ly, W - 48, 84, 22); g.fill();
-    text('💬 Gõ  LỄ  → tên bạn bay lên dâng lễ  ·  Gõ  PHÁ  → chặn đường', W / 2, ly + 34, 24, '#FFF1D6', { a: 'center', w: 800, max: W - 80 });
-    text(`💚 ${tenQua(CFG.mang)}: +1 mạng · 🛡️ ${tenQua(CFG.khien)}: khiên · 🌹 Hoa, 🎁 quà: thả chướng ngại`, W / 2, ly + 68, 21, '#F3CF7A', { a: 'center', w: 700, max: W - 80 }); }
-  const FY = 520;
-  for (let i = 0; i < feed.length; i++) { const f = feed[i], a = Math.min(1, (6000 - (now - f.at)) / 600); g.globalAlpha = a; g.font = `800 25px ${FONT}`; const w = Math.min(780, g.measureText(f.txt).width + 36);
-    g.fillStyle = 'rgba(38,24,17,.88)'; rr(24, FY + i * 54, w, 46, 16); g.fill(); text(f.txt, 42, FY + 32 + i * 54, 25, '#FFF3DE', { max: 750 }); } g.globalAlpha = 1;
-  const KX = W - 222, KY = FY;
-  if (st === 'play' || st === 'pause') {
-    const nx = queue[0];
-    if (nx && Math.floor(now / 300) % 2) { const tx = `⚠️ ${nx.by} thả ${NAME[nx.t] || 'chướng ngại'} · sắp tới!${queue.length > 1 ? ' (+' + (queue.length - 1) + ')' : ''}`; g.font = `900 26px ${FONT}`; const w = Math.min(520, g.measureText(tx).width + 40);
-      g.fillStyle = 'rgba(158,42,34,.92)'; rr(540 - w / 2, 690, w, 50, 25); g.fill(); text(tx, 540, 724, 26, '#fff', { a: 'center', w: 900, max: 500 }); }
-    const bang = (tieu, ds, y0, nen, mauT, mauS) => { if (!ds.length) return y0; g.fillStyle = nen; rr(KX, y0, 206, 58 + ds.length * 40, 22); g.fill();
-      text(tieu, KX + 103, y0 + 36, 21, mauT, { a: 'center', w: 900, max: 190 });
-      ds.forEach(([n, c], i) => { text(`${['🥇', '🥈', '🥉', '4.'][i]} ${n}`, KX + 14, y0 + 78 + i * 40, 22, '#fff', { w: 800, max: 140 }); text('×' + c, KX + 194, y0 + 78 + i * 40, 22, mauS, { a: 'right', w: 900 }); });
-      return y0 + 70 + ds.length * 40; };
-    let yb = bang('💚 CỨU QUỲNH', [...cuu.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3), KY, 'rgba(34,102,56,.9)', '#DFF7E6', '#C9F2D6');
-    bang('😈 PHÁ ĐƯỜNG', [...pha.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3), yb, 'rgba(38,24,17,.88)', '#F3CF7A', '#F3CF7A');
-  }
-  // dải trạng thái giữa (chặng, giờ cao điểm, khiên, tăng tốc)
+  const L = UI.L, choi = st === 'play' || st === 'pause';
+  // ── Hàng 1: level · đền · tim · điểm ──
+  kinh(L, 196, W - 2 * L, 104);
+  const D = denNow();
+  text(`LEVEL ${level}  ·  ĐỀN ${denIdx + 1}/3  ·  🧧 ${TIEN.loc || 0}`, 52, 234, 19, UI.phu, { w: 700, max: 420 });
+  text(choi ? D.ten : 'Làm Dâu Trăm Họ', 52, 278, 32, UI.chu, { w: 800, max: 440 });
+  const rung = performance.now() < timRung ? Math.sin(performance.now() / 30) * 6 : 0, nT = Math.max(3, hearts), tw = 44;
+  for (let i = 0; i < nT; i++) put(S_EMO(i < hearts ? (i >= 3 ? '💚' : '❤️') : '🤍', 34), 640 - (nT - 1) * tw / 2 + i * tw + rung, 246);
+  if (hearts <= 1 && st === 'play') text('Sắp ngã', 640, 290, 18, UI.do, { a: 'center', w: 700 });
+  text(score.toLocaleString('vi-VN'), W - 52, 262, 46, UI.chu, { a: 'right', w: 800, max: 240 });
+  text(`Kỷ lục ${hi.toLocaleString('vi-VN')}`, W - 52, 290, 18, UI.phu, { a: 'right', w: 600, max: 240 });
+  const m = mult(); if (st === 'play' && m > 1) { g.fillStyle = T < rushUntil ? 'rgba(217,72,59,.9)' : 'rgba(242,196,107,.92)'; rr(W - 52 - 250, 214, 92, 32, 16); g.fill(); text(`×${m}`, W - 52 - 204, 238, 20, T < rushUntil ? '#fff' : '#2A1D12', { a: 'center', w: 800 }); }
+  // ── Hàng 2: nhiệm vụ đền (3 ô gọn) ──
+  let y2 = 312;
+  if (choi) { const pI = denItems / D.can, pD = denScore / D.diem;
+    kinh(L, y2, W - 2 * L, 76, 24);
+    put(S_ITEM(D.mon), 70, y2 + 38, 0.42);
+    text(`${Math.min(denItems, D.can)}/${D.can} ${MON[D.mon]}`, 102, y2 + 34, 23, UI.chu, { w: 700, max: 230 }); thanh(102, y2 + 50, 220, pI);
+    text(`${Math.min(denScore, D.diem).toLocaleString('vi-VN')} / ${D.diem.toLocaleString('vi-VN')} điểm`, 364, y2 + 34, 23, UI.chu, { w: 700, max: 340 }); thanh(364, y2 + 50, 340, pD);
+    const con = gioHet ? Math.max(0, gioHet - T) : GIO_MS(), gs = Math.ceil(con / 1000);
+    const mauG = gioHet && con <= 0 ? UI.phu : gs <= 10 ? UI.do : gs <= 20 ? UI.vang : UI.xanh;
+    text(gioHet && con <= 0 ? 'Lỡ giờ lành' : 'Giờ lành', W - 52, y2 + 30, 18, UI.phu, { a: 'right', w: 600 });
+    if (!(gioHet && con <= 0)) text(`${gs}s`, W - 52, y2 + 62, 30, mauG, { a: 'right', w: 800 });
+    y2 += 88; }
+  // ── Hàng 3: cách chơi (1 dòng cố định + 1 mẹo đổi dần mỗi 5 giây) ──
+  if (st !== 'garage' && st !== 'reset') {
+    kinh(L, y2, W - 2 * L, 80, 24, 'rgba(70,26,18,.72)');
+    text('💬  Gõ  LỄ  để giúp Quỳnh   ·   Gõ  PHÁ  để chặn đường', W / 2, y2 + 34, 24, UI.chu, { a: 'center', w: 700, max: W - 100 });
+    const ds = MEO(), ky = now / 5000, i = Math.floor(ky) % ds.length, f = ky % 1, a = f < 0.08 ? f / 0.08 : f > 0.92 ? (1 - f) / 0.08 : 1;
+    g.globalAlpha = a; text(ds[i], W / 2, y2 + 64, 20, UI.vang, { a: 'center', w: 600, max: W - 100 }); g.globalAlpha = 1;
+    y2 += 92; }
+  // ── Tin vừa xảy ra (tối đa 2 dòng, trượt nhẹ) ──
+  const FY = y2 + 4;
+  feed.slice(0, 2).forEach((f, i) => { const t = now - f.at, a = Math.min(1, t / 250, (6000 - t) / 600); if (a <= 0) return; g.globalAlpha = a;
+    g.font = `700 23px ${FONT}`; const w = Math.min(780, g.measureText(f.txt).width + 36); kinh(L, FY + i * 52 - (1 - Math.min(1, t / 250)) * 12, w, 44, 22, 'rgba(20,15,11,.6)');
+    text(f.txt, L + 18, FY + 30 + i * 52 - (1 - Math.min(1, t / 250)) * 12, 23, UI.chu, { w: 700, max: 750 }); }); g.globalAlpha = 1;
+  // ── Bảng vàng (1 thẻ, 2 nhóm) ──
+  if (choi) { const cu = [...cuu.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3), ph = [...pha.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    if (cu.length || ph.length) { const bx = W - L - 212, rows = cu.length + ph.length, h = 30 + (cu.length ? 40 + cu.length * 34 : 0) + (ph.length ? 40 + ph.length * 34 : 0);
+      kinh(bx, FY, 212, h, 24); let yy = FY + 14;
+      const nhom = (tieu, mau, ds) => { if (!ds.length) return; g.fillStyle = mau; g.beginPath(); g.arc(bx + 24, yy + 20, 6, 0, 7); g.fill(); text(tieu, bx + 38, yy + 27, 19, UI.phu, { w: 800 }); yy += 40;
+        ds.forEach(([n, c]) => { text(n, bx + 22, yy + 22, 21, UI.chu, { w: 600, max: 130 }); text('×' + c, bx + 192, yy + 22, 21, mau, { a: 'right', w: 800 }); yy += 34; }); };
+      nhom('Cứu Quỳnh', UI.xanh, cu); nhom('Phá đường', UI.do, ph); } }
+  // ── Trạng thái tạm thời (giữa màn, pill kính) ──
   if (st === 'play') {
+    const nx = queue[0];
+    if (nx) vienNhe(`⚠️  ${nx.by} thả ${NAME[nx.t] || 'chướng ngại'} · sắp tới${queue.length > 1 ? '  +' + (queue.length - 1) : ''}`, 700, 23, '#FFD9D4', 'rgba(110,30,24,.78)');
     const tags = [];
-    if (T < rushUntil && T > nghiUntil) tags.push(['🚦 GIỜ CAO ĐIỂM x1.5 ' + Math.ceil((rushUntil - T) / 1000) + 's', '#C8382C', '#fff']);
-    if (T < goldUntil) tags.push([`✨ LỘC VÀNG x2 ${Math.ceil((goldUntil - T) / 1000)}s`, '#E2A21E', '#3B2A20']);
-    if (T < shieldUntil) tags.push([`🛡️ KHIÊN ${Math.ceil((shieldUntil - T) / 1000)}s`, '#5B9BD5', '#fff']);
-    if (T < boostUntil && Math.floor(now / 250) % 2) tags.push(['⚡ TĂNG TỐC!', '#F2B233', '#3B2A20']);
-    tags.forEach(([tx, bg, fg], i) => { g.font = `900 28px ${FONT}`; const w = g.measureText(tx).width + 44; g.fillStyle = bg; rr(W / 2 - 80 - w / 2, 760 + i * 66, w, 56, 28); g.fill(); text(tx, W / 2 - 80, 799 + i * 66, 28, fg, { a: 'center', w: 900 }); });
-    if (groundMix < 1 && groundMix > 0) { g.globalAlpha = Math.sin(groundMix * Math.PI); g.fillStyle = 'rgba(59,42,32,.9)'; g.font = `900 30px ${FONT}`; const bw = Math.min(800, g.measureText('📍 ' + CANH[curCanh].ten).width + 60); rr(W / 2 - 40 - bw / 2, 960, bw, 70, 35); g.fill(); text('📍 ' + CANH[curCanh].ten, W / 2 - 40, 1006, 30, '#F8D58C', { a: 'center', w: 900, max: 760 }); g.globalAlpha = 1; }
+    if (T < rushUntil && T > nghiUntil) tags.push([`🚦 Giờ cao điểm ×1.5 · ${Math.ceil((rushUntil - T) / 1000)}s`, UI.do]);
+    if (T < goldUntil) tags.push([`✨ Lộc vàng ×2 · ${Math.ceil((goldUntil - T) / 1000)}s`, UI.vang]);
+    if (T < shieldUntil) tags.push([`🛡️ Khiên · ${Math.ceil((shieldUntil - T) / 1000)}s`, '#8EC5FF']);
+    if (T < boostUntil) tags.push(['⚡ Đang tăng tốc', UI.vang]);
+    tags.forEach(([tx, mau], i) => vienNhe(tx, 770 + i * 64, 24, mau));
+    if (groundMix < 1 && groundMix > 0) { g.globalAlpha = Math.sin(groundMix * Math.PI); vienNhe('📍 ' + CANH[curCanh].ten, 980, 26, UI.vang); g.globalAlpha = 1; }
   }
-
-  const lech = Q.get('cam') !== '0'; if (lech) { g.save(); g.translate(667, 900); g.scale(0.86, 0.86); g.translate(-540, -900); }   // khung giữa né sang phải, chừa cột cam bên trái
+  // ── Các màn phủ giữa (né cột cam bên trái) ──
+  const lech = Q.get('cam') !== '0'; if (lech) { g.save(); g.translate(667, 900); g.scale(0.86, 0.86); g.translate(-540, -900); }
+  const the = (y, h) => kinh(120, y, W - 240, h, 40, 'rgba(20,15,11,.82)');
   if (st === 'reward' && rewardInfo) {
-    const R2 = rewardInfo, a = Math.min(1, (now - rewardAt) / 400);
-    g.globalAlpha = a; g.fillStyle = 'rgba(255,251,242,.98)'; rr(90, 560, W - 180, 700, 44); g.fill(); g.strokeStyle = '#F6C453'; g.lineWidth = 8; g.stroke();
-    text(`🎉 QUA LEVEL ${R2.lv}!`, W / 2, 650, 56, '#C8382C', { a: 'center', w: 900 });
-    text(`Đã dâng lễ đủ 3 đền · vừa xong ${R2.den}`, W / 2, 704, 27, '#7A6552', { a: 'center', w: 700, max: 820 });
-    if (R2.moi) { g.fillStyle = '#FFF1CC'; g.beginPath(); g.arc(W / 2, 880, 130 + Math.sin(now / 200) * 6, 0, 7); g.fill(); put(S_ME(xe), W / 2, 880, 1.7);
-      text('PHẦN THƯỞNG: ' + R2.moi.ten.toUpperCase(), W / 2, 1066, 30, '#23853F', { a: 'center', w: 900, max: 820 });
-      text('✨ ' + R2.moi.mo, W / 2, 1112, 27, '#3B2A20', { a: 'center', w: 800, max: 820 }); }
-    else { put(S_ME(xe), W / 2, 880, 1.7); text('Xe đã max · giữ nguyên mọi chức năng', W / 2, 1080, 28, '#23853F', { a: 'center', w: 800 }); }
-    text(R2.lv === MO_NHAXE - 1 ? `🏍️ ĐÃ MỞ NHÀ XE! Hết ván bấm G để thay xe, áo, mũ` : `Lên LEVEL ${level}: ${denNow().ten} · xe chạy nhanh hơn`, W / 2, 1170, 25, R2.lv === MO_NHAXE - 1 ? '#C8382C' : '#7A6552', { a: 'center', w: 900, max: 820 });
-    text(`Tự chạy tiếp sau ${Math.max(0, Math.ceil((7000 - (now - rewardAt)) / 1000))} giây · Space để đi ngay`, W / 2, 1222, 22, '#A3261F', { a: 'center', w: 800 });
-    g.globalAlpha = 1;
-  }
-  if (st === 'reset') {
-    g.fillStyle = 'rgba(255,251,242,.98)'; rr(110, 560, W - 220, 620, 40); g.fill(); g.strokeStyle = '#F6C453'; g.lineWidth = 6; g.stroke();
-    text('CHỌN LẠI LEVEL', W / 2, 640, 44, '#A3261F', { a: 'center', w: 900 }); text(`Đang ở Level ${TIEN.level} · Đền ${(TIEN.den || 0) + 1}/3 · 🧧 ${TIEN.loc || 0} lộc`, W / 2, 686, 24, '#7A6552', { a: 'center', w: 800 });
-    RESET.forEach(([t], i) => { const y = 720 + i * 110; g.fillStyle = i === rSel ? (i === 2 ? '#C8382C' : '#3B2A20') : '#F1E6D3'; rr(170, y, W - 340, 90, 28); g.fill(); text(t, W / 2, y + 58, 30, i === rSel ? '#fff' : '#3B2A20', { a: 'center', w: 900, max: W - 380 }); });
-    text('↑ ↓ chọn · Space xác nhận · R huỷ', W / 2, 1160, 22, '#7A6552', { a: 'center', w: 700 });
-  }
+    const R2 = rewardInfo, a = Math.min(1, (now - rewardAt) / 400); g.globalAlpha = a; the(560, 700);
+    text(`LEVEL ${R2.lv} HOÀN THÀNH`, W / 2, 628, 21, UI.vang, { a: 'center', w: 800 });
+    text('Dâng lễ đủ 3 đền', W / 2, 690, 52, UI.chu, { a: 'center', w: 800, max: 780 });
+    g.fillStyle = 'rgba(242,196,107,.12)'; g.beginPath(); g.arc(W / 2, 880, 128, 0, 7); g.fill(); put(S_ME(xe), W / 2, 880, 1.6);
+    if (R2.moi) { text('Phần thưởng: ' + R2.moi.ten, W / 2, 1066, 30, UI.chu, { a: 'center', w: 800, max: 760 }); text(R2.moi.mo, W / 2, 1106, 22, UI.phu, { a: 'center', w: 600, max: 760 }); }
+    else text('Xe đã tối đa · giữ nguyên mọi chức năng', W / 2, 1076, 26, UI.phu, { a: 'center', w: 600 });
+    text(R2.lv === MO_NHAXE - 1 ? '🏍️ Đã mở Nhà xe · hết ván bấm G để thay đồ' : `Tiếp theo: Level ${level} · ${denNow().ten}`, W / 2, 1160, 23, R2.lv === MO_NHAXE - 1 ? UI.vang : UI.phu, { a: 'center', w: 700, max: 760 });
+    nut(W / 2 - 220, 1186, 440, 56, `Đi tiếp · tự chạy sau ${Math.max(0, Math.ceil(((R2.lv === MO_NHAXE - 1 ? 9000 : 7000) - (now - rewardAt)) / 1000))}s`, 'vang', 22); g.globalAlpha = 1; }
+  if (st === 'reset') { the(560, 620);
+    text('Chọn lại level', W / 2, 636, 40, UI.chu, { a: 'center', w: 800 }); text(`Đang ở Level ${TIEN.level} · 🧧 ${TIEN.loc || 0} lộc`, W / 2, 680, 22, UI.phu, { a: 'center', w: 600 });
+    RESET.forEach(([t], i) => { const y = 720 + i * 110, sel = i === rSel; g.fillStyle = sel ? (i === 2 ? 'rgba(217,72,59,.9)' : UI.vang) : 'rgba(255,255,255,.08)'; rr(170, y, W - 340, 90, 24); g.fill();
+      text(t, W / 2, y + 56, 28, sel ? (i === 2 ? '#fff' : '#2A1D12') : UI.chu, { a: 'center', w: 700, max: W - 380 }); });
+    text('↑ ↓ chọn · Space xác nhận · R huỷ', W / 2, 1160, 20, UI.phu, { a: 'center', w: 600 }); }
   if (st === 'garage') {
-    g.fillStyle = 'rgba(255,251,242,.98)'; rr(70, 330, W - 140, 1090, 44); g.fill(); g.strokeStyle = '#F6C453'; g.lineWidth = 6; g.stroke();
-    text('🏍️ NHÀ XE CỦA QUỲNH', W / 2, 400, 44, '#A3261F', { a: 'center', w: 900 });
-    g.fillStyle = '#C8382C'; rr(W / 2 - 110, 418, 220, 40, 20); g.fill(); text(`🧧 ${TIEN.loc || 0} lộc`, W / 2, 447, 24, '#fff', { a: 'center', w: 900 });
-    TAB.forEach((t, i) => { const x = 130 + i * 205; g.fillStyle = i === gTab ? '#3B2A20' : '#F1E6D3'; rr(x, 474, 190, 58, 22); g.fill(); text(TU_DO[t].ten, x + 95, 513, 26, i === gTab ? '#F8D58C' : '#7A6552', { a: 'center', w: 900 }); });
-    // xem trước: đang thử món được chọn
+    kinh(70, 330, W - 140, 1090, 44, 'rgba(20,15,11,.9)');
+    text('Nhà xe của Quỳnh', W / 2, 398, 42, UI.chu, { a: 'center', w: 800 }); text(`🧧 ${TIEN.loc || 0} lộc`, W / 2, 440, 22, UI.vang, { a: 'center', w: 700 });
+    g.fillStyle = 'rgba(255,255,255,.08)'; rr(130, 470, 820, 62, 31); g.fill();
+    TAB.forEach((t, i) => { const x = 134 + i * 204; if (i === gTab) { g.fillStyle = UI.vang; rr(x, 474, 200, 54, 27); g.fill(); } text(TU_DO[t].ten, x + 100, 510, 24, i === gTab ? '#2A1D12' : UI.phu, { a: 'center', w: 800 }); });
     const tab = TAB[gTab], it = gItem(), cur = TIEN.chon[tab]; TIEN.chon[tab] = it.id; const prev = S_ME(); TIEN.chon[tab] = cur; if (cur === undefined) delete TIEN.chon[tab];
-    if (tab === 'xe' && it.id > xe) { g.globalAlpha = 0.35; }
-    g.fillStyle = '#FFF1CC'; g.beginPath(); g.arc(W / 2, 740, 170, 0, 7); g.fill(); put(prev, W / 2, 740, 2); g.globalAlpha = 1;
+    if (tab === 'xe' && it.id > xe) g.globalAlpha = 0.35;
+    g.fillStyle = 'rgba(242,196,107,.10)'; g.beginPath(); g.arc(W / 2, 740, 170, 0, 7); g.fill(); put(prev, W / 2, 740, 2); g.globalAlpha = 1;
     const tt = gTrangThai(tab, it);
-    text(it.ten, W / 2, 950, 34, '#3B2A20', { a: 'center', w: 900, max: 860 });
-    if (tab === 'xe') text(XE[it.id].mo ? '✨ ' + XE[it.id].mo : 'Xe khởi đầu', W / 2, 988, 23, '#23853F', { a: 'center', w: 700, max: 860 });
+    text(it.ten, W / 2, 950, 34, UI.chu, { a: 'center', w: 800, max: 860 });
+    if (tab === 'xe') text(XE[it.id].mo || 'Xe khởi đầu', W / 2, 988, 21, UI.phu, { a: 'center', w: 600, max: 860 });
     const ds = TU_DO[tab].ds, cw = 860 / ds.length;
-    ds.forEach((d, i) => { const x = 110 + i * cw, s2 = gTrangThai(tab, d); g.fillStyle = i === gSel ? '#FFE7A8' : '#fff'; rr(x + 4, 1010, cw - 8, 130, 18); g.fill(); g.strokeStyle = i === gSel ? '#E2A21E' : '#E4D6BD'; g.lineWidth = i === gSel ? 5 : 2; g.stroke();
-      if (d.mau) { g.fillStyle = d.mau; g.beginPath(); g.arc(x + cw / 2, 1052, 22, 0, 7); g.fill(); if (d.mau === '#F4F1EA') { g.strokeStyle = '#B8A88C'; g.lineWidth = 2; g.stroke(); } }
-      else put(S_ITEM(['loc', 'loc', 'sen', 'le', 'ma'][i] || 'loc'), x + cw / 2, 1052, 0.42);
-      const lab = s2 === 'dang' ? '✓ đang dùng' : s2 === 'co' ? 'đã có' : s2 === 'mua' ? `🧧 ${d.gia}` : `🔒 Lv${d.lv - 1}`;
-      text(lab, x + cw / 2, 1112, 18, s2 === 'dang' ? '#23853F' : s2 === 'khoa' ? '#A89C8B' : '#3B2A20', { a: 'center', w: 800, max: cw - 14 }); });
-    const btn = tt === 'dang' ? 'Đang dùng' : tt === 'co' ? 'Space: Dùng món này' : tt === 'mua' ? `Space: Mua ${it.gia} lộc` : `Qua Level ${it.lv - 1} để mở`;
-    g.fillStyle = tt === 'khoa' ? '#A89C8B' : tt === 'dang' ? '#23853F' : '#C8382C'; rr(W / 2 - 230, 1168, 460, 62, 31); g.fill(); text(btn, W / 2, 1209, 28, '#fff', { a: 'center', w: 900 });
-    text('← → chọn món · ↑ ↓ đổi mục · G đóng Nhà xe', W / 2, 1272, 22, '#7A6552', { a: 'center', w: 700 });
-    text('Nhặt bao lộc, hoa sen, lộc vàng trên đường để có thêm lộc', W / 2, 1306, 21, '#A89C8B', { a: 'center', w: 600 });
-    if (gMsg && now - gMsg.at < 2200) { g.fillStyle = 'rgba(59,42,32,.94)'; rr(W / 2 - 300, 1330, 600, 56, 28); g.fill(); text(gMsg.t, W / 2, 1367, 24, '#F8D58C', { a: 'center', w: 800, max: 580 }); }
-  }
-  if (st !== 'play' && st !== 'reward' && st !== 'garage' && st !== 'reset') {
-    const big = st === 'over';
-    g.fillStyle = 'rgba(255,251,242,.97)'; rr(110, 620, W - 220, big ? 640 : 460, 40); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke();
-    if (st === 'ready') { text('QUỲNH CHỞ LỄ VỀ ĐIỆN HẦU', W / 2, 710, 30, '#A3261F', { a: 'center', w: 900 }); text('LÀM DÂU TRĂM HỌ', W / 2, 790, 60, '#3B2A20', { a: 'center', w: 900, max: 800 });
-      text('🟡 Đồ trên đồng xu vàng: NHẶT · còn lại: NÉ', W / 2, 850, 28, '#A3261F', { a: 'center', w: 900, max: 820 });
-      text('Đâm vào vật cản: mất 1 mạng · mỗi level 3 đền, qua level được xe mới', W / 2, 892, 24, '#7A6552', { a: 'center', w: 700, max: 840 });
-      text(`Đang ở LEVEL ${TIEN.level} · ${(TIEN.diem || 0).toLocaleString('vi-VN')} điểm · ${XE[Math.min(XE.length - 1, TIEN.xe)].ten}`, W / 2, 940, 25, '#23853F', { a: 'center', w: 900, max: 820 });
-      if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 980, 400, 64, 32); g.fill(); text('Bấm Space để chạy', W / 2, 1023, 28, '#fff', { a: 'center', w: 900 }); } }
-    if (st === 'pause') { text('Tạm dừng', W / 2, 790, 64, '#3B2A20', { a: 'center', w: 900 }); text('Quỳnh dừng chân giao lưu · bấm Space đi tiếp', W / 2, 860, 28, '#7A6552', { a: 'center', w: 700 });
-      text(`Hôm nay: ${BUOI.van} ván · ${BUOI.mam} đền đã dâng lễ`, W / 2, 930, 26, '#23853F', { a: 'center', w: 800 }); }
-    if (st === 'over') {
-      text('HẾT MẠNG!', W / 2, 700, 30, '#A3261F', { a: 'center', w: 900 }); text(`${score} điểm`, W / 2, 762, 60, '#3B2A20', { a: 'center', w: 900 });
-      text(`−${mat} điểm của Level ${level} không được tính · chơi lại Level ${level} từ đền 1`, W / 2, 806, 24, '#C8382C', { a: 'center', w: 900, max: 840 });
-      text(`Dừng ở ${denNow().ten} · né liền ${bestStreak} · kỷ lục ${hi}`, W / 2, 842, 25, '#7A6552', { a: 'center', w: 700, max: 820 });
-      const t3 = [...pha.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2), c1 = [...cuu.entries()].sort((a, b) => b[1] - a[1])[0];
-      text('Ván này', W / 2, 880, 24, '#A3261F', { a: 'center', w: 900 });
-      if (t3.length) t3.forEach(([n, c], i) => text(`${['🥇', '🥈'][i]} Phá: ${n} ×${c}`, W / 2, 920 + i * 40, 27, '#3B2A20', { a: 'center', w: 800 })); else text('Chưa ai phá đường', W / 2, 920, 26, '#7A6552', { a: 'center' });
-      if (c1) text(`💚 Cứu: ${c1[0]} ×${c1[1]}`, W / 2, 1000, 27, '#23853F', { a: 'center', w: 800 });
-      g.fillStyle = '#FFF1CC'; rr(150, 1030, W - 300, 150, 24); g.fill();
-      text(`🏆 BẢNG VÀNG HÔM NAY · ${BUOI.van} ván · ${BUOI.mam} đền đã dâng lễ`, W / 2, 1068, 23, '#7A5418', { a: 'center', w: 900, max: 740 });
-      const bp = topOf(BUOI.pha, 1)[0], bc = topOf(BUOI.cuu, 1)[0];
-      text(`Ván cao nhất ${BUOI.best} điểm`, W / 2, 1106, 24, '#3B2A20', { a: 'center', w: 800 });
-      text(`${bp ? '🔴 Phá nhiều nhất: ' + bp[0] + ' ×' + bp[1] : ''}${bp && bc ? '   ' : ''}${bc ? '💚 Cứu nhiều nhất: ' + bc[0] + ' ×' + bc[1] : ''}`, W / 2, 1146, 22, '#3B2A20', { a: 'center', w: 700, max: 740 });
-      if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 1196, 400, 52, 26); g.fill(); text(`Space: chơi lại Level ${TIEN.level}`, W / 2, 1231, 26, '#fff', { a: 'center', w: 900, max: 380 }); }
-    }
-  }
-  if (st === 'ready' || st === 'over') { g.fillStyle = 'rgba(59,42,32,.8)'; rr(W / 2 - 190, 1378, 380, 50, 25); g.fill(); text('↺ R: chọn lại level', W / 2, 1412, 23, '#F8D58C', { a: 'center', w: 900 }); }
-  if (st === 'ready' || st === 'over') { const mo = TIEN.level >= MO_NHAXE; g.fillStyle = mo ? '#3B2A20' : 'rgba(59,42,32,.55)'; rr(W / 2 - 250, 1290, 500, 70, 35); g.fill();
-    text(mo ? `🏍️ G: Nhà xe · thay xe, áo, mũ  ·  🧧 ${TIEN.loc || 0}` : `🔒 Nhà xe mở ở Level ${MO_NHAXE} · 🧧 ${TIEN.loc || 0} lộc`, W / 2, 1335, 25, mo ? '#F8D58C' : '#E9DCC6', { a: 'center', w: 900, max: 470 }); }
+    ds.forEach((d, i) => { const x = 110 + i * cw, s2 = gTrangThai(tab, d), sel = i === gSel; g.fillStyle = sel ? 'rgba(242,196,107,.18)' : 'rgba(255,255,255,.06)'; rr(x + 4, 1010, cw - 8, 130, 18); g.fill(); if (sel) { g.strokeStyle = UI.vang; g.lineWidth = 3; g.stroke(); }
+      if (d.mau) { g.fillStyle = d.mau; g.beginPath(); g.arc(x + cw / 2, 1052, 22, 0, 7); g.fill(); } else put(S_ITEM(['loc', 'loc', 'sen', 'le', 'ma'][i] || 'loc'), x + cw / 2, 1052, 0.42);
+      const lab = s2 === 'dang' ? '✓ Đang dùng' : s2 === 'co' ? 'Đã có' : s2 === 'mua' ? `🧧 ${d.gia}` : `🔒 Lv${d.lv - 1}`;
+      text(lab, x + cw / 2, 1112, 18, s2 === 'dang' ? UI.xanh : s2 === 'khoa' ? 'rgba(255,255,255,.35)' : UI.chu, { a: 'center', w: 700, max: cw - 14 }); });
+    const btn = tt === 'dang' ? 'Đang dùng' : tt === 'co' ? 'Space · Dùng món này' : tt === 'mua' ? `Space · Mua ${it.gia} lộc` : `Qua Level ${it.lv - 1} để mở`;
+    nut(W / 2 - 230, 1168, 460, 60, btn, tt === 'khoa' || tt === 'dang' ? 'xam' : 'vang', 24);
+    text('← → chọn món · ↑ ↓ đổi mục · G đóng', W / 2, 1272, 20, UI.phu, { a: 'center', w: 600 });
+    if (gMsg && now - gMsg.at < 2200) vienNhe(gMsg.t, 1310, 22, UI.vang); }
+  if (st === 'ready' || st === 'pause' || st === 'over') {
+    if (st === 'ready') { the(620, 520);
+      text('QUỲNH CHỞ LỄ VỀ ĐIỆN HẦU', W / 2, 690, 21, UI.vang, { a: 'center', w: 800 });
+      text('Làm Dâu Trăm Họ', W / 2, 770, 64, UI.chu, { a: 'center', w: 800, max: 780 });
+      text('Nhặt đồ trên đồng xu vàng · né mọi thứ còn lại', W / 2, 830, 26, UI.phu, { a: 'center', w: 600, max: 780 });
+      text('Mỗi level 3 đền · qua level được xe mới', W / 2, 870, 22, UI.phu, { a: 'center', w: 600, max: 780 });
+      text(`Level ${TIEN.level} · ${(TIEN.diem || 0).toLocaleString('vi-VN')} điểm · ${XE[Math.min(XE.length - 1, TIEN.xe)].ten}`, W / 2, 940, 22, UI.vang, { a: 'center', w: 700, max: 780 });
+      nut(W / 2 - 200, 990, 400, 72, 'Bấm Space để chạy', 'vang', 28); }
+    if (st === 'pause') { the(640, 380);
+      text('Tạm dừng', W / 2, 740, 56, UI.chu, { a: 'center', w: 800 }); text('Quỳnh dừng chân giao lưu', W / 2, 792, 26, UI.phu, { a: 'center', w: 600 });
+      text(`Hôm nay ${BUOI.van} ván · ${BUOI.mam} đền đã dâng lễ`, W / 2, 846, 22, UI.vang, { a: 'center', w: 600 });
+      nut(W / 2 - 180, 900, 360, 64, 'Space · Đi tiếp', 'vang', 26); }
+    if (st === 'over') { the(580, 700);
+      text('Hết mạng', W / 2, 664, 30, UI.do, { a: 'center', w: 800 });
+      text(score.toLocaleString('vi-VN'), W / 2, 760, 80, UI.chu, { a: 'center', w: 800 }); text('điểm', W / 2, 800, 22, UI.phu, { a: 'center', w: 600 });
+      if (mat > 0) text(`−${mat.toLocaleString('vi-VN')} điểm Level ${level} không tính · chơi lại từ đền 1`, W / 2, 850, 22, UI.do, { a: 'center', w: 600, max: 780 });
+      text(`Dừng ở ${denNow().ten} · né liền ${bestStreak} · kỷ lục ${hi.toLocaleString('vi-VN')}`, W / 2, 888, 21, UI.phu, { a: 'center', w: 600, max: 780 });
+      g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(200, 916, W - 400, 2);
+      const t3 = [...pha.entries()].sort((a, b) => b[1] - a[1])[0], c1 = [...cuu.entries()].sort((a, b) => b[1] - a[1])[0], bp = topOf(BUOI.pha, 1)[0], bc = topOf(BUOI.cuu, 1)[0];
+      text('Ván này', 230, 962, 20, UI.phu, { w: 700 }); text('Hôm nay', W / 2 + 30, 962, 20, UI.phu, { w: 700 });
+      text(c1 ? `💚 ${c1[0]} ×${c1[1]}` : '💚 —', 230, 1004, 24, UI.chu, { w: 700, max: 290 }); text(t3 ? `😈 ${t3[0]} ×${t3[1]}` : '😈 —', 230, 1044, 24, UI.chu, { w: 700, max: 290 });
+      text(bc ? `💚 ${bc[0]} ×${bc[1]}` : '💚 —', W / 2 + 30, 1004, 24, UI.chu, { w: 700, max: 290 }); text(bp ? `😈 ${bp[0]} ×${bp[1]}` : '😈 —', W / 2 + 30, 1044, 24, UI.chu, { w: 700, max: 290 });
+      text(`${BUOI.van} ván · ${BUOI.mam} đền · cao nhất ${BUOI.best.toLocaleString('vi-VN')}`, W / 2, 1100, 20, UI.phu, { a: 'center', w: 600, max: 780 });
+      nut(W / 2 - 210, 1170, 420, 68, `Space · Chơi lại Level ${TIEN.level}`, 'vang', 26); }
+    if (st !== 'pause') { const mo = TIEN.level >= MO_NHAXE; kinh(W / 2 - 300, 1300, 600, 56, 28, 'rgba(20,15,11,.6)');
+      text(`${mo ? '🏍️ G · Nhà xe' : `🔒 Nhà xe mở ở Level ${MO_NHAXE}`}    ·    ↺ R · Chọn level`, W / 2, 1336, 21, UI.phu, { a: 'center', w: 700, max: 570 }); } }
   if (lech) g.restore();
-  if (banner && now < banner.until) { const by = st === 'over' ? 450 : 640, tt = (now - (banner.until - 2600)) / 300, sc = Math.min(1, Math.max(.6, tt));
-    g.save(); g.translate(W / 2, by + 90); g.scale(sc, sc); const bg = g.createLinearGradient(0, -80, 0, 90); bg.addColorStop(0, '#A8322A'); bg.addColorStop(1, '#6E1B14'); g.fillStyle = bg; rr(-430, -84, 860, 176, 30); g.fill(); g.strokeStyle = '#E8B54E'; g.lineWidth = 6; g.stroke(); g.strokeStyle = 'rgba(232,181,78,.45)'; g.lineWidth = 2; rr(-414, -68, 828, 144, 22); g.stroke();
-    if (banner.den) text('— VỀ ĐỀN —', 0, -40, 22, '#E8B54E', { a: 'center', w: 800 });
-    text(banner.txt, 0, banner.den ? 22 : 0, banner.den ? 52 : 40, '#FFF1D6', { a: 'center', w: 900, max: 800 }); text(banner.sub, 0, banner.den ? 66 : 50, 25, '#F3CF7A', { a: 'center', w: 700, max: 800 }); g.restore(); }
-  if (Q.get('cam') !== '0') { const cx = 14, cy = CAM_Y, cw = 250, ch = 330; g.fillStyle = 'rgba(38,24,17,.35)'; rr(cx, cy, cw, ch, 26); g.fill(); g.strokeStyle = 'rgba(232,181,78,.85)'; g.lineWidth = 4; g.stroke();
-    if (Q.get('cam') === '1') text('CAM QUỲNH', cx + cw / 2, cy + ch / 2, 22, 'rgba(243,207,122,.8)', { a: 'center', w: 700, max: cw - 20 }); }
-  // 🆘 còn 1 mạng: viền đỏ nhấp nháy + kêu gọi thả tim cứu
-  if (st === 'play' && hearts <= 1) { const a = 0.45 + Math.sin(now / 160) * 0.3; g.strokeStyle = `rgba(229,72,77,${a})`; g.lineWidth = 26; g.strokeRect(13, 13, W - 26, H - 26);
-    const tx = `🆘 CÒN 1 MẠNG! Thả ❤️ tim cứu Quỳnh · ${Math.min(CFG.tim, Math.floor(cuuTim))}/${CFG.tim}`; g.font = `900 30px ${FONT}`; const w = Math.min(760, g.measureText(tx).width + 50);
-    g.fillStyle = `rgba(158,42,34,${0.85 + Math.sin(now / 160) * 0.1})`; rr(560 - w / 2, 826, w, 64, 32); g.fill(); text(tx, 560, 869, 30, '#fff', { a: 'center', w: 900, max: 740 }); }
-  // 🙏 tên người bình luận bay lên dâng lễ
+  // ── Tên đền khi sang đền mới ──
+  if (banner && now < banner.until) { const by = st === 'over' ? 450 : 710, k = Math.min(1, (now - (banner.until - 3200)) / 280), ra = Math.min(1, (banner.until - now) / 300), sc = 0.94 + 0.06 * k;
+    g.save(); g.globalAlpha = Math.min(k, ra); g.translate(W / 2, by + 90); g.scale(sc, sc);
+    kinh(-370, -84, 740, 172, 36, 'rgba(20,15,11,.84)'); g.fillStyle = UI.vang; rr(-60, -84, 120, 4, 2); g.fill();
+    if (banner.den) text('VỀ ĐỀN', 0, -40, 20, UI.vang, { a: 'center', w: 800 });
+    text(banner.txt, 0, banner.den ? 20 : 0, banner.den ? 50 : 38, UI.chu, { a: 'center', w: 800, max: 690 }); text(banner.sub, 0, banner.den ? 62 : 46, 22, UI.phu, { a: 'center', w: 600, max: 690 }); g.restore(); }
+  // ── Khung cam (cột trái, không đè cột biểu tượng TikTok) ──
+  if (Q.get('cam') !== '0') { const cx = 14, cy = CAM_Y, cw = 250, ch = 330; g.strokeStyle = 'rgba(242,196,107,.7)'; g.lineWidth = 3; rr(cx, cy, cw, ch, 28); g.stroke();
+    if (Q.get('cam') === '1') text('CAM QUỲNH', cx + cw / 2, cy + ch / 2, 20, 'rgba(242,196,107,.8)', { a: 'center', w: 800 }); }
+  // ── Còn 1 mạng: viền đỏ thở nhẹ + kêu gọi cứu ──
+  if (st === 'play' && hearts <= 1) { const a = 0.35 + Math.sin(now / 380) * 0.15;
+    if (!LITE) { const vg = g.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.72); vg.addColorStop(0, 'rgba(217,72,59,0)'); vg.addColorStop(1, `rgba(217,72,59,${a})`); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
+    else { g.strokeStyle = `rgba(217,72,59,${a})`; g.lineWidth = 20; g.strokeRect(10, 10, W - 20, H - 20); }
+    vienNhe(`🆘 Còn 1 mạng · thả ❤️ tim cứu Quỳnh  ${Math.min(CFG.tim, Math.floor(cuuTim))}/${CFG.tim}`, 1080, 27, '#FFFFFF', 'rgba(150,36,28,.86)'); }
+  // ── Tên người bình luận "lễ" bay lên ──
   for (const f of bay) { const k = Math.min(1, Math.max(0, (now - f.at) / 1100)), e = 1 - Math.pow(1 - k, 3), x = 160 + (f.x - 160) * e, y = 1480 + (560 - 1480) * e;
     g.globalAlpha = k < 0.85 ? 1 : (1 - k) / 0.15; put(S_TAG('🙏 ' + f.ai, 'v'), x, y); g.globalAlpha = 1; }
-
 }
 requestAnimationFrame(loop);
 </script>
