@@ -39,6 +39,7 @@ html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"B
   <button id="f_lv1" class="x">Chơi lại từ Level 1 (bỏ xe đã nhận)</button>
 </div></div>
 <div id="thu"></div>
+<script src="mqtt.min.js"></script>
 <script>
 /* 11/12/2026 anh Linh: game "Dâu Trăm Họ" (12h09 đổi tên từ "Cơ Đầy Tích Phước", trước nữa "Giao Lễ Về Đền") — luật né chướng ngại như trò đua xe máy chơi game cầm tay 30–40k ngày xưa
    (3 làn, xe lao xuống, đổi làn để né, càng lâu càng nhanh, tính điểm), giao diện vẽ minh hoạ sáng, không giống máy game.
@@ -676,6 +677,49 @@ if (Q.get('thu') === '1') {
    ['🧹 Dọn đường (Doughnut)', () => quaXem('Vy', { giftName: 'Doughnut', diamondCount: 30 })]]
    .forEach(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; bx.appendChild(b); });
 }
+
+/* ---------- 11/12 12h48 anh Linh: BẢNG ĐIỀU KHIỂN từ xa (/ship/dk/ trên điện thoại) — game gắn link trong live nên không bấm phím được.
+   Kênh chính: MQTT công cộng HiveMQ (miễn phí, không tài khoản, trễ ~0,1–0,3 giây) · dự phòng: ntfy.sh như bên điện hầu (bản free giới hạn số tin/ngày nên không dùng để lái) */
+const DK = (() => {
+  const KENH = Q.get('dk') || 'linhxo-7q4k-dautramho', MQ = Q.get('mq') || 'wss://broker.hivemq.com:8884/mqtt', T_LENH = 'dtho/' + KENH + '/lenh', T_TT = 'dtho/' + KENH + '/tt';
+  let cl = null, daNhan = new Set(), ttCu = '', ttLuc = 0, lanCuoi = 0;
+  const phim = key => dispatchEvent(new KeyboardEvent('keydown', { key }));
+  const QUA = { mang: ['Finger Heart', 5], khien: ['TikTok', 1], don: ['Doughnut', 30], hoa: ['Rose', 1], moto: ['Quà nhỏ', 5], car: ['Quà vừa', 30], wall: ['Quà lớn', 199] };
+  function lam(m) {
+    if (!m) return; let id = ''; const i = m.indexOf('|'); if (i > 0) { id = m.slice(i + 1); m = m.slice(0, i); }
+    if (id) { if (daNhan.has(id)) return; daNhan.add(id); if (daNhan.size > 300) daNhan = new Set([...daNhan].slice(-150)); }   // nhận cả 2 kênh thì chỉ làm 1 lần
+    lanCuoi = performance.now();
+    if ($('cfg').classList.contains('on') && m !== 'caidong') $('cfg').classList.remove('on');
+    if (m === 'trai') phim('ArrowLeft'); else if (m === 'phai') phim('ArrowRight');
+    else if (m === 'len') phim('ArrowUp'); else if (m === 'xuong') phim('ArrowDown');
+    else if (m === 'ok') phim(' ');
+    else if (m === 'dung') { if (st === 'play') action(); }
+    else if (m === 'chay') { if (st === 'pause' || st === 'ready' || st === 'over' || st === 'reward') action(); }
+    else if (m === 'nhaxe') { if (st === 'garage') dongNhaXe(); else moNhaXe(); }
+    else if (m === 'reset') moReset();
+    else if (/^reset:[0-3]$/.test(m)) { if (st !== 'reset') moReset(); if (st === 'reset') chonReset(+m[6]); }
+    else if (m === 'thoat') { if (st === 'reset') st = rTu; else if (st === 'garage') dongNhaXe(); }
+    else if (m === 'nhac') phim('n'); else if (m === 'tieng') phim('m');
+    else if (m.startsWith('q:')) { const k = m.slice(2);
+      if (k === 'tim') timXem('Admin', CFG.tim); else if (QUA[k]) { const [ten, xu] = QUA[k];
+        if (k === 'mang' || k === 'khien' || k === 'don') giup('Admin', 1, k, ten); else if (k === 'hoa') { them('hole', 'Admin', 1); bao('🌹 Admin thả hoa → 1 ổ gà'); }
+        else if (k === 'wall') { them('wall', 'Admin', 1, { boost: true }); bao('🎁 Admin thả đoàn xe + TĂNG TỐC!'); } else { them(k, 'Admin', 1); bao(`🎁 Admin thả 1 ${k === 'car' ? 'ô tô' : 'xe máy'}`); } } }
+    guiTT(true);
+  }
+  function guiTT(gap) {
+    if (!cl || !cl.connected) return; const now = performance.now();
+    const D = denNow(), it = st === 'garage' ? gItem() : null;
+    const o = { st, lv: level, den: denIdx + 1, tenDen: D.ten, h: hearts, sc: score, hi, lane, xe: XE[Math.min(XE.length - 1, xe)].ten, loc: TIEN.loc || 0,
+      nhaxe: TIEN.level >= MO_NHAXE, tab: st === 'garage' ? TU_DO[TAB[gTab]].ten || TAB[gTab] : '', mon: it ? it.ten : '', rSel, nhac: localStorage.getItem('ship_nhac') !== '0', mute: !!MUTE };
+    const j = JSON.stringify(o); if (!gap && j === ttCu && now - ttLuc < 5000) return; if (!gap && now - ttLuc < 400) return;
+    ttCu = j; ttLuc = now; try { cl.publish(T_TT, JSON.stringify({ ...o, at: Date.now() }), { qos: 0, retain: true }); } catch (e) {}
+  }
+  try { if (window.mqtt) { cl = mqtt.connect(MQ, { clientId: 'dtho-game-' + Math.random().toString(36).slice(2, 8), reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30, clean: true });
+    cl.on('connect', () => { cl.subscribe(T_LENH, { qos: 0 }); guiTT(true); }); cl.on('message', (t, b) => { try { lam(String(b)); } catch (e) { console.error(e); } }); cl.on('error', () => {}); } } catch (e) {}
+  (function ntfy() { try { const es = new EventSource('https://ntfy.sh/' + KENH + '/sse'); es.onmessage = e => { try { lam(String(JSON.parse(e.data).message || '').trim()); } catch (x) {} }; es.onerror = () => { es.close(); setTimeout(ntfy, 15000); }; } catch (e) {} })();
+  setInterval(() => guiTT(false), 500);
+  return { lam, kenh: KENH, tt: () => cl && cl.connected };
+})();
 
 /* ---------- vẽ ---------- */
 const TU = new Image(); TU.src = '../bd/tu.webp';

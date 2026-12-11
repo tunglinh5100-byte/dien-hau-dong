@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Điều khiển · Dâu Trăm Họ</title>
+<!-- 11/12/2026 anh Linh: bảng điều khiển game "Dâu Trăm Họ" khi game gắn link trong live (không bấm phím trực tiếp được).
+     Gửi lệnh qua MQTT công cộng HiveMQ (miễn phí, nhanh); mất kết nối thì gửi qua ntfy.sh như bảng điều khiển điện hầu. -->
+<style>
+:root{--bg:#1d0b08;--card:#2c120d;--gold:#f2cf72;--txt:#f6e9d6;--red:#b8321f;--green:#23853f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 12px 40px;max-width:560px;margin:auto;touch-action:manipulation}
+h1{font-size:19px;color:var(--gold);margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+h1 small{font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:#444;color:#fff;margin-left:auto}
+h1 small.ok{background:var(--green)}h1 small.xau{background:#9a6a10}
+h2{font-size:14px;color:var(--gold);margin:16px 0 8px;letter-spacing:.3px}
+button{border:0;border-radius:16px;padding:16px 10px;font:800 18px/1.2 inherit;color:#fff;background:#3a1a14;box-shadow:0 3px 0 rgba(0,0,0,.45);width:100%;cursor:pointer}
+button:active,button.an{transform:translateY(3px);box-shadow:none;filter:brightness(1.25)}
+button .vd{display:block;font-size:11.5px;font-weight:500;color:#ffe9a8;margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#tt{background:var(--card);border:1px solid #5a2a1c;border-radius:16px;padding:10px 14px;min-height:74px}
+#tt .a{font-size:13px;color:#d9b98a}#tt .b{font-size:20px;font-weight:800;margin-top:2px}#tt .c{font-size:15px;margin-top:3px}
+#lai{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+#lai button{height:min(30vh,210px);font-size:46px;border-radius:22px;background:linear-gradient(#4a2219,#2e130d);border:2px solid #7a3f22}
+#lai button span{display:block;font-size:15px;font-weight:700;color:#ffe9a8;margin-top:4px}
+#lane{display:flex;justify-content:center;gap:10px;margin:8px 0 0}#lane i{width:46px;height:8px;border-radius:9px;background:#4a2a20}#lane i.on{background:var(--gold)}
+.chay{background:linear-gradient(#2f9a4c,#1d6b33)}.dung{background:#6b4a14}.do{background:linear-gradient(#c0392b,#8e1f16)}.xanh{background:#1f5f7a}.tim{background:#5a2d6b}.xam{background:#444}
+#ngucanh{margin-top:12px}#ngucanh:empty{display:none}
+.hop{background:#2a1a10;border:1px solid #e6b552;border-radius:14px;padding:10px;margin-top:10px}
+.hop .t{font-size:14px;color:var(--gold);margin-bottom:8px;text-align:center}
+#st{position:fixed;left:0;right:0;bottom:0;background:rgba(10,4,3,.92);color:var(--gold);font-size:13px;text-align:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.ghi{font-size:12.5px;opacity:.72;line-height:1.5;margin-top:16px}
+.ghi code{background:#3a1a14;padding:1px 5px;border-radius:5px}
+</style></head><body>
+<h1>🏍️ Điều khiển · Dâu Trăm Họ <small id="ket">đang nối…</small></h1>
+<div id="tt"><div class="a">Trạng thái game</div><div class="b" id="ttB">Đang tìm game…</div><div class="c" id="ttC">Mở game trong live trước, bảng này sẽ tự thấy.</div></div>
+
+<div id="lai">
+  <button id="bTrai" data-k="trai">◀<span>Sang trái</span></button>
+  <button id="bPhai" data-k="phai">▶<span>Sang phải</span></button>
+</div>
+<div id="lane"><i></i><i></i><i></i></div>
+
+<div class="g2" style="margin-top:12px">
+  <button class="chay" data-k="chay">▶ Chạy / Đi tiếp</button>
+  <button class="dung" data-k="dung">⏸ Tạm dừng</button>
+</div>
+
+<div id="ngucanh"></div>
+
+<h2>💚 Giúp Quỳnh (admin bấm thay quà)</h2>
+<div class="g3">
+  <button style="background:#1d6b33" data-k="q:mang">+1 mạng</button>
+  <button style="background:#1f5f7a" data-k="q:khien">🛡️ Khiên<span class="vd">6 giây</span></button>
+  <button style="background:#7a5a14" data-k="q:don">🧹 Dọn đường</button>
+</div>
+<h2>😈 Phá đường (thêm chướng ngại)</h2>
+<div class="g2">
+  <button style="background:#7a2a20" data-k="q:hoa">🌹 Ổ gà</button>
+  <button style="background:#7a2a20" data-k="q:moto">🛵 Xe máy</button>
+  <button style="background:#7a2a20" data-k="q:car">🚗 Ô tô</button>
+  <button style="background:#8e1f16" data-k="q:wall">🚚 Đoàn xe<span class="vd">kèm tăng tốc 6 giây</span></button>
+</div>
+
+<h2>🎛️ Màn hình & âm thanh</h2>
+<div class="g2">
+  <button class="tim" data-k="nhaxe">🏍️ Nhà xe<span class="vd">mở/đóng · từ Level 4</span></button>
+  <button class="tim" data-k="reset">↺ Chọn lại level</button>
+  <button class="xanh" data-k="nhac" id="bNhac">🎵 Nhạc nền<span class="vd">bật / tắt</span></button>
+  <button class="xanh" data-k="tieng" id="bTieng">🔇 Toàn bộ tiếng<span class="vd">tắt / bật</span></button>
+</div>
+
+<div class="ghi">
+<b>Cách dùng:</b> mở game trong live như bình thường, mở trang này trên điện thoại (hoặc máy khác). Bấm nút là game trong live chạy theo ngay.<br>
+Trên máy tính có thể dùng phím: ← → lái, Space chạy/chọn, P dừng, G nhà xe, R chọn lại level, N nhạc, M tiếng.<br>
+Ô trạng thái phía trên chuyển xanh "đã nối game" là bảng đang điều khiển được.<br>
+Kênh: <code id="kenh"></code>
+</div>
+<div id="st">Sẵn sàng</div>
+
+<script src="../mqtt.min.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), KENH = Q.get('dk') || 'linhxo-7q4k-dautramho', MQ = Q.get('mq') || 'wss://broker.hivemq.com:8884/mqtt';
+const T_LENH = 'dtho/' + KENH + '/lenh', T_TT = 'dtho/' + KENH + '/tt', $ = id => document.getElementById(id), stEl = $('st');
+$('kenh').textContent = KENH;
+const TEN = { trai: 'Sang trái', phai: 'Sang phải', len: 'Lên', xuong: 'Xuống', ok: 'Chọn', chay: 'Chạy / Đi tiếp', dung: 'Tạm dừng', nhaxe: 'Nhà xe', reset: 'Chọn lại level',
+  'reset:0': 'Chơi lại level này', 'reset:1': 'Về Level 1', 'reset:2': 'Xoá hết, chơi mới', thoat: 'Đóng', nhac: 'Nhạc nền', tieng: 'Toàn bộ tiếng',
+  'q:mang': '+1 mạng', 'q:khien': 'Khiên', 'q:don': 'Dọn đường', 'q:hoa': 'Ổ gà', 'q:moto': 'Xe máy', 'q:car': 'Ô tô', 'q:wall': 'Đoàn xe' };
+let cl = null, tt = null, ttLuc = 0, dem = 0;
+try { cl = mqtt.connect(MQ, { clientId: 'dtho-dk-' + Math.random().toString(36).slice(2, 8), reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30 });
+  cl.on('connect', () => { cl.subscribe(T_TT); veKet(); }); cl.on('close', veKet); cl.on('offline', veKet); cl.on('error', () => {});
+  cl.on('message', (t, b) => { try { tt = JSON.parse(String(b)); ttLuc = Date.now() - (tt.at || 0) > 20000 ? 0 : Date.now(); ve(); } catch (e) {} });
+} catch (e) {}
+const LAI = new Set(['trai', 'phai', 'len', 'xuong']);
+async function gui(k) {
+  const id = Date.now().toString(36) + (dem++).toString(36), m = k + '|' + id; if (navigator.vibrate) navigator.vibrate(15);
+  let ok = false;
+  if (cl && cl.connected) { try { cl.publish(T_LENH, m, { qos: 0 }); ok = true; } catch (e) {} }
+  if (!ok || !LAI.has(k)) {   // lệnh bấm ít (chạy, quà, menu) gửi thêm qua ntfy cho chắc; lái xe chỉ đi MQTT cho nhanh
+    if (!ok) stEl.textContent = 'Đang gửi qua đường dự phòng: ' + TEN[k] + '…';
+    fetch('https://ntfy.sh/' + KENH, { method: 'POST', body: m }).then(r => { if (!ok) stEl.textContent = r.ok ? '✓ Đã gửi (dự phòng): ' + TEN[k] : 'Lỗi gửi, bấm lại'; }).catch(() => { if (!ok) stEl.textContent = 'Không gửi được, kiểm tra mạng rồi bấm lại'; });
+  }
+  if (ok) stEl.textContent = '✓ ' + TEN[k] + ' · ' + new Date().toLocaleTimeString('vi-VN');
+}
+// nút: bấm là gửi ngay (pointerdown), không chờ nhả tay
+function gan(root) { root.querySelectorAll('[data-k]').forEach(b => { if (b._g) return; b._g = 1;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('an'); const k = b.dataset.k;
+    if (/^reset:[12]$/.test(k) && !confirm(TEN[k] + '? Tiến độ level sẽ thay đổi.')) { b.classList.remove('an'); return; } gui(k); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => b.classList.remove('an'))); }); }
+gan(document);
+addEventListener('keydown', e => { if (e.repeat) return; const k = e.key.toLowerCase();
+  const map = { arrowleft: 'trai', a: 'trai', arrowright: 'phai', d: 'phai', arrowup: 'len', w: 'len', arrowdown: 'xuong', s: 'xuong', ' ': 'ok', enter: 'ok', p: 'dung', g: 'nhaxe', r: 'reset', n: 'nhac', m: 'tieng', escape: 'thoat' };
+  if (map[k]) { e.preventDefault(); gui(map[k]); } });
+const TRANG = { ready: 'Màn chờ · chưa chạy', play: '🟢 Đang chạy', pause: '⏸ Đang tạm dừng', over: '💥 Hết mạng', reward: '🎉 Qua level · nhận thưởng', garage: '🏍️ Đang ở nhà xe', reset: '↺ Đang chọn lại level' };
+let ncCu = '';
+function ngucanh(s) {
+  let h = '';
+  if (s.st === 'ready' || s.st === 'over') h = `<div class="hop"><div class="t">${s.st === 'over' ? 'Hết mạng: chơi lại Level ' + s.lv : 'Sẵn sàng ở Level ' + s.lv}</div><button class="chay" data-k="ok">▶ ${s.st === 'over' ? 'Chơi lại' : 'Bắt đầu chạy'}</button></div>`;
+  else if (s.st === 'reward') h = `<div class="hop"><div class="t">Quỳnh vừa qua level, game tự đi tiếp sau vài giây</div><button class="chay" data-k="ok">▶ Đi tiếp ngay</button></div>`;
+  else if (s.st === 'garage') h = `<div class="hop"><div class="t">Nhà xe · mục <b>${s.tab}</b> · đang chọn <b>${s.mon}</b> · có ${s.loc} lộc</div>
+    <div class="g3"><button class="xam" data-k="len">▲ Mục trước</button><button class="chay" data-k="ok">✔ Chọn / Mua</button><button class="xam" data-k="xuong">▼ Mục sau</button></div>
+    <div class="g2" style="margin-top:10px"><button class="xam" data-k="trai">◀ Món trước</button><button class="xam" data-k="phai">Món sau ▶</button></div>
+    <button class="do" style="margin-top:10px" data-k="thoat">✕ Đóng nhà xe</button></div>`;
+  else if (s.st === 'reset') h = `<div class="hop"><div class="t">Chọn lại level (đang ở Level ${s.lv})</div>
+    <button class="tim" data-k="reset:0">↺ Chơi lại Level ${s.lv} từ đền 1</button>
+    <button class="tim" style="margin-top:8px" data-k="reset:1">⏮ Về Level 1 (giữ lộc & đồ đã mua)</button>
+    <button class="do" style="margin-top:8px" data-k="reset:2">🗑 Xoá hết, chơi mới hoàn toàn</button>
+    <button class="xam" style="margin-top:8px" data-k="thoat">✕ Huỷ</button></div>`;
+  if (h !== ncCu) { ncCu = h; $('ngucanh').innerHTML = h; gan($('ngucanh')); }
+}
+function ve() {
+  if (!tt) return; const s = tt;
+  $('ttB').textContent = (TRANG[s.st] || s.st) + ' · Level ' + s.lv + ' · Đền ' + s.den + '/3';
+  $('ttC').textContent = '📍 ' + s.tenDen + ' · ' + '❤️'.repeat(Math.max(0, Math.min(5, s.h))) + (s.h <= 0 ? '0 mạng' : '') + ' · ' + Number(s.sc).toLocaleString('vi-VN') + ' điểm';
+  document.querySelectorAll('#lane i').forEach((el, i) => el.classList.toggle('on', i === s.lane));
+  $('bNhac').firstChild.textContent = s.nhac ? '🎵 Nhạc nền: BẬT' : '🎵 Nhạc nền: TẮT';
+  $('bTieng').firstChild.textContent = s.mute ? '🔇 Tiếng: ĐANG TẮT' : '🔊 Tiếng: ĐANG BẬT';
+  ngucanh(s); veKet();
+}
+function veKet() {
+  const k = $('ket'), moi = Date.now() - ttLuc < 7000;
+  if (cl && cl.connected && moi) { k.textContent = 'đã nối game'; k.className = 'ok'; }
+  else if (cl && cl.connected) { k.textContent = 'chưa thấy game'; k.className = 'xau'; if (ttLuc) $('ttC').textContent = 'Mất tín hiệu game hơn 7 giây: game trong live còn mở không?'; }
+  else { k.textContent = 'mất mạng · dùng dự phòng'; k.className = ''; }
+}
+setInterval(veKet, 1500);
+</script>
+</body></html>
