@@ -783,6 +783,7 @@ function capNhatHL() {
 /* 11/12 15h56 anh Linh: "điều khiển con rối" — camera ngay trong game: hiện hình người điều khiển ở khung trái, nhận ngón trỏ (MediaPipe Hands,
    chạy trên máy, không gửi hình đi đâu), vẽ sợi dây từ đầu ngón tay xuống xe Quỳnh. Ngón tay sang cột nào của khung thì xe sang làn đó.
    Bật: link có ?tay=1, phím T, hoặc nút "Dây rối" trên bảng điều khiển. */
+let dkNhan = null;
 const TAY = { on: false, mo: false, v: null, hands: null, lm: null, seen: 0, zone: -1, cho: -1, dem: 0, busy: false, last: 0, sx: 0, sy: 0, stream: null };
 const KHUNG_TAY = { x: 12, y: 860, w: 300, h: 400 };
 function napJs(src) { return new Promise((ok, loi) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = loi; document.head.appendChild(e); }); }
@@ -897,7 +898,7 @@ const DK = (() => {
   function lam(m) {
     if (!m) return; let id = ''; const i = m.indexOf('|'); if (i > 0) { id = m.slice(i + 1); m = m.slice(0, i); }
     if (id) { if (daNhan.has(id)) return; daNhan.add(id); if (daNhan.size > 300) daNhan = new Set([...daNhan].slice(-150)); }   // nhận cả 2 kênh thì chỉ làm 1 lần
-    lanCuoi = performance.now();
+    lanCuoi = performance.now(); dkNhan = { m, at: lanCuoi, st };   // để hiện chấm báo 'đã nhận lệnh từ bảng điều khiển' trên màn hình
     if ($('cfg').classList.contains('on') && m !== 'caidong') $('cfg').classList.remove('on');
     if (/^lan:[0-2]$/.test(m)) { if (st === 'play') { const n = HL.dao ? 2 - +m[4] : +m[4]; if (n !== lane) { lane = n; SND.move(); } } }   // ngón tay qua webcam: chỉ thẳng làn
     else if (m === 'trai') phim('ArrowLeft'); else if (m === 'phai') phim('ArrowRight');
@@ -1086,6 +1087,9 @@ function veGiaoDien(now) {
   text(score.toLocaleString('vi-VN'), W - 52, 262, 46, UI.chu, { a: 'right', w: 800, max: 240 });
   text(`Kỷ lục ${hi.toLocaleString('vi-VN')}`, W - 52, 290, 18, UI.phu, { a: 'right', w: 600, max: 240 });
   const m = mult(); if (st === 'play' && m > 1) { g.fillStyle = T < rushUntil ? 'rgba(217,72,59,.9)' : 'rgba(242,196,107,.92)'; rr(W - 52 - 250, 214, 92, 32, 16); g.fill(); text(`×${m}`, W - 52 - 204, 238, 20, T < rushUntil ? '#fff' : '#2A1D12', { a: 'center', w: 800 }); }
+  if (dkNhan && now - dkNhan.at < 900) { const ten = { trai: '◀', phai: '▶', 'lan:0': '☝️ trái', 'lan:1': '☝️ giữa', 'lan:2': '☝️ phải', chay: '▶ chạy', dung: '⏸', ok: 'chọn' }[dkNhan.m] || dkNhan.m;
+    const lo = /^(trai|phai|lan:)/.test(dkNhan.m) && dkNhan.st !== 'play'; g.fillStyle = lo ? 'rgba(217,72,59,.9)' : 'rgba(91,208,138,.9)'; rr(W - 52 - 250, 254, 160, 30, 15); g.fill();
+    text(lo ? '📱 ' + ten + ' · chưa chạy' : '📱 ' + ten, W - 52 - 170, 275, 17, '#fff', { a: 'center', w: 800, max: 150 }); }
   // ── Hàng 2: nhiệm vụ đền (3 ô gọn) ──
   let y2 = 312;
   if (choi) { const pI = denItems / D.can, pD = denScore / D.diem;
