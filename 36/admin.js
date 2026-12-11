@@ -17,6 +17,7 @@
     btnPlayPause: document.getElementById('btnPlayPause'),
     btnToggleGuides: document.getElementById('btnToggleGuides'),
     btnToggleAutoNext: document.getElementById('btnToggleAutoNext'),
+    btnToggleBgm: document.getElementById('btnToggleBgm'),
     btnToggleSound: document.getElementById('btnToggleSound'),
     wsUrlInput: document.getElementById('wsUrlInput'),
     wsStatusPill: document.getElementById('wsStatusPill'),
@@ -75,9 +76,13 @@
     if (btnMap) btnMap.textContent = s.viewMode === 'map' ? '🗺️ Đang ở Bản Đồ 36 Điểm (Bấm mở Đền)' : '🗺️ Thu gọn về Bản Đồ 36 Điểm';
     el.btnToggleGuides.textContent = s.showSafeGuides ? '📐 Khung Safe Zone: ĐANG HIỆN' : '📐 Khung Safe Zone: ĐÃ ẨN (Sạch live)';
     el.btnToggleAutoNext.textContent = s.autoNext ? '🔁 Tự chuyển câu sau 6.5s: BẬT' : '🔁 Tự chuyển câu sau 6.5s: TẮT';
-    el.btnToggleSound.textContent = s.soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+    if (el.btnToggleBgm) el.btnToggleBgm.textContent = s.bgmEnabled ? `🎵 Nhạc đền: BẬT (${s.musicName || 'Ngũ cung'})` : '🔇 Nhạc nền đền: TẮT';
+    el.btnToggleSound.textContent = s.soundEnabled ? '🔊 Hiệu ứng âm thanh: BẬT' : '🔇 Hiệu ứng âm thanh: TẮT';
 
-    el.jumpSelect.value = String(s.currentIndex);
+    // 11/12: không ghi đè ô chọn câu khi Quỳnh vừa chọn (trạng thái cập nhật mỗi giây làm ô nhảy về câu cũ)
+    if (document.activeElement !== el.jumpSelect && Date.now() - (window.__jumpTouched || 0) > 8000) {
+      el.jumpSelect.value = String(s.currentIndex);
+    }
     document.querySelectorAll('[data-stage]').forEach(b => {
       b.classList.toggle('active', Number(b.dataset.stage) === s.stage.id);
     });
@@ -143,6 +148,7 @@
   if (el.btnDepositAdela) el.btnDepositAdela.onclick = () => send('DEPOSIT_ADELA');
   document.getElementById('btnToggleGuides').onclick = () => send('TOGGLE_GUIDES');
   document.getElementById('btnToggleAutoNext').onclick = () => send('TOGGLE_AUTONEXT');
+  if (el.btnToggleBgm) el.btnToggleBgm.onclick = () => send('TOGGLE_BGM');
   document.getElementById('btnToggleSound').onclick = () => send('TOGGLE_SOUND');
   document.getElementById('btnFinalPodium').onclick = () => send('SHOW_FINAL');
   document.getElementById('btnResetScores').onclick = () => {
@@ -161,7 +167,9 @@
   document.querySelectorAll('[data-stage]').forEach(btn => {
     btn.onclick = () => send('GOTO_STAGE', { stage: Number(btn.dataset.stage) });
   });
+  el.jumpSelect.addEventListener('change', () => { window.__jumpTouched = Date.now(); });
   document.getElementById('btnJumpQ').onclick = () => {
+    window.__jumpTouched = 0;
     send('GOTO_Q', { index: Number(el.jumpSelect.value), autoStart: false });
   };
 

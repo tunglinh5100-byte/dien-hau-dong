@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Hành Trình 36 Cửa Đền — Chơi Ngay</title>
+  <title>TÌM VỀ CỬA ĐỀN — Chơi Ngay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -281,12 +281,12 @@
     <div class="brand">
       <div class="seal">36<br>ĐỀN</div>
       <div>
-        <h1>HÀNH TRÌNH 36 CỬA ĐỀN</h1>
+        <h1>TÌM VỀ CỬA ĐỀN</h1>
         <div class="brand-sub" id="subProgress">Đã mở 0 / 36 điểm thiêng</div>
       </div>
     </div>
     <div class="stats">
-      <div class="stat-pill pts" id="scorePill">0 đ</div>
+      <button type="button" class="stat-pill" id="btnMusicSolo" style="cursor:pointer;">🎵 Nhạc</button><div class="stat-pill pts" id="scorePill">0 đ</div>
     </div>
   </header>
 
@@ -307,7 +307,7 @@
 
   <!-- VIEW 2: ACTIVE TEMPLE CHALLENGE -->
   <section class="card hidden" id="puzzleView">
-    <div class="p-head">
+    <div id="pMusicStrip" style="font-size:12px;font-weight:800;color:#14663c;background:#eaf8f0;border:1px solid #8adbb0;border-radius:10px;padding:5px 10px;text-align:center;">🎵 Nhạc nền theo đền</div><div class="p-head">
       <span class="topic-tag" id="pTopic">Điểm 1</span>
       <span class="timer-badge" id="pTimer">⏱ 00:45</span>
     </div>
@@ -365,7 +365,7 @@
     <div style="font-size:48px;">👑</div>
     <h2 style="font-size:24px;font-weight:900;color:#9e1b1b;">PHÁ ĐẢO 36/36 CỬA ĐỀN!</h2>
     <p style="font-size:15px;font-weight:700;color:#5c3e20;line-height:1.5;">
-      Chúc mừng bạn đã hoàn thành trọn vẹn Hành Trình 36 Cửa Đền với tổng điểm <b id="finalScoreText" style="color:#15663e;">0</b> điểm!
+      Chúc mừng bạn đã hoàn thành trọn vẹn TÌM VỀ CỬA ĐỀN với tổng điểm <b id="finalScoreText" style="color:#15663e;">0</b> điểm!
     </p>
     <button class="btn btn-primary" id="btnPlayAgain">🔄 Chơi lại hành trình mới</button>
   </section>
@@ -376,11 +376,11 @@
   </div>
 </div>
 
-<script src="questions_bank.js?v=20261211c"></script>
-<script src="sound.js?v=20261211c"></script>
-<script src="art-icons.js?v=20261211c"></script>
-<script src="temple-scenes.js?v=20261211c"></script>
-<script src="map36.js?v=20261211c"></script>
+<script src="questions_bank.js?v=20261211d"></script>
+<script src="sound.js?v=20261211d"></script>
+<script src="art-icons.js?v=20261211d"></script>
+<script src="temple-scenes.js?v=20261211d"></script>
+<script src="map36.js?v=20261211d"></script>
 <script>
 (function () {
   const SAVE_KEY = 'ht36_solo_save_v2';
@@ -532,7 +532,7 @@
     $('btnBoost').textContent = q.type === 'cloud' ? '❤️ Thổi tan 1 lớp mây' : (isTray ? '❤️ Đổi gợi ý' : '❤️ Mở thêm 1 chữ cái');
     $('btnBoost').classList.toggle('hidden', isTray);
 
-    window.GameSound.playNewQuestion();
+    window.GameSound.playNewQuestion(); const mInfo = window.GameSound.playTempleMusic(q); if ($("pMusicStrip")) $("pMusicStrip").textContent = window.GameSound.bgmEnabled ? "🎵 Đang phát: " + mInfo.name : "🔇 Đang tắt nhạc nền";
     renderPuzzle();
     updateHeader();
 
@@ -702,6 +702,15 @@
 
   // Events
   $('btnEnterTemple').onclick = () => enterTemple(curIdx);
+  if ($('btnMusicSolo')) {
+    $('btnMusicSolo').onclick = () => {
+      const q = bank.questions[curIdx];
+      window.GameSound.setBgmEnabled(!window.GameSound.bgmEnabled, q);
+      $('btnMusicSolo').textContent = window.GameSound.bgmEnabled ? '🎵 Nhạc' : '🔇 Tắt';
+      const mi = window.GameSound.getThemeInfo(q);
+      if ($('pMusicStrip')) $('pMusicStrip').textContent = window.GameSound.bgmEnabled ? '🎵 Đang phát: ' + mi.name : '🔇 Đang tắt nhạc nền';
+    };
+  }
   $('btnBackMap').onclick = () => showMap();
   $('btnPrevNode').onclick = () => { curIdx = Math.max(0, curIdx - 1); saveProgress(); showMap(); };
   $('btnDepositAdela').onclick = depositToAdela;

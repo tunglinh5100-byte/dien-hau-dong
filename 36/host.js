@@ -52,6 +52,7 @@
     sealBadge: document.getElementById('sealBadge'),
     stagePill: document.getElementById('stagePill'),
     questionCounter: document.getElementById('questionCounter'),
+    musicBadge: document.getElementById('musicBadge'),
     timerCard: document.getElementById('timerCard'),
     timerText: document.getElementById('timerText'),
     timerSub: document.getElementById('timerSub'),
@@ -193,6 +194,7 @@
     if (autoStart) {
       state.viewMode = 'puzzle';
       window.GameSound.playNewQuestion();
+      window.GameSound.playTempleMusic(q);
       startTimer();
     } else {
       stopTimer();
@@ -435,9 +437,9 @@
     if (q.type === 'tray') {
       // Exact number match or alias phrase
       const exactNum = normComment === q.answer || new RegExp(`(^|\\s)(so\\s*)?${q.answer}(\\s|$)`).test(normComment);
+      const aliasHit = candidates.some(c => c.length > 1 && !/^\d+$/.test(c) && hasWord(normComment, c));
       // chống "rải số" kiểu "1 2 3 4 5 6": bình luận chỉ được chứa đúng 1 con số
       const onlyOneNum = (normComment.match(/\d+/g) || []).length === 1;
-      const aliasHit = candidates.some(c => c.length > 1 && !/^\d+$/.test(c) && hasWord(normComment, c));
       matched = (exactNum && onlyOneNum) || aliasHit;
     } else {
       matched = candidates.some(c => c.length >= 2 && hasWord(normComment, c));
@@ -786,10 +788,14 @@
     el.sealBadge.style.fontSize = '11.5px';
     el.stagePill.textContent = `MIỀN ${st.id}/4 · ${st.name.toUpperCase()}`;
     el.questionCounter.textContent = `Điểm ${String(state.currentIndex + 1).padStart(2, '0')} / ${state.bank.questions.length}`;
+    if (el.musicBadge && window.GameSound && window.GameSound.getThemeInfo) {
+      const mInfo = window.GameSound.getThemeInfo(q);
+      el.musicBadge.textContent = window.GameSound.bgmEnabled ? `🎵 ${mInfo.name}` : '🔇 Tắt nhạc nền';
+    }
     el.ruleStrip.textContent = state.viewMode === 'map'
       ? (state.carriedBlessings >= 3
           ? `🎒 NẶNG LỘC (${state.carriedBlessings} túi) · ĐI CHẬM RỒI! GÕ "GỬI TỦ ADELA" ĐỂ NHẸ BƯỚC!`
-          : `🗺️ HÀNH TRÌNH 36 CỬA ĐỀN · ĐÃ MỞ ${state.completedNodes.size}/36 ĐIỂM · GÕ "GỬI TỦ ADELA" KHI NẶNG LỘC!`)
+          : `🗺️ TÌM VỀ CỬA ĐỀN (36 ĐIỂM) · ĐÃ MỞ ${state.completedNodes.size}/36 ĐIỂM · GÕ "GỬI TỦ ADELA" KHI NẶNG LỘC!`)
       : st.rule;
     el.topicBadge.textContent = q.topic;
     el.ptsBadge.textContent = `🏆 +${q.points} điểm nhanh nhất`;
@@ -893,6 +899,8 @@
         showSafeGuides: state.showSafeGuides,
         autoNext: state.autoNext,
         soundEnabled: window.GameSound.enabled,
+        bgmEnabled: window.GameSound.bgmEnabled,
+        musicName: (window.GameSound && window.GameSound.getThemeInfo) ? window.GameSound.getThemeInfo(currentQ()).name : '',
         hearts: state.hearts,
         heartTarget: state.heartTarget,
         cloudsCleared: state.cloudsCleared,
@@ -940,7 +948,18 @@
       case 'SIM_COMMENT': handleIncomingComment(cmd.user || '@khan_gia', cmd.text || ''); break;
       case 'TOGGLE_GUIDES': state.showSafeGuides = !state.showSafeGuides; render(); broadcastState(); break;
       case 'TOGGLE_AUTONEXT': state.autoNext = !state.autoNext; render(); broadcastState(); break;
-      case 'TOGGLE_SOUND': window.GameSound.enabled = !window.GameSound.enabled; broadcastState(); break;
+      case 'TOGGLE_SOUND':
+        window.GameSound.enabled = !window.GameSound.enabled;
+        if (!window.GameSound.enabled) window.GameSound.stopMusic();
+        else if (window.GameSound.bgmEnabled) window.GameSound.playTempleMusic(currentQ());
+        render();
+        broadcastState();
+        break;
+      case 'TOGGLE_BGM':
+        window.GameSound.setBgmEnabled(!window.GameSound.bgmEnabled, currentQ());
+        render();
+        broadcastState();
+        break;
       case 'SHOW_FINAL': showFinalPodium(!state.showFinal); break;
       case 'RESET_SCORES': resetAllScores(); break;
       case 'WS_CONNECT': connectWS(cmd.url); break;
