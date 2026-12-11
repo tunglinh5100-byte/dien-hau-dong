@@ -34,7 +34,7 @@ html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"B
 /* 11/12/2026 anh Linh: game "Giao Lễ Về Đền" (đổi tên 9h53 cho gắn với điện hầu) — né chướng ngại — LUẬT như trò đua xe trên máy chơi game cầm tay 30–40k ngày xưa
    (3 làn, xe lao xuống, đổi làn để né, càng lâu càng nhanh, tính điểm); giao diện vẽ minh hoạ sáng đẹp, KHÔNG cần giống máy game.
    Quỳnh lái xe shipper. Người xem live thả hoa, thả tim, tặng quà để thêm chướng ngại cản Quỳnh. Sự kiện live qua TikFinity (ws://localhost:21213) như /pl.
-   Phím: ← → (A D) đổi làn · Space bắt đầu/chơi lại · P tạm dừng · M tắt/bật tiếng · S cài quà. Chạm nửa trái/phải màn hình cũng đổi làn.
+   Phím: ← → (A D) đổi làn · Space bắt đầu/chơi lại · P tạm dừng · M tắt/bật toàn bộ tiếng · N tắt/bật riêng nhạc nền · S cài quà. Chạm nửa trái/phải màn hình cũng đổi làn.
    ?cam=0 ẩn khung cam · ?thu=1 nút thử quà · ?cai=1 mở cài quà. Vùng 10% trên và ~25% dưới chừa cho giao diện TikTok LIVE. */
 const Q = new URLSearchParams(location.search);
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -56,6 +56,60 @@ function tone(f, d = 0.08, type = 'triangle', v = 0.06, slide = 0) {
   if (MUTE) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), a = AC.createGain(); o.type = type; o.frequency.value = f; if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), AC.currentTime + d); a.gain.value = v; a.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(a); a.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {}
 }
 const SND = { move: () => tone(660, 0.05, 'sine', 0.05), pass: () => tone(1046, 0.05, 'sine', 0.025), crash: () => tone(200, 0.4, 'sawtooth', 0.07, -150), lv: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.12), i * 90)), gift: () => tone(440, 0.12, 'triangle', 0.06, 440), over: () => [523, 440, 349, 262].forEach((f, i) => setTimeout(() => tone(f, 0.2), i * 170)), start: () => [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.1), i * 100)) };
+
+
+/* ---------- nhạc nền tự tạo (không bản quyền): nhịp dồn dập + giai điệu ngũ cung, nhanh dần theo level ---------- */
+const MUS = (() => {
+  let on = false, master = null, comp = null, nextT = 0, step = 0, timer = null, noiseBuf = null, duckUntil = 0;
+  const OFF = localStorage.getItem('ship_nhac') === '0';
+  let enabled = !OFF;
+  const A = 220; const f = s => A * Math.pow(2, s / 12);               // nốt theo nửa cung từ La (A3)
+  // vòng hoà âm: Am | F | G | Em  (mỗi ô 1 nhịp 4/4 = 16 bước)
+  const BASS = [[0, 0, 12, 0, 0, 12, 0, 10], [-4, -4, 8, -4, -4, 8, -4, 7], [-2, -2, 10, -2, -2, 10, -2, 5], [-5, -5, 7, -5, 7, 5, 3, 2]];
+  // giai điệu ngũ cung La (A C D E G), 4 câu luân phiên, null = nghỉ
+  const MEL = [
+    [12, null, 15, 17, 19, null, 17, 15, 12, null, 15, null, 10, 12, null, null],
+    [8, null, 12, 15, 17, 15, 12, null, 10, null, 12, 15, 17, null, 19, null],
+    [22, null, 19, 17, 19, null, 17, 15, 17, null, 15, 12, 15, null, null, null],
+    [19, 17, 15, 12, 15, null, 12, 10, 12, null, null, 7, 12, null, null, null],
+  ];
+  function ctx() { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); return AC; }
+  function init() {
+    const c = ctx(); if (master) return;
+    comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.connect(c.destination);
+    master = c.createGain(); master.gain.value = 0; master.connect(comp);
+    noiseBuf = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function kick(t) { const c = AC, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); env(g, t, 0.002, 0.9, 0.16); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2); }
+  function noise(t, dur, freq, type, peak) { const c = AC, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = noiseBuf; fl.type = type; fl.frequency.value = freq; env(g, t, 0.001, peak, dur); s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.05); }
+  function bass(t, n, len) { const c = AC, o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f(n - 12); fl.type = 'lowpass'; fl.frequency.value = 520; fl.Q.value = 6; env(g, t, 0.005, 0.32, len); o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + len + 0.05); }
+  function lead(t, n, len, bright) { const c = AC, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
+    o.type = 'triangle'; o2.type = 'square'; o.frequency.value = f(n); o2.frequency.value = f(n) * 1.003; fl.type = 'lowpass'; fl.frequency.value = bright ? 3800 : 2400;
+    const g2 = c.createGain(); g2.gain.value = 0.25; env(g, t, 0.004, 0.22, len); o.connect(g); o2.connect(g2); g2.connect(g); g.connect(fl); fl.connect(master); o.start(t); o2.start(t); o.stop(t + len + 0.05); o2.stop(t + len + 0.05); }
+  function schedule() {
+    const c = AC; const bpm = Math.min(196, 136 + (level - 1) * 6 + (performance.now() < boostUntil ? 18 : 0)); const sx = 60 / bpm / 4; // 1 bước = nốt móc kép
+    const urgent = hearts === 1;
+    while (nextT < c.currentTime + 0.12) {
+      const t = nextT, bar = Math.floor(step / 16) % 4, s16 = step % 16, phrase = Math.floor(step / 64) % 4;
+      if (s16 % 4 === 0) kick(t);
+      if (s16 === 4 || s16 === 12) noise(t, 0.14, 1800, 'bandpass', 0.55);              // trống bẫy
+      if (s16 % 2 === 0 || urgent || performance.now() < boostUntil) noise(t, 0.03, 8000, 'highpass', s16 % 4 === 2 ? 0.14 : 0.07); // hi-hat
+      if (s16 % 2 === 0) bass(t, BASS[bar][s16 / 2], sx * 1.7);
+      if (st === 'play') { const n = MEL[(bar + phrase) % 4][s16]; if (n != null) lead(t, n + (level >= 5 ? 2 : 0), sx * 1.8, performance.now() < boostUntil); }
+      if (s16 === 15 && bar === 3) noise(t, 0.35, 5000, 'highpass', 0.18);               // tiếng xoẹt chuyển câu
+      nextT += sx; step++;
+    }
+  }
+  function vol() { if (!master) return; const target = !enabled || MUTE ? 0 : st === 'play' ? (performance.now() < duckUntil ? 0.15 : 0.45) : 0.15; master.gain.setTargetAtTime(target, AC.currentTime, 0.25); }
+  return {
+    start() { if (!enabled || MUTE) return; try { init(); if (AC.state === 'suspended') AC.resume(); if (!on) { on = true; nextT = AC.currentTime + 0.05; step = 0; timer = setInterval(() => { schedule(); vol(); }, 25); } vol(); } catch (e) {} },
+    stop() { on = false; clearInterval(timer); timer = null; if (master) master.gain.setTargetAtTime(0, AC.currentTime, 0.15); },
+    duck() { duckUntil = performance.now() + 900; },
+    toggle() { enabled = !enabled; localStorage.setItem('ship_nhac', enabled ? '1' : '0'); if (!enabled) this.stop(); else if (st === 'play') this.start(); return enabled; },
+    get enabled() { return enabled; },
+  };
+})();
 
 /* ---------- đường & làn ---------- */
 const ROAD_L = 270, ROAD_R = 810, LANE_W = 180, LANE_X = [360, 540, 720];
@@ -117,19 +171,19 @@ function update(dt) {
 }
 function hit() { const pw = 54, ph = 120; return obs.some(o => o.lanes.some(l => Math.abs(LANE_X[l] - px) < (OB[o.t].w + pw) / 2 - 8 && Math.abs(o.y - PY) < (o.h + ph) / 2 - 10)); }
 function crash() {
-  hearts--; SND.crash(); shake = 0.45; inv = 1.6;
+  hearts--; SND.crash(); MUS.duck(); shake = 0.45; inv = 1.6;
   for (let i = 0; i < 26; i++) sparks.push({ x: px, y: PY - 40, vx: (Math.random() - .5) * 900, vy: -Math.random() * 700, life: 0.6 + Math.random() * 0.5, c: ['#F2B233', '#E5484D', '#fff'][rnd(3)] });
   obs = obs.filter(o => Math.abs(o.y - PY) > 260);
   if (hearts <= 0) gameOver();
 }
 function levelUp() { level++; SND.lv(); banner = { txt: `Mâm lễ ${level - 1} đã gửi tủ ADELA cổng đền ✓`, sub: `Level ${level} · xe chạy nhanh hơn!`, until: performance.now() + 2600 }; lockers.push({ y: -260, side: level % 2 }); }
-function gameOver() { st = 'over'; SND.over(); if (score > hi) { hi = score; localStorage.setItem('ship_hi', hi); banner = { txt: 'KỶ LỤC MỚI!', sub: score + ' điểm', until: performance.now() + 4500 }; } }
-function start() { reset(); st = 'play'; SND.start(); }
+function gameOver() { st = 'over'; SND.over(); setTimeout(() => { if (st === 'over') MUS.stop(); }, 1800); if (score > hi) { hi = score; localStorage.setItem('ship_hi', hi); banner = { txt: 'KỶ LỤC MỚI!', sub: score + ' điểm', until: performance.now() + 4500 }; } }
+function start() { reset(); st = 'play'; SND.start(); MUS.start(); }
 function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); feed = feed.filter(f => now - f.at < 6000); draw(now); }
 
 /* ---------- điều khiển ---------- */
 function move(d) { if (st !== 'play') return; const n = Math.max(0, Math.min(2, lane + d)); if (n !== lane) { lane = n; SND.move(); } }
-function action() { if (st === 'ready' || st === 'over') start(); else if (st === 'play') st = 'pause'; else if (st === 'pause') st = 'play'; }
+function action() { if (st === 'ready' || st === 'over') start(); else if (st === 'play') st = 'pause'; else if (st === 'pause') { st = 'play'; MUS.start(); } }
 addEventListener('keydown', e => {
   if ($('cfg').classList.contains('on')) return;
   const k = e.key.toLowerCase();
@@ -137,7 +191,8 @@ addEventListener('keydown', e => {
   else if (k === 'arrowright' || k === 'd') move(1);
   else if (k === ' ' || k === 'enter') { e.preventDefault(); action(); }
   else if (k === 'p') action();
-  else if (k === 'm') { MUTE = !MUTE; localStorage.setItem('ship_mute', MUTE ? '1' : '0'); }
+  else if (k === 'm') { MUTE = !MUTE; localStorage.setItem('ship_mute', MUTE ? '1' : '0'); if (MUTE) MUS.stop(); else if (st === 'play') MUS.start(); }
+  else if (k === 'n') { const on = MUS.toggle(); bao(on ? '🎵 Bật nhạc nền' : '🔇 Tắt nhạc nền'); }
   else if (k === 's') moCfg();
 });
 cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W; if (st !== 'play') return action(); move(x < W / 2 ? -1 : 1); });
