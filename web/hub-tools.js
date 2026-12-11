@@ -54,7 +54,19 @@
       { p: 'en/rituals/chua-thac-bo/index.html', l: 'en' },
       { p: 'zh/rituals/chua-thac-bo/index.html', l: 'zh' }
     ]
-  }
+  },
+      {
+        id: 'A7KQmiFi5vM',
+        dur: 'PT57S',
+        uploadDate: '2026-12-10T01:37:20Z',
+        title: { vi: 'Giá Chầu Mười Đồng Mỏ Múa Cờ Múa Kiếm – Khí Phách Tứ Phủ', en: 'Lady Chầu Mười of Đồng Mỏ – Flag & Sword Dance in Vietnam\'s Hầu Đồng', zh: '同莫十朝婆（Chầu Mười Đồng Mỏ）舞旗剑舞 – 越南四府非遗' },
+        desc: { vi: 'Video ngắn giới thiệu giá Chầu Mười Đồng Mỏ múa cờ múa kiếm đầy khí phách trong nghệ thuật diễn xướng Hầu đồng UNESCO 2016.', en: 'Short cultural highlight of Lady Chầu Mười Đồng Mỏ performing traditional flag and sword dances in Vietnam\'s UNESCO-inscribed Hầu Đồng ritual.', zh: '展示越南2016年联合国非遗候同仪式中同莫十朝婆舞旗舞剑英姿的文化短视频。' },
+        pages: [
+          { p: 'vi/di-san/vai-tro-thanh-dong-cung-van-va-hau-dang/index.html', l: 'vi' },
+          { p: 'en/heritage/inside-hau-dong-ceremony-mediums-musicians-attendants/index.html', l: 'en' },
+          { p: 'zh/heritage/inside-hau-dong-ceremony-mediums-musicians-attendants/index.html', l: 'zh' }
+        ]
+      }
   ];
 
   for (const v of YT_VIDEOS) {
