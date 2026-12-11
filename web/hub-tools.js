@@ -95,4 +95,74 @@
       fs.writeFileSync(fp, html);
     }
   }
+
+  /* ========================================================================
+     5. INTERACTIVE HERITAGE STRIP + INTERNAL LINK BOOSTER + GA4 EVENTS (safe static HTML + DOM listener)
+     Injected statically into all heritage articles & ritual pages (VI / EN / ZH)
+     ======================================================================== */
+  const gaListener = `<script>(function(){if(window.__dmGaEvt)return;window.__dmGaEvt=1;document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('[data-ga-evt]'):null;if(!a||typeof window.gtag!=='function')return;window.gtag('event',a.getAttribute('data-ga-evt'),{page_path:location.pathname,link_url:a.getAttribute('href')||'',lang:document.documentElement.lang||''});});})();</script>`;
+  const hashStr = s => { let h = 0; for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0; return Math.abs(h); };
+  const ritualPool = l => (w.DM_GIA || []).map(g => ({
+    url: U.gia(l, g),
+    title: l === 'vi' ? g.vi : l === 'zh' ? (g.zh || g.en || g.vi) : (g.en || g.vi)
+  }));
+  const postPool = l => {
+    const pDir = path.join(R, l === 'vi' ? 'vi/di-san' : l + '/heritage');
+    if (!fs.existsSync(pDir)) return [];
+    const out = [];
+    for (const d of fs.readdirSync(pDir, { withFileTypes: true })) {
+      if (!d.isDirectory()) continue;
+      const fp = path.join(pDir, d.name, 'index.html');
+      if (!fs.existsSync(fp)) continue;
+      const h = fs.readFileSync(fp, 'utf8');
+      const m = h.match(/<h1[^>]*>([^<]+)<\/h1>/i);
+      out.push({ url: `/${l === 'vi' ? 'vi/di-san' : l + '/heritage'}/${d.name}/`, title: m ? m[1].trim() : d.name });
+    }
+    return out;
+  };
+  const stripTargets = [
+    { dir: 'vi/di-san', l: 'vi', kind: 'post' },
+    { dir: 'en/heritage', l: 'en', kind: 'post' },
+    { dir: 'zh/heritage', l: 'zh', kind: 'post' },
+    { dir: 'vi/gia', l: 'vi', kind: 'ritual' },
+    { dir: 'en/rituals', l: 'en', kind: 'ritual' },
+    { dir: 'zh/rituals', l: 'zh', kind: 'ritual' }
+  ];
+  let stripCount = 0;
+  for (const st of stripTargets) {
+    const baseDir = path.join(R, st.dir);
+    if (!fs.existsSync(baseDir)) continue;
+    const rPool = ritualPool(st.l);
+    const pPool = postPool(st.l);
+    const mapUrl = U.map(st.l);
+    const plUrl = `/pl/?ngu=${st.l}`;
+    for (const d of fs.readdirSync(baseDir, { withFileTypes: true })) {
+      if (!d.isDirectory()) continue;
+      const fp = path.join(baseDir, d.name, 'index.html');
+      if (!fs.existsSync(fp)) continue;
+      let html = fs.readFileSync(fp, 'utf8');
+      if (html.includes('id="dm-interactive-strip"')) continue;
+      const curUrl = `/${st.dir}/${d.name}/`;
+      const seed = hashStr(curUrl);
+      const candR = rPool.filter(x => x.url !== curUrl);
+      const candP = pPool.filter(x => x.url !== curUrl);
+      const relItems = [];
+      if (candR.length) relItems.push(candR[seed % candR.length]);
+      if (candP.length) relItems.push(candP[(seed + 3) % candP.length]);
+      else if (candR.length > 1) relItems.push(candR[(seed + 5) % candR.length]);
+      const hTitle = en0(st.l, 'Explore Living Heritage Interactively', 'Trải nghiệm tương tác di sản', '互动探索越南道母非遗');
+      const btn3d = en0(st.l, 'Enter 3D Hầu Đồng Temple', 'Vào Điện Hầu Đồng 3D', '进入3D候同圣殿');
+      const btnMap = en0(st.l, '14 Sacred Shrines Map', 'Bản đồ 14 Đền Phủ', '14座圣殿互动地图');
+      const relLbl = en0(st.l, 'Continue reading:', 'Khám phá tiếp:', '延伸阅读：');
+      const relLinksHtml = relItems.map(x => `<a href="${esc(x.url)}" data-ga-evt="related_heritage_click" style="color:var(--vang2);text-decoration:none;border-bottom:1px dashed rgba(230,181,82,.45);padding-bottom:1px">${esc(x.title)} →</a>`).join(' · ');
+      const stripBox = `<section id="dm-interactive-strip" style="margin:28px 0 18px;padding:18px 20px;background:var(--nen2);border:1px solid var(--vien);border-radius:16px"><h2 style="margin:0 0 10px;font-size:20px">${esc(hTitle)}</h2><div style="display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px"><a class="nut" href="${esc(plUrl)}" data-ga-evt="temple_3d_enter" style="margin:0">⛩ ${esc(btn3d)} →</a><a class="nut" href="${esc(mapUrl)}" data-ga-evt="map_explore" style="margin:0;background:transparent;color:var(--vang2);border:1px solid var(--vang)">🗺 ${esc(btnMap)} →</a></div>${relLinksHtml ? `<p style="margin:0;font-size:14.5px;color:var(--mo);line-height:1.7"><b style="color:var(--chu)">${esc(relLbl)}</b> ${relLinksHtml}</p>` : ''}</section>`;
+      html = html.includes('</article>') ? html.replace('</article>', stripBox + '\n</article>') : html.replace('</main>', stripBox + '\n</main>');
+      if (!html.includes('__dmGaEvt') && html.includes('</body>')) {
+        html = html.replace('</body>', gaListener + '\n</body>');
+      }
+      fs.writeFileSync(fp, html);
+      stripCount++;
+    }
+  }
+  console.log('Interactive strip + GA4 events injected on', stripCount, 'pages');
   return { FEASTS, shrineList }; };
