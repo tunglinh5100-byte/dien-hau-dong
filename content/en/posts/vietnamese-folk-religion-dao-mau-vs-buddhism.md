@@ -1,8 +1,8 @@
 ---
-title: 'Vietnamese Folk Religion: How Đạo Mẫu Differs from Buddhism'
+title: 'Vietnamese Folk Religion Explained: Đạo Mẫu vs. Buddhism (UNESCO)'
 slug: vietnamese-folk-religion-dao-mau-vs-buddhism
 vi_slug: tin-nguong-ban-dia-viet-nam-dao-mau-tu-phu
-description: 'Explore Vietnamese folk religion and indigenous beliefs: how Đạo Mẫu (Mother Goddess worship) coexists with Buddhism, key differences, and UNESCO roots.'
+description: 'What is Vietnam''s folk religion? Compare Đạo Mẫu (UNESCO Mother Goddess worship) vs. Buddhism, Four Palaces colors, Hầu Đồng rituals & free 3D temple tour.'
 category: Four Palaces Guide
 cover: /web/img/og/quannhat.jpg
 cover_alt: 'Quan Lớn Đệ Nhất in crimson ceremonial robes representing Vietnam indigenous Đạo Mẫu folk religion'
