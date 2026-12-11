@@ -803,11 +803,12 @@ async function tayMo() { if (TAY.on || TAY.mo) return; TAY.mo = true; bao('📷 
       TAY.hands.onResults(r => { TAY.lm = (r.multiHandLandmarks && r.multiHandLandmarks[0]) || null; if (TAY.lm) { TAY.seen = performance.now(); hatTay(); } else TAY.hist = []; }); }
     if (!TAY.seg && Q.get('phong') !== '0') { TAY.seg = document.createElement('iframe'); TAY.seg.src = 'nen/seg.html'; TAY.seg.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:0;top:0'; document.body.appendChild(TAY.seg); }   // tách phông chạy trong khung riêng
     TAY.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: TAY.mat }, audio: false });
-    if (!TAY.v) { TAY.v = document.createElement('video'); TAY.v.muted = true; TAY.v.playsInline = true; TAY.v.setAttribute('playsinline', ''); TAY.v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none'; document.body.appendChild(TAY.v); }
+    if (!TAY.v) { TAY.v = document.createElement('video'); TAY.v.muted = true; TAY.v.playsInline = true; TAY.v.setAttribute('playsinline', ''); TAY.v.style.cssText = 'position:fixed;left:0;bottom:0;width:64px;height:48px;opacity:0.01;pointer-events:none;z-index:-1'; document.body.appendChild(TAY.v); }
     TAY.v.srcObject = TAY.stream; await TAY.v.play(); TAY.on = true; bao('🪢 Dây rối đã bật · hất ngón trỏ sang trái/phải để lái');
     const vong = () => { if (!TAY.on) return; const n = performance.now(), v = TAY.v;
       if (v.readyState >= 2) {
-        if (!TAY.bH && !TAY.bS && n - TAY.tH > Math.max(DT_YEU ? 55 : LITE ? 50 : 33, (TAY.cH || 0) * 4)) { TAY.bH = true; TAY.tH = n;   /* tự giãn nhịp nhận tay nếu máy chậm: game luôn giữ ≥ 3/4 sức máy */ const C = TAY.nho || (TAY.nho = document.createElement('canvas')); const cw = DT_YEU ? 256 : 320; if (C.width !== cw) { C.width = cw; C.height = Math.round(cw * v.videoHeight / v.videoWidth) || 240; } C.getContext('2d').drawImage(v, 0, 0, C.width, C.height); TAY.hands.send({ image: C }).catch(() => {}).finally(() => { TAY.bH = false; TAY.cH = (TAY.cH || 10) * 0.8 + (performance.now() - n) * 0.2; }); }
+        if (TAY.bH && n - TAY.tH > 1500) TAY.bH = false;   // chống treo
+        if (!TAY.bH && n - TAY.tH > Math.max(DT_YEU ? 55 : LITE ? 50 : 33, Math.min(200, (TAY.cH || 0) * 4))) { TAY.bH = true; TAY.tH = n;   /* tự giãn nhịp nhận tay nếu máy chậm: game luôn giữ ≥ 3/4 sức máy */ const C = TAY.nho || (TAY.nho = document.createElement('canvas')); const cw = DT_YEU ? 256 : 320; if (C.width !== cw) { C.width = cw; C.height = Math.round(cw * v.videoHeight / v.videoWidth) || 240; } C.getContext('2d').drawImage(v, 0, 0, C.width, C.height); TAY.nH = (TAY.nH || 0); TAY.hands.send({ image: C }).catch(e => { TAY.loiH = (e && e.message) || String(e); }).finally(() => { TAY.bH = false; TAY.nH++; TAY.cH = (TAY.cH || 10) * 0.8 + (performance.now() - n) * 0.2; }); }
       }
       requestAnimationFrame(vong); }; vong();
   } catch (e) { bao('📷 Không mở được camera: ' + (e && e.name === 'NotAllowedError' ? 'chưa cho phép dùng camera' : e && e.name === 'NotReadableError' ? 'camera đang bị ứng dụng khác dùng' : 'lỗi ' + ((e && e.name) || e))); }
@@ -817,7 +818,7 @@ function ghepNguoi(r) {   // tách người khỏi phông: mặt nạ người �
   const k = capCat(); if (!k) return; if (!TAY.nguoi) { TAY.nguoi = document.createElement('canvas'); TAY.nguoi.width = 360; TAY.nguoi.height = 480; }
   const c = TAY.nguoi, x = c.getContext('2d'); x.save(); x.clearRect(0, 0, c.width, c.height); if (TAY.guong) { x.translate(c.width, 0); x.scale(-1, 1); }
   const f = (r.image.width || k.vw) / k.vw;   // ảnh kết quả có thể nhỏ hơn hình camera
-  x.drawImage(r.segmentationMask, k.sx * f, k.sy * f, k.cw * f, k.ch * f, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-in'; x.drawImage(r.image, k.sx * f, k.sy * f, k.cw * f, k.ch * f, 0, 0, c.width, c.height); x.restore(); x.save(); x.globalCompositeOperation = 'destination-out'; const mo = x.createLinearGradient(0, c.height * 0.78, 0, c.height); mo.addColorStop(0, 'rgba(0,0,0,0)'); mo.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = mo; x.fillRect(0, c.height * 0.78, c.width, c.height * 0.22); x.restore(); TAY.nguoiOk = performance.now(); }
+  x.drawImage(r.segmentationMask, k.sx * f, k.sy * f, k.cw * f, k.ch * f, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-in'; x.drawImage(r.image, k.sx * f, k.sy * f, k.cw * f, k.ch * f, 0, 0, c.width, c.height); x.restore(); x.save(); x.globalCompositeOperation = 'destination-out'; const mo = x.createLinearGradient(0, c.height * 0.78, 0, c.height); mo.addColorStop(0, 'rgba(0,0,0,0)'); mo.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = mo; x.fillRect(0, c.height * 0.78, c.width, c.height * 0.22); x.restore(); TAY.nguoiOk = performance.now(); TAY.nS = (TAY.nS || 0) + 1; }
 function hatTay() {   // HẤT ngón trỏ: đầu ngón đi nhanh sang 1 phía (≥6% bề ngang hình trong ~0,15 giây) → đổi 1 làn
   const t = performance.now(), x = gx(TAY.lm[8].x); TAY.hist.push({ t, x }); while (TAY.hist.length && t - TAY.hist[0].t > 260) TAY.hist.shift();
   const cu = TAY.hist.find(h => t - h.t <= 170) || TAY.hist[0]; if (!cu || t < TAY.chan) return; const dx = x - cu.x;
@@ -826,8 +827,10 @@ function hatTay() {   // HẤT ngón trỏ: đầu ngón đi nhanh sang 1 phía 
   TAY.lastFlick = t; TAY.lastDir = dir; TAY.chan = t + 240; TAY.hist = []; TAY.flick = { dir, at: t }; if (st === 'play') move(dir); }
 function veNguoi(now) {   // lớp thế giới: người điều khiển đứng sau mặt đường (dưới vật cản, lễ, xe)
   if (!TAY.on) return;
-  if (TAY.nguoi && now - TAY.nguoiOk < 1500) { g.globalAlpha = 0.93; g.drawImage(TAY.nguoi, NR.x, NR.y, NR.w, NR.h); g.globalAlpha = 1; }
-  else if (TAY.v && TAY.v.readyState >= 2) { const k = capCat(); g.save(); g.globalAlpha = 0.35; if (TAY.guong) { g.translate(NR.x + NR.w, NR.y); g.scale(-1, 1); } else g.translate(NR.x, NR.y); g.drawImage(TAY.v, k.sx, k.sy, k.cw, k.ch, 0, 0, NR.w, NR.h); g.restore(); }
+  if (TAY.nguoi && now - (TAY.demLuc || 0) > 500) { TAY.demLuc = now; const m = TAY.mini || (TAY.mini = Object.assign(document.createElement('canvas'), { width: 36, height: 48 })), mx = m.getContext('2d', { willReadFrequently: true });
+    mx.clearRect(0, 0, 36, 48); mx.drawImage(TAY.nguoi, 0, 0, 36, 48); const d = mx.getImageData(0, 0, 36, 48).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) n++; TAY.trong = n < 25; }   // xoá phông không thấy người → hiện hình camera thật
+  if (TAY.nguoi && now - TAY.nguoiOk < 1500 && !TAY.trong) { g.globalAlpha = 0.93; g.drawImage(TAY.nguoi, NR.x, NR.y, NR.w, NR.h); g.globalAlpha = 1; }
+  else if (TAY.v && TAY.v.readyState >= 2) { const k = capCat(); g.save(); rr(NR.x + 14, NR.y, NR.w - 14, NR.h, 26); g.clip(); if (TAY.guong) { g.translate(NR.x + NR.w, NR.y); g.scale(-1, 1); } else g.translate(NR.x, NR.y); g.drawImage(TAY.v, k.sx, k.sy, k.cw, k.ch, 0, 0, NR.w, NR.h); g.restore(); g.strokeStyle = 'rgba(242,196,107,.8)'; g.lineWidth = 3; rr(NR.x + 14, NR.y, NR.w - 14, NR.h, 26); g.stroke(); }
 }
 const NUT_TAY = [{ k: 'guong', t: '⇄ Đảo trái/phải' }, { k: 'mat', t: '🔄 Đổi camera' }];
 function nutTay() { NUT_TAY.forEach((b, i) => { const x = 12, y = 690 + i * 52, w = 236; b.r = [x, y, w, 46]; kinh(x, y, w, 44, 22, 'rgba(20,15,11,.7)'); text(b.t, x + w / 2, y + 30, 19, '#F2C46B', { a: 'center', w: 800 }); }); }
@@ -838,6 +841,8 @@ function bamNutTay(x, y) { if (!TAY.on) return false; for (const b of NUT_TAY) {
 const DAY_NGON = [[4, -32, -24], [8, 0, -78], [12, 32, -24]];   // ngón cái → tay lái trái · ngón trỏ → đầu Quỳnh · ngón giữa → tay lái phải
 function veRoi(now) {   // lớp trên: dây từ đúng đầu ngón tay thật xuống xe
   nutTay();
+  { const v = TAY.v, cam = v && v.readyState >= 2 ? `${v.videoWidth}×${v.videoHeight}` : 'chưa có hình', ph = TAY.nS ? (now - TAY.nguoiOk < 1500 ? (TAY.trong ? 'chưa thấy người' : 'đang chạy') : 'dừng') : 'đang tải…';
+    text(`📷 ${cam} · tay ${TAY.nH ? TAY.nH : 'đang tải…'} · phông ${ph}${TAY.loiH ? ' · lỗi: ' + TAY.loiH.slice(0, 40) : ''}`, 16, 800 - 8, 15, 'rgba(255,255,255,.75)', { w: 600, max: 520 }); }
   const thay = TAY.lm && now - TAY.seen < 500;
   if (!thay) { TAY.pts = null; g.fillStyle = 'rgba(20,15,11,.75)'; rr(14, NR.y + NR.h - 4, 300, 70, 20); g.fill(); text('✋ Giơ tay · hất ngón trỏ', 164, NR.y + NR.h + 26, 20, UI.vang, { a: 'center', w: 800 }); text('sang trái / phải để lái', 164, NR.y + NR.h + 52, 18, UI.phu, { a: 'center', w: 600 }); return; }
   const dich = TAY.lm.map(raMH);
