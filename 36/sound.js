@@ -14,6 +14,9 @@ class GameSound {
     // 11/12 (anh Linh): chế độ nhạc nền — 'ma' = nhạc kể chuyện ma (mặc định), 'den' = nhạc riêng từng đền của anh Tú
     this.mode = 'ma';
     this.drone = null;
+    // Âm lượng nhạc nền (nhân), chỉnh từ bảng điều khiển: 0.5 → 4
+    this.bgmVol = 2;
+    this.bgmBus = null;
 
     this.THEMES = {
       ke_chuyen_ma: {
@@ -24,7 +27,7 @@ class GameSound {
                  220.0, 0, 329.63, 0, 311.13, 0, 261.63, 0, 246.94, 0, 0, 0, 174.61, 0, 164.81, 0],
         wave: 'triangle',
         perc: 'ma',
-        vol: 0.05
+        vol: 0.07
       },
       thien_phu: {
         name: 'Điệu Đàn Tranh Thiên Phủ',
@@ -76,7 +79,18 @@ class GameSound {
     return this.ctx;
   }
 
-  _tone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+  _bus() {
+    const ctx = this._ensureCtx(); if (!ctx) return null;
+    if (!this.bgmBus) { this.bgmBus = ctx.createGain(); this.bgmBus.connect(ctx.destination); }
+    this.bgmBus.gain.value = this.bgmVol;
+    return this.bgmBus;
+  }
+  setBgmVol(v) {
+    this.bgmVol = Math.max(0.5, Math.min(4, Math.round(v * 100) / 100));
+    if (this.bgmBus) this.bgmBus.gain.value = this.bgmVol;
+  }
+
+  _tone(freq, duration, type = 'sine', vol = 0.08, delay = 0, dest = null) {
     if (!this.enabled || !freq) return;
     const ctx = this._ensureCtx();
     if (!ctx) return;
@@ -89,7 +103,7 @@ class GameSound {
     gain.gain.exponentialRampToValueAtTime(vol, now + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(dest || ctx.destination);
     osc.start(now);
     osc.stop(now + duration + 0.03);
   }
@@ -118,25 +132,25 @@ class GameSound {
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       }
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this._bus() || ctx.destination);
       osc.start(now);
       osc.stop(now + duration + 0.04);
     }
 
     // Subtle traditional percussion pulse on downbeats
     if (percStyle === 'phach' && stepIdx % 2 === 0) {
-      this._tone(stepIdx % 4 === 0 ? 1150 : 920, 0.05, 'triangle', 0.018, 0);
+      this._tone(stepIdx % 4 === 0 ? 1150 : 920, 0.05, 'triangle', 0.018, 0, this._bus());
     } else if (percStyle === 'woodblock' && stepIdx % 4 === 0) {
-      this._tone(780, 0.06, 'sine', 0.018, 0);
+      this._tone(780, 0.06, 'sine', 0.018, 0, this._bus());
     } else if (percStyle === 'bell' && stepIdx % 8 === 0) {
-      this._tone(261.63, 1.3, 'sine', 0.025, 0);
-      this._tone(523.25, 0.9, 'sine', 0.014, 0);
+      this._tone(261.63, 1.3, 'sine', 0.025, 0, this._bus());
+      this._tone(523.25, 0.9, 'sine', 0.014, 0, this._bus());
     } else if (percStyle === 'ma') {
-      if (stepIdx % 16 === 4) this._tone(98.0, 3.2, 'sine', 0.03, 0);          // chuông trầm xa
+      if (stepIdx % 16 === 4) this._tone(98.0, 3.2, 'sine', 0.06, 0, this._bus());          // chuông trầm xa
       if (stepIdx % 32 === 20) this._wind(4.5);                                  // gió rít
-      if (stepIdx % 32 === 9) { this._tone(1760, 0.5, 'sine', 0.006, 0); this._tone(1864.7, 0.5, 'sine', 0.005, 0.03); } // tiếng leng keng lạnh
+      if (stepIdx % 32 === 9) { this._tone(1760, 0.5, 'sine', 0.012, 0, this._bus()); this._tone(1864.7, 0.5, 'sine', 0.01, 0.03, this._bus()); } // tiếng leng keng lạnh
     } else if (percStyle === 'chime' && stepIdx % 8 === 0) {
-      this._tone(1318.5, 0.65, 'sine', 0.014, 0);
+      this._tone(1318.5, 0.65, 'sine', 0.014, 0, this._bus());
     }
   }
 
@@ -151,8 +165,8 @@ class GameSound {
     const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 6;
     f.frequency.setValueAtTime(380, now); f.frequency.linearRampToValueAtTime(900, now + dur * 0.5); f.frequency.linearRampToValueAtTime(420, now + dur);
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.035, now + dur * 0.45); g.gain.linearRampToValueAtTime(0.0001, now + dur);
-    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(now); src.stop(now + dur + 0.05);
+    g.gain.linearRampToValueAtTime(0.06, now + dur * 0.45); g.gain.linearRampToValueAtTime(0.0001, now + dur);
+    src.connect(f); f.connect(g); g.connect(this._bus() || ctx.destination); src.start(now); src.stop(now + dur + 0.05);
   }
 
   // Tiếng ù trầm chạy liên tục bên dưới (2 nốt lệch nhau một chút, phập phồng chậm)
@@ -160,11 +174,11 @@ class GameSound {
     if (this.drone) return;
     const ctx = this._ensureCtx(); if (!ctx) return;
     const now = ctx.currentTime, out = ctx.createGain();
-    out.gain.setValueAtTime(0.0001, now); out.gain.linearRampToValueAtTime(0.05, now + 3);
-    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.02;
+    out.gain.setValueAtTime(0.0001, now); out.gain.linearRampToValueAtTime(0.07, now + 2);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.025;
     lfo.connect(lg); lg.connect(out.gain);
     const oscs = [55, 55.6, 82.4].map(fq => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = fq; o.connect(out); o.start(now); return o; });
-    out.connect(ctx.destination); lfo.start(now);
+    out.connect(this._bus() || ctx.destination); lfo.start(now);
     this.drone = { out, oscs: oscs.concat([lfo]) };
   }
   _stopDrone() {
@@ -248,6 +262,9 @@ class GameSound {
     // 11/12 (anh Linh): chế độ nhạc nền — 'ma' = nhạc kể chuyện ma (mặc định), 'den' = nhạc riêng từng đền của anh Tú
     this.mode = 'ma';
     this.drone = null;
+    // Âm lượng nhạc nền (nhân), chỉnh từ bảng điều khiển: 0.5 → 4
+    this.bgmVol = 2;
+    this.bgmBus = null;
     }
     this.currentTheme = null;
     this.currentBgmUrl = null;

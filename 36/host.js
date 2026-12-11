@@ -901,6 +901,7 @@
         soundEnabled: window.GameSound.enabled,
         bgmEnabled: window.GameSound.bgmEnabled,
         bgmMode: window.GameSound.mode,
+        bgmVol: window.GameSound.bgmVol,
         musicName: (window.GameSound && window.GameSound.getThemeInfo) ? window.GameSound.getThemeInfo(currentQ()).name : '',
         hearts: state.hearts,
         heartTarget: state.heartTarget,
@@ -954,6 +955,11 @@
         if (!window.GameSound.enabled) window.GameSound.stopMusic();
         else if (window.GameSound.bgmEnabled) window.GameSound.playTempleMusic(currentQ());
         render();
+        broadcastState();
+        break;
+      case 'BGM_VOL':
+        window.GameSound.setBgmVol(window.GameSound.bgmVol + (Number(cmd.step) || 0));
+        if (window.GameSound.bgmEnabled && window.GameSound.enabled) window.GameSound.playTempleMusic(currentQ());
         broadcastState();
         break;
       case 'BGM_MODE':
@@ -1037,7 +1043,19 @@
     const startIdx = Math.max(0, (Number(params.get('q')) || 1) - 1);
     const startMode = params.get('mode') === 'puzzle' ? 'puzzle' : 'map';
     loadQuestion(startIdx, false, startMode);
+    // 11/12: nhạc nền chạy ngay từ màn bản đồ (trước chỉ bắt đầu khi mở cửa đền)
+    startBgm();
   }
+
+  function startBgm() {
+    const gs = window.GameSound;
+    if (gs && gs.bgmEnabled && gs.enabled) gs.playTempleMusic(currentQ());
+  }
+  // Trình duyệt chặn tiếng khi chưa ai bấm vào trang: bấm/chạm 1 lần vào màn game là nhạc chạy
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
+    const gs = window.GameSound; if (!gs) return;
+    gs._ensureCtx(); startBgm();
+  }, { passive: true }));
 
   init();
 })();
