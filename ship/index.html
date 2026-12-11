@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Cơ Đầy Tích Phước · Live</title>
+<title>Dâu Trăm Họ · Live</title>
 <style>
 html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #c{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"B
 </div></div>
 <div id="thu"></div>
 <script>
-/* 11/12/2026 anh Linh: game "Cơ Đầy Tích Phước" (11h54 đổi tên từ "Giao Lễ Về Đền") — luật né chướng ngại như trò đua xe máy chơi game cầm tay 30–40k ngày xưa
+/* 11/12/2026 anh Linh: game "Dâu Trăm Họ" (12h09 đổi tên từ "Cơ Đầy Tích Phước", trước nữa "Giao Lễ Về Đền") — luật né chướng ngại như trò đua xe máy chơi game cầm tay 30–40k ngày xưa
    (3 làn, xe lao xuống, đổi làn để né, càng lâu càng nhanh, tính điểm), giao diện vẽ minh hoạ sáng, không giống máy game.
    Quỳnh lái xe chở đồ lễ. Người xem live thả hoa/tim/quà để phá hoặc cứu Quỳnh. Sự kiện live qua TikFinity (ws://localhost:21213) như /pl.
    10h09 anh Linh: Quỳnh live ~1 tiếng → cân chỉnh để 60 phút không nhàm (đổi cảnh theo chặng, nhặt lộc, combo, giờ cao điểm,
@@ -71,7 +71,7 @@ $('f_ok').onclick = () => {
   localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); $('cfg').classList.remove('on');
 };
 $('f_xoa').onclick = () => { if (confirm('Xoá bảng vàng buổi live hôm nay?')) { BUOI = moiBuoi(); luuBuoi(); } };
-$('f_lv1').onclick = () => { if (confirm('Cho Quỳnh chơi lại từ Level 1 (xe số ban đầu)?')) { Object.assign(TIEN, { level: 1, xe: 0, den: 0, chon: {} }); luuTien(); level = 1; xe = 0; denIdx = 0; st = 'ready'; $('cfg').classList.remove('on'); } };
+$('f_lv1').onclick = () => { if (confirm('Cho Quỳnh chơi lại từ Level 1 (xe số ban đầu)?')) { Object.assign(TIEN, { level: 1, xe: 0, den: 0, diem: 0, chon: {} }); luuTien(); level = 1; xe = 0; denIdx = 0; st = 'ready'; $('cfg').classList.remove('on'); } };
 if (Q.get('cai') === '1') moCfg();
 
 /* ---------- bảng vàng cả buổi live (lưu theo ngày) ---------- */
@@ -168,7 +168,7 @@ const CANH = {
           loai: ['vung', 'vung', 'caydo', 'car', 'moto', 'moto', 'hole', 'cone'] },
 };
 const THU_TU = ['bang', 'nui', 'song', 'mua'];
-const canhIdx = () => THU_TU[(level - 1) % THU_TU.length];
+const canhIdx = () => THU_TU[((level - 1) * 3 + denIdx) % THU_TU.length];   // 12h09: mỗi đền một kiểu đường, xen kẽ ngay trong level
 
 /* mặt đường từng đoạn: thuong · len (lên dốc, chậm) · xuong (xuống dốc, nhanh) · cau (cầu qua sông) · loi (lội sông suối, chậm) */
 let segs = [], segTop = H + 40;
@@ -197,7 +197,7 @@ let obs = [], items = [], queue = [], feed = [], pha = new Map(), cuu = new Map(
 let shieldUntil = 0, boostUntil = 0, rushUntil = 0, nghiUntil = 0, banner = null, nextGap = 500, sinceSpawn = 0, likeAcc = 0, lastLikeMoto = 0;
 let T = 0, last = performance.now(), roadOff = 0, groundMix = 1, prevCanh = 'bang', curCanh = 'bang';
 function reset() {
-  lane = 1; px = LANE_X[1]; score = 0; level = TIEN.level; xe = TIEN.xe; hearts = startHearts(); denIdx = TIEN.den || 0; kieuDaRa = false; goldUntil = 0; denScore = 0; denItems = 0; denDone = 0; passed = 0; inv = 0; streak = 0; bestStreak = 0; mamRun = 0;
+  lane = 1; px = LANE_X[1]; score = TIEN.diem || 0; level = TIEN.level; xe = TIEN.xe; hearts = startHearts(); denIdx = 0; TIEN.den = 0; kieuDaRa = false; goldUntil = 0; denScore = 0; denItems = 0; denDone = 0; passed = 0; inv = 0; streak = 0; bestStreak = 0; mamRun = 0;
   obs = []; items = []; boostUntil = 0; rushUntil = 0; shieldUntil = 0; nghiUntil = T + 1500; sinceSpawn = 0; nextGap = 500;
   pha = new Map(); cuu = new Map(); queue = queue.slice(0, CFG.max); prevCanh = curCanh = canhIdx(); groundMix = 1; segs = []; segTop = H + 40; capNhatSeg(0); if (coPerk(3)) shieldUntil = T + 6000;
 }
@@ -487,7 +487,7 @@ function update(dt) {
   if (st === 'play' && sgP && sgP.t === 'loi' && !LITE && Math.random() < 0.5) sparks.push({ x: px + (Math.random() - .5) * 50, y: PY + 50, vx: (Math.random() - .5) * 300, vy: -200 - Math.random() * 250, life: 0.4, c: '#CFE8F5' });
   if (curCanh === 'mua' && st === 'play' && T > setNext) { setNext = T + 16000 + rnd(14000); setUntil = performance.now() + 420; tone(70, 0.9, 'sawtooth', 0.06, -30); }
   // cảnh bên đường: đổi chặng thì cảnh mới trôi vào dần
-  const ci = canhIdx(); if (ci !== curCanh && st === 'play') { prevCanh = curCanh; curCanh = ci; groundMix = 0; }
+  const ci = canhIdx(); if (ci !== curCanh && st === 'play') { prevCanh = curCanh; curCanh = ci; groundMix = 0; segs = segs.filter(sg => sg.y + sg.h > 0); for (const sg of segs) if (sg.y < -60) { sg.h = sg.y + sg.h + 60; sg.y = -60; } segTop = segs.length ? segs[segs.length - 1].y : H + 40; capNhatSeg(0); }   // đường phía trước đổi ngay theo đền mới
   groundMix = Math.min(1, groundMix + dt / 2.5);
   for (const d of deco) d.y += dy; topDecoY += dy;
   if (deco.length && deco[0].y > H + 220) deco = deco.filter(d => d.y < H + 220);
@@ -544,7 +544,7 @@ function denXong() {
   const D = denNow(); SND.lv(); mamRun++; denDone++; BUOI.mam++; luuBuoi();
   lockers.push({ y: -260, side: denIdx % 2 }); no(px, PY - 60, 30, ['#F6C453', '#fff', '#9BE3B2']);
   if (denIdx < 2) {
-    kieuDaRa = false; denIdx++; denScore = 0; denItems = 0; nghiUntil = T + NGHI_MS; obs = obs.filter(o => o.y < 0); TIEN.den = denIdx; luuTien();   // hết mạng thì chơi lại từ đền này
+    kieuDaRa = false; denIdx++; denScore = 0; denItems = 0; nghiUntil = T + NGHI_MS; obs = obs.filter(o => o.y < 0); TIEN.den = denIdx; luuTien();   // chỉ để hiển thị; hết mạng thì chơi lại cả level
     const N = denNow(); if (coPerk(3)) shieldUntil = Math.max(shieldUntil, T + 6000);
     if (denIdx === 2) rushUntil = T + NGHI_MS + 25000;
     banner = { txt: `Đã dâng lễ tại ${D.ten} ✓`, sub: `Tới ${N.ten} · nhặt ${N.can} ${MON[N.mon]}${denIdx === 2 ? ' · GIỜ CAO ĐIỂM x1.5' : ''}`, until: performance.now() + 3000 };
@@ -552,14 +552,15 @@ function denXong() {
 }
 function levelXong(D) {
   const xeTruoc = xe; level++; xe = Math.min(XE.length - 1, xe + 1);
-  Object.assign(TIEN, { level, xe, den: 0 }); if (xe !== xeTruoc) TIEN.chon.xe = xe; luuTien();
+  Object.assign(TIEN, { level, xe, den: 0, diem: score }); if (xe !== xeTruoc) TIEN.chon.xe = xe; luuTien();
   if (xe !== xeTruoc) hearts = Math.max(hearts, startHearts());
   denIdx = 0; denScore = 0; denItems = 0; obs = []; nghiUntil = T + NGHI_MS + 1500;
   st = 'reward'; rewardAt = performance.now(); rewardInfo = { lv: level - 1, den: D.ten, moi: xe !== xeTruoc ? XE[xe] : null };
   SND.lv(); setTimeout(() => SND.lv(), 450); prevCanh = curCanh = canhIdx(); groundMix = 1;
 }
-let rewardInfo = null;
+let rewardInfo = null, mat = 0;
 function gameOver() {
+  mat = score - (TIEN.diem || 0); score = TIEN.diem || 0; TIEN.den = 0; luuTien();   // điểm kiếm trong level vừa chết bị trừ
   st = 'over'; SND.over(); setTimeout(() => { if (st === 'over') MUS.stop(); }, 1800);
   BUOI.van++; BUOI.best = Math.max(BUOI.best, score); luuBuoi();
   if (score > hi) { hi = score; localStorage.setItem('ship_hi', hi); banner = { txt: 'KỶ LỤC MỚI!', sub: score + ' điểm', until: performance.now() + 4500 }; }
@@ -583,8 +584,8 @@ function loop(now) {
 /* ---------- điều khiển ---------- */
 function move(d) { if (st !== 'play') return; const n = Math.max(0, Math.min(2, lane + d)); if (n !== lane) { lane = n; SND.move(); } }
 let gTab = 0, gSel = 0, gMsg = null, rSel = 0, rTu = 'ready';
-const RESET = [['↺ Chơi lại level này từ đền 1', () => { TIEN.den = 0; luuTien(); }], ['⏮ Về Level 1 (giữ lộc và đồ đã mua)', () => { Object.assign(TIEN, { level: 1, xe: 0, den: 0 }); TIEN.chon = {}; luuTien(); }],
-  ['🗑 Xoá hết, chơi mới hoàn toàn', () => { TIEN = { level: 1, xe: 0, den: 0, loc: 0, own: {}, chon: {} }; luuTien(); }], ['✕ Huỷ', null]];
+const RESET = [['↺ Chơi lại level này từ đền 1', () => { TIEN.den = 0; luuTien(); }], ['⏮ Về Level 1 (giữ lộc và đồ đã mua)', () => { Object.assign(TIEN, { level: 1, xe: 0, den: 0, diem: 0 }); TIEN.chon = {}; luuTien(); }],
+  ['🗑 Xoá hết, chơi mới hoàn toàn', () => { TIEN = { level: 1, xe: 0, den: 0, diem: 0, loc: 0, own: {}, chon: {} }; luuTien(); }], ['✕ Huỷ', null]];
 function moReset() { if (st === 'play') st = 'pause'; if (!['ready', 'over', 'pause'].includes(st)) return; rTu = st; st = 'reset'; rSel = 0; }
 function chonReset(i) { const f = RESET[i][1]; if (f) { f(); level = TIEN.level; xe = TIEN.xe; denIdx = TIEN.den || 0; obs = []; items = []; queue = []; st = 'ready'; prevCanh = curCanh = canhIdx(); bao('↺ ' + RESET[i][0].slice(2)); } else st = rTu; }
 function moNhaXe() { if (TIEN.level < MO_NHAXE) { bao(`🔒 Nhà xe mở khi lên Level ${MO_NHAXE}`); return; } if (st !== 'ready' && st !== 'over') return; st = 'garage'; gTab = 0; gSel = TU_DO.xe.ds.indexOf(chon('xe')); }
@@ -785,7 +786,7 @@ function draw(now) {
   // ---------- HUD (dưới vùng 10% trên cùng) ----------
   g.fillStyle = 'rgba(255,251,242,.97)'; rr(30, 196, W - 60, 118, 30); g.fill();
   g.fillStyle = '#B8302A'; rr(52, 214, 82, 82, 22); g.fill(); put(S_EMO('🏮', 42), 93, 256);
-  text('CƠ ĐẦY TÍCH PHƯỚC', 152, 250, 33, '#3B2A20', { w: 900, max: 380 });
+  text('DÂU TRĂM HỌ', 152, 250, 33, '#3B2A20', { w: 900, max: 380 });
   g.fillStyle = '#3B2A20'; rr(152, 264, 168, 34, 12); g.fill(); text(`LEVEL ${level} · Đền ${denIdx + 1}/3`, 236, 289, 19, '#FFF3DE', { a: 'center', w: 800 });
   const rung = performance.now() < timRung ? Math.sin(performance.now() / 30) * 6 : 0; for (let i = 0; i < Math.max(3, hearts); i++) put(S_EMO(i < hearts ? (i >= 3 ? '💚' : '❤️') : '🤍', 26), 350 + i * 36 + rung, 281);
   if (st === 'play' || st === 'pause') { g.fillStyle = '#FFF1CC'; rr(540, 262, 150, 36, 18); g.fill(); text(`🧧 ${TIEN.loc || 0}${coPerk(2) ? ' · hút đồ' : ''}`, 615, 288, 18, '#A3261F', { a: 'center', w: 900 }); }
@@ -880,16 +881,17 @@ function draw(now) {
   if (st !== 'play' && st !== 'reward' && st !== 'garage' && st !== 'reset') {
     const big = st === 'over';
     g.fillStyle = 'rgba(255,251,242,.97)'; rr(110, 620, W - 220, big ? 640 : 460, 40); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke();
-    if (st === 'ready') { text('QUỲNH CHỞ LỄ VỀ ĐIỆN HẦU', W / 2, 710, 30, '#A3261F', { a: 'center', w: 900 }); text('Cơ Đầy Tích Phước', W / 2, 790, 62, '#3B2A20', { a: 'center', w: 900, max: 800 });
+    if (st === 'ready') { text('QUỲNH CHỞ LỄ VỀ ĐIỆN HẦU', W / 2, 710, 30, '#A3261F', { a: 'center', w: 900 }); text('Dâu Trăm Họ', W / 2, 790, 62, '#3B2A20', { a: 'center', w: 900, max: 800 });
       text('🟡 Đồ trên đồng xu vàng: NHẶT · còn lại: NÉ', W / 2, 850, 28, '#A3261F', { a: 'center', w: 900, max: 820 });
       text('Đâm vào vật cản: mất 1 mạng · mỗi level 3 đền, qua level được xe mới', W / 2, 892, 24, '#7A6552', { a: 'center', w: 700, max: 840 });
-      text(`Đang ở LEVEL ${TIEN.level} · Đền ${(TIEN.den || 0) + 1}/3 · ${XE[Math.min(XE.length - 1, TIEN.xe)].ten}`, W / 2, 940, 25, '#23853F', { a: 'center', w: 900, max: 820 });
+      text(`Đang ở LEVEL ${TIEN.level} · ${(TIEN.diem || 0).toLocaleString('vi-VN')} điểm · ${XE[Math.min(XE.length - 1, TIEN.xe)].ten}`, W / 2, 940, 25, '#23853F', { a: 'center', w: 900, max: 820 });
       if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 980, 400, 64, 32); g.fill(); text('Bấm Space để chạy', W / 2, 1023, 28, '#fff', { a: 'center', w: 900 }); } }
     if (st === 'pause') { text('Tạm dừng', W / 2, 790, 64, '#3B2A20', { a: 'center', w: 900 }); text('Quỳnh dừng chân giao lưu · bấm Space đi tiếp', W / 2, 860, 28, '#7A6552', { a: 'center', w: 700 });
       text(`Hôm nay: ${BUOI.van} ván · ${BUOI.mam} đền đã dâng lễ`, W / 2, 930, 26, '#23853F', { a: 'center', w: 800 }); }
     if (st === 'over') {
-      text('HẾT MẠNG!', W / 2, 700, 30, '#A3261F', { a: 'center', w: 900 }); text(`${score} điểm`, W / 2, 776, 66, '#3B2A20', { a: 'center', w: 900 });
-      text(`Dừng ở Level ${level} · ${denNow().ten} · né liền ${bestStreak} · kỷ lục ${hi}`, W / 2, 824, 25, '#7A6552', { a: 'center', w: 700, max: 820 });
+      text('HẾT MẠNG!', W / 2, 700, 30, '#A3261F', { a: 'center', w: 900 }); text(`${score} điểm`, W / 2, 762, 60, '#3B2A20', { a: 'center', w: 900 });
+      text(`−${mat} điểm của Level ${level} không được tính · chơi lại Level ${level} từ đền 1`, W / 2, 806, 24, '#C8382C', { a: 'center', w: 900, max: 840 });
+      text(`Dừng ở ${denNow().ten} · né liền ${bestStreak} · kỷ lục ${hi}`, W / 2, 842, 25, '#7A6552', { a: 'center', w: 700, max: 820 });
       const t3 = [...pha.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2), c1 = [...cuu.entries()].sort((a, b) => b[1] - a[1])[0];
       text('Ván này', W / 2, 880, 24, '#A3261F', { a: 'center', w: 900 });
       if (t3.length) t3.forEach(([n, c], i) => text(`${['🥇', '🥈'][i]} Phá: ${n} ×${c}`, W / 2, 920 + i * 40, 27, '#3B2A20', { a: 'center', w: 800 })); else text('Chưa ai phá đường', W / 2, 920, 26, '#7A6552', { a: 'center' });
@@ -899,7 +901,7 @@ function draw(now) {
       const bp = topOf(BUOI.pha, 1)[0], bc = topOf(BUOI.cuu, 1)[0];
       text(`Ván cao nhất ${BUOI.best} điểm`, W / 2, 1106, 24, '#3B2A20', { a: 'center', w: 800 });
       text(`${bp ? '🔴 Phá nhiều nhất: ' + bp[0] + ' ×' + bp[1] : ''}${bp && bc ? '   ' : ''}${bc ? '💚 Cứu nhiều nhất: ' + bc[0] + ' ×' + bc[1] : ''}`, W / 2, 1146, 22, '#3B2A20', { a: 'center', w: 700, max: 740 });
-      if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 1196, 400, 52, 26); g.fill(); text(`Space: chơi lại ${DEN[(TIEN.level - 1) % DEN.length][TIEN.den || 0].ten}`, W / 2, 1231, 26, '#fff', { a: 'center', w: 900, max: 380 }); }
+      if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 1196, 400, 52, 26); g.fill(); text(`Space: chơi lại Level ${TIEN.level}`, W / 2, 1231, 26, '#fff', { a: 'center', w: 900, max: 380 }); }
     }
   }
   if (st === 'ready' || st === 'over') { g.fillStyle = 'rgba(59,42,32,.8)'; rr(W / 2 - 190, 1378, 380, 50, 25); g.fill(); text('↺ R: chọn lại level', W / 2, 1412, 23, '#F8D58C', { a: 'center', w: 900 }); }
