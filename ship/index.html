@@ -799,18 +799,42 @@ function napJs(src) { return new Promise((ok, loi) => { const e = document.creat
 function taoHands() { if (TAY.hands) return; TAY.hands = new Hands({ locateFile: f => 'tay/' + f }); TAY.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
   TAY.hands.onResults(r => { TAY.loiH = ''; TAY.lm = (r.multiHandLandmarks && r.multiHandLandmarks[0]) || null; if (TAY.lm) { TAY.seen = performance.now(); hatTay(); } else TAY.hist = []; }); }
 function hongHands(e) { TAY.loiH = (e && e.message) || String(e); TAY.soLoi = (TAY.soLoi || 0) + 1;   // bộ nhận tay bị sập (iPhone hay gặp) → bỏ, tạo lại sau 1 giây
+  if (TAY.soLoi >= 2 && TAY.seg) { TAY.seg.remove(); TAY.seg = null; TAY.nS = 0; bao('Tắt xoá phông để nhận tay chạy ổn định trên máy này'); }   // máy yếu bộ nhớ: ưu tiên nhận tay
   const h = TAY.hands; TAY.hands = null; TAY.bH = true; try { h && h.close && h.close(); } catch (x) {} setTimeout(() => { try { taoHands(); } catch (x) {} TAY.bH = false; }, 1000); }
+/* 22h36 anh Linh (iPhone): bộ MediaPipe cũ chạy 2 bộ (nhận tay + tách phông) song song thì iPhone sập bộ nhớ ("Aborted/Assertion failed").
+   → dùng MediaPipe Tasks đời mới (1 bộ chạy cả 2 việc, có GPU). Mô hình tải từ máy chủ Google (miễn phí, ~8 MB, lần đầu); không tải được thì tự quay về bộ cũ. */
+const MO_HINH = { tay: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+  phong: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite' };
+async function moiMo() {
+  const V = await import(new URL('mp/vision_bundle.mjs', location.href).href);
+  const fs = await V.FilesetResolver.forVisionTasks(new URL('mp/wasm', location.href).href);
+  const tao = async (Cls, o) => { try { return await Cls.createFromOptions(fs, { ...o, baseOptions: { ...o.baseOptions, delegate: 'GPU' } }); } catch (e) { return await Cls.createFromOptions(fs, { ...o, baseOptions: { ...o.baseOptions, delegate: 'CPU' } }); } };
+  TAY.hl = await tao(V.HandLandmarker, { baseOptions: { modelAssetPath: MO_HINH.tay }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+  if (Q.get('phong') !== '0') try { TAY.is = await tao(V.ImageSegmenter, { baseOptions: { modelAssetPath: MO_HINH.phong }, runningMode: 'VIDEO', outputConfidenceMasks: true, outputCategoryMask: false }); } catch (e) { TAY.is = null; }
+  TAY.kieu = 'moi'; }
+function moiKhung(v, n) {   // mỗi khung: nhận tay ~25 lần/giây, tách phông ~12 lần/giây, cùng 1 bộ máy
+  try {
+    if (n - TAY.tH > (DT_YEU ? 40 : 33)) { TAY.tH = n; const C = TAY.nho || (TAY.nho = document.createElement('canvas')); if (C.width !== 320) { C.width = 320; C.height = Math.round(320 * v.videoHeight / v.videoWidth) || 240; }
+      C.getContext('2d').drawImage(v, 0, 0, C.width, C.height); const t0 = performance.now(), r = TAY.hl.detectForVideo(C, n); TAY.cH = (TAY.cH || 10) * 0.8 + (performance.now() - t0) * 0.2; TAY.nH = (TAY.nH || 0) + 1; TAY.loiH = '';
+      TAY.lm = (r.landmarks && r.landmarks[0]) || null; if (TAY.lm) { TAY.seen = n; hatTay(); } else TAY.hist = []; }
+    if (TAY.is && n - TAY.tS > (DT_YEU ? 90 : 60)) { TAY.tS = n; const S = TAY.nho2 || (TAY.nho2 = document.createElement('canvas')); if (S.width !== 192) { S.width = 192; S.height = Math.round(192 * v.videoHeight / v.videoWidth) || 144; }
+      S.getContext('2d').drawImage(v, 0, 0, S.width, S.height);
+      TAY.is.segmentForVideo(S, n, res => { const m = res.confidenceMasks && res.confidenceMasks[0]; if (!m) return; const f = m.getAsFloat32Array(), w = m.width, h = m.height;
+        const M = TAY.mat2 || (TAY.mat2 = document.createElement('canvas')); if (M.width !== w) { M.width = w; M.height = h; } const mx = M.getContext('2d'), id = TAY.id2 && TAY.id2.width === w && TAY.id2.height === h ? TAY.id2 : (TAY.id2 = mx.createImageData(w, h)), d = id.data;
+        for (let i = 0, j = 3; i < f.length; i++, j += 4) { const a = (f[i] - 0.35) * 3.4; d[j] = a <= 0 ? 0 : a >= 1 ? 255 : a * 255; }   // viền mềm
+        mx.putImageData(id, 0, 0); ghepNguoi({ segmentationMask: M, image: S }); }); }
+  } catch (e) { TAY.loiH = (e && e.message) || String(e); TAY.soLoi = (TAY.soLoi || 0) + 1; }
+}
 async function tayMo() { if (TAY.on || TAY.mo) return; TAY.mo = true; bao('📷 Đang mở camera cho dây rối…');
   try {
-    if (!window.Hands) await napJs('tay/hands.js');
-    taoHands();
-    if (false) { TAY.hands = new Hands({ locateFile: f => 'tay/' + f }); TAY.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
-      TAY.hands.onResults(r => { TAY.lm = (r.multiHandLandmarks && r.multiHandLandmarks[0]) || null; if (TAY.lm) { TAY.seen = performance.now(); hatTay(); } else TAY.hist = []; }); }
-    if (!TAY.seg && Q.get('phong') !== '0') { TAY.seg = document.createElement('iframe'); TAY.seg.src = 'nen/seg.html'; TAY.seg.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:0;top:0'; document.body.appendChild(TAY.seg); }   // tách phông chạy trong khung riêng
+    if (!TAY.kieu) { try { await Promise.race([moiMo(), new Promise((_, loi) => setTimeout(() => loi(new Error('tải mô hình quá 25 giây')), 25000))]); } catch (e) { console.warn('MediaPipe mới không tải được, dùng bộ cũ', e); TAY.loiMoi = (e && e.message) || String(e); TAY.kieu = 'cu'; } }
+    if (TAY.kieu === 'cu') { if (!window.Hands) await napJs('tay/hands.js'); taoHands();
+      if (!TAY.seg && Q.get('phong') !== '0') { TAY.seg = document.createElement('iframe'); TAY.seg.src = 'nen/seg.html'; TAY.seg.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:0;top:0'; document.body.appendChild(TAY.seg); } }
     TAY.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: TAY.mat }, audio: false });
     if (!TAY.v) { TAY.v = document.createElement('video'); TAY.v.muted = true; TAY.v.playsInline = true; TAY.v.setAttribute('playsinline', ''); TAY.v.style.cssText = 'position:fixed;left:0;bottom:0;width:64px;height:48px;opacity:0.01;pointer-events:none;z-index:-1'; document.body.appendChild(TAY.v); }
     TAY.v.srcObject = TAY.stream; await TAY.v.play(); TAY.on = true; bao('🪢 Dây rối đã bật · hất ngón trỏ sang trái/phải để lái');
     const vong = () => { if (!TAY.on) return; const n = performance.now(), v = TAY.v;
+      if (TAY.kieu === 'moi') { if (v.readyState >= 2) moiKhung(v, n); requestAnimationFrame(vong); return; }
       if (v.readyState >= 2) {
         if (TAY.bH && n - TAY.tH > 1500) TAY.bH = false;   // chống treo
         if (!TAY.bH && n - TAY.tH > Math.max(DT_YEU ? 55 : LITE ? 50 : 33, Math.min(200, (TAY.cH || 0) * 4))) { TAY.bH = true; TAY.tH = n;   /* tự giãn nhịp nhận tay nếu máy chậm: game luôn giữ ≥ 3/4 sức máy */ const C = TAY.nho || (TAY.nho = document.createElement('canvas')); const cw = 320; if (C.width !== cw) {   /* 18h49: iPhone sập bộ nhớ khi hình 256px → giữ 320px như bản chạy được */ C.width = cw; C.height = Math.round(cw * v.videoHeight / v.videoWidth) || 240; } C.getContext('2d').drawImage(v, 0, 0, C.width, C.height); TAY.nH = (TAY.nH || 0); const h0 = TAY.hands; if (!h0) { TAY.bH = false; return; } h0.send({ image: C }).then(() => { TAY.bH = false; }, e => { hongHands(e); }).finally(() => { if (TAY.hands === h0) TAY.bH = false; TAY.nH++; TAY.cH = (TAY.cH || 10) * 0.8 + (performance.now() - n) * 0.2; }); }
@@ -847,7 +871,7 @@ const DAY_NGON = [[4, -32, -24], [8, 0, -78], [12, 32, -24]];   // ngón cái �
 function veRoi(now) {   // lớp trên: dây từ đúng đầu ngón tay thật xuống xe
   nutTay();
   { const v = TAY.v, cam = v && v.readyState >= 2 ? `${v.videoWidth}×${v.videoHeight}` : 'chưa có hình', ph = TAY.nS ? (now - TAY.nguoiOk < 1500 ? (TAY.trong ? 'chưa thấy người' : 'đang chạy') : 'dừng') : 'đang tải…';
-    text(`📷 ${cam} · tay ${TAY.nH ? TAY.nH : 'đang tải…'} · phông ${ph}${TAY.loiH ? ' · lỗi: ' + TAY.loiH.slice(0, 40) : ''}`, 16, 800 - 8, 15, 'rgba(255,255,255,.75)', { w: 600, max: 520 }); }
+    text(`📷 ${cam} · ${TAY.kieu === 'moi' ? 'bộ mới' : TAY.kieu === 'cu' ? 'bộ cũ' : 'đang tải bộ nhận…'} · tay ${TAY.nH ? TAY.nH : 'đang tải…'} · phông ${ph}${TAY.loiH ? ' · lỗi: ' + TAY.loiH.slice(0, 40) : ''}`, 16, 800 - 8, 15, 'rgba(255,255,255,.75)', { w: 600, max: 520 }); }
   const thay = TAY.lm && now - TAY.seen < 500;
   if (!thay) { TAY.pts = null; g.fillStyle = 'rgba(20,15,11,.75)'; rr(14, NR.y + NR.h - 4, 300, 70, 20); g.fill(); text('✋ Giơ tay · hất ngón trỏ', 164, NR.y + NR.h + 26, 20, UI.vang, { a: 'center', w: 800 }); text('sang trái / phải để lái', 164, NR.y + NR.h + 52, 18, UI.phu, { a: 'center', w: 600 }); return; }
   const dich = TAY.lm.map(raMH);
