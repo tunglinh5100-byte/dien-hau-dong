@@ -20,13 +20,19 @@ html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;font-family:"B
 <canvas id="c" width="1080" height="1920"></canvas>
 <div id="cfg"><div class="b">
   <h2>⚙️ Cài quà người xem</h2>
+  <div style="font-weight:900;color:#23853F;margin-top:6px">💚 QUÀ GIÚP QUỲNH (ghi đúng tên quà, nhiều tên cách nhau dấu phẩy)</div>
+  <label>+1 mạng (tối đa 5) <input id="f_mang" value="Finger Heart"></label>
+  <label>Khiên bảo vệ 6 giây <input id="f_khien" value="TikTok,Heart Me"></label>
+  <label>Dọn sạch đường <input id="f_don" value="Doughnut"></label>
+  <div style="font-weight:900;color:#C8382C;margin-top:14px">🔴 QUÀ PHÁ QUỲNH</div>
   <label>Tên quà “hoa” (ổ gà) <input id="f_hoa" value="Rose,Hoa hồng"></label>
   <label>Nhận thả tim <input id="f_tim_on" type="checkbox" checked></label>
   <label>Mỗi bao nhiêu tim = 1 xe máy <input id="f_tim" type="number" min="10" value="100"></label>
   <label>Quà dưới (xu) → xe máy <input id="f_q1" type="number" min="2" value="10"></label>
   <label>Quà từ (xu) → đoàn xe + tăng tốc <input id="f_q3" type="number" min="10" value="100"></label>
   <label>Số chướng ngại tối đa xếp hàng <input id="f_max" type="number" min="5" value="30"></label>
-  <p>Hoa → ổ gà · Mỗi <b>N</b> tim → 1 xe máy · Quà nhỏ → xe máy · Quà vừa → ô tô · Quà lớn → đoàn xe chặn 2 làn + tăng tốc 6 giây. Combo nhiều quà thì ra nhiều chướng ngại (xếp hàng, luôn chừa 1 làn để né). Lưu trên máy này.</p>
+  <p id="f_hoc"></p>
+  <p>Quà giúp xét trước. Quà không nằm trong danh sách giúp thì tính là quà phá: Hoa → ổ gà · Mỗi <b>N</b> tim → 1 xe máy · Quà nhỏ → xe máy · Quà vừa → ô tô · Quà lớn → đoàn xe chặn 2 làn + tăng tốc 6 giây. Combo nhiều quà thì ra nhiều chướng ngại (xếp hàng, luôn chừa 1 làn để né). Lưu trên máy này.</p>
   <button id="f_ok">Lưu</button>
 </div></div>
 <div id="thu"></div>
@@ -44,10 +50,10 @@ addEventListener('resize', fit); fit();
 
 /* ---------- cài quà ---------- */
 const CFG_KEY = 'ship_cfg_v1';
-const CFG = Object.assign({ hoa: 'Rose,Hoa hồng', timOn: true, tim: 100, q1: 10, q3: 100, max: 30 }, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
+const CFG = Object.assign({ mang: 'Finger Heart', khien: 'TikTok,Heart Me', don: 'Doughnut', hoa: 'Rose,Hoa hồng', timOn: true, tim: 100, q1: 10, q3: 100, max: 30 }, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
 const $ = id => document.getElementById(id);
-function moCfg() { $('f_hoa').value = CFG.hoa; $('f_tim_on').checked = CFG.timOn; $('f_tim').value = CFG.tim; $('f_q1').value = CFG.q1; $('f_q3').value = CFG.q3; $('f_max').value = CFG.max; $('cfg').classList.add('on'); }
-$('f_ok').onclick = () => { CFG.hoa = $('f_hoa').value; CFG.timOn = $('f_tim_on').checked; CFG.tim = Math.max(10, +$('f_tim').value || 100); CFG.q1 = Math.max(2, +$('f_q1').value || 10); CFG.q3 = Math.max(CFG.q1 + 1, +$('f_q3').value || 100); CFG.max = Math.max(5, +$('f_max').value || 30); localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); $('cfg').classList.remove('on'); };
+function moCfg() { $('f_mang').value = CFG.mang; $('f_khien').value = CFG.khien; $('f_don').value = CFG.don; const hoc = JSON.parse(localStorage.getItem('ship_qua_hoc') || '{}'); $('f_hoc').innerHTML = Object.keys(hoc).length ? '🎁 Quà đã nhận trên live (để chép tên): ' + Object.entries(hoc).map(([k, v]) => `<b>${k}</b> (${v} xu)`).join(', ') : ''; $('f_hoa').value = CFG.hoa; $('f_tim_on').checked = CFG.timOn; $('f_tim').value = CFG.tim; $('f_q1').value = CFG.q1; $('f_q3').value = CFG.q3; $('f_max').value = CFG.max; $('cfg').classList.add('on'); }
+$('f_ok').onclick = () => { CFG.mang = $('f_mang').value; CFG.khien = $('f_khien').value; CFG.don = $('f_don').value; CFG.hoa = $('f_hoa').value; CFG.timOn = $('f_tim_on').checked; CFG.tim = Math.max(10, +$('f_tim').value || 100); CFG.q1 = Math.max(2, +$('f_q1').value || 10); CFG.q3 = Math.max(CFG.q1 + 1, +$('f_q3').value || 100); CFG.max = Math.max(5, +$('f_max').value || 30); localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); $('cfg').classList.remove('on'); };
 if (Q.get('cai') === '1') moCfg();
 
 /* ---------- âm thanh ---------- */
@@ -123,11 +129,11 @@ let st = 'ready';             // ready | play | pause | over
 let lane = 1, px = LANE_X[1], score = 0, hi = +localStorage.getItem('ship_hi') || 0;
 let hearts = 3, level = 1, passed = 0, inv = 0, shake = 0;
 let obs = [], queue = [], feed = [], pha = new Map(), sparks = [], deco = [], lockers = [];
-let boostUntil = 0, banner = null, nextGap = 500, sinceSpawn = 0, likeAcc = 0, last = performance.now(), roadOff = 0;
+let shieldUntil = 0, cuu = new Map(), boostUntil = 0, banner = null, nextGap = 500, sinceSpawn = 0, likeAcc = 0, last = performance.now(), roadOff = 0;
 const PER_LEVEL = 12;         // né 12 chướng ngại = giao xong 1 đơn vào tủ ADELA → lên level, nhanh hơn
 const rnd = n => Math.floor(Math.random() * n);
 function speed() { let v = Math.min(1150, 520 + (level - 1) * 55); if (performance.now() < boostUntil) v *= 1.5; return v; }
-function reset() { lane = 1; px = LANE_X[1]; score = 0; hearts = 3; level = 1; passed = 0; inv = 0; obs = []; boostUntil = 0; sinceSpawn = 0; nextGap = 500; pha = new Map(); queue = queue.slice(0, CFG.max); }
+function reset() { lane = 1; px = LANE_X[1]; score = 0; hearts = 3; level = 1; passed = 0; inv = 0; obs = []; boostUntil = 0; sinceSpawn = 0; nextGap = 500; pha = new Map(); cuu = new Map(); shieldUntil = 0; queue = queue.slice(0, CFG.max); }
 
 /* ---------- cảnh 2 bên đường ---------- */
 function newDeco(y) { const kinds = ['tree', 'tree', 'tree', 'house', 'lamp', 'bush', 'shop']; return { k: kinds[rnd(kinds.length)], side: rnd(2), y, s: 0.85 + Math.random() * 0.35, c: rnd(4) }; }
@@ -162,14 +168,16 @@ function update(dt) {
     sinceSpawn += dy;
     obs = obs.filter(o => { if (o.y - o.h / 2 > H) { passed++; score += o.gift ? 20 : 10; SND.pass(); if (passed % PER_LEVEL === 0) levelUp(); return false; } return true; });
     spawn();
-    if (inv <= 0 && hit()) crash();
+    if (inv <= 0) { const o = hit(); if (o) { if (performance.now() < shieldUntil) phaVo(o); else crash(); } }
   } else if (st === 'ready' || st === 'over') {
     obs = obs.filter(o => o.y - o.h / 2 < H); sinceSpawn += dy; if (sinceSpawn > 420 && Math.random() < 0.03) trySpawn(['car', 'moto', 'hole'][rnd(3)], [rnd(3)], null, false);
   }
   inv = Math.max(0, inv - dt); shake = Math.max(0, shake - dt);
   sparks.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt + dy; s.vy += 900 * dt; s.life -= dt; }); sparks = sparks.filter(s => s.life > 0);
 }
-function hit() { const pw = 54, ph = 120; return obs.some(o => o.lanes.some(l => Math.abs(LANE_X[l] - px) < (OB[o.t].w + pw) / 2 - 8 && Math.abs(o.y - PY) < (o.h + ph) / 2 - 10)); }
+function hit() { const pw = 54, ph = 120; return obs.find(o => o.lanes.some(l => Math.abs(LANE_X[l] - px) < (OB[o.t].w + pw) / 2 - 8 && Math.abs(o.y - PY) < (o.h + ph) / 2 - 10)); }
+function no(x, y, n = 18, cols = ['#F2B233', '#fff', '#9BE3B2']) { for (let i = 0; i < n; i++) sparks.push({ x, y, vx: (Math.random() - .5) * 800, vy: -Math.random() * 600, life: 0.5 + Math.random() * 0.4, c: cols[rnd(cols.length)] }); }
+function phaVo(o) { obs = obs.filter(x => x !== o); o.lanes.forEach(l => no(LANE_X[l], o.y)); SND.pass(); }
 function crash() {
   hearts--; SND.crash(); MUS.duck(); shake = 0.45; inv = 1.6;
   for (let i = 0; i < 26; i++) sparks.push({ x: px, y: PY - 40, vx: (Math.random() - .5) * 900, vy: -Math.random() * 700, life: 0.6 + Math.random() * 0.5, c: ['#F2B233', '#E5484D', '#fff'][rnd(3)] });
@@ -200,8 +208,20 @@ cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(), 
 /* ---------- quà người xem ---------- */
 function them(t, by, n = 1, extra = {}) { for (let i = 0; i < n && queue.length < CFG.max; i++) queue.push({ t, by, ...extra }); pha.set(by, (pha.get(by) || 0) + n); SND.gift(); }
 function bao(txt) { feed.unshift({ txt, at: performance.now() }); feed.length = Math.min(feed.length, 3); }
+function ds(v) { return String(v || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean); }
+function giup(ai, n, loai, ten) {
+  cuu.set(ai, (cuu.get(ai) || 0) + n); tone(784, 0.15, 'sine', 0.07, 400);
+  if (loai === 'mang') { const truoc = hearts; hearts = Math.min(5, hearts + n); bao(`💚 ${ai} tặng ${ten} → +${hearts - truoc || 0} mạng cho Quỳnh`); if (st === 'play') no(px, PY - 40, 16, ['#5FB36B', '#9BE3B2', '#fff']); }
+  if (loai === 'khien') { shieldUntil = Math.max(performance.now(), shieldUntil) + 6000 * n; bao(`🛡️ ${ai} tặng ${ten} → khiên bảo vệ Quỳnh ${6 * n} giây`); }
+  if (loai === 'don') { obs.forEach(o => { if (o.y > 0 && o.y < H) o.lanes.forEach(l => no(LANE_X[l], o.y, 8)); }); obs = obs.filter(o => o.y <= 0); bao(`🧹 ${ai} tặng ${ten} → dọn sạch đường cho Quỳnh!`); }
+}
 function quaXem(ai, d) {
   const ten = String(d.giftName || ''), rep = Math.max(1, +d.repeatCount || 1), xu = Math.max(1, +d.diamondCount || 1);
+  try { const h = JSON.parse(localStorage.getItem('ship_qua_hoc') || '{}'); h[ten] = xu; localStorage.setItem('ship_qua_hoc', JSON.stringify(h)); } catch (e) {}
+  const tl = ten.toLowerCase();
+  if (ds(CFG.mang).includes(tl)) return giup(ai, Math.min(rep, 5), 'mang', ten);
+  if (ds(CFG.khien).includes(tl)) return giup(ai, Math.min(rep, 5), 'khien', ten);
+  if (ds(CFG.don).includes(tl)) return giup(ai, 1, 'don', ten);
   const hoa = CFG.hoa.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   let n = Math.min(rep, 10);
   if (hoa.includes(ten.toLowerCase())) { them('hole', ai, n); bao(`🌹 ${ai} thả ${ten}${rep > 1 ? ' x' + rep : ''} → ${n} ổ gà`); }
@@ -224,7 +244,8 @@ if (Q.get('thu') === '1') {
   const bx = $('thu'); bx.style.display = 'flex';
   [['🌹 Thả Hoa hồng', () => quaXem('Thử', { giftName: 'Rose', diamondCount: 1, repeatCount: 1 })], ['🌹 Hoa x5', () => quaXem('Lan', { giftName: 'Rose', diamondCount: 1, repeatCount: 5 })],
    ['❤️ +100 tim', () => timXem('Tim', 100)], ['🎁 Quà 5 xu', () => quaXem('Minh', { giftName: 'Finger Heart', diamondCount: 5 })],
-   ['🎁 Quà 30 xu', () => quaXem('Hà', { giftName: 'Perfume', diamondCount: 30 })], ['🎁 Quà 199 xu', () => quaXem('Đức', { giftName: 'Corgi', diamondCount: 199 })]]
+   ['🎁 Quà 30 xu', () => quaXem('Hà', { giftName: 'Perfume', diamondCount: 30 })], ['💚 +1 mạng (Finger Heart)', () => quaXem('Thảo', { giftName: 'Finger Heart', diamondCount: 5 })],
+   ['🛡️ Khiên (TikTok)', () => quaXem('Bảo', { giftName: 'TikTok', diamondCount: 1 })], ['🧹 Dọn đường (Doughnut)', () => quaXem('Vy', { giftName: 'Doughnut', diamondCount: 30 })], ['🎁 Quà 199 xu', () => quaXem('Đức', { giftName: 'Corgi', diamondCount: 199 })]]
    .forEach(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; bx.appendChild(b); });
 }
 
@@ -323,6 +344,7 @@ function draw(now) {
   if (performance.now() < boostUntil) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4; for (let i = 0; i < 14; i++) { const x = ROAD_L + 20 + ((i * 97) % (ROAD_R - ROAD_L - 40)), y = (now * 1.6 + i * 173) % H; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 90); g.stroke(); } }
   obs.slice().sort((a, b) => a.y - b.y).forEach(drawObs);
   if (st !== 'ready' && !(inv > 0 && Math.floor(now / 100) % 2)) drawMoto(px, PY, '#2E9E4F', '#2E9E4F', true, true);
+  if (st === 'play' && performance.now() < shieldUntil) { const left = shieldUntil - performance.now(); if (left > 1500 || Math.floor(now / 120) % 2) { g.strokeStyle = 'rgba(91,155,213,.9)'; g.lineWidth = 8; g.fillStyle = 'rgba(155,200,240,.22)'; g.beginPath(); g.arc(px, PY, 100 + Math.sin(now / 120) * 4, 0, 7); g.fill(); g.stroke(); } }
   if (st !== 'ready') { g.font = `900 26px ${FONT}`; const w = g.measureText('Quỳnh').width + 34; g.fillStyle = 'rgba(46,158,79,.96)'; rr(px - w / 2, PY + 92, w, 40, 20); g.fill(); text('Quỳnh', px, PY + 121, 26, '#fff', { a: 'center', w: 900 }); }
   sparks.forEach(s => { g.globalAlpha = Math.min(1, s.life * 2); g.fillStyle = s.c; g.beginPath(); g.arc(s.x, s.y, 7, 0, 7); g.fill(); }); g.globalAlpha = 1;
   g.restore();
@@ -333,7 +355,7 @@ function draw(now) {
   text('🏮', 93, 270, 42, '#fff', { a: 'center' });
   text('GIAO LỄ VỀ ĐỀN', 152, 250, 36, '#3B2A20', { w: 900, max: 560 });
   g.fillStyle = '#3B2A20'; rr(152, 264, 168, 34, 12); g.fill(); text(`LEVEL ${level} · Mâm ${Math.max(0, level - 1)}`, 236, 289, 19, '#FFF3DE', { a: 'center', w: 800 });
-  for (let i = 0; i < 3; i++) text(i < hearts ? '❤️' : '🤍', 340 + i * 40, 292, 28, '#000');
+  for (let i = 0; i < Math.max(3, hearts); i++) text(i < hearts ? (i >= 3 ? '💚' : '❤️') : '🤍', 334 + i * 36, 292, 26, '#000');
   g.fillStyle = '#FFF5F3'; rr(W - 330, 212, 140, 86, 20); g.fill(); g.strokeStyle = '#F0C4BE'; g.lineWidth = 3; g.stroke();
   text('ĐIỂM', W - 260, 238, 16, '#A3261F', { a: 'center', w: 900 }); text(String(score), W - 260, 284, 40, '#C8382C', { a: 'center', w: 900, max: 130 });
   const hg = g.createLinearGradient(0, 212, 0, 298); hg.addColorStop(0, '#C8382C'); hg.addColorStop(1, '#8E1F18'); g.fillStyle = hg; rr(W - 178, 212, 130, 86, 20); g.fill();
@@ -357,6 +379,11 @@ function draw(now) {
     text('ĐỘI PHÁ ĐƯỜNG', KX + 102, KY + 262, 17, '#F8D58C', { a: 'center', w: 900 });
     top.forEach(([n, c], i) => { text(`${i + 1}. ${n}`, KX + 18, KY + 300 + i * 36, 19, '#FFF3DE', { w: 700, max: 140 }); text('×' + c, KX + 188, KY + 300 + i * 36, 19, '#F8D58C', { a: 'right', w: 900 }); }); }
   }
+  const cu = [...cuu.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (cu.length && (st === 'play' || st === 'pause')) { const nPha = Math.min(4, pha.size), y0 = KY + 228 + (nPha ? 70 + nPha * 36 : 0); g.fillStyle = 'rgba(35,133,63,.94)'; rr(KX, y0, 204, 56 + cu.length * 36, 24); g.fill();
+    text('ĐỘI CỨU QUỲNH', KX + 102, y0 + 34, 17, '#DFF7E6', { a: 'center', w: 900 });
+    cu.forEach(([n, c], i) => { text(`${i + 1}. ${n}`, KX + 18, y0 + 72 + i * 36, 19, '#fff', { w: 700, max: 140 }); text('×' + c, KX + 188, y0 + 72 + i * 36, 19, '#DFF7E6', { a: 'right', w: 900 }); }); }
+  if (performance.now() < shieldUntil && st === 'play') { g.fillStyle = '#5B9BD5'; rr(W / 2 - 150, 590, 300, 56, 28); g.fill(); text(`🛡️ KHIÊN ${Math.ceil((shieldUntil - performance.now()) / 1000)}s`, W / 2, 629, 28, '#fff', { a: 'center', w: 900 }); }
   if (performance.now() < boostUntil && Math.floor(now / 250) % 2) { g.fillStyle = '#F2B233'; rr(W / 2 - 130, 520, 260, 60, 30); g.fill(); text('⚡ TĂNG TỐC!', W / 2, 562, 32, '#3B2A20', { a: 'center', w: 900 }); }
 
   if (st !== 'play') {
@@ -373,7 +400,8 @@ function draw(now) {
       const t3 = [...pha.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
       text(t3.length ? 'Cảm ơn đội phá đường' : 'Chưa ai phá đường, thả quà ván sau nhé!', W / 2, 930, 28, '#3B2A20', { a: 'center', w: 800 });
       t3.forEach(([n, c], i) => text(`${['🥇', '🥈', '🥉'][i]} ${n} · ${c} chướng ngại`, W / 2, 982 + i * 46, 30, '#3B2A20', { a: 'center', w: 800 }));
-      if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 1118, 400, 60, 30); g.fill(); text('Bấm Space chơi lại', W / 2, 1158, 28, '#fff', { a: 'center', w: 900 }); } }
+      const c1 = [...cuu.entries()].sort((a, b) => b[1] - a[1])[0]; if (c1) text(`💚 Cứu Quỳnh nhiều nhất: ${c1[0]} ×${c1[1]}`, W / 2, 1110, 27, '#23853F', { a: 'center', w: 800 });
+      if (Math.floor(now / 500) % 2) { g.fillStyle = '#C8382C'; rr(W / 2 - 200, 1130, 400, 56, 28); g.fill(); text('Bấm Space chơi lại', W / 2, 1168, 28, '#fff', { a: 'center', w: 900 }); } }
   }
   if (banner && now < banner.until) { const by = st === 'over' ? 470 : 640, t = (now - (banner.until - 2600)) / 300, sc = Math.min(1, Math.max(.6, t));
     g.save(); g.translate(W / 2, by + 70); g.scale(sc, sc); g.fillStyle = '#23853F'; rr(-400, -70, 800, 140, 34); g.fill(); g.strokeStyle = '#9BE3B2'; g.lineWidth = 5; g.stroke();
