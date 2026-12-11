@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>tách phông</title>
+<!-- 11/12: tách người khỏi phông cho chế độ dây rối. Chạy riêng trong khung ẩn để không đụng bộ nhận tay (2 bộ MediaPipe cũ không chạy chung 1 trang được). -->
+<script src="selfie_segmentation.js"></script>
+<script>
+const P = parent; let ban = false, luc = 0, cost = 8; const C = document.createElement('canvas'), X = C.getContext('2d');   // chép hình camera sang canvas của khung này (bộ tách phông không nhận video của trang cha)
+const seg = new SelfieSegmentation({ locateFile: f => f });
+seg.setOptions({ modelSelection: 1 });
+seg.onResults(r => { try { P.ghepNguoi(r); } catch (e) { console.error('ghepNguoi', e); } });
+(function vong() { const T = P.TAY, n = performance.now();
+  if (T && T.on && T.v && T.v.readyState >= 2 && !ban && n - luc > Math.max(P.__lite && P.__lite() ? 90 : 50, cost * 5)) { ban = true; luc = n; const v = T.v; if (C.width !== v.videoWidth / 2) { C.width = v.videoWidth / 2; C.height = v.videoHeight / 2; } X.drawImage(v, 0, 0, C.width, C.height); seg.send({ image: C }).catch(() => {}).finally(() => { ban = false; cost = cost * 0.8 + (performance.now() - n) * 0.2; }); }
+  requestAnimationFrame(vong); })();
+</script>

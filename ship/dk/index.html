@@ -49,7 +49,7 @@ details.cq summary{font-weight:800;color:var(--gold);font-size:15px;cursor:point
   <button id="bPhai" data-k="phai">▶<span>Sang phải</span></button>
 </div>
 <div id="lane"><i></i><i></i><i></i></div>
-<button class="xanh" id="camBat" style="margin-top:12px">📷 Lái bằng ngón tay (webcam)<span class="vd">giơ ngón trỏ trước camera, đưa sang trái / giữa / phải</span></button>
+<button class="xanh" id="camBat" style="margin-top:12px">📷 Lái bằng ngón tay (webcam)<span class="vd">giơ ngón trỏ trước camera, hất sang trái / phải là xe đổi làn</span></button>
 <div id="camHop" style="display:none;margin-top:12px">
   <div style="position:relative;border-radius:18px;overflow:hidden;border:2px solid #7a3f22;background:#000">
     <video id="camV" playsinline webkit-playsinline muted autoplay style="position:absolute;width:2px;height:2px;opacity:0.01;pointer-events:none;left:0;top:0"></video>
@@ -200,20 +200,18 @@ async function camMo() {
 function camTat() { CAM.on = false; if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; CAM.zone = -1; $('camHop').style.display = 'none'; $('camBat').style.display = 'block'; $('lai').style.display = 'grid'; }
 function camKQ(r) { CAM.kq++; const lm = r.multiHandLandmarks && r.multiHandLandmarks[0]; CAM.lm = lm || null; if (!lm) return;
   const guong = (CAM.mat === 'user') !== CAM.dao, p = lm[8], fx = guong ? 1 - p.x : p.x; CAM.fx = fx; CAM.fy = p.y; CAM.seen = performance.now();
-  // vùng có trễ để ngón tay rung nhẹ ở mép không làm xe nhảy qua lại
-  const b = [0.36, 0.64], h = 0.035, z0 = CAM.cho; let z = fx < b[0] ? 0 : fx > b[1] ? 2 : 1;
-  if (z0 === 0 && fx < b[0] + h) z = 0; if (z0 === 2 && fx > b[1] - h) z = 2; if (z0 === 1 && fx > b[0] - h && fx < b[1] + h) z = 1;
-  if (z === CAM.cho) CAM.dem++; else { CAM.cho = z; CAM.dem = 1; }
-  if (CAM.dem >= 2 && z !== CAM.zone) { CAM.zone = z; gui('lan:' + z); } }
+  // HẤT ngón trỏ sang trái/phải (nhanh, ≥6% bề ngang hình trong ~0,17 giây) → xe đổi 1 làn; đưa tay về chậm thì không tính
+  const t = performance.now(); CAM.hist = CAM.hist || []; CAM.hist.push({ t, x: fx }); while (CAM.hist.length && t - CAM.hist[0].t > 260) CAM.hist.shift();
+  const cu = CAM.hist.find(h => t - h.t <= 170) || CAM.hist[0]; if (!cu || t < (CAM.chan || 0)) return; const dx = fx - cu.x; if (Math.abs(dx) < 0.06) return;
+  const dir = dx > 0 ? 1 : -1; if (dir === -CAM.lastDir && t - CAM.lastFlick < 420) return;
+  CAM.lastFlick = t; CAM.lastDir = dir; CAM.chan = t + 240; CAM.hist = []; CAM.flick = { dir, at: t }; gui(dir > 0 ? 'phai' : 'trai'); }
 function camVe() {
   const c = $('camC'), x = c.getContext('2d'), v = $('camV'), W2 = c.width, H2 = c.height, guong = (CAM.mat === 'user') !== CAM.dao;
   if (v.readyState >= 2) { x.save(); if (guong) { x.translate(W2, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0, W2, H2); x.restore(); }
-  for (let i = 0; i < 3; i++) { const x0 = [0, 0.36, 0.64][i] * W2, x1 = [0.36, 0.64, 1][i] * W2; x.fillStyle = i === CAM.zone ? 'rgba(242,196,107,.28)' : 'rgba(0,0,0,.12)'; x.fillRect(x0, 0, x1 - x0, H2);
-    x.fillStyle = i === CAM.zone ? '#FFE7A8' : 'rgba(255,255,255,.75)'; x.font = '800 26px system-ui'; x.textAlign = 'center'; x.fillText(['TRÁI', 'GIỮA', 'PHẢI'][i], (x0 + x1) / 2, H2 - 22); }
-  x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 2; [0.36, 0.64].forEach(b => { x.beginPath(); x.moveTo(b * W2, 0); x.lineTo(b * W2, H2); x.stroke(); });
+  if (CAM.flick && performance.now() - CAM.flick.at < 450) { const k = (performance.now() - CAM.flick.at) / 450; x.globalAlpha = 1 - k; x.font = '120px system-ui'; x.textAlign = 'center'; x.fillText(CAM.flick.dir > 0 ? '👉' : '👈', W2 / 2 + CAM.flick.dir * (60 + k * 80), H2 / 2 + 40); x.globalAlpha = 1; }
   const thay = CAM.lm && performance.now() - CAM.seen < 400;
   if (thay) { x.fillStyle = '#F2C46B'; x.beginPath(); x.arc(CAM.fx * W2, CAM.fy * H2, 14, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke(); }
-  $('camTT').textContent = CAM.loi ? 'Bộ nhận tay lỗi: ' + CAM.loi : !CAM.kq ? 'Đang tải bộ nhận diện tay (lần đầu ~5–10 giây)…' : thay ? '☝️ Đang theo ngón tay · làn ' + ['trái', 'giữa', 'phải'][Math.max(0, CAM.zone)] : 'Chưa thấy tay · giơ ngón trỏ lên trước camera';
+  $('camTT').textContent = CAM.loi ? 'Bộ nhận tay lỗi: ' + CAM.loi : !CAM.kq ? 'Đang tải bộ nhận diện tay (lần đầu ~5–10 giây)…' : thay ? '☝️ Thấy tay · hất ngón trỏ sang trái / phải để lái' : 'Chưa thấy tay · giơ ngón trỏ lên trước camera';
 }
 $('camDao').addEventListener('click', () => { CAM.dao = !CAM.dao; localStorage.setItem('dk_cam_dao', CAM.dao ? '1' : '0'); CAM.zone = -1; });
 $('camBat').addEventListener('click', camMo); $('camTat').addEventListener('click', camTat);

@@ -781,71 +781,74 @@ function capNhatHL() {
   if (HL.tac && T >= tacDoi) { tacDoi = T + 2500; const n = tacLane + (Math.random() < .5 ? -1 : 1); tacLane = Math.max(0, Math.min(2, n)); }
   if (coHL('mua') && !LITE && T > setNext2) { setNext2 = T + 2500 + rnd(2500); setUntil = performance.now() + 380; tone(70, 0.8, 'sawtooth', 0.05, -30); }
 }
-/* 11/12 15h56 anh Linh: "điều khiển con rối" — camera ngay trong game: hiện hình người điều khiển ở khung trái, nhận ngón trỏ (MediaPipe Hands,
-   chạy trên máy, không gửi hình đi đâu), vẽ sợi dây từ đầu ngón tay xuống xe Quỳnh. Ngón tay sang cột nào của khung thì xe sang làn đó.
+/* 11/12 dây rối (bản 16h29 theo anh Linh): HẤT ngón trỏ sang trái/phải là xe đổi 1 làn (khỏi mỏi tay) · camera XOÁ PHÔNG, chỉ còn người điều khiển
+   đứng to sau mặt đường · dây đi ra từ ĐÚNG đầu ngón tay thật trong hình. Nhận tay + tách người bằng MediaPipe chạy ngay trên máy, không gửi hình đi đâu.
    Bật: link có ?tay=1, phím T, hoặc nút "Dây rối" trên bảng điều khiển. */
 let dkNhan = null;
-const TAY = { on: false, mo: false, v: null, hands: null, lm: null, seen: 0, zone: -1, cho: -1, dem: 0, busy: false, last: 0, sx: 0, sy: 0, stream: null };
-const KHUNG_TAY = { x: 12, y: 860, w: 300, h: 400 };
-TAY.guong = localStorage.getItem('ship_tay_guong') !== '0'; TAY.mat = localStorage.getItem('ship_tay_mat') || 'user';   // 16h21 anh Linh: điện thoại bị ngược → chạm nút để đảo trái/phải, đổi camera trước/sau
+const TAY = { on: false, mo: false, v: null, hands: null, seg: null, lm: null, seen: 0, stream: null, hist: [], lastFlick: 0, lastDir: 0, chan: 0, flick: null,
+  bH: false, bS: false, tH: 0, tS: 0, nguoi: null, nguoiOk: 0, pts: null };
+window.TAY = TAY; window.__lite = () => LITE;   // cho khung tách phông đọc được
+TAY.guong = localStorage.getItem('ship_tay_guong') !== '0'; TAY.mat = localStorage.getItem('ship_tay_mat') || 'user';
+const NR = { x: 90, y: 330, w: 900, h: 1200 };   // khung người (3:4) đứng sau mặt đường
+let CAT = 0.21875, RONG = 0.5625, CATY = 0, RONGY = 1;
+function capCat() { const v = TAY.v; if (!v || !v.videoWidth) return; const vw = v.videoWidth, vh = v.videoHeight, cw = Math.min(vw, vh * 0.75), ch = cw / 0.75; RONG = cw / vw; CAT = (1 - RONG) / 2; RONGY = Math.min(1, ch / vh); CATY = (1 - RONGY) / 2; return { vw, vh, cw, ch: Math.min(vh, ch), sx: (vw - cw) / 2, sy: Math.max(0, (vh - ch) / 2) }; }
+const gx = x => TAY.guong ? 1 - x : x;
+const raMH = p => ({ x: NR.x + (gx(p.x) - CAT) / RONG * NR.w, y: NR.y + (p.y - CATY) / RONGY * NR.h });
 function napJs(src) { return new Promise((ok, loi) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = loi; document.head.appendChild(e); }); }
 async function tayMo() { if (TAY.on || TAY.mo) return; TAY.mo = true; bao('📷 Đang mở camera cho dây rối…');
-  try { if (!window.Hands) await napJs('tay/hands.js');
+  try {
+    if (!window.Hands) await napJs('tay/hands.js');
     if (!TAY.hands) { TAY.hands = new Hands({ locateFile: f => 'tay/' + f }); TAY.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
-      TAY.hands.onResults(r => { TAY.lm = (r.multiHandLandmarks && r.multiHandLandmarks[0]) || null; if (TAY.lm) { TAY.seen = performance.now(); tayLan(); } }); }
+      TAY.hands.onResults(r => { TAY.lm = (r.multiHandLandmarks && r.multiHandLandmarks[0]) || null; if (TAY.lm) { TAY.seen = performance.now(); hatTay(); } else TAY.hist = []; }); }
+    if (!TAY.seg && Q.get('phong') !== '0') { TAY.seg = document.createElement('iframe'); TAY.seg.src = 'nen/seg.html'; TAY.seg.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:0;top:0'; document.body.appendChild(TAY.seg); }   // tách phông chạy trong khung riêng
     TAY.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: TAY.mat }, audio: false });
     if (!TAY.v) { TAY.v = document.createElement('video'); TAY.v.muted = true; TAY.v.playsInline = true; TAY.v.setAttribute('playsinline', ''); TAY.v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none'; document.body.appendChild(TAY.v); }
-    TAY.v.srcObject = TAY.stream; await TAY.v.play(); TAY.on = true; bao('🪢 Dây rối đã bật · giơ ngón trỏ trước camera');
-    const vong = () => { if (!TAY.on) return; const n = performance.now();
-      if (!TAY.busy && n - TAY.last > (LITE ? 70 : 30) && TAY.v.readyState >= 2) { TAY.busy = true; TAY.last = n; TAY.hands.send({ image: TAY.v }).catch(() => {}).finally(() => { TAY.busy = false; }); }
+    TAY.v.srcObject = TAY.stream; await TAY.v.play(); TAY.on = true; bao('🪢 Dây rối đã bật · hất ngón trỏ sang trái/phải để lái');
+    const vong = () => { if (!TAY.on) return; const n = performance.now(), v = TAY.v;
+      if (v.readyState >= 2) {
+        if (!TAY.bH && n - TAY.tH > Math.max(LITE ? 50 : 33, (TAY.cH || 0) * 4)) { TAY.bH = true; TAY.tH = n;   /* tự giãn nhịp nhận tay nếu máy chậm: game luôn giữ ≥ 3/4 sức máy */ const C = TAY.nho || (TAY.nho = document.createElement('canvas')); if (C.width !== 320) { C.width = 320; C.height = Math.round(320 * v.videoHeight / v.videoWidth) || 240; } C.getContext('2d').drawImage(v, 0, 0, C.width, C.height); TAY.hands.send({ image: C }).catch(() => {}).finally(() => { TAY.bH = false; TAY.cH = (TAY.cH || 10) * 0.8 + (performance.now() - n) * 0.2; }); }
+      }
       requestAnimationFrame(vong); }; vong();
   } catch (e) { bao('📷 Không mở được camera: ' + (e && e.name === 'NotAllowedError' ? 'chưa cho phép dùng camera' : e && e.name === 'NotReadableError' ? 'camera đang bị ứng dụng khác dùng' : 'lỗi ' + ((e && e.name) || e))); }
   TAY.mo = false; }
-function tayTat() { TAY.on = false; TAY.lm = null; if (TAY.stream) TAY.stream.getTracks().forEach(t => t.stop()); TAY.stream = null; TAY.zone = -1; bao('🪢 Đã tắt dây rối'); }
-let CAT = 0.21875, RONG = 0.5625;   // khung 3:4 cắt giữa hình camera; tính lại theo kích thước hình thật
-function capCat() { const v = TAY.v; if (!v || !v.videoWidth) return; RONG = Math.min(1, v.videoHeight * 0.75 / v.videoWidth); CAT = (1 - RONG) / 2; }
-const gx = x => TAY.guong ? 1 - x : x;
-function tayX(p) { return 180 + (gx(p.x) - CAT) / RONG * 720; }   // bàn tay nằm gọn trên mặt đường (tỉ lệ đúng khung camera 3:4)
-function tayLan() { const p = TAY.lm[8], X = tayX(p), z0 = TAY.cho, h = 30, b1 = (LANE_X[0] + LANE_X[1]) / 2, b2 = (LANE_X[1] + LANE_X[2]) / 2;   // ngón trỏ trên làn nào thì xe sang làn đó
-  let z = X < b1 ? 0 : X > b2 ? 2 : 1; if (z0 === 0 && X < b1 + h) z = 0; if (z0 === 2 && X > b2 - h) z = 2; if (z0 === 1 && X > b1 - h && X < b2 + h) z = 1;
-  if (z === TAY.cho) TAY.dem++; else { TAY.cho = z; TAY.dem = 1; }
-  if (TAY.dem >= 1 && z !== TAY.zone) { TAY.zone = z; if (st === 'play') { const n = HL.dao ? 2 - z : z; if (n !== lane) { lane = n; SND.move(); } } } }
-/* 11/12 16h12 anh Linh: dây phải đi ra ĐÚNG từ ngón tay → vẽ bàn tay vàng lớn theo đúng 21 khớp tay của người điều khiển
-   lơ lửng trên đường (như người giật dây con rối), mỗi đầu ngón có sợi dây xuống xe Quỳnh; khung trái giữ hình camera thật nhỏ. */
-const NOI = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
-const DAY_NGON = [[4, -34, -26], [8, 0, -78], [12, 34, -26], [16, 0, 62]];   // ngón cái → tay lái trái · trỏ → đầu Quỳnh · giữa → tay lái phải · áp út → thùng lễ
+function tayTat() { TAY.on = false; TAY.lm = null; TAY.nguoiOk = 0; if (TAY.stream) TAY.stream.getTracks().forEach(t => t.stop()); TAY.stream = null; bao('🪢 Đã tắt dây rối'); }
+function ghepNguoi(r) {   // tách người khỏi phông: mặt nạ người → chỉ giữ phần người của hình camera
+  const k = capCat(); if (!k) return; if (!TAY.nguoi) { TAY.nguoi = document.createElement('canvas'); TAY.nguoi.width = 360; TAY.nguoi.height = 480; }
+  const c = TAY.nguoi, x = c.getContext('2d'); x.save(); x.clearRect(0, 0, c.width, c.height); if (TAY.guong) { x.translate(c.width, 0); x.scale(-1, 1); }
+  const f = (r.image.width || k.vw) / k.vw;   // ảnh kết quả có thể nhỏ hơn hình camera
+  x.drawImage(r.segmentationMask, k.sx * f, k.sy * f, k.cw * f, k.ch * f, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-in'; x.drawImage(r.image, k.sx * f, k.sy * f, k.cw * f, k.ch * f, 0, 0, c.width, c.height); x.restore(); TAY.nguoiOk = performance.now(); }
+function hatTay() {   // HẤT ngón trỏ: đầu ngón đi nhanh sang 1 phía (≥6% bề ngang hình trong ~0,15 giây) → đổi 1 làn
+  const t = performance.now(), x = gx(TAY.lm[8].x); TAY.hist.push({ t, x }); while (TAY.hist.length && t - TAY.hist[0].t > 260) TAY.hist.shift();
+  const cu = TAY.hist.find(h => t - h.t <= 170) || TAY.hist[0]; if (!cu || t < TAY.chan) return; const dx = x - cu.x;
+  if (Math.abs(dx) < 0.06) return; const dir = dx > 0 ? 1 : -1;
+  if (dir === -TAY.lastDir && t - TAY.lastFlick < 420) return;   // bỏ qua động tác đưa tay về
+  TAY.lastFlick = t; TAY.lastDir = dir; TAY.chan = t + 240; TAY.hist = []; TAY.flick = { dir, at: t }; if (st === 'play') move(dir); }
+function veNguoi(now) {   // lớp thế giới: người điều khiển đứng sau mặt đường (dưới vật cản, lễ, xe)
+  if (!TAY.on) return;
+  if (TAY.nguoi && now - TAY.nguoiOk < 1500) { g.globalAlpha = 0.93; g.drawImage(TAY.nguoi, NR.x, NR.y, NR.w, NR.h); g.globalAlpha = 1; }
+  else if (TAY.v && TAY.v.readyState >= 2) { const k = capCat(); g.save(); g.globalAlpha = 0.35; if (TAY.guong) { g.translate(NR.x + NR.w, NR.y); g.scale(-1, 1); } else g.translate(NR.x, NR.y); g.drawImage(TAY.v, k.sx, k.sy, k.cw, k.ch, 0, 0, NR.w, NR.h); g.restore(); }
+}
 const NUT_TAY = [{ k: 'guong', t: '⇄ Đảo trái/phải' }, { k: 'mat', t: '🔄 Đổi camera' }];
-function nutTay() { const K = KHUNG_TAY; NUT_TAY.forEach((b, i) => { const y = K.y + K.h + 12 + i * 58; b.r = [K.x, y, K.w, 48]; kinh(K.x, y, K.w, 48, 24, 'rgba(20,15,11,.78)'); text(b.t, K.x + K.w / 2, y + 32, 21, '#F2C46B', { a: 'center', w: 800 }); }); }
+function nutTay() { NUT_TAY.forEach((b, i) => { const x = 12, y = 1190 + i * 56, w = 248; b.r = [x, y, w, 46]; kinh(x, y, w, 46, 23, 'rgba(20,15,11,.7)'); text(b.t, x + w / 2, y + 31, 20, '#F2C46B', { a: 'center', w: 800 }); }); }
 function bamNutTay(x, y) { if (!TAY.on) return false; for (const b of NUT_TAY) { const r = b.r; if (r && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) {
-    if (b.k === 'guong') { TAY.guong = !TAY.guong; localStorage.setItem('ship_tay_guong', TAY.guong ? '1' : '0'); TAY.pts = null; TAY.zone = -1; bao(TAY.guong ? '⇄ Camera: soi gương' : '⇄ Camera: không soi gương'); }
+    if (b.k === 'guong') { TAY.guong = !TAY.guong; localStorage.setItem('ship_tay_guong', TAY.guong ? '1' : '0'); TAY.pts = null; bao(TAY.guong ? '⇄ Camera: soi gương' : '⇄ Camera: không soi gương'); }
     else { TAY.mat = TAY.mat === 'user' ? 'environment' : 'user'; localStorage.setItem('ship_tay_mat', TAY.mat); TAY.guong = TAY.mat === 'user'; localStorage.setItem('ship_tay_guong', TAY.guong ? '1' : '0'); tayTat(); setTimeout(tayMo, 300); }
     return true; } } return false; }
-function veRoi(now) {
-  const K = KHUNG_TAY;   // camera thật (nhỏ, khung trái)
-  g.save(); rr(K.x, K.y, K.w, K.h, 28); g.clip(); g.fillStyle = '#000'; g.fillRect(K.x, K.y, K.w, K.h);
-  if (TAY.v && TAY.v.readyState >= 2) { capCat(); const vw = TAY.v.videoWidth || 640, vh = TAY.v.videoHeight || 480, cw = Math.min(vw, vh * 0.75), ch = cw / 0.75, sx = (vw - cw) / 2, sy = (vh - ch) / 2; if (TAY.guong) { g.translate(K.x + K.w, K.y); g.scale(-1, 1); } else g.translate(K.x, K.y); g.drawImage(TAY.v, sx, sy, cw, ch, 0, 0, K.w, K.h); }
-  g.restore(); g.strokeStyle = 'rgba(242,196,107,.9)'; g.lineWidth = 4; rr(K.x, K.y, K.w, K.h, 28); g.stroke();
+const DAY_NGON = [[4, -32, -24], [8, 0, -78], [12, 32, -24]];   // ngón cái → tay lái trái · ngón trỏ → đầu Quỳnh · ngón giữa → tay lái phải
+function veRoi(now) {   // lớp trên: dây từ đúng đầu ngón tay thật xuống xe
   nutTay();
   const thay = TAY.lm && now - TAY.seen < 500;
-  if (!thay) { TAY.pts = null; g.fillStyle = 'rgba(20,15,11,.7)'; rr(K.x + 14, K.y + K.h - 62, K.w - 28, 46, 23); g.fill(); text('☝️ Giơ tay lên camera', K.x + K.w / 2, K.y + K.h - 31, 20, '#F2C46B', { a: 'center', w: 800 }); return; }
-  // ánh xạ 21 khớp tay ra cả màn hình (soi gương), làm mượt 60 khung/giây dù nhận tay ~20 lần/giây
-  const dich = TAY.lm.map(p => ({ x: tayX(p), y: 300 + p.y * 960 }));
-  if (!TAY.pts) TAY.pts = dich.map(p => ({ ...p })); else TAY.pts.forEach((q, i) => { q.x += (dich[i].x - q.x) * 0.45; q.y += (dich[i].y - q.y) * 0.45; });
+  if (!thay) { TAY.pts = null; vienNhe('✋ Giơ tay lên camera · hất ngón trỏ sang trái/phải để lái', 1120, 22, UI.vang, 'rgba(20,15,11,.75)'); return; }
+  const dich = TAY.lm.map(raMH);
+  if (!TAY.pts) TAY.pts = dich.map(p => ({ ...p })); else TAY.pts.forEach((q, i) => { q.x += (dich[i].x - q.x) * 0.5; q.y += (dich[i].y - q.y) * 0.5; });
   const P = TAY.pts;
-  // dây trước (nằm dưới bàn tay)
   if (st !== 'ready') { const lech = (px - LANE_X[lane]) * -0.6;
-    for (const [i, dx, dy] of DAY_NGON) { const F = P[i], bx = px + dx, by = PY + dy, cx = (F.x + bx) / 2 + lech + Math.sin(now / 300 + i) * 8, cy = (F.y + by) / 2 + 50;
-      g.strokeStyle = 'rgba(40,24,12,.5)'; g.lineWidth = 6; g.beginPath(); g.moveTo(F.x, F.y); g.quadraticCurveTo(cx, cy, bx, by); g.stroke();
+    for (const [i, dx, dy] of DAY_NGON) { const F = P[i], bx = px + dx, by = PY + dy, cx = (F.x + bx) / 2 + lech + Math.sin(now / 300 + i) * 8, cy = (F.y + by) / 2 + 40;
+      g.strokeStyle = 'rgba(40,24,12,.55)'; g.lineWidth = 6; g.beginPath(); g.moveTo(F.x, F.y); g.quadraticCurveTo(cx, cy, bx, by); g.stroke();
       g.strokeStyle = '#F8DE9C'; g.lineWidth = 3; g.beginPath(); g.moveTo(F.x, F.y); g.quadraticCurveTo(cx, cy, bx, by); g.stroke();
       g.fillStyle = '#C98A2E'; g.beginPath(); g.arc(bx, by, 6, 0, 7); g.fill(); } }
-  // bàn tay vàng: lòng bàn tay mờ + xương ngón phát sáng
-  g.fillStyle = 'rgba(255,214,140,.16)'; g.beginPath(); [0, 1, 5, 9, 13, 17].forEach((k, j) => j ? g.lineTo(P[k].x, P[k].y) : g.moveTo(P[k].x, P[k].y)); g.closePath(); g.fill();
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  for (const [w, c] of [[30, 'rgba(255,205,120,.16)'], [14, 'rgba(255,222,160,.55)'], [5, '#FFF6DE']]) { if (LITE && w === 30) continue; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const [a, b] of NOI) { g.moveTo(P[a].x, P[a].y); g.lineTo(P[b].x, P[b].y); } g.stroke(); }
-  g.fillStyle = '#FFF6DE'; for (const q of P) { g.beginPath(); g.arc(q.x, q.y, 6, 0, 7); g.fill(); }
-  for (const [i] of DAY_NGON) { g.fillStyle = '#C98A2E'; g.beginPath(); g.arc(P[i].x, P[i].y, 11, 0, 7); g.fill(); g.strokeStyle = '#FFE7A8'; g.lineWidth = 3; g.stroke(); }
-  // chấm sáng trên đầu ngón tay thật trong khung camera nhỏ
-  const p8 = TAY.lm[8]; g.fillStyle = 'rgba(242,196,107,.9)'; g.beginPath(); g.arc(K.x + Math.max(0, Math.min(1, (gx(p8.x) - CAT) / RONG)) * K.w, K.y + Math.max(0, Math.min(1, p8.y)) * K.h, 9, 0, 7); g.fill();
+  for (const [i] of DAY_NGON) { g.fillStyle = 'rgba(255,214,140,.35)'; g.beginPath(); g.arc(P[i].x, P[i].y, 18, 0, 7); g.fill(); g.fillStyle = '#C98A2E'; g.beginPath(); g.arc(P[i].x, P[i].y, 8, 0, 7); g.fill(); g.strokeStyle = '#FFE7A8'; g.lineWidth = 3; g.stroke(); }
+  if (TAY.flick && now - TAY.flick.at < 450) { const k = (now - TAY.flick.at) / 450, d = TAY.flick.dir; g.globalAlpha = 1 - k; put(S_EMO(d > 0 ? '👉' : '👈', 64), px + d * (90 + k * 60), PY - 140); g.globalAlpha = 1; }
 }
 function boDau(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim(); }
 /* 11/12 14h26 anh Linh: người xem muốn Quỳnh CHỞ gì thì xe chở đó. Bình luận "chở + tên món" (bất kỳ lúc nào);
@@ -1060,6 +1063,7 @@ function draw(now) {
   for (const d of deco) { if (d.y < -160 || d.y > H + 160) continue; const x = d.side === 0 ? 120 + (d.c % 2) * 40 : 960 - (d.c % 2) * 40; if (cn.trai && d.side === 0) continue; if (cn.phai && d.side === 1 && d.k !== 'thong' && d.k !== 'tree') continue; put(S_DECO(d.k, d.c), x, d.y, d.s); }
   for (const l of lockers) { if (!TU.complete || !TU.width) break; const w = 150, h = w * TU.height / TU.width, x = l.side ? ROAD_R + 4 : ROAD_L - 4 - w; g.drawImage(TU, x, l.y - h / 2, w, h); }
   for (const sg of segs) { if (sg.y > H || sg.y + sg.h < -20) continue; veDoan(sg, now); }
+  veNguoi(now);
   if (!LITE && (T < boostUntil || T < rushUntil)) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4; g.beginPath(); for (let i = 0; i < 14; i++) { const x = ROAD_L + 20 + ((i * 97) % (ROAD_R - ROAD_L - 40)), y = (now * 1.6 + i * 173) % H; g.moveTo(x, y); g.lineTo(x, y + 90); } g.stroke(); }
   const mk = denNow().mon; for (const it of items) { const yy = it.y + Math.sin(now / 200 + it.lane) * 5; if (it.k === mk) { g.strokeStyle = `rgba(46,158,79,${0.5 + Math.sin(now / 130) * 0.3})`; g.lineWidth = 6; g.beginPath(); g.arc(it.x, yy, 62 + Math.sin(now / 150) * 4, 0, 7); g.stroke(); } if (it.hut) { g.strokeStyle = 'rgba(91,155,213,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(it.x, yy); g.lineTo(px, PY); g.stroke(); } put(S_ITEM(it.k), it.x, yy, 0.82); }
   for (const it of items) if (it.ai && it.y > -40 && it.y < H) put(S_TAG('🙏 ' + it.ai, 'v'), it.x, it.y + 74);
