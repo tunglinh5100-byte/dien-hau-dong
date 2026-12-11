@@ -56,7 +56,7 @@ details.cq summary{font-weight:800;color:var(--gold);font-size:15px;cursor:point
     <canvas id="camC" width="640" height="480" style="width:100%;display:block"></canvas>
   </div>
   <div id="camTT" style="text-align:center;font-size:15px;margin:8px 0;color:var(--gold)">Đang mở camera…</div>
-  <div class="g2"><button class="xam" id="camDoi">🔄 Đổi camera</button><button class="do" id="camTat">✕ Tắt camera</button></div>
+  <div class="g3"><button class="xam" id="camDao">⇄ Đảo trái/phải</button><button class="xam" id="camDoi">🔄 Đổi camera</button><button class="do" id="camTat">✕ Tắt</button></div>
 </div>
 
 <div class="g2" style="margin-top:12px">
@@ -183,7 +183,7 @@ function gan(root) { root.querySelectorAll('[data-k]').forEach(b => { if (b._g) 
 gan(document);
 /* 11/12 15h43 anh Linh: lái bằng ngón tay qua webcam. Nhận ngón trỏ bằng MediaPipe Hands (chạy ngay trên máy, không gửi hình đi đâu),
    chia khung hình 3 cột = 3 làn; ngón tay sang cột nào thì xe sang làn đó (chỉ gửi khi đổi cột, nên gió vẫn đẩy được xe). */
-const CAM = { on: false, stream: null, hands: null, mat: 'user', zone: -1, cho: -1, dem: 0, lastSeen: 0 };
+const CAM = { dao: localStorage.getItem('dk_cam_dao') === '1', on: false, stream: null, hands: null, mat: 'user', zone: -1, cho: -1, dem: 0, lastSeen: 0 };
 function napJs(src) { return new Promise((ok, loi) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = loi; document.head.appendChild(s); }); }
 async function camMo() {
   $('camHop').style.display = 'block'; $('camBat').style.display = 'none'; $('lai').style.display = 'none'; $('camTT').textContent = 'Đang mở camera…';
@@ -199,14 +199,14 @@ async function camMo() {
 }
 function camTat() { CAM.on = false; if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; CAM.zone = -1; $('camHop').style.display = 'none'; $('camBat').style.display = 'block'; $('lai').style.display = 'grid'; }
 function camKQ(r) { CAM.kq++; const lm = r.multiHandLandmarks && r.multiHandLandmarks[0]; CAM.lm = lm || null; if (!lm) return;
-  const guong = CAM.mat === 'user', p = lm[8], fx = guong ? 1 - p.x : p.x; CAM.fx = fx; CAM.fy = p.y; CAM.seen = performance.now();
+  const guong = (CAM.mat === 'user') !== CAM.dao, p = lm[8], fx = guong ? 1 - p.x : p.x; CAM.fx = fx; CAM.fy = p.y; CAM.seen = performance.now();
   // vùng có trễ để ngón tay rung nhẹ ở mép không làm xe nhảy qua lại
   const b = [0.36, 0.64], h = 0.035, z0 = CAM.cho; let z = fx < b[0] ? 0 : fx > b[1] ? 2 : 1;
   if (z0 === 0 && fx < b[0] + h) z = 0; if (z0 === 2 && fx > b[1] - h) z = 2; if (z0 === 1 && fx > b[0] - h && fx < b[1] + h) z = 1;
   if (z === CAM.cho) CAM.dem++; else { CAM.cho = z; CAM.dem = 1; }
   if (CAM.dem >= 2 && z !== CAM.zone) { CAM.zone = z; gui('lan:' + z); } }
 function camVe() {
-  const c = $('camC'), x = c.getContext('2d'), v = $('camV'), W2 = c.width, H2 = c.height, guong = CAM.mat === 'user';
+  const c = $('camC'), x = c.getContext('2d'), v = $('camV'), W2 = c.width, H2 = c.height, guong = (CAM.mat === 'user') !== CAM.dao;
   if (v.readyState >= 2) { x.save(); if (guong) { x.translate(W2, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0, W2, H2); x.restore(); }
   for (let i = 0; i < 3; i++) { const x0 = [0, 0.36, 0.64][i] * W2, x1 = [0.36, 0.64, 1][i] * W2; x.fillStyle = i === CAM.zone ? 'rgba(242,196,107,.28)' : 'rgba(0,0,0,.12)'; x.fillRect(x0, 0, x1 - x0, H2);
     x.fillStyle = i === CAM.zone ? '#FFE7A8' : 'rgba(255,255,255,.75)'; x.font = '800 26px system-ui'; x.textAlign = 'center'; x.fillText(['TRÁI', 'GIỮA', 'PHẢI'][i], (x0 + x1) / 2, H2 - 22); }
@@ -215,6 +215,7 @@ function camVe() {
   if (thay) { x.fillStyle = '#F2C46B'; x.beginPath(); x.arc(CAM.fx * W2, CAM.fy * H2, 14, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke(); }
   $('camTT').textContent = CAM.loi ? 'Bộ nhận tay lỗi: ' + CAM.loi : !CAM.kq ? 'Đang tải bộ nhận diện tay (lần đầu ~5–10 giây)…' : thay ? '☝️ Đang theo ngón tay · làn ' + ['trái', 'giữa', 'phải'][Math.max(0, CAM.zone)] : 'Chưa thấy tay · giơ ngón trỏ lên trước camera';
 }
+$('camDao').addEventListener('click', () => { CAM.dao = !CAM.dao; localStorage.setItem('dk_cam_dao', CAM.dao ? '1' : '0'); CAM.zone = -1; });
 $('camBat').addEventListener('click', camMo); $('camTat').addEventListener('click', camTat);
 $('camDoi').addEventListener('click', async () => { CAM.mat = CAM.mat === 'user' ? 'environment' : 'user'; if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); CAM.on = false; await new Promise(r => setTimeout(r, 200)); camMo(); });
 TEN['lan:0'] = 'Ngón tay: làn trái'; TEN['lan:1'] = 'Ngón tay: làn giữa'; TEN['lan:2'] = 'Ngón tay: làn phải';
