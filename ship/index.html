@@ -796,10 +796,15 @@ function capCat() { const v = TAY.v; if (!v || !v.videoWidth) return; const vw =
 const gx = x => TAY.guong ? 1 - x : x;
 const raMH = p => ({ x: NR.x + (gx(p.x) - CAT) / RONG * NR.w, y: NR.y + (p.y - CATY) / RONGY * NR.h });
 function napJs(src) { return new Promise((ok, loi) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = loi; document.head.appendChild(e); }); }
+function taoHands() { if (TAY.hands) return; TAY.hands = new Hands({ locateFile: f => 'tay/' + f }); TAY.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
+  TAY.hands.onResults(r => { TAY.loiH = ''; TAY.lm = (r.multiHandLandmarks && r.multiHandLandmarks[0]) || null; if (TAY.lm) { TAY.seen = performance.now(); hatTay(); } else TAY.hist = []; }); }
+function hongHands(e) { TAY.loiH = (e && e.message) || String(e); TAY.soLoi = (TAY.soLoi || 0) + 1;   // bộ nhận tay bị sập (iPhone hay gặp) → bỏ, tạo lại sau 1 giây
+  const h = TAY.hands; TAY.hands = null; TAY.bH = true; try { h && h.close && h.close(); } catch (x) {} setTimeout(() => { try { taoHands(); } catch (x) {} TAY.bH = false; }, 1000); }
 async function tayMo() { if (TAY.on || TAY.mo) return; TAY.mo = true; bao('📷 Đang mở camera cho dây rối…');
   try {
     if (!window.Hands) await napJs('tay/hands.js');
-    if (!TAY.hands) { TAY.hands = new Hands({ locateFile: f => 'tay/' + f }); TAY.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
+    taoHands();
+    if (false) { TAY.hands = new Hands({ locateFile: f => 'tay/' + f }); TAY.hands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
       TAY.hands.onResults(r => { TAY.lm = (r.multiHandLandmarks && r.multiHandLandmarks[0]) || null; if (TAY.lm) { TAY.seen = performance.now(); hatTay(); } else TAY.hist = []; }); }
     if (!TAY.seg && Q.get('phong') !== '0') { TAY.seg = document.createElement('iframe'); TAY.seg.src = 'nen/seg.html'; TAY.seg.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:0;top:0'; document.body.appendChild(TAY.seg); }   // tách phông chạy trong khung riêng
     TAY.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: TAY.mat }, audio: false });
@@ -808,7 +813,7 @@ async function tayMo() { if (TAY.on || TAY.mo) return; TAY.mo = true; bao('📷 
     const vong = () => { if (!TAY.on) return; const n = performance.now(), v = TAY.v;
       if (v.readyState >= 2) {
         if (TAY.bH && n - TAY.tH > 1500) TAY.bH = false;   // chống treo
-        if (!TAY.bH && n - TAY.tH > Math.max(DT_YEU ? 55 : LITE ? 50 : 33, Math.min(200, (TAY.cH || 0) * 4))) { TAY.bH = true; TAY.tH = n;   /* tự giãn nhịp nhận tay nếu máy chậm: game luôn giữ ≥ 3/4 sức máy */ const C = TAY.nho || (TAY.nho = document.createElement('canvas')); const cw = DT_YEU ? 256 : 320; if (C.width !== cw) { C.width = cw; C.height = Math.round(cw * v.videoHeight / v.videoWidth) || 240; } C.getContext('2d').drawImage(v, 0, 0, C.width, C.height); TAY.nH = (TAY.nH || 0); TAY.hands.send({ image: C }).catch(e => { TAY.loiH = (e && e.message) || String(e); }).finally(() => { TAY.bH = false; TAY.nH++; TAY.cH = (TAY.cH || 10) * 0.8 + (performance.now() - n) * 0.2; }); }
+        if (!TAY.bH && n - TAY.tH > Math.max(DT_YEU ? 55 : LITE ? 50 : 33, Math.min(200, (TAY.cH || 0) * 4))) { TAY.bH = true; TAY.tH = n;   /* tự giãn nhịp nhận tay nếu máy chậm: game luôn giữ ≥ 3/4 sức máy */ const C = TAY.nho || (TAY.nho = document.createElement('canvas')); const cw = 320; if (C.width !== cw) {   /* 18h49: iPhone sập bộ nhớ khi hình 256px → giữ 320px như bản chạy được */ C.width = cw; C.height = Math.round(cw * v.videoHeight / v.videoWidth) || 240; } C.getContext('2d').drawImage(v, 0, 0, C.width, C.height); TAY.nH = (TAY.nH || 0); const h0 = TAY.hands; if (!h0) { TAY.bH = false; return; } h0.send({ image: C }).then(() => { TAY.bH = false; }, e => { hongHands(e); }).finally(() => { if (TAY.hands === h0) TAY.bH = false; TAY.nH++; TAY.cH = (TAY.cH || 10) * 0.8 + (performance.now() - n) * 0.2; }); }
       }
       requestAnimationFrame(vong); }; vong();
   } catch (e) { bao('📷 Không mở được camera: ' + (e && e.name === 'NotAllowedError' ? 'chưa cho phép dùng camera' : e && e.name === 'NotReadableError' ? 'camera đang bị ứng dụng khác dùng' : 'lỗi ' + ((e && e.name) || e))); }
