@@ -94,17 +94,47 @@ const SND = { move: () => tone(660, 0.05, 'sine', 0.05), pass: () => tone(1046, 
 /* 11h54 anh Linh: nhạc nền tạm thời lấy các file nhạc hầu có sẵn (phát nối tiếp, trộn thứ tự) */
 const NHAC = ['../cb-nhac-tau.mp3', '../cb-nhac-loc.mp3', '../cb-nhac-nv12.mp3', '../cb-nhac-nv13.mp3', '../cu-nhac-keo.mp3', '../nhac-ong-tau.mp3',
   '../nh/cnh_07_nhac_tung-tien.mp3', '../bo/cbo_05_nhac_cheo-thuyen.mp3', '../hbo/hbo_05_nhac_cheo-thuyen.mp3', '../cs/csst_07_nhac_tung-tien-loc.mp3', '../nh/cnh_06_nhac_mua-moi.mp3', '../cu-nhac-antoa.mp3'];
+/* 11/12 13h49 anh Linh: đang ở đền nào thì phát nhạc ĐÚNG GIÁ đền đó, ghép FULL BÀI (các đoạn nối liền theo thứ tự thỉnh → … → se giá, hết thì lặp lại);
+   đền chưa có văn mới phát ngẫu nhiên. Nhận đền theo tên (đổi danh sách đền sau này vẫn tự khớp). */
+const VG = i => ['../van/g' + i + '-thinh.mp3', '../van/g' + i + '-xe.mp3'];   // văn trích từ bản văn 36 giá
+const DS = (thu, ...f) => f.map(x => '../' + thu + '/' + x + '.mp3');
+const GIA_NHAC = [
+  [/hoàng bảy|bảo hà/i, 'Ông Hoàng Bảy', ['../van-ong-thayao.mp3', '../nhac-ong-tau.mp3', '../nhac-ong-heo.mp3', '../van-ong-bay.mp3']],
+  [/hoàng mười/i, 'Ông Hoàng Mười', DS('om', 'om_01_van_thinh', 'om_02_nhac_thay-khan-ao', 'om_03_nhac_tau-huong', 'om_04_nhac_khai-quang', 'om_05_nhac_mua-co', 'om_05b_nhac_ngam-tho', 'om_06_van_nghe-van', 'om_06b_van_nghe-van-2', 'om_07_van_phat-loc', 'om_08_van_se-gia')],
+  [/hoàng bơ/i, 'Ông Hoàng Bơ', DS('hbo', 'hbo_01_van_thinh', 'hbo_02_nhac_thay-khan-ao', 'hbo_03_nhac_tau-huong', 'hbo_04_nhac_khai-quang', 'hbo_05_nhac_cheo-thuyen', 'hbo_06_van_nghe-van', 'hbo_07_van_phat-loc', 'hbo_08_van_se-gia')],
+  [/cô chín/i, 'Cô Chín Sòng Sơn', DS('cc', 'cchin_01_van_thinh', 'cchin_02_nhac_thay-khan-ao', 'cchin_03_nhac_vai-huong', 'cchin_05_nhac_mua-quat', 'cchin_06_van_uong-nuoc', 'cchin_07_van_phat-loc-tien', 'cchin_08_van_phat-loc-khac', 'cchin_09_van_se-gia')],
+  [/cô bơ/i, 'Cô Bơ Thoải Cung', DS('bo', 'cbo_01_van_thinh', 'cbo_02_nhac_thay-khan-ao', 'cbo_03_nhac_vai-huong', 'cbo_04_nhac_dang-nhang', 'cbo_05_nhac_cheo-thuyen', 'cbo_06_van_uong-nuoc', 'cbo_07_van_phat-loc', 'cbo_08_van_se-gia')],
+  [/cô bé/i, 'Cô Bé Thượng Ngàn', DS('cbe', 'cbe_01_van_thinh', 'cbe_noi_02-10')],
+  [/cô sáu|sơn trang/i, 'Cô Sáu Sơn Trang', DS('cs', 'csst_01_van_thinh', 'csst_02_nhac_thay-khan-ao', 'csst_03_nhac_vai-huong', 'csst_04_nhac_bai-sai', 'csst_05_nhac_khai-quang', 'csst_06_nhac_mua-moi', 'csst_07_nhac_tung-tien-loc', 'csst_08_nhac_ban-gio-hoa', 'csst_09_nhac_phat-qua', 'csst_10_van_ngu-tra', 'csst_11_van_xe-gia')],
+  [/cô đôi/i, 'Cô Đôi Thượng Ngàn', DS('cd', 'cdoi_01_van_thinh', 'cdoi_02_nhac_thay-khan-ao', 'cdoi_03_van_vai-huong', 'cdoi_04_van_dang-nhang', 'cdoi_00_nhac_mua-chung', 'cdoi_08_van_ngoi-nghe-van', 'cdoi_09_van_se-gia')],
+  [/cậu bé/i, 'Cậu Bé', ['thinh', 'thayao', 'tau', 'khai', 'heo', 'antoa', 'loc', 'banloc', 'keo', 'segia'].map(k => '../cu-nhac-' + k + '.mp3')],
+  [/thác bờ/i, 'Chúa Thác Bờ', DS('tb', 'ctb_01_van_thinh', 'ctb_02_nhac_thay-khan-ao', 'ctb_03_van_vai-huong', 'ctb_04_van_dang-nhang', 'ctb_05_nhac_mua-moi', 'ctb_06_nhac_mua-cheo', 'ctb_07_nhac_tung-tien', 'ctb_08_van_uong-ruou', 'ctb_09_van_se-gia')],
+  [/nguyệt hồ/i, 'Chúa Nguyệt Hồ', DS('nh', 'cnh_01_van_thinh', 'cnh_02_nhac_thay-khan-ao', 'cnh_03_van_vai-huong', 'cnh_04_van_dang-nhang', 'cnh_05_nhac_khai-quang', 'cnh_06_nhac_mua-moi', 'cnh_07_nhac_tung-tien', 'cnh_08_van_uong-ruou', 'cnh_09_van_se-gia')],
+  [/bắc lệ|chầu bé/i, 'Chầu Bé Bắc Lệ', ['thinh', 'tau', 'nv12', 'nv13', 'loc'].map(k => '../cb-nhac-' + k + '.mp3')],
+  [/chầu mười|đồng mỏ/i, 'Chầu Mười Đồng Mỏ', DS('cm', 'cmdm_01_van_thinh', 'cmdm_02_nhac_thay-khan-ao', 'cmdm_03_nhac_vai-huong', 'cmdm_04_nhac_bai-sai', 'cmdm_05_nhac_mua-co', 'cmdm_06_nhac_mua-kiem', 'cmdm_07_van_uong-ruou', 'cmdm_08_van_phat-loc', 'cmdm_09_van_se-gia')],
+  [/thượng ngàn|đông cuông|suối mỡ/i, 'Mẫu Thượng Ngàn', VG(1)],
+  [/thoải phủ|mẫu thoải/i, 'Mẫu Thoải', VG(2)],
+  [/tây hồ|phủ dầy|sòng sơn|liễu hạnh|mẫu|tam tòa/i, 'Tam Tòa Thánh Mẫu', ['../mau/mau_van_thinh-tam-toa.mp3']],
+];
+const giaCua = ten => { for (const [re, nhan, f] of GIA_NHAC) if (re.test(ten)) return { nhan, f }; return null; };   // kiểm tra "cô chín" trước "sòng sơn"
 const MUS = (() => {
-  let enabled = localStorage.getItem('ship_nhac') !== '0', au = null, list = [], idx = 0, duckUntil = 0, on = false, timer = null;
+  let enabled = localStorage.getItem('ship_nhac') !== '0', au = null, list = [], idx = 0, duckUntil = 0, on = false, timer = null, khoa = null, theoGia = false, doiSau = 0;
   const tron = () => { list = NHAC.slice().sort(() => Math.random() - 0.5); idx = 0; };
-  function next() { if (!list.length || idx >= list.length) tron(); au.src = list[idx++]; au.play().catch(() => {}); }
-  function vol() { if (!au) return; const target = !enabled || MUTE ? 0 : st === 'play' ? (performance.now() < duckUntil ? 0.2 : 0.55) : 0.25; au.volume += (target - au.volume) * 0.25;
-    const r = Math.min(1.12, 1 + stage() * 0.008 + (T < boostUntil ? 0.04 : 0)); if (Math.abs(au.playbackRate - r) > 0.005) au.playbackRate = r; }
+  function chon() { const G = giaCua(denNow().ten); const k = G ? G.nhan : '·ngẫu nhiên'; if (k === khoa) return false; khoa = k;
+    if (G) { list = G.f.slice(); idx = 0; theoGia = true; } else { tron(); theoGia = false; } return G; }
+  function next() { if (!list.length) chon(); if (idx >= list.length) { if (theoGia) idx = 0; else tron(); } au.src = list[idx++]; au.play().catch(() => {}); }   // giá: hết bài thì lặp lại từ đầu
+  function vol() { if (!au) return;
+    if (on && st === 'play' && !doiSau) { const G0 = giaCua(denNow().ten), k0 = G0 ? G0.nhan : '·ngẫu nhiên'; if (k0 !== khoa) doiSau = performance.now() + 700; }   // sang đền khác giá: nhỏ dần rồi đổi bài
+    const doi = doiSau && performance.now() < doiSau;
+    if (doiSau && !doi) { doiSau = 0; const G = chon(); if (G !== false) { next(); bao(G ? `🎵 Nhạc giá ${G.nhan}` : '🎵 Nhạc nền ngẫu nhiên'); } }
+    const target = !enabled || MUTE || doi ? 0 : st === 'play' ? (performance.now() < duckUntil ? 0.2 : 0.6) : 0.25; au.volume += (target - au.volume) * 0.25;
+    const r = theoGia ? 1 : Math.min(1.12, 1 + stage() * 0.008 + (T < boostUntil ? 0.04 : 0)); if (Math.abs(au.playbackRate - r) > 0.005) au.playbackRate = r; }   // văn giá giữ đúng nhịp, không tua nhanh
   return {
-    start() { if (!enabled || MUTE) return; try { if (!au) { au = new Audio(); au.preload = 'auto'; au.volume = 0; au.preservesPitch = true; au.addEventListener('ended', next); au.addEventListener('error', () => setTimeout(next, 500)); tron(); au.src = list[idx++]; }
-      au.play().catch(() => {}); on = true; if (!timer) timer = setInterval(vol, 100); } catch (e) {} },
+    start() { if (!enabled || MUTE) return; try { if (!au) { au = new Audio(); au.preload = 'auto'; au.volume = 0; au.preservesPitch = true; au.addEventListener('ended', next); au.addEventListener('error', () => setTimeout(next, 500)); }
+      const G = chon(); if (G !== false || !au.src) { next(); if (G) bao(`🎵 Nhạc giá ${G.nhan}`); } else au.play().catch(() => {}); on = true; if (!timer) timer = setInterval(vol, 100); } catch (e) {} },
     stop() { on = false; if (au) au.pause(); },
     duck() { duckUntil = performance.now() + 900; },
+    dang: () => (au && au.src ? decodeURIComponent(au.src.split('/').slice(-2).join('/')) : '') + ' · ' + khoa,
     toggle() { enabled = !enabled; localStorage.setItem('ship_nhac', enabled ? '1' : '0'); if (!enabled) this.stop(); else if (st === 'play') this.start(); return enabled; },
   };
 })();
