@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Hành Trình 36 Cửa Đền — Chơi Ngay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3ead7;
+      --card: #fffdf8;
+      --gold: #d6ae60;
+      --ink: #2e1c11;
+      --muted: #6e5742;
+      --red: #a8221e;
+      --green: #197a4e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, #faf4e6 0%, #efe3ca 65%, #e2d1b2 100%);
+      color: var(--ink);
+      font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(72, 46, 16, 0.1);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .seal {
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(145deg, #a8221e, #741212);
+      border: 2px solid #ebca7e; color: #ffe9b8;
+      font-size: 11px; font-weight: 900; line-height: 1.15;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 17px; font-weight: 900; line-height: 1.15; }
+    .brand-sub { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .stats { display: flex; align-items: center; gap: 8px; }
+    .stat-pill {
+      background: #fcf3db; border: 1.5px solid #e0b865;
+      border-radius: 12px; padding: 6px 10px; text-align: center;
+      font-size: 13px; font-weight: 900; color: #7c4909;
+    }
+    .stat-pill.pts { background: #e9f7ef; border-color: #6bc795; color: #15663e; }
+
+    /* Main Card */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 12px 28px rgba(72, 46, 16, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hidden { display: none !important; }
+
+    /* Map View */
+    .map-wrap svg {
+      width: 100%; height: auto; display: block;
+      border-radius: 16px; border: 1.5px solid #dfc592;
+      cursor: pointer;
+    }
+    .map-footer-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #332014; color: #ffe7b0; padding: 10px 14px;
+      border-radius: 14px; font-size: 13.5px; font-weight: 800; margin-top: 8px;
+    }
+    .mf-hint { display: none; }
+    .node-pulse { animation: np 1.5s infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes np { 0%,100% { opacity: .28; transform: scale(1);} 50% { opacity: .1; transform: scale(1.22);} }
+
+    .btn {
+      font-family: inherit; border: none; border-radius: 14px;
+      padding: 13px 16px; font-size: 16px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #1b8c58, #146b42); color: #fff; box-shadow: 0 6px 16px rgba(20, 107, 66, 0.28); }
+    .btn-red { background: linear-gradient(135deg, #c42c24, #961a14); color: #fff; box-shadow: 0 6px 16px rgba(150, 26, 20, 0.25); }
+    .btn-gold { background: linear-gradient(135deg, #d99418, #b57309); color: #fff; }
+    .btn-soft { background: #f5ecda; color: #47301b; border: 1.5px solid #dcc59b; font-size: 14px; padding: 10px 12px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Puzzle Header */
+    .p-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .topic-tag {
+      background: #eef7f5; border: 1.5px solid #59a89c; color: #155c52;
+      font-size: 13px; font-weight: 800; padding: 5px 12px; border-radius: 999px;
+    }
+    .timer-badge {
+      background: #fff2ef; border: 1.5px solid #d94632; color: #b82918;
+      font-size: 15px; font-weight: 900; padding: 5px 12px; border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Visuals */
+    .triptych-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      border-radius: 14px; overflow: hidden; border: 1.5px solid #e2cba0; background: #f8f4e8;
+    }
+    .triptych-wrap img { width: 103%; height: 100%; object-fit: cover; margin-left: -1.5%; transform: scale(1.06); }
+    .plus-orb {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 28px; height: 28px; border-radius: 50%;
+      background: #a61f1f; color: #ffe8b0; border: 2px solid #f7e6bf;
+      font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+
+    .clues-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: #faf5e8; border: 1.5px solid #e2cba0; border-radius: 14px; padding: 10px;
+    }
+    .clue-box {
+      flex: 1; background: #fffdf8; border: 1.5px solid #d9b875; border-radius: 12px;
+      padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .clue-box svg { width: 100%; max-width: 110px; height: auto; }
+    .clue-cap { font-size: 12px; font-weight: 800; color: #5c3e20; text-align: center; }
+    .plus-inline {
+      width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%;
+      background: #a61f1f; color: #ffe8b0; font-size: 17px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Tiles */
+    .tile-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; padding: 4px 0; }
+    .tile-group { display: flex; gap: 5px; }
+    .tile {
+      width: 36px; height: 42px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900;
+    }
+    .tile.open { background: #fceab8; border: 2px solid #d49622; color: #9e1b1b; }
+    .tile.hidden-t { background: #f4eee1; border: 2px dashed #bfa682; color: #bfa682; }
+
+    /* Cloud Reveal */
+    .painting-frame {
+      position: relative; width: 100%; aspect-ratio: 16 / 10;
+      border-radius: 16px; overflow: hidden; border: 2px solid #d9b166; background: #f2ebd9;
+    }
+    .painting-frame img, .painting-frame svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cloud-grid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .cloud-cell {
+      border: 1px dashed rgba(255,246,224,0.55);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      transition: opacity 0.45s ease, transform 0.45s ease; cursor: pointer;
+    }
+    .cloud-cell.cleared { opacity: 0; pointer-events: none; transform: scale(1.06); }
+    .cloud-cell.locked {
+      background: rgba(246, 238, 222, 0.94); backdrop-filter: blur(10px);
+    }
+    .cloud-cell span { font-size: 12px; font-weight: 800; color: #5c3c1e; background: #ffe4a3; padding: 3px 9px; border-radius: 999px; }
+
+    /* Verse */
+    .verse-box {
+      background: #fff9ec; border: 2px solid #d9b166; border-radius: 16px;
+      padding: 22px 16px; text-align: center;
+    }
+    .verse-line { font-size: 21px; font-weight: 900; color: #422612; line-height: 1.5; }
+    .verse-blank {
+      padding: 1px 10px; border-bottom: 3px solid #b82918; color: #b82918;
+      background: rgba(255, 224, 145, 0.5); border-radius: 6px;
+    }
+
+    /* Tray (Clickable directly!) */
+    .tray-head { background: #fff6e0; border: 1.5px solid #deb664; border-radius: 12px; padding: 9px 12px; text-align: center; }
+    .tray-head h3 { font-size: 15px; font-weight: 900; color: #5c300f; }
+    .tray-head p { font-size: 12.5px; font-weight: 700; color: #8c4814; margin-top: 2px; }
+    .tray-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tray-item {
+      position: relative; background: #fffdf8; border: 2px solid #dfc48e; border-radius: 14px;
+      padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .tray-item:hover { border-color: #c98614; transform: translateY(-2px); }
+    .tray-item.shake { animation: shake 0.35s; border-color: #d1281f; background: #fff0ee; }
+    .tray-item.correct-pick { border-color: #198754; background: #e8faf0; box-shadow: 0 0 0 3px rgba(25,135,84,0.25); }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);} 75%{transform:translateX(5px);} }
+    .tray-num {
+      position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 6px;
+      background: #332014; color: #ffe8ad; font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tray-item svg { width: 72px; height: 72px; }
+    .tray-name { font-size: 11.5px; font-weight: 800; text-align: center; color: #382414; }
+
+    /* Answer Input & Feedback */
+    .answer-form { display: flex; gap: 8px; }
+    .answer-form input {
+      flex: 1; font-family: inherit; font-size: 16px; font-weight: 700;
+      padding: 12px 14px; border-radius: 14px; border: 2px solid #d4b886; background: #fff; color: var(--ink);
+    }
+    .answer-form input:focus { outline: none; border-color: #197a4e; }
+    .feedback {
+      font-size: 13.5px; font-weight: 800; text-align: center; min-height: 20px; color: #b82918;
+    }
+    .hint-panel {
+      background: #fcf6e6; border: 1.5px solid #e2c588; border-radius: 12px;
+      padding: 10px 12px; font-size: 13.5px; font-weight: 700; color: #4a311a; line-height: 1.45;
+    }
+
+    /* Result / Fact Box */
+    .result-box {
+      background: linear-gradient(155deg, #1b593e, #123e2b);
+      color: #fff; border-radius: 18px; padding: 18px; border: 2px solid #8adbb9;
+      text-align: center; display: flex; flex-direction: column; gap: 10px;
+    }
+    .res-badge { font-size: 13px; font-weight: 800; color: #9cf0ca; letter-spacing: 0.6px; }
+    .res-ans { font-size: 26px; font-weight: 900; color: #ffe799; }
+    .res-blessing {
+      font-size: 14px; font-weight: 800; color: #ffebb0;
+      background: rgba(217, 148, 24, 0.28); border: 1.5px solid #f5cf72;
+      padding: 8px 12px; border-radius: 12px;
+    }
+    .res-fact { font-size: 14px; line-height: 1.5; color: #ecfff5; background: rgba(255,255,255,0.09); padding: 10px 12px; border-radius: 12px; }
+
+    /* Blessing / ADELA Locker Strip on Map */
+    .blessing-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fdf6e4; border: 1.5px solid #e2c178; border-radius: 14px; padding: 10px 12px;
+      font-size: 13px; font-weight: 800; color: #4d3014;
+    }
+    .blessing-bar.heavy { background: #fff0ed; border-color: #db4b3b; color: #9e1b14; }
+    .btn-adela {
+      background: linear-gradient(135deg, #137d8c, #188a58); color: #fff;
+      box-shadow: 0 6px 16px rgba(19, 125, 140, 0.28);
+    }
+    .adela-modal {
+      position: fixed; inset: 0; background: rgba(20, 14, 10, 0.78); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 99;
+    }
+    .adela-modal-box {
+      width: 100%; max-width: 440px; background: #fffdf8; border: 2.5px solid #d6ae60;
+      border-radius: 22px; padding: 20px; text-align: center;
+      display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .adela-modal-box img { width: 100%; max-width: 340px; margin: 0 auto; height: auto; }
+    .adela-otp-pill {
+      background: #e9f8f0; border: 1.5px solid #59c48d; color: #13613a;
+      padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 800;
+    }
+
+    .foot-links {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; font-weight: 700; color: var(--muted); padding: 2px 4px;
+    }
+    .foot-links a { color: #8c4d0f; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal">36<br>ĐỀN</div>
+      <div>
+        <h1>HÀNH TRÌNH 36 CỬA ĐỀN</h1>
+        <div class="brand-sub" id="subProgress">Đã mở 0 / 36 điểm thiêng</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-pill pts" id="scorePill">0 đ</div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: 36-NODE JOURNEY MAP -->
+  <section class="card" id="mapView">
+    <div class="map-wrap" id="mapMount"></div>
+    <div class="blessing-bar" id="blessingBar">
+      <span id="blessingStatus">🎒 Đang mang: 0 lộc · Bước đi nhẹ nhàng ⚡</span>
+      <span id="adelaStoredBadge">📦 Tủ ADELA: 0</span>
+    </div>
+    <button class="btn btn-adela hidden" id="btnDepositAdela">📦 Gửi Lộc vào Tủ ADELA giữa đường (Nhẹ bước!)</button>
+    <button class="btn btn-primary" id="btnEnterTemple">🚶 Bước vào Điểm 01</button>
+    <div class="btn-row">
+      <button class="btn btn-soft" id="btnPrevNode">⏮ Lùi 1 điểm</button>
+      <button class="btn btn-soft" id="btnResetProgress">🔄 Chơi lại từ đầu</button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ACTIVE TEMPLE CHALLENGE -->
+  <section class="card hidden" id="puzzleView">
+    <div class="p-head">
+      <span class="topic-tag" id="pTopic">Điểm 1</span>
+      <span class="timer-badge" id="pTimer">⏱ 00:45</span>
+    </div>
+
+    <div id="pBody"></div>
+
+    <div class="hint-panel hidden" id="pHintBox"></div>
+
+    <!-- Input Form (for Rebus / Cloud / Verse) -->
+    <form class="answer-form" id="answerForm">
+      <input type="text" id="answerInput" autocomplete="off" placeholder="Gõ tên đền hoặc đáp án (không dấu vẫn tính)...">
+      <button type="submit" class="btn btn-primary" style="padding:12px 18px;">Gửi</button>
+    </form>
+
+    <div class="feedback" id="pFeedback"></div>
+
+    <!-- Helper Buttons -->
+    <div class="btn-row" id="helperRow">
+      <button type="button" class="btn btn-red" id="btnBoost">❤️ Thổi mây / Mở chữ</button>
+      <button type="button" class="btn btn-gold" id="btnHint">💡 Xem gợi ý</button>
+    </div>
+
+    <div class="btn-row" id="navRow">
+      <button type="button" class="btn btn-soft" id="btnBackMap">🗺️ Về Bản Đồ 36 Điểm</button>
+      <button type="button" class="btn btn-soft" id="btnSkip">👀 Xem đáp án</button>
+    </div>
+
+    <!-- Result + Cultural Fact Card (Shown after solving or revealing) -->
+    <div class="result-box hidden" id="resultBox">
+      <div class="res-badge" id="resBadge">✓ CHÍNH XÁC!</div>
+      <div class="res-ans" id="resAns">ĐỀN CÔ BƠ</div>
+      <div class="res-blessing" id="resBlessing">🎁 Nhận lộc: Oản lộc bình an</div>
+      <div class="res-fact" id="resFact"></div>
+      <button type="button" class="btn btn-adela hidden" id="btnQuickAdela">📦 Nặng lộc rồi! Gửi vào Tủ ADELA trước khi đi tiếp</button>
+      <button type="button" class="btn btn-gold" id="btnNextTemple">🚶 Đi tiếp Cửa Đền tiếp theo</button>
+    </div>
+  </section>
+
+  <!-- ADELA SMART LOCKER DEPOSIT MODAL -->
+  <div class="adela-modal hidden" id="adelaModal">
+    <div class="adela-modal-box">
+      <div style="font-size:13px;font-weight:900;color:#147a4c;letter-spacing:0.6px;">📦 TRẠM TỦ SẮT ADELA GIỮA ĐƯỜNG</div>
+      <img src="tu_adela.png" alt="Tủ sắt ADELA"/>
+      <h3 id="adelaModalTitle" style="font-size:20px;font-weight:900;color:#2e1c11;">Đã gửi 3 phần lộc vào Tủ ADELA!</h3>
+      <div class="adela-otp-pill" id="adelaModalOtp">🔐 Mã OTP giữ lộc: 4829 · Tổng trong tủ: 3 lộc</div>
+      <p style="font-size:13.5px;color:#5c4430;font-weight:600;line-height:1.45;">
+        Lộc đã được cất gọn an toàn trong tủ ADELA, tay nhẹ tênh — Hành Giả đi nhanh phăm phăm tới cửa đền tiếp theo!
+      </p>
+      <button type="button" class="btn btn-primary" id="btnCloseAdela">⚡ Đi tiếp nhẹ nhàng!</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: VICTORY 36/36 -->
+  <section class="card hidden" id="victoryView" style="text-align:center; padding:26px 18px;">
+    <div style="font-size:48px;">👑</div>
+    <h2 style="font-size:24px;font-weight:900;color:#9e1b1b;">PHÁ ĐẢO 36/36 CỬA ĐỀN!</h2>
+    <p style="font-size:15px;font-weight:700;color:#5c3e20;line-height:1.5;">
+      Chúc mừng bạn đã hoàn thành trọn vẹn Hành Trình 36 Cửa Đền với tổng điểm <b id="finalScoreText" style="color:#15663e;">0</b> điểm!
+    </p>
+    <button class="btn btn-primary" id="btnPlayAgain">🔄 Chơi lại hành trình mới</button>
+  </section>
+
+  <div class="foot-links">
+    <span>Chế độ chơi trực tiếp 1 người</span>
+    <a href="index.html">📺 Chế độ phát TikTok LIVE</a>
+  </div>
+</div>
+
+<script src="questions_bank.js?v=20261211c"></script>
+<script src="sound.js?v=20261211c"></script>
+<script src="art-icons.js?v=20261211c"></script>
+<script src="temple-scenes.js?v=20261211c"></script>
+<script src="map36.js?v=20261211c"></script>
+<script>
+(function () {
+  const SAVE_KEY = 'ht36_solo_save_v2';
+  let bank = null;
+  let curIdx = 0;
+  let score = 0;
+  let carried = 0;
+  let stored = 0;
+  let completed = new Set();
+  let timeLeft = 45;
+  let timer = null;
+  let hintLevel = 0;
+  let cloudsCleared = 0;
+  let revealedIdxs = [];
+  let solved = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function norm(str) {
+    return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ curIdx, score, carried, stored, completed: [...completed] }));
+    } catch (_) {}
+  }
+
+  function loadProgress() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (raw) {
+        curIdx = Number(raw.curIdx) || 0;
+        score = Number(raw.score) || 0;
+        carried = Number(raw.carried) || 0;
+        stored = Number(raw.stored) || 0;
+        completed = new Set(raw.completed || []);
+      }
+    } catch (_) {}
+  }
+
+  function depositToAdela() {
+    if (carried <= 0) return;
+    const sent = carried;
+    stored += sent;
+    carried = 0;
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    saveProgress();
+    window.GameSound.playWin();
+    $('adelaModalTitle').textContent = `Đã gửi ${sent} phần lộc vào Tủ ADELA!`;
+    $('adelaModalOtp').textContent = `🔐 Mã OTP giữ lộc: ${otp} · Kho Tủ ADELA: ${stored} lộc`;
+    $('adelaModal').classList.remove('hidden');
+    $('btnQuickAdela').classList.add('hidden');
+    if (!$('mapView').classList.contains('hidden')) showMap();
+  }
+
+  function updateHeader() {
+    $('subProgress').textContent = `Đã mở ${completed.size} / ${bank.questions.length} điểm thiêng`;
+    $('scorePill').textContent = `${score} đ`;
+  }
+
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+
+  // === MAP VIEW ===
+  function showMap(animateFromIdx = null) {
+    stopTimer();
+    $('puzzleView').classList.add('hidden');
+    $('victoryView').classList.add('hidden');
+    $('mapView').classList.remove('hidden');
+
+    const startDrawIdx = animateFromIdx !== null ? animateFromIdx : curIdx;
+    const speed = (window.MAP36 && window.MAP36.getSpeedInfo ? window.MAP36.getSpeedInfo(carried) : { durationMs: carried >= 3 ? 2600 : 1100, label: carried >= 3 ? "Hơi nặng lộc · Đi chậm lại!" : "Nhẹ nhàng · Đi nhanh!", short: carried >= 3 ? "Đi chậm" : "Đi nhanh ⚡", level: carried >= 3 ? "slow" : "fast" });
+    $('mapMount').innerHTML = window.MAP36.renderSVG(startDrawIdx, completed, bank.questions, { carried, stored });
+    $('blessingBar').classList.toggle('heavy', carried >= 3);
+    $('blessingStatus').textContent = `🎒 Đang mang: ${carried} lộc · ${speed.label}`;
+    $('adelaStoredBadge').textContent = `📦 Tủ ADELA: ${stored}`;
+    $('btnDepositAdela').classList.toggle('hidden', carried === 0);
+    $('btnDepositAdela').textContent = carried >= 3
+      ? `📦 Nặng quá (${carried} lộc)! Gửi vào Tủ ADELA đi cho nhanh!`
+      : `📦 Gửi ${carried} phần Lộc vào Tủ ADELA giữa đường`;
+
+    $('btnEnterTemple').textContent = completed.has(curIdx)
+      ? `🚪 Chơi lại Điểm ${String(curIdx + 1).padStart(2, '0')}`
+      : `🚶 Bước vào Điểm ${String(curIdx + 1).padStart(2, '0')}`;
+    updateHeader();
+
+    // Tapping any Roadside ADELA Locker station on map deposits blessings immediately!
+    $('mapMount').querySelectorAll('.adela-map-station').forEach(st => {
+      st.onclick = () => {
+        if (carried > 0) depositToAdela();
+      };
+    });
+
+    // Allow tapping any unlocked or current node on the map
+    $('mapMount').querySelectorAll('.map-node').forEach(g => {
+      g.onclick = () => {
+        const idx = Number(g.dataset.idx);
+        if (idx <= completed.size || completed.has(idx)) {
+          curIdx = idx;
+          saveProgress();
+          enterTemple(curIdx);
+        }
+      };
+    });
+
+    if (animateFromIdx !== null && animateFromIdx !== curIdx) {
+      setTimeout(() => {
+        const target = window.MAP36.NODES[curIdx];
+        const pilgrim = document.getElementById('mapPilgrim');
+        if (pilgrim && target) {
+          window.GameSound.playReveal();
+          pilgrim.style.transitionDuration = `${speed.durationMs}ms`;
+          pilgrim.style.transform = `translate(${target.x}px, ${target.y - 36}px)`;
+        }
+        setTimeout(() => enterTemple(curIdx), speed.durationMs + 260);
+      }, 220);
+    }
+  }
+
+  // === PUZZLE VIEW ===
+  function enterTemple(idx) {
+    stopTimer();
+    curIdx = Math.max(0, Math.min(bank.questions.length - 1, idx));
+    const q = bank.questions[curIdx];
+    solved = false;
+    timeLeft = 45;
+    hintLevel = 0;
+    cloudsCleared = 1; // Start Stage 2 with 1 corner already peeking so solo player gets instant curiosity!
+    revealedIdxs = [];
+    if ((q.type === 'rebus' || q.type === 'verse') && q.answer.replace(/\s/g, '').length >= 9) {
+      revealedIdxs = [0];
+    }
+
+    $('mapView').classList.add('hidden');
+    $('victoryView').classList.add('hidden');
+    $('puzzleView').classList.remove('hidden');
+    $('resultBox').classList.add('hidden');
+    $('pHintBox').classList.add('hidden');
+    $('pFeedback').textContent = '';
+    $('answerInput').value = '';
+
+    const isTray = q.type === 'tray';
+    $('answerForm').classList.toggle('hidden', isTray);
+    $('helperRow').classList.remove('hidden');
+    $('navRow').classList.remove('hidden');
+    $('btnBoost').textContent = q.type === 'cloud' ? '❤️ Thổi tan 1 lớp mây' : (isTray ? '❤️ Đổi gợi ý' : '❤️ Mở thêm 1 chữ cái');
+    $('btnBoost').classList.toggle('hidden', isTray);
+
+    window.GameSound.playNewQuestion();
+    renderPuzzle();
+    updateHeader();
+
+    timer = setInterval(() => {
+      if (solved) return;
+      timeLeft -= 1;
+      $('pTimer').textContent = `⏱ 00:${String(Math.max(0, timeLeft)).padStart(2, '0')}`;
+      if (timeLeft === 25 && hintLevel < 1) { hintLevel = 1; renderHint(); }
+      if (timeLeft === 10 && hintLevel < 2) { hintLevel = 2; renderHint(); }
+      if (timeLeft > 0 && timeLeft <= 5) window.GameSound.playTick();
+      if (timeLeft <= 0) {
+        finishQuestion(false, '⏰ Hết giờ! Cùng xem đáp án chuẩn nhé');
+      }
+    }, 1000);
+
+    if (!isTray) setTimeout(() => $('answerInput').focus(), 120);
+  }
+
+  function renderTiles(answer) {
+    const words = answer.split(' ');
+    let ci = 0;
+    let html = '<div class="tile-groups">';
+    words.forEach((w, wi) => {
+      html += '<div class="tile-group">';
+      for (const ch of Array.from(w)) {
+        const open = solved || revealedIdxs.includes(ci);
+        html += `<div class="tile ${open ? 'open' : 'hidden-t'}">${open ? ch : '?'}</div>`;
+        ci++;
+      }
+      html += '</div>';
+      if (wi < words.length - 1) ci++;
+    });
+    return html + '</div>';
+  }
+
+  function renderHint() {
+    const q = bank.questions[curIdx];
+    if (hintLevel <= 0) { $('pHintBox').classList.add('hidden'); return; }
+    $('pHintBox').classList.remove('hidden');
+    $('pHintBox').innerHTML = hintLevel === 1
+      ? `<b>💡 Gợi ý 1:</b> ${q.hint1}`
+      : `<b>💡 Gợi ý 1:</b> ${q.hint1}<br><b>💡 Gợi ý 2:</b> ${q.hint2}`;
+  }
+
+  function renderPuzzle() {
+    const q = bank.questions[curIdx];
+    $('pTopic').textContent = q.topic;
+    $('pTimer').textContent = `⏱ 00:${String(timeLeft).padStart(2, '0')}`;
+    renderHint();
+
+    if (q.type === 'rebus') {
+      let vis = '';
+      if (q.triptychImage) {
+        vis = `<div class="triptych-wrap"><img src="${q.triptychImage}" alt="Tranh gợi ý"/><div class="plus-orb" style="left:33.4%;">+</div><div class="plus-orb" style="left:66.6%;">+</div></div>`;
+      } else {
+        vis = '<div class="clues-row">';
+        (q.clues || []).forEach((k, i) => {
+          const ic = window.CULTURAL_ICONS[k] || window.CULTURAL_ICONS.cong_den;
+          vis += `<div class="clue-box">${ic.svg}<div class="clue-cap">${ic.label}</div></div>`;
+          if (i < q.clues.length - 1) vis += '<div class="plus-inline">+</div>';
+        });
+        vis += '</div>';
+      }
+      $('pBody').innerHTML = vis + renderTiles(q.answer);
+    }
+
+    else if (q.type === 'cloud') {
+      const media = q.image ? `<img src="${q.image}" alt="Đền"/>` : (window.TEMPLE_SCENES[q.sceneKey] || window.TEMPLE_SCENES.hoang_muoi);
+      let cells = '';
+      for (let i = 0; i < 4; i++) {
+        const cleared = solved || cloudsCleared > i;
+        cells += `<div class="cloud-cell ${cleared ? 'cleared' : 'locked'}" data-cloud="${i}">
+          <div style="font-size:28px;">☁️</div>
+          <span>Chạm thổi mây ${i + 1}</span>
+        </div>`;
+      }
+      $('pBody').innerHTML = `<div class="painting-frame">${media}<div class="cloud-grid">${cells}</div></div>`;
+      $('pBody').querySelectorAll('.cloud-cell.locked').forEach(c => {
+        c.onclick = () => {
+          if (solved) return;
+          cloudsCleared = Math.min(4, cloudsCleared + 1);
+          if (cloudsCleared >= 2 && hintLevel < 1) hintLevel = 1;
+          if (cloudsCleared >= 3 && hintLevel < 2) hintLevel = 2;
+          window.GameSound.playReveal();
+          renderPuzzle();
+        };
+      });
+    }
+
+    else if (q.type === 'verse') {
+      const blank = solved ? `<span class="verse-blank">${q.answer}</span>` : `<span class="verse-blank">? ? ?</span>`;
+      const lines = (q.verseLines || []).map(l => `<div class="verse-line">${l.replace(/___(\s+___)*/g, blank)}</div>`).join('');
+      $('pBody').innerHTML = `<div class="verse-box">${lines}</div>` + renderTiles(q.answer);
+    }
+
+    else if (q.type === 'tray') {
+      let grid = '';
+      (q.items || []).forEach(it => {
+        const art = window.CULTURAL_ICONS[it.icon] || window.CULTURAL_ICONS.trau_cau;
+        const cls = (solved && it.isWrong) ? 'correct-pick' : '';
+        grid += `<div class="tray-item ${cls}" data-num="${it.num}" data-wrong="${it.isWrong ? '1' : '0'}">
+          <div class="tray-num">${it.num}</div>${art.svg}<div class="tray-name">${it.name}</div>
+        </div>`;
+      });
+      $('pBody').innerHTML = `<div class="tray-head"><h3>${q.trayTitle}</h3><p>Chạm trực tiếp vào món đặt sai trên mâm lễ!</p></div><div class="tray-grid">${grid}</div>`;
+      $('pBody').querySelectorAll('.tray-item').forEach(card => {
+        card.onclick = () => {
+          if (solved) return;
+          if (card.dataset.wrong === '1') {
+            finishQuestion(true);
+          } else {
+            card.classList.add('shake');
+            $('pFeedback').textContent = 'Chưa phải món này đâu, anh nhìn kỹ lại mâm lễ nhé!';
+            setTimeout(() => card.classList.remove('shake'), 380);
+          }
+        };
+      });
+    }
+  }
+
+  function finishQuestion(isWin, customTitle = null) {
+    if (solved) return;
+    solved = true;
+    stopTimer();
+    const q = bank.questions[curIdx];
+    cloudsCleared = 4;
+
+    const blessingName = (window.MAP36 && window.MAP36.getBlessing ? window.MAP36.getBlessing(curIdx) : "Oản lộc bình an");
+    const wasNew = !completed.has(curIdx);
+    if (isWin) {
+      if (wasNew) {
+        score += (q.points || 100);
+        carried += 1;
+        completed.add(curIdx);
+      }
+      window.GameSound.playWin();
+    } else {
+      if (wasNew) {
+        carried += 1;
+        completed.add(curIdx);
+      }
+      window.GameSound.playTimeUp();
+    }
+    saveProgress();
+    renderPuzzle();
+    updateHeader();
+
+    $('answerForm').classList.add('hidden');
+    $('helperRow').classList.add('hidden');
+    $('navRow').classList.add('hidden');
+    $('pFeedback').textContent = '';
+
+    const spd = (window.MAP36 && window.MAP36.getSpeedInfo ? window.MAP36.getSpeedInfo(carried) : { durationMs: carried >= 3 ? 2600 : 1100, label: carried >= 3 ? "Hơi nặng lộc · Đi chậm lại!" : "Nhẹ nhàng · Đi nhanh!", short: carried >= 3 ? "Đi chậm" : "Đi nhanh ⚡", level: carried >= 3 ? "slow" : "fast" });
+    $('resBadge').textContent = customTitle || (isWin ? `✓ CHÍNH XÁC · +${q.points} ĐIỂM!` : '📖 ĐÁP ÁN CHUẨN');
+    $('resAns').textContent = q.answerText || q.answer;
+    $('resBlessing').textContent = `🎁 Ra về nhận lộc: ${blessingName} · Đang mang ${carried} túi (${spd.short})`;
+    $('btnQuickAdela').classList.toggle('hidden', carried < 2);
+    $('btnQuickAdela').textContent = carried >= 3
+      ? `📦 Nặng ${carried} lộc đi chậm lắm! Gửi vào Tủ ADELA ngay`
+      : `📦 Gửi ${carried} lộc vào Tủ ADELA cho nhẹ bước`;
+    $('resFact').textContent = q.fact;
+    $('btnNextTemple').textContent = curIdx + 1 < bank.questions.length
+      ? `🚶 Bước sang Điểm ${String(curIdx + 2).padStart(2, '0')} / 36`
+      : '👑 Hoàn thành 36/36 Cửa Đền!';
+    $('resultBox').classList.remove('hidden');
+  }
+
+  // Events
+  $('btnEnterTemple').onclick = () => enterTemple(curIdx);
+  $('btnBackMap').onclick = () => showMap();
+  $('btnPrevNode').onclick = () => { curIdx = Math.max(0, curIdx - 1); saveProgress(); showMap(); };
+  $('btnDepositAdela').onclick = depositToAdela;
+  $('btnQuickAdela').onclick = depositToAdela;
+  $('btnCloseAdela').onclick = () => $('adelaModal').classList.add('hidden');
+  $('btnResetProgress').onclick = () => {
+    if (confirm('Chơi lại từ Điểm 01 nhé?')) {
+      curIdx = 0; score = 0; carried = 0; stored = 0; completed.clear(); saveProgress(); showMap();
+    }
+  };
+  $('btnPlayAgain').onclick = () => { curIdx = 0; score = 0; carried = 0; stored = 0; completed.clear(); saveProgress(); showMap(); };
+
+  $('btnHint').onclick = () => {
+    if (solved) return;
+    hintLevel = Math.min(2, hintLevel + 1);
+    window.GameSound.playReveal();
+    renderHint();
+  };
+
+  $('btnBoost').onclick = () => {
+    if (solved) return;
+    const q = bank.questions[curIdx];
+    if (q.type === 'cloud') {
+      cloudsCleared = Math.min(4, cloudsCleared + 1);
+      if (cloudsCleared >= 2 && hintLevel < 1) hintLevel = 1;
+      window.GameSound.playReveal();
+      renderPuzzle();
+    } else {
+      const chars = Array.from(q.answer);
+      const hidden = [];
+      chars.forEach((c, i) => { if (c !== ' ' && !revealedIdxs.includes(i)) hidden.push(i); });
+      if (hidden.length > 1) {
+        const initials = hidden.filter(i => i === 0 || q.answer[i - 1] === ' ');
+        revealedIdxs.push((initials.length ? initials : hidden)[0]);
+        window.GameSound.playReveal();
+        renderPuzzle();
+      }
+    }
+  };
+
+  $('btnSkip').onclick = () => finishQuestion(false, '📖 ĐÁP ÁN CHUẨN');
+
+  $('btnNextTemple').onclick = () => {
+    const prev = curIdx;
+    if (curIdx + 1 >= bank.questions.length) {
+      $('puzzleView').classList.add('hidden');
+      $('finalScoreText').textContent = score;
+      $('victoryView').classList.remove('hidden');
+      window.GameSound.playWin();
+      return;
+    }
+    curIdx += 1;
+    saveProgress();
+    showMap(prev); // Shows pilgrim walking smoothly from prev -> curIdx then opens new temple!
+  };
+
+  $('answerForm').onsubmit = (e) => {
+    e.preventDefault();
+    if (solved) return;
+    const val = $('answerInput').value.trim();
+    if (!val) return;
+    const q = bank.questions[curIdx];
+    const nVal = norm(val);
+    const cands = [q.answer, ...(q.aliases || [])].map(norm).filter(Boolean);
+    if (cands.some(c => c.length >= 2 && (nVal === c || (c.length > 3 && (' ' + nVal + ' ').includes(' ' + c + ' '))))) {
+      finishQuestion(true);
+    } else {
+      $('pFeedback').textContent = 'Chưa đúng rồi, thử lại hoặc bấm Mở chữ / Gợi ý nhé!';
+      $('answerInput').select();
+    }
+  };
+
+  async function init() {
+    try {
+      const r = await fetch('questions_bank.json');
+      if (!r.ok) throw new Error();
+      bank = await r.json();
+    } catch (_) {
+      bank = window.QUESTIONS_BANK;
+    }
+    loadProgress();
+    showMap();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
