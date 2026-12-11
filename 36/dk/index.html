@@ -54,7 +54,7 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
 </div>
 
 <div class="chinh">
-  <button class="xanhla" id="bMo" data-k="TOGGLE_PAUSE">🚪 Mở cửa đền<span class="vd">bắt đầu đếm 45 giây</span></button>
+  <button class="xanhla" id="bMo" data-k="TOGGLE_PAUSE">🚪 Mở cửa đền<span class="vd">mở câu đố cho cả phòng đoán</span></button>
   <button class="nau" data-k="TRAVEL_NEXT">🚶 Đền tiếp theo<span class="vd">Hành Giả đi sang điểm sau</span></button>
 </div>
 <div class="g3" style="margin-top:10px">
@@ -109,9 +109,9 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
 
 <div class="ghi">
 <b>Cách dùng:</b> mở game trong live như bình thường (link <code>/36/?guides=0</code> trong TikTok LIVE Studio), mở trang này trên điện thoại hoặc máy khác. Ô trạng thái chuyển xanh "đã nối game" là điều khiển được.<br>
-<b>Một vòng chơi:</b> 🚪 Mở cửa đền → khán giả gõ đáp án vào bình luận, ai đúng trước được điểm, game tự hiện đáp án và tích văn hoá → 🚶 Đền tiếp theo. Hết 45 giây không ai đúng thì game tự mở đáp án.<br>
+<b>Một vòng chơi:</b> 🚪 Mở cửa đền → khán giả gõ đáp án vào bình luận, ai đúng trước được điểm, game tự hiện đáp án và tích văn hoá → 🚶 Đền tiếp theo. Không giới hạn giờ: câu để mở đến khi có người đúng, hoặc Quỳnh bấm ✅ Mở đáp án.<br>
 <b>Nhạc nền:</b> mặc định là nhạc kể chuyện ma (tự tạo trong trình duyệt, không dính bản quyền TikTok). Bấm 👻 để đổi sang nhạc riêng từng đền của anh Tú. Bấm 🔉/🔊 để chỉnh nhạc nhỏ/to (mức 0,5 đến 4). Nếu không nghe tiếng, bấm chuột 1 lần vào màn game trong TikTok LIVE Studio.<br>
-<b>Gợi ý:</b> game tự mở gợi ý ở giây 25 và giây 10. Bấm 💡 để mở sớm. Miền 2 là tranh phủ mây: thả tim (hoặc bấm +100 tim) để tan từng lớp.<br>
+<b>Gợi ý:</b> game tự mở gợi ý 1 sau 1 phút, gợi ý 2 sau 2 phút, sau đó mỗi phút lộ thêm 1 chữ. Bấm 💡 để mở sớm. Miền 2 là tranh phủ mây: thả tim (hoặc bấm +100 tim) để tan từng lớp.<br>
 <b>Lộc & tủ ADELA:</b> qua mỗi đền Hành Giả được ban 1 lộc, mang càng nhiều đi càng chậm. Khán giả gõ "gửi tủ" hoặc Quỳnh bấm 📦 để cất lộc vào tủ ADELA.<br>
 <b>Chốt tay:</b> khi TikFinity chưa nối, Quỳnh đọc bình luận rồi bấm "Chốt" cạnh tên người đúng, hoặc gõ tên vào ô.<br>
 <b>TikFinity:</b> mở TikFinity trên máy live, nối kênh, bật WebSocket (cổng 21213), rồi bấm "Kết nối TikFinity" ở đây.<br>
@@ -121,7 +121,7 @@ Kênh: <code id="kenh"></code>
 <div id="st">Sẵn sàng</div>
 
 <script src="../../ship/mqtt.min.js"></script>
-<script src="../net.js?v=20261211f"></script>
+<script src="../net.js?v=20261211g"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -176,8 +176,8 @@ Kênh: <code id="kenh"></code>
     $('ttA').textContent = `Miền ${s.stage.id}/4 · ${s.stage.name} · đã mở ${s.completedCount || 0}/36`;
     $('ttB').textContent = `Điểm ${s.currentIndex + 1}/${s.totalQuestions} · ${q.topic.replace(/^\S+\s*/, '').replace(/^Điểm \d+\s*·\s*/, '')}`;
     $('ttC').textContent = s.showFinal ? '👑 Đang hiện Bảng Vàng' : s.viewMode === 'map' ? '🗺️ Đang ở bản đồ · bấm "Mở cửa đền"'
-      : s.revealed ? '✓ Đã có đáp án · bấm "Đền tiếp theo"' : s.paused ? '⏸ Đang tạm dừng' : '▶ Đang đếm giờ, khán giả đang đoán';
-    $('pGio').textContent = `⏱ ${s.timeLeft}s`;
+      : s.revealed ? '✓ Đã có đáp án · bấm "Đền tiếp theo"' : s.paused ? '⏸ Đang tạm dừng' : '▶ Khán giả đang đoán (không giới hạn giờ)';
+    $('pGio').textContent = `⏳ đã đoán ${Math.floor(s.timeLeft / 60)}p${String(s.timeLeft % 60).padStart(2, '0')}`;
     $('pTim').textContent = `❤️ ${s.hearts}/${s.heartTarget}`;
     $('pLoc').textContent = `🎒 ${s.carriedBlessings || 0} lộc · 📦 ${s.storedInAdela || 0}`;
     $('pNhac').textContent = s.bgmEnabled ? `🎵 ${s.musicName || 'Nhạc đền'}` : '🔇 Tắt nhạc';
@@ -185,7 +185,7 @@ Kênh: <code id="kenh"></code>
     $('daH').innerHTML = `<b>Gợi ý 1:</b> ${esc(q.hint1)}<br><b>Gợi ý 2:</b> ${esc(q.hint2)}`;
     $('daF').textContent = '📖 ' + (q.fact || '');
     $('bMo').firstChild.textContent = s.viewMode === 'map' ? '🚪 Mở cửa đền' : (s.paused && !s.revealed ? '▶ Tiếp tục' : '⏸ Tạm dừng');
-    $('bMo').querySelector('.vd').textContent = s.viewMode === 'map' ? 'bắt đầu đếm 45 giây' : (s.paused && !s.revealed ? 'đếm giờ tiếp' : 'dừng đồng hồ một lát');
+    $('bMo').querySelector('.vd').textContent = s.viewMode === 'map' ? 'mở câu đố cho cả phòng đoán' : (s.paused && !s.revealed ? 'cho đoán tiếp' : 'dừng tự mở gợi ý một lát');
     $('bTuVd').textContent = (s.carriedBlessings || 0) > 0 ? `đang mang ${s.carriedBlessings} lộc` : 'đang nhẹ, chưa có lộc';
     $('bNhacVd').textContent = s.bgmEnabled ? 'đang BẬT' : 'đang TẮT';
     $('bLoaiVd').textContent = s.bgmMode === 'den' ? 'đang: nhạc riêng từng đền · bấm để đổi sang nhạc kể chuyện ma' : 'đang: nhạc kể chuyện ma · bấm để đổi sang nhạc từng đền';

@@ -5,7 +5,10 @@
 
 (function () {
   const SYNC_CHANNEL = 'dhdd_live_sync_v1';
-  const QUESTION_DURATION = 45; // seconds per question
+  // 11/12 (anh Linh): bỏ đồng hồ đếm ngược 45s — câu để mở tới khi có người đúng hoặc Quỳnh bấm mở đáp án.
+  // timeLeft giờ là SỐ GIÂY ĐÃ TRÔI QUA của câu (đếm lên), chỉ dùng để tự mở gợi ý thong thả.
+  const QUESTION_DURATION = 0;
+  const HINT1_AT = 60, HINT2_AT = 120, MORE_EVERY = 60;
   const REVEAL_PAUSE_MS = 6500; // 6.5s cultural fact pause before auto-next (optional)
 
   const state = {
@@ -286,15 +289,15 @@
     state.running = true;
     timerHandle = setInterval(() => {
       if (state.paused || state.revealed || state.showFinal) return;
-      state.timeLeft -= 1;
-
-      // Auto-reveal Hint 1 at 25s
-      if (state.timeLeft === 25 && state.hintLevel < 1) {
+      state.timeLeft += 1;
+      const t = state.timeLeft;
+      // Gợi ý 1 sau 1 phút
+      if (t === HINT1_AT && state.hintLevel < 1) {
         state.hintLevel = 1;
         window.GameSound.playReveal();
       }
-      // Auto-reveal Hint 2 + 1 letter (or 1 cloud) at 10s so live never stalls
-      if (state.timeLeft === 10) {
+      // Gợi ý 2 sau 2 phút, rồi cứ mỗi phút lộ thêm 1 chữ (hoặc tan 1 lớp mây) để live không chững
+      if (t >= HINT2_AT && (t - HINT2_AT) % MORE_EVERY === 0) {
         if (state.hintLevel < 2) state.hintLevel = 2;
         const q = currentQ();
         if (q && q.type === 'cloud' && state.cloudsCleared < 3) {
@@ -303,14 +306,6 @@
           revealOneLetter();
         }
         window.GameSound.playReveal();
-      }
-      if (state.timeLeft > 0 && state.timeLeft <= 5) {
-        window.GameSound.playTick();
-      }
-      if (state.timeLeft <= 0) {
-        state.timeLeft = 0;
-        revealAnswer(null, true);
-        return;
       }
       renderTimerOnly();
       renderHintBox();
@@ -607,10 +602,10 @@
     if (state.hintLevel === 0) {
       el.hintBox.className = 'hint-box locked';
       el.hintTag.className = 'hint-tag gray';
-      el.hintTag.textContent = '🔒 GỢI Ý 25s';
+      el.hintTag.textContent = '🔒 GỢI Ý';
       el.hintText.textContent = q.type === 'cloud'
-        ? 'Thả đủ 200 tim hoặc đợi 25s để tự mở gợi ý đầu tiên'
-        : 'Gợi ý sẽ tự mở khi còn 25 giây hoặc cả phòng thả đủ tim';
+        ? 'Thả đủ 200 tim để mở gợi ý đầu tiên · không giới hạn giờ, cứ thong thả đoán'
+        : 'Cả phòng thả đủ tim để mở gợi ý · không giới hạn giờ, cứ thong thả đoán';
     } else if (state.hintLevel === 1) {
       el.hintBox.className = 'hint-box';
       el.hintTag.className = 'hint-tag green';
