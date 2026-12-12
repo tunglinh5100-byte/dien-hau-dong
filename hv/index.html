@@ -399,7 +399,7 @@ const NOI_DUNG = {
     k: [q3('Khi dâng hương, Thánh nữ làm động tác gì?', 'Quỳ dâng hương, rập trán xuống ba lần', 'Đứng giơ bó hương lên cao', 'Quay bó hương 2 vòng')], ll: [q3('Bó hương được lấy thế nào?', 'Nhận từ tay hầu dâng', 'Tự lấy trên ban thờ', 'Con nhang mang lên')] }),
   khai: () => ({ y: 'Khai quang: dùng bó đuốc để khai quang chứng đàn, chứng sớ, chứng mã, khai quang đàn tràng.',
     l: ['Thanh đồng đang đứng giữa sập.', 'Một tay nhận đuốc từ tay hương (hầu dâng), một tay cầm hương chứng.', 'Nhận đuốc xong, 2 tay cầm bó đuốc cúi người về ban công đồng, giơ chéo bó đuốc — lễ nghi xin phép trước Vua Cha, Mẫu Mẹ.'],
-    d: ['Đứng giữa sập, đưa tay nhận đuốc từ tay hương.', 'Xin phép: cúi người, 2 tay giơ chéo bó đuốc.', 'Lùi nhẹ về bên phải, nghiêng người: tay phải cầm đuốc giơ cao hơn đầu, tay trái chống hông.', 'Nghe văn, rồi tay phải dứt khoát đưa đuốc từ trên cao xuống ngang ngực, xoay vòng tròn đủ 2 vòng. Lưu ý giơ tay xa người kẻo bỏng — đuốc cháy rất to.', 'Bước qua bên trái, lặp lại như vậy phía bên trái.'],
+    d: ['Đứng giữa sập, đưa tay nhận đuốc từ tay hương.', 'Xin phép: cúi người, 2 tay giơ chéo bó đuốc.', 'Lùi nhẹ về bên phải, nghiêng người: tay phải cầm đuốc giơ cao hơn đầu, tay trái chống hông.', 'Nghe văn, rồi tay phải dứt khoát đưa đuốc từ trên cao xuống ngang ngực, xoay vòng tròn đủ 2 vòng. Lưu ý giơ tay xa người kẻo bỏng — đuốc cháy rất to.', 'Bước qua bên trái, lặp lại như vậy phía bên trái — vẫn tay phải cầm đuốc, tay trái chống hông.'],
     k: [q3('Khai quang dùng vật gì?', 'Bó đuốc', 'Chiếc quạt', 'Thanh kiếm'), q3('Khai quang để làm gì?', 'Khai quang chứng đàn, chứng sớ, chứng mã, khai quang đàn tràng', 'Mời Thánh giáng bóng ngự đồng', 'Phát lộc cho bách gia'), q3('Đuốc khai quang được nhận từ ai?', 'Từ tay hương (hầu dâng)', 'Từ cung văn', 'Tự lấy trên ban thờ')],
     ll: [q3('Nhận đuốc xong, thanh đồng làm gì trước khi khai quang?', 'Cúi người về ban công đồng, 2 tay giơ chéo bó đuốc xin phép Vua Cha, Mẫu Mẹ', 'Quay đuốc ngay 2 vòng', 'Đưa đuốc lại cho hầu dâng'), q3('Khi xoay đuốc khai quang cần lưu ý gì?', 'Giơ tay xa người kẻo bỏng vì đuốc cháy rất to', 'Xoay sát người cho đẹp', 'Xoay thật chậm 10 vòng')] }),
   nghe: (na, uong) => ({ y: 'Nghe văn: sau khi về làm việc, Thánh ngồi ngự ' + (uong === 'ruou' ? 'tửu' : 'trà') + ' nghe văn.',
@@ -461,8 +461,8 @@ const KT = {
   xinphep: { ten: 'Cúi người, 2 tay giơ chéo bó đuốc xin phép', can: 1, ok: s => kc(s.D[15], s.D[16]) < 1 * s.sw && (s.D[15].y + s.D[16].y) / 2 < s.vai.y + .3 * s.sw && (s.vai.y - s.mui.y) / s.sw < .7 },
   phai_cao: { ten: 'Lùi nhẹ sang phải: tay phải giơ đuốc cao hơn đầu, tay trái chống hông', can: 1, ok: (s, st) => { st.x0 = Math.min(st.x0 == null ? 1e9 : st.x0, s.vai.x * s.ben); return s.D[16].y < s.mui.y && Math.abs(s.D[15].y - s.hong.y) < .7 * s.sw && (s.vai.x * s.ben - st.x0) > .2 * s.sw; } },
   quay_phai: { ten: 'Đưa đuốc xuống ngang ngực, xoay đủ 2 vòng (tay xa người)', dem: 2, buoc: (s, st) => quayVong(16, 14, s, st) },
-  trai_cao: { ten: 'Bước sang trái: tay trái giơ đuốc cao hơn đầu, tay phải chống hông', can: 1, ok: (s, st) => { st.x0 = Math.max(st.x0 == null ? -1e9 : st.x0, s.vai.x * s.ben); return s.D[15].y < s.mui.y && Math.abs(s.D[16].y - s.hong.y) < .7 * s.sw && (st.x0 - s.vai.x * s.ben) > .2 * s.sw; } },
-  quay_trai: { ten: 'Xoay đuốc phía bên trái đủ 2 vòng', dem: 2, buoc: (s, st) => quayVong(15, 13, s, st) },
+  trai_cao: { ten: 'Bước sang trái: vẫn tay phải giơ đuốc cao hơn đầu, tay trái chống hông', can: 1, ok: (s, st) => { st.x0 = Math.max(st.x0 == null ? -1e9 : st.x0, s.vai.x * s.ben); return s.D[16].y < s.mui.y && Math.abs(s.D[15].y - s.hong.y) < .7 * s.sw && (st.x0 - s.vai.x * s.ben) > .2 * s.sw; } },
+  quay_trai: { ten: 'Phía bên trái: tay phải xoay đuốc đủ 2 vòng', dem: 2, buoc: (s, st) => quayVong(16, 14, s, st) },
   moi: { ten: 'Tay phải giơ ra trước, bàn tay chụm — mời Vua Cha, Mẫu Mẹ', can: 1, ok: s => s.D[16].y < s.vai.y + .2 * s.sw && s.D[16].y > s.mui.y - .7 * s.sw && Math.abs(s.D[16].x - s.vai.x) < 1.4 * s.sw && ngonChum(1) },
   uong: { ten: 'Đưa chén lên miệng (uống)', can: .8, ok: s => Math.min(kc(s.D[16], s.mui), kc(s.D[15], s.mui)) < .75 * s.sw },
   radau: { ten: 'Ra dấu cho hầu dâng mở giỏ lộc', can: .8, ok: s => { if (!LAST_P) return false; const P = LAST_P, nv = md(P[11], P[12]); return [15, 16].some(i => P[i].x > nv.x + U * .7 && P[i].y < nv.y + U * .3); } },
@@ -527,8 +527,8 @@ function dangViec(k, t, ben) { const p = dangCho(t), c = 2 / 3, s = (i, x, y) =>
     case 'xinphep': cui(.08); tay(0, -.08, .26, .03, .2); tay(1, .08, .26, -.03, .2); break;
     case 'phai_cao': dich(.07 * Math.min(1, ph * 2)); tay(1, .15, .18, .14, .06); tay(0, -.14, .44, -.07, .55); break;
     case 'quay_phai': { const a = t * 4; tay(1, .2, .34, .24 + Math.cos(a) * .1, .34 + Math.sin(a) * .1); break; }
-    case 'trai_cao': dich(-.07 * Math.min(1, ph * 2)); tay(0, -.15, .18, -.14, .06); tay(1, .14, .44, .07, .55); break;
-    case 'quay_trai': { const a = t * 4; tay(0, -.2, .34, -.24 + Math.cos(a) * .1, .34 + Math.sin(a) * .1); break; }
+    case 'trai_cao': dich(-.07 * Math.min(1, ph * 2)); tay(1, .15, .18, .14, .06); tay(0, -.14, .44, -.07, .55); break;
+    case 'quay_trai': { const a = t * 4; dich(-.07); tay(1, .2, .34, .24 + Math.cos(a) * .1, .34 + Math.sin(a) * .1); break; }
     case 'moi': ngoi(); lap(); tay(1, .12, .28, .05, .2); break;
     case 'uong': ngoi(); lap(); tay(1, .1, .3, .02, .21); break;
     case 'radau': ngoi(); lap(); tay(1, .18, .28, .3, .24); break;
