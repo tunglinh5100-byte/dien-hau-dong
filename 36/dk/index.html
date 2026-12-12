@@ -39,6 +39,7 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
 </style></head><body>
 <h1>🏯 Điều khiển · Tìm Về Cửa Đền <small id="ket">đang nối…</small></h1>
 
+<div class="card" id="canhBao" style="display:none;background:#7a1010;border-color:#ff8a8a;margin-bottom:10px;font-weight:800">⚠️ Màn game đang mở ở 2 nơi cùng lúc (ví dụ vừa trong TikTok LIVE Studio vừa trên Chrome). Hãy đóng bớt, chỉ để 1 màn game trong TikTok LIVE Studio, nếu không bình luận và nút bấm sẽ bị tính 2 lần.</div>
 <div class="card" id="tt">
   <div class="a" id="ttA">Trạng thái game</div>
   <div class="b" id="ttB">Đang tìm game…</div>
@@ -58,6 +59,7 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
   <button class="nau" data-k="TRAVEL_NEXT">🚶 Đền tiếp theo<span class="vd">Hành Giả đi sang điểm sau</span></button>
 </div>
 <button class="do" data-k="CHOT_10S" id="bChot10" style="margin-top:12px;min-height:84px;font-size:21px;border-radius:20px">⏳ Chốt đáp án (10 giây)<span class="vd" id="chotVd">đếm 10 giây trên live, rồi người bình luận ĐÚNG SỚM NHẤT thắng</span></button>
+<button class="adela" data-k="DEPOSIT_ADELA" id="bTu" style="margin-top:10px;min-height:76px;font-size:20px;border-radius:20px">📦 Gửi lộc vào tủ ADELA<span class="vd" id="bTuVd">cất hết lộc đang mang để Hành Giả nhẹ bước, đi nhanh hơn</span></button>
 <div class="g2" style="margin-top:10px">
   <button class="xam" data-k="PREV_Q">⏮ Câu trước<span class="vd">quay lại câu vừa rồi</span></button>
   <button class="xam" data-k="JUDGE_MODE" id="bJudge">⚖️ Cách chốt<span class="vd" id="judgeVd">--</span></button>
@@ -68,11 +70,11 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
   <button class="xam" data-k="TOGGLE_MAP">🗺️ Bản đồ<span class="vd">xem / quay lại đền</span></button>
 </div>
 
-<h2>❤️ Thêm tim (thay khán giả khi live vắng) · 📦 Tủ ADELA</h2>
+<h2>❤️ Thêm tim (thay khán giả khi live vắng)</h2>
 <div class="g3">
   <button class="tim" data-k="ADD_HEARTS" data-n="25">+25 tim</button>
   <button class="tim" data-k="ADD_HEARTS" data-n="100">+100 tim<span class="vd">tan 1 lớp mây</span></button>
-  <button class="adela" data-k="DEPOSIT_ADELA" id="bTu">📦 Gửi lộc<span class="vd" id="bTuVd">vào tủ ADELA</span></button>
+  <button class="tim" data-k="ADD_HEARTS" data-n="400">+400 tim<span class="vd">tan hết mây</span></button>
 </div>
 
 <h2>🏆 Chốt người thắng bằng tay</h2>
@@ -129,7 +131,7 @@ Kênh: <code id="kenh"></code>
 <div id="st">Sẵn sàng</div>
 
 <script src="../../ship/mqtt.min.js"></script>
-<script src="../net.js?v=20261212a"></script>
+<script src="../net.js?v=20261212b"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -177,9 +179,16 @@ Kênh: <code id="kenh"></code>
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let lanCuoi = 0;
+  // 12/12: chỉ vẽ lại khi nội dung đổi — tránh nút "Chốt" bị thay giữa lúc Quỳnh đang bấm
+  function setH(id, html) { const n = $(id); if (n.__h !== html) { n.__h = html; n.innerHTML = html; } }
+  const hostSeen = {};
   function ve(s) {
     if (!s || !s.question) return;
     lanCuoi = Date.now();
+    // Cảnh báo game đang mở ở 2 nơi (vd vừa trong TikTok LIVE Studio vừa trên Chrome) -> 2 bản cùng nhận lệnh, dễ loạn
+    if (s.hostId) hostSeen[s.hostId] = Date.now();
+    const soMan = Object.values(hostSeen).filter(t => Date.now() - t < 8000).length;
+    $('canhBao').style.display = soMan > 1 ? 'block' : 'none';
     ket.textContent = 'đã nối game'; ket.className = 'ok';
     const q = s.question;
     $('ttA').textContent = `Miền ${s.stage.id}/4 · ${s.stage.name} · đã mở ${s.completedCount || 0}/36`;
@@ -201,7 +210,9 @@ Kênh: <code id="kenh"></code>
     $('daF').textContent = '📖 ' + (q.fact || '');
     $('bMo').firstChild.textContent = s.viewMode === 'map' ? '🚪 Mở cửa đền' : (s.paused && !s.revealed ? '▶ Tiếp tục' : '⏸ Tạm dừng');
     $('bMo').querySelector('.vd').textContent = s.viewMode === 'map' ? 'mở câu đố cho cả phòng đoán' : (s.paused && !s.revealed ? 'cho đoán tiếp' : 'dừng tự mở gợi ý một lát');
-    $('bTuVd').textContent = (s.carriedBlessings || 0) > 0 ? `đang mang ${s.carriedBlessings} lộc` : 'đang nhẹ, chưa có lộc';
+    { const c = s.carriedBlessings || 0;
+      $('bTuVd').textContent = c > 0 ? `đang mang ${c} lộc${c >= 3 ? ' · NẶNG, đi chậm rồi!' : ''} · bấm để cất hết cho nhẹ bước` : 'đang nhẹ bước, chưa mang lộc nào';
+      $('bTu').style.opacity = c > 0 ? '1' : '.55'; }
     $('bNhacVd').textContent = s.bgmEnabled ? 'đang BẬT' : 'đang TẮT';
     $('bLoaiVd').textContent = 'đang: ' + ({ truyen: 'truyện ma Gọi hồn con trai', ma: 'nhạc rùng rợn tự tạo', den: 'nhạc riêng từng đền' }[s.bgmMode] || '--') + ' · bấm để đổi';
     $('bVolVd').textContent = 'mức ' + (s.bgmVol || 2) + ' / 4';
@@ -213,10 +224,10 @@ Kênh: <code id="kenh"></code>
       ket.title = $('wsVd').textContent; }
     if (document.activeElement !== $('chon') && Date.now() - chonLuc > 8000) $('chon').value = String(s.currentIndex);
     const f = s.recentFeed || [];
-    $('feed').innerHTML = f.length ? f.slice(0, 8).map(it => `<div class="it ${it.matched ? 'dung' : ''}"><div><b>${esc(it.user)}</b> ${esc(it.text)}</div><button class="xanhla" onclick="__chot(${esc(JSON.stringify(it.user))})">Chốt</button></div>`).join('')
-      : '<div class="trong">Chưa có bình luận. Bình luận khán giả sẽ hiện ở đây, bấm "Chốt" để trao điểm.</div>';
+    setH('feed', f.length ? f.slice(0, 8).map(it => `<div class="it ${it.matched ? 'dung' : ''}"><div><b>${esc(it.user)}</b> ${esc(it.text)}</div><button class="xanhla" onclick="__chot(${esc(JSON.stringify(it.user))})">Chốt</button></div>`).join('')
+      : '<div class="trong">Chưa có bình luận. Bình luận khán giả sẽ hiện ở đây, bấm "Chốt" để trao điểm.</div>');
     const xs = Object.entries(s.scores || {}).filter(e => e[1].points > 0).sort((a, b) => b[1].points - a[1].points).slice(0, 10);
-    $('bxh').innerHTML = xs.length ? xs.map(([u, v], i) => `<div><span>${i + 1}. ${esc(u)}</span><b>${v.points} đ</b></div>`).join('') : '<div class="trong">Chưa có điểm.</div>';
+    setH('bxh', xs.length ? xs.map(([u, v], i) => `<div><span>${i + 1}. ${esc(u)}</span><b>${v.points} đ</b></div>`).join('') : '<div class="trong">Chưa có điểm.</div>');
   }
   if (window.H36Net) H36Net.onState(ve);
   if (bc) bc.onmessage = e => { if (e.data && e.data.type === 'STATE_UPDATE') ve(e.data.state); };

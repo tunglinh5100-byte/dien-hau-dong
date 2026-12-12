@@ -473,6 +473,8 @@
     }
 
     const q = currentQ();
+    // Tim lúc đang ở bản đồ chỉ tính cho bảng "Top tim", không mở trước mây/chữ của câu chưa mở
+    if (state.viewMode !== 'puzzle') { state.hearts = 0; render(); broadcastState(); return; }
     if (q && q.type === 'cloud') {
       const targetCleared = Math.min(4, Math.floor(state.hearts / 100));
       if (targetCleared > state.cloudsCleared) {
@@ -538,14 +540,11 @@
 
     const normComment = normalizeVN(text);
 
-    // Audience can trigger Roadside ADELA Smart Locker anytime pilgrim carries >= 2 blessings!
-    if (state.carriedBlessings >= 2 && /\b(gui tu|gui loc|tu adela|adela|cat loc)\b/.test(normComment)) {
-      state.recentFeed[0].matched = true;
-      depositToAdelaLocker(user);
-      return;
-    }
+    // Gửi lộc vào tủ ADELA (khi mang từ 2 lộc) — nhưng nếu bình luận là đáp án đúng thì ưu tiên đáp án
+    const wantsDeposit = state.carriedBlessings >= 2 && /\b(gui tu|gui loc|tu adela|adela|cat loc)\b/.test(normComment);
 
-    if (state.revealed || state.showFinal) {
+    if (state.revealed || state.showFinal || state.viewMode !== 'puzzle') {
+      if (wantsDeposit) { state.recentFeed[0].matched = true; depositToAdelaLocker(user); return; }
       broadcastState();
       return;
     }
@@ -566,9 +565,14 @@
       matched = candidates.some(c => c.length >= 2 && hasWord(normComment, c));
     }
 
+    if (wantsDeposit && !matched) {
+      state.recentFeed[0].matched = true;
+      depositToAdelaLocker(user);
+      return;
+    }
     if (state.judgeMode === 'host') {
       // Chỉ gom lại; Quỳnh bấm "Chốt 10 giây" mới tìm người đúng sớm nhất
-      if (state.viewMode === 'puzzle') state.answerLog.push({ user, t: Date.now(), correct: matched });
+      if (state.answerLog.length < 3000) state.answerLog.push({ user, t: Date.now(), correct: matched });
       state.recentFeed[0].matched = matched;
       renderJudgeBar();
       broadcastState();
@@ -857,7 +861,7 @@
         });
         visualHtml += `</div>`;
       }
-      el.puzzleBody.innerHTML = visualHtml + renderWordTiles(q.answer);
+      el.puzzleBody.htmlCached = visualHtml + renderWordTiles(q.answer);
     }
 
     else if (q.type === 'cloud') {
@@ -881,7 +885,7 @@
           </div>`;
       });
 
-      el.puzzleBody.innerHTML = `
+      el.puzzleBody.htmlCached = `
         <div class="painting-frame">
           ${mediaHtml}
           <div class="cloud-grid">${cellsHtml}</div>
@@ -897,7 +901,7 @@
         return `<div class="verse-line">${replaced}</div>`;
       }).join('');
 
-      el.puzzleBody.innerHTML = `<div class="verse-box">${linesHtml}</div>` + renderWordTiles(q.answer);
+      el.puzzleBody.htmlCached = `<div class="verse-box">${linesHtml}</div>` + renderWordTiles(q.answer);
     }
 
     else if (q.type === 'tray') {
@@ -913,7 +917,7 @@
           </div>`;
       });
 
-      el.puzzleBody.innerHTML = `
+      el.puzzleBody.htmlCached = `
         <div class="tray-banner">
           <h3>${q.trayTitle}</h3>
           <p>${q.trayPrompt}</p>
@@ -933,12 +937,12 @@
 
     const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
     if (byPoints.length === 0) {
-      el.leaderboardList.innerHTML = `
+      el.leaderboardList.htmlCached = `
         <div class="lb-row top1"><span>🥇 Chưa có người ghi điểm</span><span class="lb-pts">0 đ</span></div>
         <div class="lb-row"><span>🥈 Gõ bình luận đoán ngay!</span><span class="lb-pts">0 đ</span></div>
         <div class="lb-row"><span>🥉 Thả tim để tan mây</span><span class="lb-pts">0 đ</span></div>`;
     } else {
-      el.leaderboardList.innerHTML = byPoints.slice(0, 3).map((e, i) => `
+      el.leaderboardList.htmlCached = byPoints.slice(0, 3).map((e, i) => `
         <div class="lb-row ${i === 0 ? 'top1' : ''}">
           <span>${medals[i]} ${e[0]}</span>
           <span class="lb-pts">${e[1].points} đ</span>
@@ -946,7 +950,7 @@
     }
 
     if (state.showFinal) {
-      el.finalList.innerHTML = (byPoints.length ? byPoints.slice(0, 5) : [['Chưa có dữ liệu điểm', { points: 0 }]])
+      el.finalList.htmlCached = (byPoints.length ? byPoints.slice(0, 5) : [['Chưa có dữ liệu điểm', { points: 0 }]])
         .map((e, i) => `
           <div class="final-row ${i === 0 ? 'f1' : ''}">
             <span>${medals[i]} ${e[0]}</span>
@@ -960,7 +964,20 @@
     el.wsLabel.textContent = state.wsConnected ? 'TikTok LIVE Auto' : 'Chế độ Admin tay';
   }
 
+  // 12/12: gộp nhiều lần vẽ trong ~40ms thành 1 (tim/bình luận dồn dập không làm giật). Dùng setTimeout
+  // chứ không dùng requestAnimationFrame vì nguồn Liên kết trong TikTok LIVE Studio có thể bị coi là ẩn.
+  let renderPending = null;
   function render() {
+    if (renderPending) return;
+    renderPending = setTimeout(() => { renderPending = null; renderNow(); }, 40);
+  }
+  // Chỉ ghi lại HTML khi nội dung thật sự đổi (tránh vẽ lại bản đồ/hình ảnh mỗi lượt tim)
+  function cacheHTML(node) {
+    if (!node || node.__cached) return;
+    node.__cached = true;
+    Object.defineProperty(node, 'htmlCached', { set(v) { if (this.__h !== v) { this.__h = v; this.innerHTML = v; } } });
+  }
+  function renderNow() {
     if (!state.bank) return;
     const q = currentQ();
     const st = currentStageInfo();
@@ -969,7 +986,7 @@
     el.canvas.classList.toggle('show-safe-guides', state.showSafeGuides);
 
     const seals = { 1: 'MIỀN 1<br>KHỞI HÀNH', 2: 'MIỀN 2<br>THOẢI PHỦ', 3: 'MIỀN 3<br>NHẠC PHỦ', 4: 'MIỀN 4<br>ĐỈNH THIÊNG' };
-    el.sealBadge.innerHTML = seals[st.id] || '36<br>CỬA ĐỀN';
+    el.sealBadge.htmlCached = seals[st.id] || '36<br>CỬA ĐỀN';
     el.sealBadge.style.fontSize = '11.5px';
     el.stagePill.textContent = `MIỀN ${st.id}/4 · ${st.name.toUpperCase()}`;
     el.questionCounter.textContent = `Điểm ${String(state.currentIndex + 1).padStart(2, '0')} / ${state.bank.questions.length}`;
@@ -987,7 +1004,7 @@
 
     // Render 36-Node Map with live Blessing & ADELA Locker status
     if (window.MAP36 && el.map36Mount) {
-      el.map36Mount.innerHTML = window.MAP36.renderSVG(
+      el.map36Mount.htmlCached = window.MAP36.renderSVG(
         state.currentIndex,
         state.completedNodes,
         state.bank.questions,
@@ -1010,7 +1027,7 @@
     el.heartCountText.textContent = `${state.hearts} / ${state.heartTarget} tim`;
 
     // Roadmap mini
-    el.roadmapMini.innerHTML = state.bank.stages.map(s => {
+    el.roadmapMini.htmlCached = state.bank.stages.map(s => {
       const cls = s.id < st.id ? 'done' : (s.id === st.id ? 'active' : '');
       const mark = s.id < st.id ? ' ✓' : '';
       return `<div class="rm-chip ${cls}">${s.id} · ${s.name}${mark}</div>`;
@@ -1066,7 +1083,22 @@
   }
 
   // --- Sync with Admin Panel ---
+  const HOST_ID = Math.random().toString(36).slice(2, 8);
+  // 12/12: gộp gửi trạng thái sang bảng điều khiển tối đa ~6 lần/giây
+  let bcPending = null;
   function broadcastState() {
+    if (bcPending) return;
+    bcPending = setTimeout(() => { bcPending = null; broadcastNow(); }, 150);
+  }
+  function trimScores() {
+    const all = Object.entries(state.scores);
+    if (all.length <= 20) return state.scores;
+    const keep = new Map();
+    all.slice().sort((a, b) => b[1].points - a[1].points).slice(0, 15).forEach(([k, v]) => keep.set(k, v));
+    all.slice().sort((a, b) => b[1].likes - a[1].likes).slice(0, 5).forEach(([k, v]) => keep.set(k, v));
+    return Object.fromEntries(keep);
+  }
+  function broadcastNow() {
     const payload = {
       type: 'STATE_UPDATE',
       state: {
@@ -1093,10 +1125,11 @@
         heartTarget: state.heartTarget,
         cloudsCleared: state.cloudsCleared,
         hintLevel: state.hintLevel,
-        scores: state.scores,
+        scores: trimScores(),
         wsUrl: state.wsUrl,
         wsConnected: state.wsConnected,
         recentFeed: state.recentFeed.slice(0, 12),
+        hostId: HOST_ID,
         judgeMode: state.judgeMode,
         wsChats: state.wsChats || 0,
         wsLastEvent: state.wsLastEvent || 0,
@@ -1231,6 +1264,7 @@
       return;
     }
     // Kho câu = toàn bộ; mỗi phiên chọn 36 câu chưa dùng trong ngày, đan xen dạng câu
+    ['puzzleBody', 'map36Mount', 'roadmapMini', 'leaderboardList', 'finalList', 'sealBadge'].forEach(k => cacheHTML(el[k]));
     state.bankRaw = state.bank;
     state.pool = state.bank.questions.slice();
     startSession();
