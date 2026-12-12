@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Học viện Tín ngưỡng · Diễn xướng hầu đồng</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&family=Noto+Serif:wght@700;900&display=swap">
@@ -35,6 +36,7 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 .ct{font-size:13px!important}.ma{font:900 34px monospace;color:#ffe08a;text-align:center;margin:14px 0;letter-spacing:.1em}
 .nc{position:fixed;width:40px;height:40px;border-radius:50%;border:1.5px solid #d4a64a;background:rgba(40,6,6,.75);color:#fff;font-size:16px;z-index:7;cursor:pointer;bottom:calc(env(safe-area-inset-bottom) + 12px)}
 #bCai{right:10px}#bXoay{right:56px}#bGuong{right:102px}#bLoa{right:148px}#bGiong{right:194px}#bAn,#bSau,#bTruoc{display:none}
+#tg{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:8;font:800 12.5px "Be Vietnam Pro",sans-serif;color:#ffe9b8;background:rgba(40,6,6,.85);border:1px solid #d4a64a;border-radius:10px;padding:5px 9px;display:none;cursor:pointer;max-width:70vw}#tg.loi{color:#ffd0a0;border-color:#ff7a5a}
 </style>
 </head>
 <body>
@@ -42,7 +44,7 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 <video id="vid" playsinline muted autoplay></video>
 <button class="nc" id="bTruoc"></button><button class="nc" id="bSau"></button><button class="nc" id="bAn"></button>
 <button class="nc" id="bGiong" title="Bật/tắt giọng đọc câu hỏi và yêu cầu">🗣️</button><button class="nc" id="bCai" title="Về trang chủ Học viện">🏠</button><button class="nc" id="bXoay" title="Xoay camera (webcam lắp ngược)">🔄</button><button class="nc" id="bGuong" title="Đảo trái/phải">⇄</button><button class="nc" id="bLoa" title="Bật/tắt nhạc văn">🔊</button>
-<div id="pn"></div><div id="man"></div>
+<div id="tg"></div><div id="pn"></div><div id="man"></div>
 <script type="module">
 /* HỌC VIỆN TÍN NGƯỠNG — dùng chung lõi sập hầu (/sap): nhận dáng người + ngón tay, cô trên sập, hầu dâng, kịch bản giá */
 
@@ -349,13 +351,18 @@ if ('speechSynthesis' in window) { chonGiong(); speechSynthesis.onvoiceschanged 
 const sach = t => String(t).replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, '').replace(/[←→↻▶✅❌⏳👉]/g, '').replace(/\(([^)]*)\)/g, ', $1,').replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim();
 function catCau(t) { const ra = []; let cur = ''; for (const m of t.split(/(?<=[.!?;:,])\s+/)) { if ((cur + ' ' + m).trim().length > 180 && cur) { ra.push(cur.trim()); cur = m; } else cur = (cur + ' ' + m).trim(); } if (cur) ra.push(cur);
   return ra.flatMap(c => { if (c.length <= 190) return [c]; const w = c.split(' '), o = []; let x = ''; for (const v of w) { if ((x + ' ' + v).length > 180) { o.push(x); x = v; } else x = (x + ' ' + v).trim(); } if (x) o.push(x); return o; }); }
-const GA = new Audio(); GA.preload = 'auto'; let HANG = [], GA_LOI = 0, GA_URL = '', GA_CAU = '', DOC_LAI = '';
-function docTiep() { const c = HANG.shift(); if (!c) { AU.volume = 1; return; } AU.volume = .2; GA_CAU = c; (window.DOC_LOG = window.DOC_LOG || []).push(c); GA_URL = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=' + encodeURIComponent(c); GA.src = GA_URL; GA.playbackRate = 1.1; GA.volume = 1; GA.play().catch(e => { if (e && e.name === 'NotAllowedError') giongMay(c); }); }
-GA.onended = () => { if (GA.src === GA_URL) docTiep(); };
-GA.onerror = () => { if (!GA_URL || GA.src !== GA_URL || (GA.error && GA.error.code === 1)) return; GA_LOI++; const c = GA_CAU; GA_URL = ''; giongMay(c); };   /* đổi câu giữa chừng (bỏ dở) thì không coi là lỗi — trước đây làm mất câu hỏi */
-function giongMay(c) { if (!VOICE) { docTiep(); return; } try { const u = new SpeechSynthesisUtterance(c); u.lang = 'vi-VN'; u.voice = VOICE; u.rate = 1; u.onend = docTiep; u.onerror = docTiep; speechSynthesis.speak(u); } catch (e) { docTiep(); } }
-function noi(t, them) { if (!GIONG || !t) return; if (!them) DOC_LAI = t; const ds = catCau(sach(t)); if (!ds.length) return; if (!them) { HANG = []; try { GA.pause(); speechSynthesis.cancel(); } catch (e) {} } const ranh = !them || (GA.paused && !HANG.length); HANG.push(...ds); NOI_LUC = performance.now(); if (ranh) docTiep(); }
-$('bGiong').style.opacity = GIONG ? 1 : .45; $('bGiong').onclick = () => { GIONG = !GIONG; localStorage.setItem('hv_giong', GIONG ? '1' : '0'); $('bGiong').style.opacity = GIONG ? 1 : .45; if (GIONG) noi('Đã bật giọng đọc'); else { HANG = []; try { GA.pause(); speechSynthesis.cancel(); } catch (e) {} AU.volume = 1; } };
+/* 20h50: Google chặn khi trang gửi kèm địa chỉ trang (referrer) → thêm meta no-referrer; mỗi đoạn một Audio mới (như trang nghe-thu); hiện trạng thái giọng đọc để biết có lỗi không */
+let GA = null, HANG = [], GA_LOI = 0, DOC_LAI = '', TG_T = 0;
+function bao_tg(t, loi) { const e = $('tg'); if (!e) return; e.textContent = t; e.className = loi ? 'loi' : ''; e.style.display = t ? 'block' : 'none'; clearTimeout(TG_T); if (t && !loi) TG_T = setTimeout(() => { if (!GA) e.style.display = 'none'; }, 1500); }
+function docTiep() { const c = HANG.shift(); if (!c) { AU.volume = 1; GA = null; bao_tg(''); return; } AU.volume = .2; (window.DOC_LOG = window.DOC_LOG || []).push(c);
+  const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&total=1&idx=0&textlen=' + c.length + '&q=' + encodeURIComponent(c)); GA = a; a.volume = 1; a.playbackRate = 1.05; bao_tg('🔊 Đang đọc…');
+  a.onended = () => { if (GA === a) docTiep(); };
+  a.onerror = () => { if (GA !== a) return; GA_LOI++; giongMay(c, 'tải giọng Google lỗi'); };
+  a.play().catch(e => { if (GA !== a) return; if (e && e.name === 'NotAllowedError') { HANG.unshift(c); GA = null; bao_tg('🔇 Trình duyệt chặn tự đọc — bấm vào đây để nghe', true); } }); }
+function giongMay(c, lydo) { if (!VOICE) { GA = null; HANG = []; AU.volume = 1; bao_tg('⚠️ Không phát được giọng đọc (' + lydo + '). Bấm vào đây để thử lại', true); return; } try { const u = new SpeechSynthesisUtterance(c); u.lang = 'vi-VN'; u.voice = VOICE; u.rate = 1; GA = u; u.onend = () => { if (GA === u) docTiep(); }; u.onerror = u.onend; speechSynthesis.speak(u); } catch (e) { docTiep(); } }
+$('tg').onclick = () => { if (HANG.length) docTiep(); else if (DOC_LAI) noi(DOC_LAI); };
+function noi(t, them) { if (!GIONG || !t) return; if (!them) DOC_LAI = t; const ds = catCau(sach(t)); if (!ds.length) return; if (!them) { HANG = []; try { if (GA && GA.pause) GA.pause(); speechSynthesis.cancel(); } catch (e) {} GA = null; } const ranh = !GA && !HANG.length; HANG.push(...ds); NOI_LUC = performance.now(); if (ranh) docTiep(); }
+$('bGiong').style.opacity = GIONG ? 1 : .45; $('bGiong').onclick = () => { GIONG = !GIONG; localStorage.setItem('hv_giong', GIONG ? '1' : '0'); $('bGiong').style.opacity = GIONG ? 1 : .45; if (GIONG) noi('Đã bật giọng đọc'); else { HANG = []; try { if (GA && GA.pause) GA.pause(); speechSynthesis.cancel(); } catch (e) {} GA = null; AU.volume = 1; bao_tg(''); } };
 /* ---------- ngân hàng câu hỏi (bộ câu hỏi Quỳnh soạn, dùng chung với game) ---------- */
 let NH = []; fetch('../pl/hoi.json').then(r => r.json()).then(d => { NH = d.filter(q => q.gia !== 'Câu hỏi chờ' && q.a && q.a.length === 3); }).catch(() => {});
 const RIENG = { 'Tam Tòa Thánh Mẫu': ['Tam Tòa Thánh Mẫu', 'Mẫu Thượng Thiên (Mẫu Đệ Nhất – Liễu Hạnh)', 'Mẫu Thượng Ngàn (Mẫu Đệ Nhị)', 'Mẫu Thoải (Mẫu Đệ Tam)'], 'Quan Lớn Đệ Nhất': ['Quan Đệ Nhất'], 'Quan Lớn Đệ Nhị': ['Quan Đệ Nhị'], 'Quan Lớn Đệ Tam': ['Quan Đệ Tam'], 'Quan Lớn Đệ Tứ': ['Quan Đệ Tứ'], 'Quan Lớn Đệ Ngũ': ['Quan Đệ Ngũ'],
