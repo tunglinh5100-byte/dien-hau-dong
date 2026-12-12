@@ -343,12 +343,18 @@ const tron = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* ---------- GIỌNG ĐỌC (20h24 góp ý Quỳnh): đọc to câu hỏi, yêu cầu — học viên đứng xa điện thoại vẫn nghe được ---------- */
 let GIONG = localStorage.getItem('hv_giong') !== '0', VOICE = null, NOI_LUC = 0;
-function chonGiong() { try { const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)); VOICE = vs.find(v => /HoaiMy|Hoài My|Linh|female|Nữ/i.test(v.name)) || vs.find(v => /Google|Online|Natural/i.test(v.name)) || vs[0] || null; } catch (e) {} }
+/* 20h39 anh Linh: giọng máy trước đọc sai tiếng → dùng giọng đọc tiếng Việt chuẩn có dấu (Google, giống trang live); chỉ khi không tải được mới dùng giọng tiếng Việt có sẵn trên máy; tuyệt đối không dùng giọng nước ngoài */
+function chonGiong() { try { const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)); VOICE = vs.find(v => /HoaiMy|Hoài My|Linh|female|Nữ/i.test(v.name)) || vs[0] || null; } catch (e) {} }
 if ('speechSynthesis' in window) { chonGiong(); speechSynthesis.onvoiceschanged = chonGiong; }
-const sach = t => String(t).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/[←→↻▶✅❌⏳👉]/g, '').replace(/\s+/g, ' ').trim();
-function noi(t, them) { if (!GIONG || !('speechSynthesis' in window) || !t) return; try { if (!them) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sach(t)); u.lang = 'vi-VN'; if (VOICE) u.voice = VOICE; u.rate = 1.05;
-  u.onstart = () => { AU.volume = .25; }; u.onend = () => { if (!speechSynthesis.speaking) AU.volume = 1; }; NOI_LUC = performance.now(); speechSynthesis.speak(u); } catch (e) {} }
-$('bGiong').style.opacity = GIONG ? 1 : .45; $('bGiong').onclick = () => { GIONG = !GIONG; localStorage.setItem('hv_giong', GIONG ? '1' : '0'); $('bGiong').style.opacity = GIONG ? 1 : .45; if (GIONG) noi('Đã bật giọng đọc'); else { try { speechSynthesis.cancel(); } catch (e) {} AU.volume = 1; } };
+const sach = t => String(t).replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu, '').replace(/[←→↻▶✅❌⏳👉]/g, '').replace(/\(([^)]*)\)/g, ', $1,').replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim();
+function catCau(t) { const ra = []; let cur = ''; for (const m of t.split(/(?<=[.!?;:,])\s+/)) { if ((cur + ' ' + m).trim().length > 180 && cur) { ra.push(cur.trim()); cur = m; } else cur = (cur + ' ' + m).trim(); } if (cur) ra.push(cur);
+  return ra.flatMap(c => { if (c.length <= 190) return [c]; const w = c.split(' '), o = []; let x = ''; for (const v of w) { if ((x + ' ' + v).length > 180) { o.push(x); x = v; } else x = (x + ' ' + v).trim(); } if (x) o.push(x); return o; }); }
+const GA = new Audio(); GA.preload = 'auto'; let HANG = [], GA_LOI = 0;
+function docTiep() { const c = HANG.shift(); if (!c) { AU.volume = 1; return; } AU.volume = .2; GA.src = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=' + encodeURIComponent(c); GA.playbackRate = 1.1; GA.volume = 1; GA.play().catch(e => { if (e && e.name === 'NotAllowedError') giongMay(c); }); }
+GA.onended = docTiep; GA.onerror = () => { GA_LOI++; const c = decodeURIComponent((GA.src.split('&q=')[1] || '')); giongMay(c); };
+function giongMay(c) { if (!VOICE) { docTiep(); return; } try { const u = new SpeechSynthesisUtterance(c); u.lang = 'vi-VN'; u.voice = VOICE; u.rate = 1; u.onend = docTiep; u.onerror = docTiep; speechSynthesis.speak(u); } catch (e) { docTiep(); } }
+function noi(t, them) { if (!GIONG || !t) return; const ds = catCau(sach(t)); if (!ds.length) return; if (!them) { HANG = []; try { GA.pause(); speechSynthesis.cancel(); } catch (e) {} } const ranh = !them || (GA.paused && !HANG.length); HANG.push(...ds); NOI_LUC = performance.now(); if (ranh) docTiep(); }
+$('bGiong').style.opacity = GIONG ? 1 : .45; $('bGiong').onclick = () => { GIONG = !GIONG; localStorage.setItem('hv_giong', GIONG ? '1' : '0'); $('bGiong').style.opacity = GIONG ? 1 : .45; if (GIONG) noi('Đã bật giọng đọc'); else { HANG = []; try { GA.pause(); speechSynthesis.cancel(); } catch (e) {} AU.volume = 1; } };
 /* ---------- ngân hàng câu hỏi (bộ câu hỏi Quỳnh soạn, dùng chung với game) ---------- */
 let NH = []; fetch('../pl/hoi.json').then(r => r.json()).then(d => { NH = d.filter(q => q.gia !== 'Câu hỏi chờ' && q.a && q.a.length === 3); }).catch(() => {});
 const RIENG = { 'Tam Tòa Thánh Mẫu': ['Tam Tòa Thánh Mẫu', 'Mẫu Thượng Thiên (Mẫu Đệ Nhất – Liễu Hạnh)', 'Mẫu Thượng Ngàn (Mẫu Đệ Nhị)', 'Mẫu Thoải (Mẫu Đệ Tam)'], 'Quan Lớn Đệ Nhất': ['Quan Đệ Nhất'], 'Quan Lớn Đệ Nhị': ['Quan Đệ Nhị'], 'Quan Lớn Đệ Tam': ['Quan Đệ Tam'], 'Quan Lớn Đệ Tứ': ['Quan Đệ Tứ'], 'Quan Lớn Đệ Ngũ': ['Quan Đệ Ngũ'],
