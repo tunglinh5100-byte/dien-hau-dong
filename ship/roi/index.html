@@ -18,6 +18,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .nut{display:block;width:100%;margin-top:10px;padding:13px 0;border:0;border-radius:14px;font:800 16px "Be Vietnam Pro",sans-serif;cursor:pointer}
 .n1{background:linear-gradient(135deg,#0f7c8a,#178a56);color:#fff}.n2{background:rgba(255,255,255,.12);color:#fff}
 #dao{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 10px);width:38px;height:38px;border-radius:19px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;display:none;cursor:pointer}
+#loa{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 56px);width:38px;height:38px;border-radius:19px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;cursor:pointer}
 #xoay{position:fixed;right:56px;top:calc(env(safe-area-inset-top) + 10px);width:38px;height:38px;border-radius:19px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;display:none;cursor:pointer}
 #tt{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 14px);font-size:12px;color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:10px;display:none}
 </style>
@@ -25,7 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <body>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
-<button id="dao" title="Đảo trái/phải">⇄</button><button id="xoay" title="Xoay camera 90°">🔄</button>
+<button id="dao" title="Đảo trái/phải">⇄</button><button id="loa" title="Bật/tắt nhạc">🔊</button><button id="xoay" title="Xoay camera 90°">🔄</button>
 <div id="tt"></div>
 <div id="man"></div>
 <script type="module">
@@ -43,6 +44,38 @@ addEventListener('resize', doCo);
 let AC = null; const am = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (AC && AC.state === 'suspended') AC.resume(); };
 function tone(f, d = .1, t = 'sine', g = .05, tre = 0) { if (!AC) return; const o = AC.createOscillator(), a = AC.createGain(), s = AC.currentTime + tre; o.type = t; o.frequency.setValueAtTime(f, s); a.gain.setValueAtTime(g, s); a.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(a).connect(AC.destination); o.start(s); o.stop(s + d + .02); }
 
+/* ---------- NHẠC NỀN tự soạn (không file, không bản quyền): điệu dân gian ngũ cung Rê, 126 nhịp/phút
+   sáo trúc dẫn giai điệu · đàn tranh rải hợp âm · trống cái, trống con, mõ, phách · đánh trùm thì nhạc dồn dập hơn ---------- */
+const NHAC = { on: localStorage.getItem('roi_nhac') !== '0', g: null, ns: null, buoc: 0, toi: 0, hen: 0, to: .7 };
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+const HOP = [[62, 66, 69], [55, 59, 62], [52, 55, 59], [57, 61, 64]];   // Rê – Sol – Mi thứ – La
+const GIAI = [
+  [[0, 74, 2], [2, 76, 2], [4, 79, 3], [8, 81, 2], [10, 79, 2], [12, 76, 4]], [[0, 79, 2], [2, 81, 2], [4, 83, 3], [8, 86, 2], [10, 83, 2], [12, 81, 4]],
+  [[0, 83, 2], [2, 81, 2], [4, 79, 2], [6, 76, 2], [8, 79, 3], [12, 76, 2], [14, 74, 2]], [[0, 76, 3], [4, 81, 4], [8, 79, 2], [10, 76, 2], [12, 74, 4]],
+  [[0, 86, 1], [1, 83, 1], [2, 81, 2], [4, 83, 2], [6, 86, 2], [8, 88, 4], [12, 86, 4]], [[0, 83, 2], [2, 86, 2], [4, 83, 2], [6, 81, 2], [8, 79, 4], [12, 81, 4]],
+  [[0, 79, 1], [1, 81, 1], [2, 79, 2], [4, 76, 2], [6, 74, 2], [8, 76, 2], [10, 79, 2], [12, 81, 4]], [[0, 81, 2], [2, 79, 2], [4, 76, 2], [6, 74, 2], [8, 74, 8]]];
+function nhacBat() { am(); if (!AC || !NHAC.on) return; if (!NHAC.g) { NHAC.g = AC.createGain(); NHAC.g.gain.value = 0; NHAC.g.connect(AC.destination);
+    const b = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; NHAC.ns = b; }
+  NHAC.g.gain.cancelScheduledValues(AC.currentTime); NHAC.g.gain.setTargetAtTime(NHAC.to, AC.currentTime, .3);
+  if (!NHAC.hen) { NHAC.toi = AC.currentTime + .1; NHAC.hen = setInterval(lichNhac, 25); } }
+function nhacNho() { if (NHAC.g && AC) NHAC.g.gain.setTargetAtTime(NHAC.to * .35, AC.currentTime, .5); }
+function nhacTat() { if (NHAC.hen) clearInterval(NHAC.hen); NHAC.hen = 0; if (NHAC.g && AC) NHAC.g.gain.setTargetAtTime(0, AC.currentTime, .1); }
+function lichNhac() { if (!AC) return; const trum = VAT.some(o => o.k === 'boss'), bpm = trum ? 142 : 126, b16 = 60 / bpm / 4; while (NHAC.toi < AC.currentTime + .15) { phat(NHAC.buoc, NHAC.toi, trum); NHAC.toi += b16; NHAC.buoc++; } }
+function not_(f, t, dai, kieu, to, vib = 0) { const o = AC.createOscillator(), g = AC.createGain(); o.type = kieu; o.frequency.setValueAtTime(f, t);
+  if (vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .012, t + .15); l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dai + .1); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + dai); o.connect(g).connect(NHAC.g); o.start(t); o.stop(t + dai + .05); }
+function on_(t, dai, loc, f, to) { const s = AC.createBufferSource(), bq = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NHAC.ns; bq.type = loc; bq.frequency.value = f; g.gain.setValueAtTime(to, t); g.gain.exponentialRampToValueAtTime(.0008, t + dai); s.connect(bq).connect(g).connect(NHAC.g); s.start(t); s.stop(t + dai + .02); }
+function phat(buoc, t, trum) { const o16 = buoc % 16, o = Math.floor(buoc / 16) % 8, hop = HOP[o % 4];
+  // trống cái
+  if (o16 === 0 || o16 === 8 || (o % 2 && o16 === 10) || (trum && o16 % 4 === 0)) { const k = AC.createOscillator(), g = AC.createGain(); k.frequency.setValueAtTime(130, t); k.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); k.connect(g).connect(NHAC.g); k.start(t); k.stop(t + .3); }
+  if (o16 === 4 || o16 === 12) { on_(t, .14, 'bandpass', 1800, .35); not_(220, t, .08, 'triangle', .12); }                 // trống con
+  if (trum ? true : o16 % 2 === 0) on_(t, .035, 'highpass', 7000, o16 % 4 === 2 ? .12 : .07);                              // phách
+  if (o16 === 3 || o16 === 7 || o16 === 14) not_(o16 === 14 ? 1250 : 980, t, .06, 'sine', .14);                           // mõ
+  if ([0, 3, 6, 8, 11, 14].includes(o16)) not_(mf(hop[0] - 12 + (o16 === 6 || o16 === 14 ? 7 : 0)), t, .22, 'triangle', .22);  // bass
+  if (o16 % 2 === 1) not_(mf(hop[(o16 >> 1) % 3] + 12), t, .35, 'triangle', .045);                                           // đàn tranh rải
+  for (const [b, n, d] of GIAI[o]) if (b === o16) { not_(mf(n), t, d * 60 / (trum ? 142 : 126) / 4 + .12, 'triangle', .1, 1); not_(mf(n) * 2, t, .06, 'sine', .02); }  // sáo
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) nhacTat(); else if (st === 'choi') nhacBat(); });
 /* ---------- vẽ sẵn các lớp nền hoàng hôn (cuộn thị sai) ---------- */
 function lop(w, h, f) { const c = document.createElement('canvas'); c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR); const x = c.getContext('2d'); x.scale(DPR, DPR); f(x, w, h); return c; }
 function rnd(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -69,8 +102,8 @@ const VAT = [], HAT = [], CHU = [], CHG = [], BONG = []; let D0 = null, phaVo = 
 const NG = [{}, {}];   /* trạng thái nắm/xoè của tay trái-phải */
 const R = { x: 0, h: 0, vx: 0, vh: 0, tx: .3, th: 0, pha: 0, dat: true };   // con rối: x (0..1 bề ngang), h = độ cao so với mặt đất (px)
 const tocDo = () => W * (.29 + .45 * (1 - Math.exp(-T / 70)));   /* đầu chậm hơn 15% để làm quen */
-function batDau() { am(); datMoc(); if (TAY.on) BANG.push({ t: '✋ Giữ 2 tay thoải mái trước ngực 1 giây…', mau: '#fff', s: 1.4 }); VAT.length = 0; HAT.length = 0; CHU.length = 0; T = 0; quang = 0; thu = 0; tim = 5; khien = 0; namCham = 0; voDich = 1.5; phaVo = 0; CHG.length = 0; gong = 0; thuong = 0; SK = null; skTiep = 18; SK_DA = {}; BANG.length = 0; nvSo = 0; for (const k in DEM) DEM[k] = 0; nvMoi(); sinhTu = 0; nac = 0; R.x = .3; R.h = 0; R.vx = R.vh = 0; st = 'choi'; $('man').innerHTML = ''; tone(523, .1); tone(784, .18, 'sine', .05, .1); }
-function ketThuc() { st = 'het'; if (diem() > hi) { hi = diem(); localStorage.setItem('roi_hi', hi); } tone(330, .3, 'triangle'); tone(220, .5, 'triangle', .05, .25); setTimeout(manHet, 700); }
+function batDau() { am(); datMoc(); lonT = lonLuc = dayLuc = -9; BONG.length = 0; R.vh = 0; nhacBat(); if (TAY.on) BANG.push({ t: '✋ Giữ 2 tay thoải mái trước ngực 1 giây…', mau: '#fff', s: 1.4 }); VAT.length = 0; HAT.length = 0; CHU.length = 0; T = 0; quang = 0; thu = 0; tim = 5; khien = 0; namCham = 0; voDich = 1.5; phaVo = 0; CHG.length = 0; gong = 0; thuong = 0; SK = null; skTiep = 18; SK_DA = {}; BANG.length = 0; nvSo = 0; for (const k in DEM) DEM[k] = 0; nvMoi(); sinhTu = 0; nac = 0; R.x = .3; R.h = 0; R.vx = R.vh = 0; st = 'choi'; $('man').innerHTML = ''; tone(523, .1); tone(784, .18, 'sine', .05, .1); }
+function ketThuc() { st = 'het'; nhacNho(); if (diem() > hi) { hi = diem(); localStorage.setItem('roi_hi', hi); } tone(330, .3, 'triangle'); tone(220, .5, 'triangle', .05, .25); setTimeout(manHet, 700); }
 const diem = () => thu * 10 + phaVo * 25 + thuong + Math.floor(quang / W * 8);
 
 /* ---------- tạo chướng ngại & thư ---------- */
@@ -152,6 +185,7 @@ async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; am(); $('
   } catch (e) { TAY.loi = (e && e.message) || String(e); $('tt').textContent = '⚠️ Không bật được camera: ' + TAY.loi.slice(0, 60); }
   TAY.mo = false; }
 $('xoay').onclick = () => { TAY.xoay = (TAY.xoay + 90) % 360; localStorage.setItem('roi_xoay', TAY.xoay); };
+$('loa').textContent = NHAC.on ? '🔊' : '🔇'; $('loa').onclick = () => { NHAC.on = !NHAC.on; localStorage.setItem('roi_nhac', NHAC.on ? '1' : '0'); $('loa').textContent = NHAC.on ? '🔊' : '🔇'; if (NHAC.on) { nhacBat(); if (st !== 'choi') nhacNho(); } else nhacTat(); };
 $('dao').onclick = () => { TAY.guong = !TAY.guong; localStorage.setItem('roi_guong2', TAY.guong ? '1' : '0'); };
 function khungCam() { const v = $('vid'), nam = TAY.xoay % 180 !== 0, vw = (nam ? v.videoHeight : v.videoWidth) || 4, vh = (nam ? v.videoWidth : v.videoHeight) || 3, s = Math.max(W / vw, CAM / vh); return { s, dw: vw * s, dh: vh * s, ox: (W - vw * s) / 2, oy: (CAM - vh * s) * .25 }; }
 function xoayDiem(p) { const r = TAY.xoay; return r === 90 ? { x: 1 - p.y, y: p.x } : r === 180 ? { x: 1 - p.x, y: 1 - p.y } : r === 270 ? { x: p.y, y: 1 - p.x } : p; }
@@ -282,7 +316,7 @@ function veHUD() { const y = G0 + GH * .075, s = Math.max(12, W * .034); cx.text
   let bx = 14, by = y + s * 1.3; for (const [e, t, max, mau] of [['🧲', namCham, 8, '#9fe7ff'], ['🛡️', khien ? 1 : 0, 1, '#ffd77a']]) if (t > 0) { cx.font = `${s * .8}px sans-serif`; cx.textAlign = 'left'; cx.fillText(e, bx, by); cx.fillStyle = 'rgba(0,0,0,.3)'; cx.fillRect(bx + s, by - 3, s * 2.6, 6); cx.fillStyle = mau; cx.fillRect(bx + s, by - 3, s * 2.6 * Math.min(1, t / max), 6); bx += s * 4; } }
 
 /* ---------- màn chào / kết thúc ---------- */
-function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · RỐI TAY · BẢN 12/12 12h55</div><h1>Làm Dâu Trăm Họ</h1>
+function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · RỐI TAY · BẢN 12/12 13h10</div><h1>Làm Dâu Trăm Họ</h1>
   <p>Giơ tay trước camera, <b>dây rối</b> nối từ đầu ngón tay xuống anh shipper.</p><p>✋ <b>Nâng tay</b> nhấc anh lên · <b>hạ tay</b> để chạy · <b>đưa trái/phải</b> để tiến lùi.</p><p>✊➜🖐️ <b>Nắm tay gồng rồi xoè bung ra</b>: tung chưởng phá chông, rào, chim, đèn (gồng càng lâu chưởng càng to).<br>Né chông, rào, chum, trâu, quạ, diều, ong, dừa rơi, pháo · nhặt thư ✉️<br>🎯 Làm nhiệm vụ nhận quà · 👑 hạ Quạ Chúa bằng chưởng</p>
   <button class="nut n1" id="b1">📷 Bật camera & chơi</button><button class="nut n2" id="b2">Chơi bằng chạm / phím</button></div>`; $('b1').onclick = async () => { await batCam(); batDau(); }; $('b2').onclick = batDau; }
 function manHet() { $('man').innerHTML = `<div class="the"><div class="k">HẾT LƯỢT</div><h1>${diem().toLocaleString('vi-VN')} điểm</h1><p>✉️ ${thu} thư · ${Math.floor(quang / W * 8)} m · kỷ lục ${hi.toLocaleString('vi-VN')}</p>
@@ -333,11 +367,11 @@ function loop(n) { requestAnimationFrame(loop); const dt = Math.min(.05, (n - tr
   const nhay = voDich > 0 && Math.floor(n / 90) % 2 === 0; cx.globalAlpha = nhay ? .45 : 1; cx.fillStyle = 'rgba(0,0,0,.28)'; cx.beginPath(); cx.ellipse(px + 3, GY + 3, hR() * .22 * (1 - Math.min(.6, R.h / GH)), 5, 0, 0, 7); cx.fill();
   if (namCham > 0) { cx.strokeStyle = `rgba(159,231,255,${.35 + .2 * Math.sin(T * 8)})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(px, py, hR() * .75, 0, 7); cx.stroke(); }
   if (khien) { cx.fillStyle = 'rgba(255,215,122,.16)'; cx.strokeStyle = 'rgba(255,215,122,.8)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(px, py, hR() * .62, 0, 7); cx.fill(); cx.stroke(); }
-  const tu = { day: T - dayLuc < .3 ? 1 : 0, nap: gong > .12 ? 1 : 0 }, bay = !R.dat;
+  const tu = { day: T >= dayLuc && T - dayLuc < .3 ? 1 : 0, nap: gong > .12 ? 1 : 0 }, bay = !R.dat;
   if (bay) { for (let i = BONG.length - 1; i >= 1; i -= 2) { cx.globalAlpha = .1 + (6 - i) * .03; veShipper(BONG[i].x - i * W * .012, BONG[i].y, hR(), R.pha, true, tu); } cx.globalAlpha = nhay ? .45 : 1;   // bóng mờ khinh công
     cx.strokeStyle = 'rgba(255,240,210,.5)'; cx.lineWidth = 1.5; for (let i = 0; i < 5; i++) { const yy = GY - R.h - hR() * (.15 + i * .18), dx = ((T * 900 + i * 137) % (W * .5)); cx.beginPath(); cx.moveTo(px - hR() * .5 - dx * .4, yy); cx.lineTo(px - hR() * .5 - dx * .4 - W * .08, yy); cx.stroke(); }
     const g = cx.createRadialGradient(px, py, 2, px, py, hR() * .7); g.addColorStop(0, 'rgba(255,225,140,.28)'); g.addColorStop(1, 'rgba(255,200,90,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, hR() * .7, 0, 7); cx.fill(); }
-  const lon = T - lonT < .55 ? (T - lonT) / .55 : 0; cx.save(); if (lon) { cx.translate(px, py); cx.rotate(lon * Math.PI * 2); cx.translate(-px, -py); }
+  const lon = T >= lonT && T - lonT < .55 ? (T - lonT) / .55 : 0; cx.save(); if (lon) { cx.translate(px, py); cx.rotate(lon * Math.PI * 2); cx.translate(-px, -py); }
   const D = veShipper(px, GY - R.h, hR(), R.pha, bay, tu); cx.restore(); D0 = D; cx.globalAlpha = 1;
   if (gong > .12 && D.tay1) { const r = hR() * (.08 + Math.min(1.2, gong) * .16), g = cx.createRadialGradient(D.tay1.x, D.tay1.y, 1, D.tay1.x, D.tay1.y, r * 2); g.addColorStop(0, 'rgba(255,255,230,.95)'); g.addColorStop(.4, 'rgba(255,200,80,.7)'); g.addColorStop(1, 'rgba(255,120,40,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(D.tay1.x, D.tay1.y, r * 2, 0, 7); cx.fill(); }
   for (const c of CHG) { const g = cx.createRadialGradient(c.x, c.y, 1, c.x, c.y, c.r * 1.6); g.addColorStop(0, 'rgba(255,255,235,1)'); g.addColorStop(.35, 'rgba(255,214,100,.9)'); g.addColorStop(.7, 'rgba(255,130,40,.45)'); g.addColorStop(1, 'rgba(255,90,30,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(c.x, c.y, c.r * 1.6, 0, 7); cx.fill();
