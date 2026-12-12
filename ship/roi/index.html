@@ -41,7 +41,8 @@ body.kt #dao,body.kt #xoay,body.kt #loa,body.kt #nutTay{top:auto;bottom:calc(env
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), KIEU = Q.get('kieu') === 'tay'; if (KIEU) document.body.classList.add('kt');   /* ?kieu=tay: ẩn camera, chỉ vẽ bàn tay ảo */
 const cv = $('cv'), cx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, CAM = 0, G0 = 0, GH = 0, GY = 0, NEN = null;
-function doCo() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+let OFX = 0; const KHUNG = Q.get('khung') === 'doc';
+function doCo() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; if (KHUNG) { W = Math.min(innerWidth, Math.round(H * 9 / 16)); OFX = Math.round((innerWidth - W) / 2); Object.assign(document.body.style, { width: W + 'px', marginLeft: OFX + 'px', transform: 'translateZ(0)', position: 'relative', overflow: 'hidden' }); document.documentElement.style.background = '#000'; } cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   CAM = KIEU ? 0 : Math.round(H * (H / W > 1.7 ? .36 : .44)); G0 = CAM + Math.round(H * .034); GH = H - G0; GY = H - GH * .13; veNen(); }
 addEventListener('resize', doCo);
 
@@ -185,7 +186,7 @@ function chay_(o, dt) { const cao = GY - G0; if (o.k === 'bia') o.vx = -tocDoHie
 const hR = () => Math.min(GH * .24, W * .22);
 
 /* ---------- camera + nhận 2 bàn tay (MediaPipe Tasks, chạy trên máy) ---------- */
-const TAY = { on: false, mo: false, hl: null, ds: [], tH: 0, seen: 0, guong: localStorage.getItem('roi_guong2') !== '0', loi: '', gio: 0, hien: localStorage.getItem('roi_hientay') !== '0', xoay: +localStorage.getItem('roi_xoay') || 0 };   /* xoay: 0/90/180/270 độ — cho webcam lắp ngược/nằm nghiêng */
+const TAY = { on: false, mo: false, hl: null, ds: [], tH: 0, seen: 0, guong: localStorage.getItem('roi_guong2') !== '0', loi: '', gio: 0, hien: localStorage.getItem('roi_hientay') !== '0', xoay: Q.has('xoay') ? +Q.get('xoay') % 360 : +localStorage.getItem('roi_xoay') || 0 };   /* xoay: 0/90/180/270 độ — cho webcam lắp ngược/nằm nghiêng */
 const NOI = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
 async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; am(); $('tt').style.display = 'block'; $('tt').textContent = '⏳ Đang mở camera & bộ nhận tay…';
   try { if (!TAY.hl) { const V = await import(new URL('../mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../mp/wasm', location.href).href);
@@ -226,9 +227,9 @@ function chuong(luc) { if ((st !== 'choi' && st !== 'hoc') || T - dayLuc < .45) 
   CHG.push({ x: a.x + r * .6, y: a.y, r, t: 0, luc }); noiChu(luc > .8 ? 'CHƯỞNG!!' : 'CHƯỞNG!', '#ffe27a'); rung = Math.max(rung, .12 + luc * .15);
   tone(180, .35, 'sawtooth', .05); tone(90, .5, 'square', .04); tone(660 + luc * 300, .25, 'triangle', .04, .05); }
 /* ---------- chạm / chuột / phím khi không dùng camera ---------- */
-let keo = null; cv.addEventListener('pointerdown', e => { am(); keo = e; if (st === 'choi' && !TAY.on && e.clientX > W * .82 && e.clientY > H - 110) { keo = null; chuong(.7); } }); addEventListener('pointermove', e => { if (keo) keo = e; }); addEventListener('pointerup', () => keo = null);
+let keo = null; cv.addEventListener('pointerdown', e => { am(); keo = e; if (st === 'choi' && !TAY.on && e.clientX - OFX > W * .82 && e.clientY > H - 110) { keo = null; chuong(.7); } }); addEventListener('pointermove', e => { if (keo) keo = e; }); addEventListener('pointerup', () => keo = null);
 const PH = {}; addEventListener('keydown', e => { PH[e.key] = 1; if ((e.key === ' ' || e.key === 'Enter') && st !== 'choi') batDau(); else if ((e.key === ' ' || e.key === 'f' || e.key === 'F') && st === 'choi' && !e.repeat) chuong(.7); }); addEventListener('keyup', e => PH[e.key] = 0);
-function dieuKhienTay(dt) { if (keo) { R.tx = Math.max(.1, Math.min(.85, keo.clientX / W)); R.th = Math.max(0, Math.min(GY - G0 - hR() - H * .015, GY - keo.clientY - hR() * .4)); return; }
+function dieuKhienTay(dt) { if (keo) { R.tx = Math.max(.1, Math.min(.85, (keo.clientX - OFX) / W)); R.th = Math.max(0, Math.min(GY - G0 - hR() - H * .015, GY - keo.clientY - hR() * .4)); return; }
   const cao = GY - G0 - hR() - H * .015; if (TAY.on && !PH.ArrowUp) R.th = Math.max(0, R.th - dt * cao * .9); if (PH.ArrowLeft) R.tx = Math.max(.1, R.tx - dt * .8); if (PH.ArrowRight) R.tx = Math.min(.85, R.tx + dt * .8); if (PH.ArrowUp) R.th = Math.min(cao, R.th + dt * cao * 1.6); else if (PH.ArrowDown) R.th = Math.max(0, R.th - dt * cao * 1.6); }
 
 /* ---------- TikTok qua TikFinity (nếu có): quà → tim / nam châm ---------- */
@@ -432,6 +433,7 @@ function loop(n) { requestAnimationFrame(loop); const dt = Math.min(.05, (n - tr
 }
 doCo(); manChao(); requestAnimationFrame(loop);
 if (Q.get('tay') === '1') batCam();
+if (Q.get('tu') === '1') (async () => { await batCam(); if (TAY.on && Q.get('hoc') !== '0') batHoc(); else batDau(); })();
 window.__g = { ketThuc, batHoc, get hoc() { return HOC && HOC.i; }, ganDs() { const k = khungCam(); TAY.ds = KIEU ? TAY.goc.map(L => L.map(p => ({ x: W * (.06 + .88 * p.x), y: G0 + GH * (.02 + .62 * p.y) }))) : TAY.goc.map(L => L.map(p => ({ x: k.ox + p.x * k.dw, y: k.oy + p.y * k.dh }))); }, vatCan, get SK() { return SK; }, set skTiep(v) { skTiep = v; }, get T() { return T; }, set T(v) { T = v; }, get NV() { return NV; }, chuong, xetChuong, get gong() { return gong; }, get phaVo() { return phaVo; }, TAY, R, get st() { return st; }, batDau, them, get VAT() { return VAT; } };
 </script>
 </body>
