@@ -66,6 +66,18 @@
           { p: 'en/heritage/inside-hau-dong-ceremony-mediums-musicians-attendants/index.html', l: 'en' },
           { p: 'zh/heritage/inside-hau-dong-ceremony-mediums-musicians-attendants/index.html', l: 'zh' }
         ]
+      },
+      {
+        id: '5L2k1eR2VDo',
+        dur: 'PT57S',
+        uploadDate: '2026-12-11T01:37:30Z',
+        title: { vi: 'Giá Ngũ Vị Tôn Quan Múa Gươm Thiêng – Uy Nghi Tứ Phủ Đạo Mẫu', en: 'Five Great Mandarins (Ngũ Vị Tôn Quan) Sacred Sword Dance – Vietnam Four Palaces', zh: '五位尊官圣剑舞（Ngũ Vị Tôn Quan）– 越南四府道母非遗' },
+        desc: { vi: 'Video ngắn giới thiệu nghi lễ múa gươm uy nghi của hàng Ngũ Vị Tôn Quan trong nghệ thuật diễn xướng Hầu đồng Tứ phủ (UNESCO 2016).', en: 'Short cultural highlight of the ceremonial sword dance of the Five Great Mandarins (Ngũ Vị Tôn Quan) in Vietnam\'s UNESCO-inscribed Hầu Đồng tradition.', zh: '展示越南2016年联合国非遗四府道母仪式中五位尊官威严圣剑舞的文化短视频。' },
+        pages: [
+          { p: 'vi/gia/quan-lon-de-nhat/index.html', l: 'vi' },
+          { p: 'en/rituals/quan-lon-de-nhat/index.html', l: 'en' },
+          { p: 'zh/rituals/quan-lon-de-nhat/index.html', l: 'zh' }
+        ]
       }
   ];
 
