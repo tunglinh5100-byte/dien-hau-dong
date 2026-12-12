@@ -86,8 +86,8 @@ function loaiBuoc(t) { t = t.toLowerCase();
   if (/bài sai|bái sai|mồi/.test(t)) return 'moi'; if (/hương|nhang/.test(t)) return 'huong'; if (/khai quang/.test(t)) return 'khai';
   if (/song kiếm/.test(t)) return 'kiem2'; if (/kiếm/.test(t)) return 'kiem'; if (/đao/.test(t)) return 'dao'; if (/cờ/.test(t)) return 'co'; if (/quạt|thơ|^múa$/.test(t)) return 'quat';
   if (/hèo/.test(t)) return 'heo'; if (/chèo/.test(t)) return 'cheo'; if (/tửu|rượu/.test(t)) return 'ruou'; if (/trà|nước/.test(t)) return 'tra'; if (/nghe văn/.test(t)) return 'nghe'; if (/lộc|tiền/.test(t)) return 'loc'; return 'quat'; }
-const DO = { moi: 'đôi mồi lửa', huong: 'bó hương', khai: 'mồi khai quang', kiem: 'thanh kiếm', kiem2: 'đôi kiếm', dao: 'thanh đao', co: 'đôi cờ', quat: 'chiếc quạt', heo: 'cây hèo', cheo: 'mái chèo', ruou: 'chén rượu', tra: 'chén trà', nghe: 'chiếc quạt', loc: 'giỏ lộc', thayao: 'khăn áo', xe: 'khăn phủ diện' };
-const CAM_DO = { moi: 'moi', huong: 'huong', khai: 'moi1', kiem: 'kiem', kiem2: 'kiem2', dao: 'dao', co: 'co', quat: 'quat', heo: 'heo', cheo: 'cheo', ruou: 'ruou', tra: 'tra', nghe: 'quat', loc: 'loc' };
+const DO = { moi: 'đôi mồi lửa', huong: 'bó hương', khai: 'bó đuốc', kiem: 'thanh kiếm', kiem2: 'đôi kiếm', dao: 'thanh đao', co: 'đôi cờ', quat: 'chiếc quạt', heo: 'cây hèo', cheo: 'mái chèo', ruou: 'chén rượu', tra: 'chén trà', nghe: 'chiếc quạt', loc: 'giỏ lộc', thayao: 'khăn áo', xe: 'khăn phủ diện' };
+const CAM_DO = { moi: 'moi', huong: 'huong', khai: 'duoc', kiem: 'kiem', kiem2: 'kiem2', dao: 'dao', co: 'co', quat: 'quat', heo: 'heo', cheo: 'cheo', ruou: 'ruou', tra: 'tra', nghe: 'quat', loc: 'loc' };
 /* ---------- cài đặt ---------- */
 let CFG = { gia: 0, tuGia: true, pip: true, nhac: true };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem('sap_cfg2') || '{}')); } catch (e) {}
@@ -163,7 +163,7 @@ function capNhatHD(dt, P) { const tam = md(P[23], P[24]).x;
     else if (h.tt === 'di') { const tx = tam + ben, ty = FEET - ST.h * .018, d = Math.hypot(tx - h.x, ty - h.y), v = ST.h * .35 * dt;
       if (d < v + 1) { h.x = tx; h.y = ty; h.tt = 'dang'; h.t = 0; } else { h.x += (tx - h.x) / d * v; h.y += (ty - h.y) / d * v; h.buoc += dt * 12; } }
     else if (h.tt === 'dang') { h.t += dt; h.x += (tam + ben - h.x) * .1; const lau = h.do === 'ruou' || h.do === 'tra' ? 2.6 : h.do === 'thayao' ? 2.2 : 1.5;
-      if (h.choNhan ? (h.daNhan || h.t > 40) : h.t >= lau) { h.choNhan = false; h.daNhan = false; if (h.do === 'thayao') { if (h.i === 0) { G.thayXong = true; G.phu = false; tia(tam, FEET - U * 2, 26); } } else if (h.do === 'xe') { G.phu = true; G.cam = null; } else { G.cam = CAM_DO[h.do]; tia(tam, FEET - U * 2.2, 14); } h.tt = 've'; } }
+      if (h.choNhan ? (h.daNhan || h.t > 150) : h.t >= lau) { h.choNhan = false; h.daNhan = false; if (h.do === 'thayao') { if (h.i === 0) { G.thayXong = true; G.phu = false; tia(tam, FEET - U * 2, 26); } } else if (h.do === 'xe') { G.phu = true; G.cam = null; } else { G.cam = CAM_DO[h.do]; tia(tam, FEET - U * 2.2, 14); } h.tt = 've'; } }
     else if (h.tt === 've') { const d = Math.hypot(nha.x - h.x, nha.y - h.y), v = ST.h * .35 * dt; if (d < v + 1) { h.x = nha.x; h.y = nha.y; h.tt = 'ngoi'; h.do = null; } else { h.x += (nha.x - h.x) / d * v; h.y += (nha.y - h.y) / d * v; h.buoc += dt * 12; } }
     h.s = .62 + .38 * Math.max(0, Math.min(1, (h.y - BACK) / (FEET - BACK))); } }
 function veHD(h, t) { const s = U * h.s * .85, ao = '#14a89a', ao2 = '#0c7a70', da = '#e6bb92', vang = '#e8b84a', quy = h.tt === 'dang' || h.tt === 'ngoi';
@@ -179,9 +179,10 @@ function veHD(h, t) { const s = U * h.s * .85, ao = '#14a89a', ao2 = '#0c7a70', 
   if (h.do && h.tt !== 've') veKhay(kx, ky, s, h, t);
   /* đầu */ cx.strokeStyle = da; cx.lineWidth = s * .14; cx.beginPath(); cx.moveTo(0, vy); cx.lineTo(0, vy - s * .25); cx.stroke(); cx.fillStyle = da; cx.beginPath(); cx.ellipse(0, vy - s * .45, s * .22, s * .26, 0, 0, 7); cx.fill();
   cx.fillStyle = '#2a1410'; for (const sx of [-1, 1]) { cx.beginPath(); cx.arc(sx * s * .08, vy - s * .46, s * .025, 0, 7); cx.fill(); } cx.fillStyle = '#1a0e0e'; cx.beginPath(); cx.ellipse(0, vy - s * .62, s * .25, s * .14, 0, Math.PI, 0); cx.fill(); cx.strokeStyle = ao; cx.lineWidth = s * .1; cx.beginPath(); cx.ellipse(0, vy - s * .62, s * .24, s * .1, 0, Math.PI * 1.05, Math.PI * 1.95); cx.stroke();
+  cx.font = `700 ${Math.max(9, s * .2)}px "Be Vietnam Pro",sans-serif`; cx.textAlign = 'center'; cx.fillStyle = 'rgba(255,240,210,.85)'; cx.fillText(h.i ? 'Tay khăn' : 'Tay hương', 0, s * .28);
   cx.restore(); }
 function veKhay(kx, ky, s, h, t) { cx.save(); cx.translate(kx, ky); cx.fillStyle = '#c4241e'; cx.beginPath(); cx.ellipse(0, 0, s * .55, s * .12, 0, 0, 7); cx.fill(); cx.strokeStyle = '#e8b84a'; cx.lineWidth = s * .04; cx.stroke(); const d = h.do;
-  if (d === 'ruou' || d === 'tra') { const rot = h.tt === 'dang' && h.t > .5 && h.t < 2.1; cx.fillStyle = '#f2ead8'; cx.beginPath(); cx.moveTo(s * .14, -s * .02); cx.lineTo(s * .3, -s * .02); cx.lineTo(s * .27, -s * .14); cx.lineTo(s * .17, -s * .14); cx.fill();
+  if (d === 'ruou' || d === 'tra') { const rot = h.tt === 'dang' && ((h.t > .5 && h.t < 2.1) || performance.now() - ROT_LUC < 1600); cx.fillStyle = '#f2ead8'; cx.beginPath(); cx.moveTo(s * .14, -s * .02); cx.lineTo(s * .3, -s * .02); cx.lineTo(s * .27, -s * .14); cx.lineTo(s * .17, -s * .14); cx.fill();
     cx.save(); cx.translate(-s * .2, -s * .1); if (rot) cx.rotate(1.1); cx.fillStyle = d === 'ruou' ? '#e8dcc0' : '#6a4a3a'; cx.beginPath(); cx.ellipse(0, -s * .12, s * .12, s * .16, 0, 0, 7); cx.fill(); cx.fillRect(-s * .04, -s * .38, s * .08, s * .14); cx.strokeStyle = '#2a5aa8'; cx.lineWidth = s * .03; cx.beginPath(); cx.moveTo(-s * .1, -s * .1); cx.lineTo(s * .1, -s * .1); cx.stroke(); cx.restore();
     if (rot) { cx.strokeStyle = d === 'ruou' ? 'rgba(255,240,200,.85)' : 'rgba(170,110,50,.9)'; cx.lineWidth = s * .035; cx.beginPath(); cx.moveTo(-s * .02, -s * .3); cx.quadraticCurveTo(s * .14, -s * .32, s * .22, -s * .12); cx.stroke(); } }
   else if (d === 'thayao') { cx.fillStyle = giaNay().ao; cx.fillRect(-s * .4, -s * .18, s * .8, s * .16); cx.fillStyle = giaNay().khan; cx.beginPath(); cx.ellipse(0, -s * .24, s * .22, s * .09, 0, 0, 7); cx.fill(); cx.strokeStyle = '#e8b84a'; cx.lineWidth = s * .03; cx.strokeRect(-s * .4, -s * .18, s * .8, s * .16); }
@@ -294,7 +295,8 @@ function veNguoi(P, t) { const C = trangPhuc(), m1 = C.ao, m2 = C.ao2, vang = '#
   cx.restore();
   /* đồ cầm tay (vẽ sau đầu để không bị khăn che) */
   if (cam === 'cheo' && tc[0] && tc[1]) { const a = tc[0].p, b = tc[1].p, gg = Math.atan2(b.y - a.y, b.x - a.x); cx.save(); cx.translate((a.x + b.x) / 2, (a.y + b.y) / 2); cx.rotate(gg); const L2 = Math.max(U * 1.6, kc(a, b) + U * .9); cx.strokeStyle = '#8a5a2a'; cx.lineWidth = U * .07; cx.beginPath(); cx.moveTo(-L2 / 2, 0); cx.lineTo(L2 / 2, 0); cx.stroke(); cx.fillStyle = '#a06a32'; cx.beginPath(); cx.ellipse(L2 / 2 + U * .3, 0, U * .4, U * .14, 0, 0, 7); cx.fill(); cx.restore(); }
-  else if (cam) for (const k of haiTay ? [0, 1] : [1]) { if (!tc[k]) continue; cx.save(); cx.translate(tc[k].p.x, tc[k].p.y); cx.rotate(tc[k].a); veDo(cam, U, t); cx.restore(); } }
+  else if (cam) for (const k of haiTay ? [0, 1] : [1]) { if (!tc[k]) continue; cx.save(); cx.translate(tc[k].p.x, tc[k].p.y); cx.rotate(tc[k].a); veDo(cam, U, t); cx.restore(); }
+  if (G.chung && tc[0] && !haiTay && cam !== 'cheo') { cx.save(); cx.translate(tc[0].p.x, tc[0].p.y); cx.rotate(tc[0].a); veDo('huong1', U, t); cx.restore(); } }
 /* đạo cụ: vẽ tại gốc toạ độ = bàn tay, trục x = hướng cầm */
 const KHOI = [], LOC = [], HAT = [];
 function veDo(loai, u, t, khay) { if (!loai) return; cx.lineCap = 'round';
@@ -307,6 +309,9 @@ function veDo(loai, u, t, khay) { if (!loai) return; cx.lineCap = 'round';
   else if (loai === 'moi' || loai === 'moi1') { cx.strokeStyle = '#d8c8a0'; cx.lineWidth = u * .09; cx.beginPath(); cx.moveTo(-u * .15, 0); cx.lineTo(u * .7, 0); cx.stroke(); cx.strokeStyle = '#c0141a'; cx.lineWidth = u * .03; for (let i = 0; i < 4; i++) { cx.beginPath(); cx.moveTo(u * (i * .15), -u * .05); cx.lineTo(u * (i * .15 + .07), u * .05); cx.stroke(); }
     const fl = 1 + Math.sin(t * 17) * .15; cx.save(); cx.translate(u * .78, 0); cx.globalCompositeOperation = 'lighter'; const g = cx.createRadialGradient(0, 0, 1, 0, 0, u * .4); g.addColorStop(0, 'rgba(255,220,120,.9)'); g.addColorStop(1, 'rgba(255,100,20,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, u * .4, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,170,50,.9)'; cx.beginPath(); cx.ellipse(u * .08 * fl, 0, u * .18 * fl, u * .08, 0, 0, 7); cx.fill(); cx.restore(); }
   else if (loai === 'ruou' || loai === 'tra') { const m = cx.getTransform(), gan = !khay && TT.dau && TT.tc[1] && kc(TT.tc[1].p, TT.dau) < U * .7; cx.save(); cx.rotate(-Math.atan2(m.b, m.a) + (gan ? -1 : 0)); cx.fillStyle = loai === 'ruou' ? '#f2ead8' : '#e0d0b0'; cx.beginPath(); cx.moveTo(-u * .13, -u * .1); cx.lineTo(u * .13, -u * .1); cx.lineTo(u * .09, u * .04); cx.lineTo(-u * .09, u * .04); cx.fill(); cx.strokeStyle = '#2a5aa8'; cx.lineWidth = u * .025; cx.beginPath(); cx.moveTo(-u * .11, -u * .05); cx.lineTo(u * .11, -u * .05); cx.stroke(); cx.restore(); }
+  else if (loai === 'duoc') { cx.strokeStyle = '#6a3a12'; cx.lineWidth = u * .12; cx.beginPath(); cx.moveTo(-u * .2, 0); cx.lineTo(u * .9, 0); cx.stroke(); cx.strokeStyle = '#c0141a'; cx.lineWidth = u * .04; for (let i = 0; i < 4; i++) { cx.beginPath(); cx.moveTo(u * (.1 + i * .18), -u * .07); cx.lineTo(u * (.18 + i * .18), u * .07); cx.stroke(); }
+    const fl = 1 + Math.sin(t * 15) * .12; cx.save(); cx.translate(u * 1.05, 0); cx.globalCompositeOperation = 'lighter'; const g = cx.createRadialGradient(0, 0, 1, 0, 0, u * .7); g.addColorStop(0, 'rgba(255,230,140,.95)'); g.addColorStop(1, 'rgba(255,90,20,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, u * .7, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,160,40,.95)'; cx.beginPath(); cx.ellipse(u * .15 * fl, 0, u * .32 * fl, u * .16, 0, 0, 7); cx.fill(); cx.restore(); if (!khay) khoiTai(u * 1.2, 0, .3); }
+  else if (loai === 'huong1') { cx.strokeStyle = '#b8401e'; cx.lineWidth = 1.6; for (const d of [-.03, .03]) { cx.beginPath(); cx.moveTo(-u * .05, d * u); cx.lineTo(u * .6, d * u * 1.6); cx.stroke(); } cx.fillStyle = '#ff7a2a'; cx.beginPath(); cx.arc(u * .6, 0, 2, 0, 7); cx.fill(); khoiTai(u * .6, 0, .15); }
   else if (loai === 'loc') { for (let i = 0; i < 5; i++) { cx.save(); cx.rotate(-.5 + i * .25); cx.fillStyle = i % 2 ? '#f2c84a' : '#d0141a'; cx.fillRect(u * .05, -u * .05, u * .55, u * .1); cx.restore(); } } }
 function khoiTai(x, y, p) { if (Math.random() > p) return; const m = cx.getTransform(), q = new DOMPoint(x, y).matrixTransform(m); KHOI.push({ x: q.x / DPR - ST.x, y: q.y / DPR, t: 0, s: Math.random() }); }
 const BUI = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), v: .01 + Math.random() * .02, s: Math.random() * 6 }));
@@ -343,90 +348,182 @@ const RIENG = { 'Tam Tòa Thánh Mẫu': ['Tam Tòa Thánh Mẫu', 'Mẫu Thư�
   'Cô Đôi Thượng Ngàn': ['Cô Đôi Thượng Ngàn'], 'Cô Bơ Thoải Cung': ['Cô Bơ'], 'Cô Chín Sòng Sơn': ['Cô Chín'], 'Cô Sáu Sơn Trang': ['Cô Sáu Sơn Trang'], 'Cô Bé Thượng Ngàn': ['Cô Bé Thượng Ngàn'], 'Cậu Bé Bản Đền': ['Cậu Bé Bản Đền'],
   'Chúa Thác Bờ': ['Chúa Thác Bờ'], 'Chúa Đệ Nhị Nguyệt Hồ': ['Chúa Nguyệt Hồ'], 'Chúa Bà Năm Phương': ['Chúa Bà Năm Phương'], 'Chúa Lê Mại': ['Chúa Lê Mại'] };
 function hangGia(t) { return /^Quan Lớn/.test(t) ? 'Quan Lớn (Ngũ vị Tôn Quan)' : /^(Quan Hoàng|Ông Hoàng)/.test(t) ? 'Ông Hoàng (Hàng Ông Hoàng)' : /^Chầu/.test(t) ? 'Chầu Bà (Hàng Chầu)' : /^Cô/.test(t) ? 'Cô (Hàng Thập nhị Thánh cô)' : /^Cậu/.test(t) ? 'Cậu (Hàng Thập nhị Vương cậu)' : ''; }
-function cauKienThuc(gi, n, seed) { const t = GIA[gi].ten, r = rng(seed), rieng = RIENG[t] || [], hg = hangGia(t);
-  const p1 = tron(NH.filter(q => rieng.includes(q.gia)), r), p2 = tron(NH.filter(q => q.gia === hg), r), p3 = tron(NH.filter(q => /^Chung: (Tam phủ|Giá trị)/.test(q.gia)), r);
-  const ds = []; for (const p of [p1, p2, p1, p2, p3, p3]) { const q = p.find(x => !ds.includes(x)); if (q) ds.push(q); if (ds.length >= n) break; } return ds; }
+/* ---------- 19h45 góp ý của Quỳnh (giá Quan Lớn Đệ Nhất) → mô tuýp chung theo loại bước ---------- */
 const NHOM_MUA = ['moi', 'kiem', 'kiem2', 'dao', 'co', 'quat', 'heo', 'cheo'];
+function nhomBuoc(ten) { const l = loaiBuoc(ten), t = ten.toLowerCase(); if (l === 'loc') return /tung/.test(t) ? 'tung' : 'loc'; return NHOM_MUA.includes(l) ? 'mua' : ['ruou', 'tra', 'nghe'].includes(l) ? 'nghe' : l; }
 const nhomLoai = l => NHOM_MUA.includes(l) ? 'mua' : ['ruou', 'tra', 'nghe'].includes(l) ? 'nghe' : l;
-const KHOA_LL = { thinh: ['phủ diện', 'nhập'], thayao: ['Hầu dâng', 'giúp trực tiếp'], huong: ['dâng hương', 'khai quang'], khai: ['khai quang', 'Hầu dâng'], mua: ['múa', 'Hầu dâng'], nghe: ['Cung văn', 'văn'], loc: ['lộc'], xe: ['Thánh thăng', 'Xe giá', 'phủ diện'] };
-function cauLeLoi(gi, bi, seed) { const g = GIA[gi], r = rng(seed + 7), ten = g.b[bi][0], l = loaiBuoc(ten), nh = nhomLoai(l), na = laNam(gi), ds = [];
+const doUong = (gi, ten) => /trà|nước/i.test(ten) ? 'tra' : /tửu|rượu/i.test(ten) ? 'ruou' : laNam(gi) ? 'ruou' : 'tra';
+/* đổi cách gọi theo Quỳnh: Thánh nhập → Thánh giáng bóng ngự đồng · Thánh xuất → Thánh xe giá */
+const chuan = s => String(s).replace(/Thánh (nam |nữ )?nhập/g, (m, g) => 'Thánh ' + (g || '') + 'giáng bóng ngự đồng').replace(/Thánh xuất/g, 'Thánh xe giá').replace(/nhập và Thánh xe giá/g, 'giáng bóng ngự đồng và Thánh xe giá');
+const TAY_TRAI = '🫲 tay trái', TAY_PHAI = 'tay phải 🫱';
+const q3 = (cau, dung, sai1, sai2) => ({ cau, a: [dung, sai1, sai2], dung: 0 });
+const NOI_DUNG = {
+  thinh: (na) => ({ y: 'Cung văn hát văn thỉnh mời. Thanh đồng ngồi khoanh chân (xếp bằng) ngay ngắn trên sập, trùm khăn phủ diện đỏ chờ Thánh giáng bóng ngự đồng. Khăn phủ diện báo hiệu Thánh giáng bóng ngự đồng và Thánh xe giá.',
+    l: ['Ngồi khoanh chân (xếp bằng) ngay ngắn trên sập, trùm khăn phủ diện.', 'Thỉnh mời Thánh là nam thì ra dấu bằng ' + TAY_TRAI + ', Thánh là nữ thì ra dấu bằng ' + TAY_PHAI + '.', 'Thánh giáng bóng ngự đồng xong thì tung khăn phủ diện.'],
+    d: ['Ngồi khoanh chân (xếp bằng) — camera chỉ cần thấy nửa người trên.', na ? 'Ra dấu bằng ' + TAY_TRAI + ' (giơ cao), giữ 1 giây.' : 'Ra dấu bằng ' + TAY_PHAI + ' (giơ cao), giữ 1 giây.'],
+    k: [q3('Khăn phủ diện đỏ báo hiệu điều gì?', 'Thánh giáng bóng ngự đồng và Thánh xe giá', 'Bắt đầu phát lộc', 'Hầu dâng chuẩn bị thay áo')],
+    ll: [q3('Khi thỉnh mời, thanh đồng ngồi thế nào trên sập?', 'Ngồi khoanh chân (xếp bằng) ngay ngắn', 'Quỳ gối, hai tay chống xuống sập', 'Đứng giữa sập'), { cau: 'Thỉnh mời Thánh là ' + (na ? 'nam' : 'nữ') + ' thì thanh đồng ra dấu bằng tay nào?', a: [TAY_TRAI, TAY_PHAI, 'Vỗ hai tay xuống gối'], dung: na ? 0 : 1 }] }),
+  thayao: () => ({ y: 'Hầu dâng đưa khăn áo đúng màu sắc, trang phục của giá để thanh đồng thay. Khăn phủ diện đã tung từ lúc thỉnh mời nên lúc này đầu không còn trùm khăn.',
+    l: ['Hầu dâng đưa khăn áo ra, thanh đồng cầm hương chứng khăn áo (vẫn ngồi, đầu không trùm khăn).', 'Dang 2 tay để hầu dâng thực hiện động tác mặc áo (vẫn ngồi, đầu không trùm khăn).'],
+    d: ['Ngồi khoanh chân (xếp bằng) ngay ngắn.', 'Khi hầu dâng đưa khăn áo tới: đưa tay cầm hương về phía hầu dâng để chứng khăn áo.', 'Dang 2 tay ngang vai, giữ 2 giây để hầu dâng mặc áo.'],
+    k: [q3('Khi hầu dâng đưa khăn áo ra, thanh đồng làm gì?', 'Cầm hương chứng khăn áo', 'Tự cầm khăn áo mặc vào', 'Vái khăn áo 3 vái')],
+    ll: [q3('Khi thay khăn áo, thanh đồng ở tư thế nào?', 'Ngồi khoanh chân, đầu không trùm khăn, dang 2 tay để mặc áo', 'Đứng dậy, trùm khăn phủ diện', 'Quỳ, cúi đầu xuống sập')] }),
+  huong: (na) => na ? ({ y: 'Tấu hương: "tấu" là tâu trình — Thánh cầm bó hương tâu trình lên Tam phủ, Tứ phủ, Vua Cha, Thánh Mẫu, kính cáo việc Thánh giáng bóng ngự đồng và xin chứng giám.',
+    l: ['Thanh đồng đứng giữa sập.', 'Nhận hương từ tay hầu dâng: 1 tay cầm hương tấu kẹp vào khăn hương, 1 tay chứng hương.', 'Tấu 3 lần (Tam phủ) hoặc 4 lần (Tứ phủ). Mỗi lần: tiến 3 bước, quỳ vái 5 vái, lùi 2 bước.', 'Khi tiến: 2 tay cầm hương giơ ra phía trước. Khi lùi: 2 tay cầm hương thu về trước ngực.'],
+    d: ['Đứng giữa sập.', 'Đưa tay nhận hương từ hầu dâng.', 'Tiến 3 bước về phía camera, 2 tay cầm hương giơ ra trước.', 'Quỳ xuống, vái 5 vái (cúi xuống rồi ngẩng lên).', 'Lùi 2 bước, thu hương về trước ngực.', '(Luyện 1 lần tấu; khi hầu thật tấu 3 hoặc 4 lần.)'],
+    k: [q3('Tấu hương được thực hiện mấy lần?', '3 lần (Tam phủ) hoặc 4 lần (Tứ phủ)', '1 lần', '7 lần'), q3('Khi tấu hương, thanh đồng cầm hương thế nào?', 'Một tay cầm hương tấu kẹp vào khăn hương, một tay chứng hương', 'Hai tay cầm hai bó hương giơ cao', 'Cắm hương lên bát hương rồi vái')],
+    ll: [q3('Một lần tấu hương gồm những động tác nào?', 'Tiến 3 bước, quỳ vái 5 vái, lùi 2 bước', 'Tiến 2 bước, vái 3 vái, lùi 3 bước', 'Đứng yên vái 5 vái'), q3('Khi tiến và khi lùi, hai tay cầm hương thế nào?', 'Tiến giơ hương ra phía trước, lùi thu hương về trước ngực', 'Tiến thu hương về ngực, lùi giơ hương lên cao', 'Luôn giữ hương trên đỉnh đầu')] })
+    : ({ y: 'Dâng hương: hầu dâng thắp và dâng bó hương, Thánh dâng hương kính cáo Vua Cha, Thánh Mẫu.', l: ['Nhận bó hương từ tay hầu dâng, không tự lấy.', 'Thánh nữ: quỳ dâng hương, rập trán xuống ba lần.'], d: ['Đưa tay nhận hương từ hầu dâng.', 'Cúi rập xuống rồi ngẩng lên, đủ 3 lần.'],
+    k: [q3('Khi dâng hương, Thánh nữ làm động tác gì?', 'Quỳ dâng hương, rập trán xuống ba lần', 'Đứng giơ bó hương lên cao', 'Quay bó hương 2 vòng')], ll: [q3('Bó hương được lấy thế nào?', 'Nhận từ tay hầu dâng', 'Tự lấy trên ban thờ', 'Con nhang mang lên')] }),
+  khai: () => ({ y: 'Khai quang: dùng bó đuốc để khai quang chứng đàn, chứng sớ, chứng mã, khai quang đàn tràng.',
+    l: ['Thanh đồng đang đứng giữa sập.', 'Một tay nhận đuốc từ tay hương (hầu dâng), một tay cầm hương chứng.', 'Nhận đuốc xong, 2 tay cầm bó đuốc cúi người về ban công đồng, giơ chéo bó đuốc — lễ nghi xin phép trước Vua Cha, Mẫu Mẹ.'],
+    d: ['Đứng giữa sập, đưa tay nhận đuốc từ tay hương.', 'Xin phép: cúi người, 2 tay giơ chéo bó đuốc.', 'Lùi nhẹ về bên phải, nghiêng người: tay phải cầm đuốc giơ cao hơn đầu, tay trái chống hông.', 'Nghe văn, rồi tay phải dứt khoát đưa đuốc từ trên cao xuống ngang ngực, xoay vòng tròn đủ 2 vòng. Lưu ý giơ tay xa người kẻo bỏng — đuốc cháy rất to.', 'Bước qua bên trái, lặp lại như vậy phía bên trái.'],
+    k: [q3('Khai quang dùng vật gì?', 'Bó đuốc', 'Chiếc quạt', 'Thanh kiếm'), q3('Khai quang để làm gì?', 'Khai quang chứng đàn, chứng sớ, chứng mã, khai quang đàn tràng', 'Mời Thánh giáng bóng ngự đồng', 'Phát lộc cho bách gia'), q3('Đuốc khai quang được nhận từ ai?', 'Từ tay hương (hầu dâng)', 'Từ cung văn', 'Tự lấy trên ban thờ')],
+    ll: [q3('Nhận đuốc xong, thanh đồng làm gì trước khi khai quang?', 'Cúi người về ban công đồng, 2 tay giơ chéo bó đuốc xin phép Vua Cha, Mẫu Mẹ', 'Quay đuốc ngay 2 vòng', 'Đưa đuốc lại cho hầu dâng'), q3('Khi xoay đuốc khai quang cần lưu ý gì?', 'Giơ tay xa người kẻo bỏng vì đuốc cháy rất to', 'Xoay sát người cho đẹp', 'Xoay thật chậm 10 vòng')] }),
+  nghe: (na, uong) => ({ y: 'Nghe văn: sau khi về làm việc, Thánh ngồi ngự ' + (uong === 'ruou' ? 'tửu' : 'trà') + ' nghe văn.',
+    l: ['Ngồi khoanh chân (xếp bằng) giữa sập, trang nghiêm, khoan thai.', 'Nhận đồ (tửu, trà, thuốc…) từ hầu dâng — không tự ý lấy.', 'Tất cả các đồ hầu dâng đưa đều phải chứng hương.', 'Ngự ' + (uong === 'ruou' ? 'tửu' : 'trà') + ': hầu dâng cầm chén; tay phải thanh đồng giơ lên phía trước, cả bàn tay chụm — mời Vua Cha, Mẫu Mẹ rồi mình mới uống.', 'Rót – mời – uống lặp lại 3 lần.'],
+    d: ['Ngồi khoanh chân giữa sập.', 'Mỗi lượt: hầu dâng rót → đưa hương chứng chén → tay phải giơ ra trước, bàn tay chụm (mời) → đưa chén lên miệng (uống).', 'Làm đủ 3 lượt.'],
+    k: [q3('Bước nghe văn diễn ra thế nào?', 'Sau khi về làm việc, Thánh ngồi ngự tửu/trà nghe văn', 'Thánh đứng múa theo văn', 'Thánh đi xuống chiếu phát lộc'), q3('Đồ hầu dâng đưa lên, thanh đồng phải làm gì?', 'Chứng hương rồi mới nhận', 'Tự lấy trên khay', 'Vái 3 vái rồi đặt xuống')],
+    ll: [q3('Trước khi uống, thanh đồng làm gì?', 'Tay phải giơ lên phía trước, bàn tay chụm, mời Vua Cha Mẫu Mẹ', 'Mời con nhang uống trước', 'Đổ một ít xuống sập'), q3('Rót – mời – uống được lặp lại mấy lần?', '3 lần', '1 lần', '5 lần')] }),
+  loc: () => ({ y: 'Phát lộc: Thánh ban phát lễ vật cho con nhang, bách gia. "Một miếng lộc Thánh bằng một gánh lộc trần".',
+    l: ['Ngồi khoanh chân (xếp bằng) giữa sập, trang nghiêm, khoan thai.', 'Ra dấu cho hầu dâng mở cốp/giỏ đựng tiền (lộc) dâng lên trước mặt (tầm ngang bụng thanh đồng đang ngồi).', 'Cầm lộc, rút 1 tờ tiền đặt ngang cọc tiền, rồi đưa hầu dâng (ra hiệu phát cho bách gia).'],
+    d: ['Ngồi khoanh chân giữa sập.', 'Giơ tay ra dấu về phía hầu dâng.', 'Đưa tay xuống tầm bụng phía trước để cầm lộc.', 'Hai tay trước ngực: rút 1 tờ đặt ngang cọc tiền.', 'Đưa cọc lộc sang cho hầu dâng.'],
+    k: [q3('Hầu dâng dâng giỏ lộc lên ở tầm nào?', 'Ngang bụng thanh đồng đang ngồi', 'Trên đầu thanh đồng', 'Đặt dưới sàn trước sập')],
+    ll: [q3('Khi phát lộc, Thánh làm gì với tiền lộc?', 'Rút 1 tờ đặt ngang cọc tiền rồi đưa hầu dâng phát cho bách gia', 'Tung cả cọc tiền ra chiếu', 'Cất lộc vào áo'), q3('Trước khi cầm lộc, thanh đồng làm gì?', 'Ra dấu cho hầu dâng mở cốp/giỏ lộc dâng lên', 'Đứng dậy đi xuống chiếu', 'Trùm khăn phủ diện')] }),
+  tung: () => ({ y: 'Tung lộc: Thánh tung lộc (tiền, hoa, quả) ban cho con nhang.', l: ['Nhận giỏ lộc từ hầu dâng, chứng hương.', 'Tung lộc đều tay ra phía trước.'], d: ['Đưa tay nhận giỏ lộc từ hầu dâng.', 'Vung tay tung lộc ra phía trước 5 lần.'],
+    k: [q3('Lộc Thánh có ý nghĩa gì?', 'Một miếng lộc Thánh bằng một gánh lộc trần', 'Chỉ để trang trí', 'Phải trả lại đền')], ll: [q3('Giỏ lộc được lấy thế nào?', 'Nhận từ tay hầu dâng', 'Tự lấy trên ban thờ', 'Con nhang mang lên')] }),
+  mua: (na, _, doDung) => ({ y: `Múa đồng theo đặc trưng của giá — bước này múa với ${doDung}. Hàng Quan múa võ (kiếm, đao, cờ), hàng Cô múa quạt, múa mồi, hàng Cậu múa hèo…`, l: [`Nhận ${doDung} từ tay hầu dâng, chứng hương rồi mới múa.`, 'Múa theo nhịp cung văn.'], d: ['Đưa tay nhận đạo cụ từ hầu dâng.', 'Múa theo nhạc: giơ tay cao quá đầu ít nhất 4 lần.'],
+    k: [q3('Đạo cụ múa được lấy thế nào?', 'Nhận từ tay hầu dâng, chứng hương rồi mới múa', 'Tự lấy trên ban thờ', 'Con nhang mang lên')], ll: [q3('Thanh đồng múa theo nhịp của ai?', 'Cung văn', 'Con nhang', 'Hầu dâng')] }),
+  xe: () => ({ y: 'Xe giá: xe loan Thánh giá hồi cung, kết thúc một giá hầu.',
+    l: ['Thanh đồng ngồi khoanh chân (xếp bằng) giữa sập.', '2 tay chắp vào nhau đưa lên trước trán (như đa tạ), ra dấu cho hầu dâng biết để trùm khăn phủ diện.', 'Hầu dâng trùm khăn phủ diện xong, thanh đồng đưa 2 tay ra ngoài khăn, giơ lên trước mặt, tay trên tay dưới, từ nắm tròn từ từ mở tay ra (động tác xe giá).'],
+    d: ['Ngồi khoanh chân giữa sập.', 'Chắp 2 tay đưa lên trước trán, giữ 1,5 giây (ra dấu cho hầu dâng).', 'Chờ hầu dâng trùm khăn phủ diện.', 'Đưa 2 tay ra trước mặt, tay trên tay dưới, nắm tròn rồi từ từ mở ra.'],
+    k: [q3('Xe giá là gì?', 'Xe loan Thánh giá hồi cung, kết thúc một giá hầu', 'Bắt đầu một giá hầu', 'Bước thay khăn áo')],
+    ll: [q3('Thanh đồng ra dấu cho hầu dâng trùm khăn phủ diện bằng động tác nào?', 'Hai tay chắp đưa lên trước trán như đa tạ', 'Vẫy tay phải', 'Vỗ tay xuống sập'), q3('Động tác xe giá sau khi trùm khăn là gì?', 'Đưa 2 tay ra ngoài khăn, tay trên tay dưới, từ nắm tròn từ từ mở ra', 'Bắt chéo hai tay sau gáy', 'Giơ hai tay thẳng lên trời')] }) };
+function baiHoc(gi, bi) { const ten = GIA[gi].b[bi][0], l = loaiBuoc(ten), nh = nhomBuoc(ten), f = NOI_DUNG[nh] || NOI_DUNG.mua; return f(laNam(gi), doUong(gi, ten), DO[l] || 'đạo cụ'); }
+function viecBuoc(gi, bi) { const ten = GIA[gi].b[bi][0], nh = nhomBuoc(ten), na = laNam(gi);
+  return { thinh: ['ngoi', na ? 'hieu_trai' : 'hieu_phai'], thayao: ['ngoi', 'chung', 'giang'], huong: na ? ['dung', 'nhan', 'tien', 'vai5', 'lui'] : ['nhan', 'vai3'], khai: ['dung', 'nhan', 'xinphep', 'phai_cao', 'quay_phai', 'trai_cao', 'quay_trai'],
+    nghe: ['ngoi', 'chung', 'moi', 'uong', 'chung', 'moi', 'uong', 'chung', 'moi', 'uong'], loc: ['ngoi', 'radau', 'camloc', 'rut', 'trao'], tung: ['nhan', 'loc'], mua: ['nhan', 'mua'], xe: ['ngoi', 'data', 'xegia'] }[nh] || ['nhan', 'mua']; }
+/* hầu dâng nào phối hợp: 0 = tay hương (bên trái màn hình), 1 = tay khăn (bên phải) */
+const benViec = nh => ['huong', 'khai'].includes(nh) ? 0 : 1;
+/* ---------- câu hỏi: kiến thức = 1 câu theo bước + 1 câu theo giá (bộ câu hỏi Quỳnh) · lề lối = thứ tự bước + 1 câu lề lối của bước ---------- */
+function cauGia(gi, n, seed) { const t = GIA[gi].ten, r = rng(seed), rieng = RIENG[t] || [], hg = hangGia(t);
+  const p1 = tron(NH.filter(q => rieng.includes(q.gia)), r), p2 = tron(NH.filter(q => q.gia === hg), r), p3 = tron(NH.filter(q => /^Chung: (Tam phủ|Giá trị)/.test(q.gia)), r);
+  const ds = []; for (const p of [p1, p2, p1, p2, p3, p3]) { const q = p.find(x => !ds.includes(x)); if (q) ds.push(q); if (ds.length >= n) break; } return ds.map(q => ({ cau: chuan(q.cau), a: q.a.map(chuan), dung: q.dung })); }
+const xao = (q, r) => { const ix = tron([0, 1, 2], r); return { cau: q.cau, a: ix.map(i => q.a[i]), dung: ix.indexOf(q.dung) }; };
+function cauKienThuc(gi, bi, seed) { const r = rng(seed), bh = baiHoc(gi, bi), ds = []; if (bh.k && bh.k.length) ds.push(xao(bh.k[Math.floor(r() * bh.k.length)], r)); ds.push(...cauGia(gi, 2 - ds.length, seed)); return ds; }
+function cauLeLoi(gi, bi, seed) { const g = GIA[gi], r = rng(seed + 7), ten = g.b[bi][0], ds = [], bh = baiHoc(gi, bi);
   const khac = tron([...new Set(g.b.map(x => x[0]).filter(x => x !== ten && (bi === 0 || x !== g.b[bi - 1][0])))], r).slice(0, 2); const lc = tron([ten, ...khac], r);
   ds.push({ cau: bi === 0 ? `Giá ${g.ten} mở đầu bằng bước nào?` : `Trong giá ${g.ten}, sau bước "${g.b[bi - 1][0]}" là bước nào?`, a: lc, dung: lc.indexOf(ten) });
-  if (nh === 'thinh') ds.push({ cau: `Giá ${g.ten} là Thánh ${na ? 'nam' : 'nữ'}. Khi Thánh nhập, thanh đồng ra hiệu bằng tay nào?`, a: ['Tay trái', 'Tay phải', 'Vỗ hai tay xuống gối'], dung: na ? 0 : 1 });
-  else { const chung = NH.filter(q => q.gia === 'Chung: Nghi lễ Hầu đồng'); let p = nh === 'huong' ? chung.filter(q => q.cau.includes('dâng hương') && q.cau.includes(na ? 'nam' : 'nữ')) : chung.filter(q => (KHOA_LL[nh] || []).some(k => q.cau.includes(k)));
-    if (!p.length) p = chung; const q = tron(p, r)[0]; if (q) ds.push(q); }
-  return ds; }
-/* ---------- bài học từng loại bước ---------- */
-function baiHoc(gi, bi) { const l = loaiBuoc(GIA[gi].b[bi][0]), nh = nhomLoai(l), na = laNam(gi), doDung = DO[l] || '';
-  const B = {
-    thinh: { y: 'Cung văn hát văn thỉnh mời. Thanh đồng ngồi ngay ngắn trên sập, trùm khăn phủ diện đỏ chờ Thánh giáng. Khăn phủ diện báo hiệu Thánh nhập và Thánh xuất.', l: ['Ngồi ngay ngắn trên sập, trùm khăn phủ diện.', na ? 'Giá Thánh nam: khi Thánh nhập ra hiệu bằng TAY TRÁI.' : 'Giá Thánh nữ: khi Thánh nhập ra hiệu bằng TAY PHẢI.'], d: ['Ngồi xuống (camera chỉ cần thấy nửa người trên).', `Giơ ${na ? 'tay trái' : 'tay phải'} ra hiệu, giữ 1 giây.`] },
-    thayao: { y: 'Hầu dâng giúp thanh đồng thay lễ phục, chít khăn đúng màu sắc, trang phục của giá.', l: ['Hai hầu dâng vào căng khăn che.', 'Thanh đồng đứng giang tay để hầu dâng mặc áo — phải phối hợp đúng lúc hầu dâng vào.'], d: ['Khi hai hầu dâng đã vào tới nơi, đứng giang hai tay ngang vai, giữ 2 giây.'] },
-    huong: { y: 'Thắp hương làm phép: hầu dâng thắp và dâng bó hương, thanh đồng dâng hương lên Thánh.', l: ['Nhận bó hương từ tay hầu dâng, không tự lấy.', na ? 'Thánh nam: quỳ lạy, giơ cao bó hương trước trán.' : 'Thánh nữ: quỳ dâng hương, rập trán xuống ba lần.'], d: ['Đưa tay về phía hầu dâng để nhận hương.', na ? 'Chắp hai tay giơ cao trước trán, giữ 2 giây.' : 'Cúi rập xuống rồi ngẩng lên, đủ 3 lần.'] },
-    khai: { y: 'Khai quang: dùng mồi, hương đã thắp làm phép — ý nghĩa xua đuổi trần tục, làm thanh sạch hương dâng Thánh.', l: ['Nhận mồi từ tay hầu dâng.', 'Làm phép trước ban thờ, động tác dứt khoát.'], d: ['Đưa tay về phía hầu dâng để nhận mồi.', 'Quay tay phải thành vòng tròn trước mặt, đủ 2 vòng.'] },
-    mua: { y: `Múa đồng theo đặc trưng của giá — bước này múa với ${doDung}. Hàng Quan múa võ (kiếm, đao, cờ), hàng Cô múa quạt, múa mồi, hàng Cậu múa hèo…`, l: [`Nhận ${doDung} từ hầu dâng rồi mới múa.`, 'Múa theo nhịp cung văn.'], d: ['Đưa tay về phía hầu dâng để nhận đạo cụ.', 'Múa theo nhạc: giơ tay cao quá đầu ít nhất 4 lần.'] },
-    nghe: { y: 'Thánh ngự, ngồi nghe cung văn hát văn chầu; hầu dâng dâng ' + (l === 'ruou' ? 'rượu' : l === 'tra' ? 'trà, nước' : 'quạt') + '.', l: ['Ngồi xuống trước khi hầu dâng vào.', 'Nhận đồ bằng tay, không với lấy.'], d: l === 'nghe' ? ['Ngồi xuống.', 'Đưa tay nhận quạt từ hầu dâng.', 'Ngồi yên nghe văn 3 giây.'] : ['Ngồi xuống.', 'Đưa tay nhận chén từ hầu dâng.', 'Đưa chén lên miệng, giữ 1 giây.'] },
-    loc: { y: 'Ban lộc: Thánh ban phát lễ vật cho con nhang. "Một miếng lộc Thánh bằng một gánh lộc trần".', l: ['Nhận giỏ lộc từ hầu dâng.', 'Ban lộc đều tay ra phía trước.'], d: ['Đưa tay về phía hầu dâng để nhận giỏ lộc.', 'Vung tay ban lộc ra phía trước 5 lần.'] },
-    xe: { y: 'Thánh thăng (xe giá hồi cung): cung văn hát điệu "Xe giá hồi cung", hầu dâng trùm lại khăn phủ diện.', l: ['Dấu hiệu Thánh thăng: ngồi yên, hai tay bắt chéo trước trán.'], d: ['Ngồi xuống.', 'Bắt chéo hai tay trước trán, giữ 2 giây.'] } };
-  return B[nh] || B.mua; }
-function viecBuoc(gi, bi) { const l = loaiBuoc(GIA[gi].b[bi][0]), nh = nhomLoai(l), na = laNam(gi);
-  return { thinh: ['ngoi', na ? 'hieu_trai' : 'hieu_phai'], thayao: ['giang'], huong: ['nhan', na ? 'tran' : 'vai3'], khai: ['nhan', 'quay'], mua: ['nhan', 'mua'], nghe: l === 'nghe' ? ['ngoi', 'nhan', 'yen'] : ['ngoi', 'nhan', 'uong'], loc: ['nhan', 'loc'], xe: ['ngoi', 'xe'] }[nh] || ['nhan', 'mua']; }
-/* ---------- nhận động tác từ dáng người (toạ độ đã chuẩn hoá theo bề rộng vai) ---------- */
-let LAST_P = null, TRUOC_D = null;
-function trangThaiNguoi(now) { if (!DANG || !(CAM.on && now - CAM.seen < 700) && !GIA_LAP) return null; const D = DANG, sw = kc(D[11], D[12]) || .1; return { D, sw, vai: md(D[11], D[12]), mui: D[0] }; }
-let GIA_LAP = false;
+  if (bh.ll && bh.ll.length) ds.push(xao(bh.ll[Math.floor(r() * bh.ll.length)], r)); return ds; }
+/* ---------- nhận động tác từ dáng người (toạ độ chuẩn hoá theo bề rộng vai) ---------- */
+let LAST_P = null, TRUOC_D = null, GIA_LAP = false;
+var ROT_LUC = 0;
+function trangThaiNguoi(now) { if (!DANG || !(CAM.on && now - CAM.seen < 700) && !GIA_LAP) return null; const D = DANG, sw = kc(D[11], D[12]) || .1, hongThay = (D[23].v + D[24].v) / 2 > .5, vai = md(D[11], D[12]); return { D, sw, vai, mui: D[0], hong: hongThay ? md(D[23], D[24]) : { x: vai.x, y: vai.y + 1.6 * sw }, ben: CAM.guong ? 1 : -1 }; }
+const veBen = s => { if (!LAST_P || !TH) return false; const P = LAST_P, nv = md(P[11], P[12]); return [15, 16].some(i => (TH.ben ? P[i].x > nv.x + U * .8 : P[i].x < nv.x - U * .8) && P[i].y > nv.y - U * .7 && P[i].y < nv.y + U * 1.2); };
+const cuiVai = (s, st) => { const r = (s.vai.y - s.mui.y) / s.sw; st.r0 = Math.max(st.r0 == null ? r : st.r0 - .002, r); if (r < st.r0 - .25) st.duoi = true; else if (r > st.r0 - .08 && st.duoi) { st.duoi = false; st.n = (st.n || 0) + 1; } return st.n || 0; };
+const quayVong = (w, e, s, st) => { if (kc(s.D[w], s.D[e === 14 ? 12 : 11]) < .8 * s.sw) return Math.floor(Math.abs(st.sum || 0) / (Math.PI * 2)); const a = Math.atan2(s.D[w].y - s.D[e].y, s.D[w].x - s.D[e].x); if (st.a != null) { let d = a - st.a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; st.sum = (st.sum || 0) + d; } st.a = a; return Math.floor(Math.abs(st.sum || 0) / (Math.PI * 2)); };
+const ngonChum = k => { const N = NGON[k]; if (!N || performance.now() - N.t > 400) return true; const r = N.rel, co = Math.hypot(r[9].x, r[9].y) || .01, tips = [4, 8, 12, 16, 20]; let m = 0; for (const a of tips) for (const b of tips) m = Math.max(m, Math.hypot(r[a].x - r[b].x, r[a].y - r[b].y)); return m < co * .75; };
+const soDuoi = k => { const N = NGON[k]; if (!N || performance.now() - N.t > 400) return -1; const r = N.rel, d = i => Math.hypot(r[i].x, r[i].y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.12).length; };
 const KT = {
-  ngoi: { ten: 'Ngồi xuống sập', can: 1.2, ok: s => TT.ngoi > .5 },
-  hieu_trai: { ten: 'Giơ tay trái ra hiệu Thánh nhập', can: 1, ok: s => s.D[15].v > .4 && s.D[15].y < s.D[11].y - .25 * s.sw },
-  hieu_phai: { ten: 'Giơ tay phải ra hiệu Thánh nhập', can: 1, ok: s => s.D[16].v > .4 && s.D[16].y < s.D[12].y - .25 * s.sw },
-  giang: { ten: 'Giang hai tay cho hầu dâng thay áo', can: 2, cho: 'hai', ok: s => Math.abs(s.D[15].y - s.vai.y) < .75 * s.sw && Math.abs(s.D[16].y - s.vai.y) < .75 * s.sw && Math.abs(s.D[15].x - s.D[16].x) > 2.3 * s.sw },
-  nhan: { ten: 'Đưa tay nhận đồ từ hầu dâng', can: .4, cho: 'mot', ok: s => { if (!LAST_P) return false; const P = LAST_P, nv = md(P[11], P[12]), ben = TH && TH.ben; return [15, 16].some(i => (ben ? P[i].x > nv.x + U * .8 : P[i].x < nv.x - U * .8) && P[i].y > nv.y - U * .7); } },
-  tran: { ten: 'Chắp tay giơ cao bó hương trước trán', can: 2, ok: s => kc(s.D[15], s.D[16]) < .9 * s.sw && (s.D[15].y + s.D[16].y) / 2 < s.mui.y + .15 * s.sw },
-  vai3: { ten: 'Rập xuống rồi ngẩng lên (3 lần)', dem: 3, buoc: (s, st) => { const r = (s.vai.y - s.mui.y) / s.sw; if (r < .45) st.duoi = true; else if (r > .68 && st.duoi) { st.duoi = false; st.n = (st.n || 0) + 1; } return st.n || 0; } },
-  quay: { ten: 'Quay tay khai quang (2 vòng)', dem: 2, buoc: (s, st) => { const a = Math.atan2(s.D[16].y - s.D[14].y, s.D[16].x - s.D[14].x); if (st.a != null) { let d = a - st.a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; st.sum = (st.sum || 0) + d; } st.a = a; return Math.floor(Math.abs(st.sum || 0) / (Math.PI * 2)); } },
+  ngoi: { ten: 'Ngồi khoanh chân (xếp bằng) trên sập', can: 1.2, ok: s => TT.ngoi > .5 },
+  dung: { ten: 'Đứng giữa sập', can: 1, ok: s => TT.ngoi < .5 },
+  hieu_trai: { ten: 'Ra dấu bằng 🫲 tay trái (Thánh nam)', can: 1, ok: s => s.D[15].v > .4 && s.D[15].y < s.D[11].y - .25 * s.sw },
+  hieu_phai: { ten: 'Ra dấu bằng tay phải 🫱 (Thánh nữ)', can: 1, ok: s => s.D[16].v > .4 && s.D[16].y < s.D[12].y - .25 * s.sw },
+  chung: { ten: 'Cầm hương chứng đồ hầu dâng đưa', can: .8, cho: 'mot', ok: veBen },
+  giang: { ten: 'Dang 2 tay cho hầu dâng mặc áo (vẫn ngồi)', can: 2, cho: 'hai', ok: s => Math.abs(s.D[15].y - s.vai.y) < .75 * s.sw && Math.abs(s.D[16].y - s.vai.y) < .75 * s.sw && Math.abs(s.D[15].x - s.D[16].x) > 2.3 * s.sw },
+  nhan: { ten: 'Đưa tay nhận đồ từ hầu dâng', can: .4, cho: 'mot', ok: veBen },
+  tien: { ten: 'Tiến 3 bước, 2 tay cầm hương giơ ra trước', dem: 1, buoc: (s, st) => { st.sw0 = Math.min(st.sw0 || 9, s.sw); const gan = kc(s.D[15], s.D[16]) < 1.2 * s.sw; return gan ? Math.max(0, Math.min(1, (s.sw / st.sw0 - 1) / .15)) : 0; } },
+  vai5: { ten: 'Quỳ vái 5 vái', dem: 5, buoc: cuiVai },
+  lui: { ten: 'Lùi 2 bước, thu hương về trước ngực', dem: 1, buoc: (s, st) => { st.sw0 = Math.max(st.sw0 || 0, s.sw); const nguc = [15, 16].every(i => s.D[i].y > s.vai.y - .2 * s.sw && s.D[i].y < s.vai.y + 1.4 * s.sw) && kc(s.D[15], s.D[16]) < 1.1 * s.sw; return nguc ? Math.max(0, Math.min(1, (1 - s.sw / st.sw0) / .1)) : 0; } },
+  vai3: { ten: 'Quỳ dâng hương, rập trán 3 lần', dem: 3, buoc: cuiVai },
+  xinphep: { ten: 'Cúi người, 2 tay giơ chéo bó đuốc xin phép', can: 1, ok: s => kc(s.D[15], s.D[16]) < 1 * s.sw && (s.D[15].y + s.D[16].y) / 2 < s.vai.y + .3 * s.sw && (s.vai.y - s.mui.y) / s.sw < .7 },
+  phai_cao: { ten: 'Lùi nhẹ sang phải: tay phải giơ đuốc cao hơn đầu, tay trái chống hông', can: 1, ok: (s, st) => { st.x0 = Math.min(st.x0 == null ? 1e9 : st.x0, s.vai.x * s.ben); return s.D[16].y < s.mui.y && Math.abs(s.D[15].y - s.hong.y) < .7 * s.sw && (s.vai.x * s.ben - st.x0) > .2 * s.sw; } },
+  quay_phai: { ten: 'Đưa đuốc xuống ngang ngực, xoay đủ 2 vòng (tay xa người)', dem: 2, buoc: (s, st) => quayVong(16, 14, s, st) },
+  trai_cao: { ten: 'Bước sang trái: tay trái giơ đuốc cao hơn đầu, tay phải chống hông', can: 1, ok: (s, st) => { st.x0 = Math.max(st.x0 == null ? -1e9 : st.x0, s.vai.x * s.ben); return s.D[15].y < s.mui.y && Math.abs(s.D[16].y - s.hong.y) < .7 * s.sw && (st.x0 - s.vai.x * s.ben) > .2 * s.sw; } },
+  quay_trai: { ten: 'Xoay đuốc phía bên trái đủ 2 vòng', dem: 2, buoc: (s, st) => quayVong(15, 13, s, st) },
+  moi: { ten: 'Tay phải giơ ra trước, bàn tay chụm — mời Vua Cha, Mẫu Mẹ', can: 1, ok: s => s.D[16].y < s.vai.y + .2 * s.sw && s.D[16].y > s.mui.y - .7 * s.sw && Math.abs(s.D[16].x - s.vai.x) < 1.4 * s.sw && ngonChum(1) },
+  uong: { ten: 'Đưa chén lên miệng (uống)', can: .8, ok: s => Math.min(kc(s.D[16], s.mui), kc(s.D[15], s.mui)) < .75 * s.sw },
+  radau: { ten: 'Ra dấu cho hầu dâng mở giỏ lộc', can: .8, ok: s => { if (!LAST_P) return false; const P = LAST_P, nv = md(P[11], P[12]); return [15, 16].some(i => P[i].x > nv.x + U * .7 && P[i].y < nv.y + U * .3); } },
+  camloc: { ten: 'Cầm lộc (tay đưa xuống tầm bụng phía trước)', can: .6, cho: 'mot', ok: s => [15, 16].some(i => s.D[i].y > s.vai.y + .6 * s.sw && Math.abs(s.D[i].x - s.vai.x) < 1.2 * s.sw) },
+  rut: { ten: 'Rút 1 tờ đặt ngang cọc tiền (2 tay trước ngực)', can: 1, ok: s => kc(s.D[15], s.D[16]) < .75 * s.sw && [15, 16].every(i => s.D[i].y > s.vai.y - .1 * s.sw && s.D[i].y < s.vai.y + 1.3 * s.sw) },
+  trao: { ten: 'Đưa lộc cho hầu dâng phát bách gia', can: .6, cho: 'mot', ok: veBen },
+  loc: { ten: 'Vung tay tung lộc (5 lần)', dem: 5, buoc: (s, st, now) => { if (TRUOC_D && st.dt) { const v = Math.max(kc(s.D[15], TRUOC_D[0]), kc(s.D[16], TRUOC_D[1])) / s.sw / st.dt; if (v > 5 && now - (st.luc || 0) > 350) { st.luc = now; st.n = (st.n || 0) + 1; } } return st.n || 0; } },
   mua: { ten: 'Múa: giơ tay cao quá đầu (4 lần)', dem: 4, buoc: (s, st) => { const cao = [15, 16].some(i => s.D[i].y < s.mui.y - .1 * s.sw); if (cao && !st.cao) { st.cao = true; st.n = (st.n || 0) + 1; } if ([15, 16].every(i => s.D[i].y > s.vai.y)) st.cao = false; return st.n || 0; } },
-  uong: { ten: 'Đưa chén lên miệng', can: .8, ok: s => Math.min(kc(s.D[16], s.mui), kc(s.D[15], s.mui)) < .75 * s.sw },
-  loc: { ten: 'Vung tay ban lộc (5 lần)', dem: 5, buoc: (s, st, now) => { if (TRUOC_D && st.dt) { const v = Math.max(kc(s.D[15], TRUOC_D[0]), kc(s.D[16], TRUOC_D[1])) / s.sw / st.dt; if (v > 5 && now - (st.luc || 0) > 350) { st.luc = now; st.n = (st.n || 0) + 1; } } return st.n || 0; } },
-  xe: { ten: 'Bắt chéo hai tay trước trán', can: 2, ok: s => kc(s.D[15], s.D[16]) < .85 * s.sw && s.D[15].y < s.vai.y - .45 * s.sw && s.D[16].y < s.vai.y - .45 * s.sw },
-  yen: { ten: 'Ngồi yên nghe văn', can: 3, ok: s => TT.ngoi > .5 && (TRUOC_D ? Math.max(kc(s.D[15], TRUOC_D[0]), kc(s.D[16], TRUOC_D[1])) / s.sw < .05 : true) } };
-/* ---------- thực hành: chạy lần lượt các việc, hầu dâng vào đúng lúc ---------- */
+  data: { ten: 'Chắp 2 tay đưa lên trước trán (đa tạ) ra dấu trùm khăn', can: 1.5, ok: s => kc(s.D[15], s.D[16]) < .9 * s.sw && (s.D[15].y + s.D[16].y) / 2 < s.mui.y + .15 * s.sw },
+  xegia: { ten: 'Tay trên tay dưới trước mặt, nắm tròn rồi từ từ mở ra', dem: 1, cho: 'phu', buoc: (s, st, now) => { const tu = Math.abs(s.D[15].x - s.D[16].x) < .8 * s.sw && Math.abs(s.D[15].y - s.D[16].y) > .15 * s.sw && [15, 16].every(i => s.D[i].y < s.vai.y + .6 * s.sw);
+    if (!tu) return st.p || 0; const n0 = soDuoi(0), n1 = soDuoi(1); if (n0 < 0 && n1 < 0) { st.giu = (st.giu || 0) + (st.dt || .03); st.p = Math.min(1, st.giu / 1.5); return st.p; } const nn = Math.max(n0, n1); if (nn <= 1) st.nam = true; if (st.nam && nn >= 3) st.p = 1; else st.p = st.nam ? .5 : .2; return st.p; } } };
+/* ---------- thực hành: lần lượt từng việc, hầu dâng vào đúng lúc ---------- */
 let TH = null;
-function thucHanh(gi, bi, thi) { return new Promise(res => { const l = loaiBuoc(GIA[gi].b[bi][0]); TH = { gi, bi, l, thi, ds: viecBuoc(gi, bi), i: -1, kq: [], res, han: thi ? 18 : 25, ben: bi % 2 }; sangViec(); }); }
-function sangViec() { TH.i++; TH.giu = 0; TH.st = {}; TH.t0 = performance.now(); TH.san = false; const k = TH.ds[TH.i];
-  if (!k) { const xong = TH, r = tinhDiem(xong.kq); if (xong.l === 'xe') goiHau(0, 'xe'); TH = null; veViec(); setTimeout(() => xong.res(r), 900); return; }
-  if (k === 'nhan') { goiHau(TH.ben, TH.l); HD[TH.ben].choNhan = true; }
-  if (k === 'giang') { goiHau(0, 'thayao'); goiHau(1, 'thayao'); HD.forEach(h => h.choNhan = true); }
+function thucHanh(gi, bi, thi) { return new Promise(res => { const ten = GIA[gi].b[bi][0], nh = nhomBuoc(ten); TH = { gi, bi, l: loaiBuoc(ten), nh, uong: doUong(gi, ten), thi, ds: viecBuoc(gi, bi), i: -1, kq: [], res, han: thi ? 18 : 25, ben: benViec(nh) }; sangViec(); }); }
+function sangViec() { TH.i++; TH.giu = 0; TH.st = {}; TH.t0 = performance.now(); TH.san = false; TH.tienDo = 0; const k = TH.ds[TH.i], h = HD[TH.ben];
+  if (!k) { const xong = TH, r = tinhDiem(xong.kq); HD.forEach(x => { if (x.choNhan) { x.daNhan = true; } }); TH = null; veViec(); setTimeout(() => xong.res(r), 900); return; }
+  const dangCho = h.choNhan && h.tt !== 've' && h.tt !== 'ngoi';
+  if (k === 'nhan') { goiHau(TH.ben, TH.l); h.choNhan = true; }
+  if (k === 'chung' && TH.nh === 'thayao') { goiHau(0, 'thayao'); goiHau(1, 'thayao'); HD.forEach(x => x.choNhan = true); }
+  if (k === 'chung' && TH.nh === 'nghe') { G.cam = null; if (!dangCho) { goiHau(TH.ben, TH.uong); h.choNhan = true; } ROT_LUC = performance.now(); }
+  if (k === 'moi') G.cam = TH.uong;
+  if (k === 'camloc') { goiHau(TH.ben, 'loc'); h.choNhan = true; }
+  if (k === 'xegia') { goiHau(1, 'xe'); }
   veViec(); }
-function xongViec(ok, t) { const k = TH.ds[TH.i]; TH.kq.push({ k, ok, t }); if (ok) { ton(); tia(LAST_P ? md(LAST_P[11], LAST_P[12]).x : ST.w / 2, FEET - U * 2.4, 12); }
-  if (k === 'nhan') HD[TH.ben].daNhan = true; if (k === 'giang') HD.forEach(h => h.daNhan = true); sangViec(); }
+function xongViec(ok, t) { const k = TH.ds[TH.i], h = HD[TH.ben]; TH.kq.push({ k, ok, t }); if (ok) { ton(); tia(LAST_P ? md(LAST_P[11], LAST_P[12]).x : ST.w / 2, FEET - U * 2.4, 12); }
+  if (k === 'nhan') h.daNhan = true;
+  if (k === 'giang') HD.forEach(x => x.daNhan = true);
+  if (k === 'hieu_trai' || k === 'hieu_phai') { G.phu = false; tia(LAST_P ? LAST_P[0].x : ST.w / 2, FEET - U * 3, 24); }   /* Thánh giáng bóng ngự đồng → tung khăn phủ diện */
+  if (k === 'uong') G.cam = null;
+  if (k === 'camloc') G.cam = 'loc';
+  if (k === 'trao') { G.cam = null; h.do = null; h.daNhan = true; for (let i = 0; i < 24; i++) LOC.push({ x: h.x, y: h.y - U, vx: (Math.random() - .5) * U * 6, vy: -U * (2 + Math.random() * 3), t: 0, m: ['#d0141a', '#f2c84a', '#e86a20', '#ff8aa0'][i % 4], r: Math.random() * 6 }); }
+  sangViec(); }
 function chamTH(now, dt) { const s = trangThaiNguoi(now); if (s) { if (TH) { const k = TH.ds[TH.i], d = KT[k]; if (d) {
-    const san = !d.cho || (d.cho === 'mot' ? HD[TH.ben].tt === 'dang' : HD.every(h => h.tt === 'dang')); if (!san) TH.t0 = now; else if (!TH.san) { TH.san = true; TH.t0 = now; }
-    if (san) { let tienDo = 0; if (d.dem) { TH.st.dt = dt; tienDo = d.buoc(s, TH.st, now) / d.dem; } else { if (d.ok(s)) TH.giu += dt; else TH.giu = Math.max(0, TH.giu - dt * 2); tienDo = TH.giu / d.can; }
+    const san = !d.cho || (d.cho === 'mot' ? HD[TH.ben].tt === 'dang' : d.cho === 'hai' ? HD.every(h => h.tt === 'dang') : G.phu); if (!san) TH.t0 = now; else if (!TH.san) { TH.san = true; TH.t0 = now; }
+    if (san) { let tienDo = 0; TH.st.dt = dt; if (d.dem) tienDo = d.buoc(s, TH.st, now) / d.dem; else { if (d.ok(s, TH.st)) TH.giu += dt; else TH.giu = Math.max(0, TH.giu - dt * 2); tienDo = TH.giu / d.can; }
+      if (k === 'giang' && TT.ngoi < .5) tienDo = Math.min(tienDo, .5);   /* vẫn phải ngồi */
       TH.tienDo = Math.min(1, tienDo); const tg = (now - TH.t0) / 1000; if (tienDo >= 1) xongViec(true, tg); else if (tg > TH.han) xongViec(false, tg); } } }
     TRUOC_D = [{ ...s.D[15] }, { ...s.D[16] }]; } else if (TH && TH.ds[TH.i] && (now - TH.t0) / 1000 > TH.han + 10) xongViec(false, 99);
   if (TH && now - (TH.ve || 0) > 120) { TH.ve = now; capNhatViec(now); } }
+const PHOI = ['nhan', 'chung', 'giang', 'camloc', 'trao', 'xegia'];
 function tinhDiem(kq) { const hs = x => !x.ok ? 0 : x.t < 8 ? 1 : x.t < 16 ? .8 : .6, pp = x => !x || !x.ok ? 0 : x.t < 2.5 ? 20 : x.t < 5 ? 16 : x.t < 10 ? 12 : 8;
-  const dts = kq.filter(x => x.k !== 'nhan'), nh = kq.find(x => x.k === 'nhan'); return { dt: Math.round(30 * dts.reduce((a, x) => a + hs(x), 0) / Math.max(1, dts.length)), ph: pp(nh || kq[0]), kq }; }
+  const ph = kq.filter(x => PHOI.includes(x.k)), dts = kq.filter(x => !PHOI.includes(x.k));
+  return { dt: Math.round(30 * dts.reduce((a, x) => a + hs(x), 0) / Math.max(1, dts.length)), ph: ph.length ? Math.round(ph.reduce((a, x) => a + pp(x), 0) / ph.length) : pp(kq[0]), kq }; }
 function ton() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .3); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + .3); setTimeout(() => a.close(), 500); } catch (e) {} }
-/* ---------- dáng mẫu: cô trên sập làm mẫu động tác cho học viên xem ---------- */
-let MAU = null;
-function dangMau(kieu, na, t) { const p = dangCho(t), c = 2 / 3, s = (i, x, y) => { p[i].x = c + x; p[i].y = y; }, ngoi = () => { for (const i of [23, 24, 25, 26, 27, 28]) p[i].v = .1; };
-  const tay = (ben, ex, ey, wx, wy) => { const [e, w, f] = ben ? [14, 16, 20] : [13, 15, 19]; s(e, ex, ey); s(w, wx, wy); s(f, wx + (wx - ex) * .25, wy + (wy - ey) * .25); }, ph = t % 4;
-  if (kieu === 'thinh') { ngoi(); tay(0, -.13, .42, -.06, .5); tay(1, .13, .42, .06, .5); if (ph > 2) { const b = na ? 0 : 1; tay(b, (b ? 1 : -1) * .15, .24, (b ? 1 : -1) * .16, .1); } }
-  else if (kieu === 'thayao') { tay(0, -.2, .3, -.32, .3); tay(1, .2, .3, .32, .3); }
-  else if (kieu === 'huong') { if (na) { tay(0, -.1, .24, -.02, .15); tay(1, .1, .24, .02, .15); } else { const d = Math.max(0, Math.sin(t * 2)); for (const i of [0, 2, 5, 7, 8]) p[i].y += d * .13; tay(0, -.1, .4, -.02, .42 + d * .06); tay(1, .1, .4, .02, .42 + d * .06); } }
-  else if (kieu === 'khai') { const a = t * 4; tay(1, .17, .36, .17 + Math.cos(a) * .09, .3 + Math.sin(a) * .09); }
-  else if (kieu === 'mua') { const a = Math.sin(t * 3); tay(0, -.18, .26 - a * .06, -.24, .2 - a * .14); tay(1, .18, .26 + a * .06, .24, .2 + a * .14); }
-  else if (kieu === 'nghe') { ngoi(); if (ph > 2) tay(1, .12, .32, .03, .21); }
-  else if (kieu === 'loc') { const a = (t * 1.6) % 1; tay(1, .17, .34, .2 + a * .1, .4 - a * .25); }
-  else if (kieu === 'xe') { ngoi(); tay(0, -.08, .22, .03, .12); tay(1, .08, .22, -.03, .12); }
+/* ---------- cô làm mẫu: lần lượt từng động tác của bước ---------- */
+let MAU = null, MAU_TEN = '';
+function dangViec(k, t, ben) { const p = dangCho(t), c = 2 / 3, s = (i, x, y) => { p[i].x = c + x; p[i].y = y; }, ngoi = () => { for (const i of [23, 24, 25, 26, 27, 28]) p[i].v = .1; };
+  const tay = (b, ex, ey, wx, wy) => { const [e, w, f] = b ? [14, 16, 20] : [13, 15, 19]; s(e, ex, ey); s(w, wx, wy); s(f, wx + (wx - ex) * .25, wy + (wy - ey) * .25); };
+  const lap = () => { tay(0, -.13, .42, -.06, .5); tay(1, .13, .42, .06, .5); }, cui = d => { for (const i of [0, 2, 5, 7, 8]) p[i].y += d; }, dich = dx => { for (const q of p) q.x += dx; }, to = k2 => { for (const q of p) { q.x = c + (q.x - c) * k2; q.y = .5 + (q.y - .5) * k2; } };
+  const sb = ben ? 1 : -1, ph = (t % 2.5) / 2.5;
+  switch (k) {
+    case 'ngoi': ngoi(); lap(); break;
+    case 'dung': tay(0, -.12, .4, -.1, .5); tay(1, .12, .4, .1, .5); break;
+    case 'hieu_trai': ngoi(); lap(); tay(0, -.15, .24, -.16, .1); break;
+    case 'hieu_phai': ngoi(); lap(); tay(1, .15, .24, .16, .1); break;
+    case 'chung': case 'nhan': case 'trao': if (k !== 'nhan' || ben) ngoi(); lap(); tay(ben, sb * .18, .36, sb * .3, .4); break;
+    case 'giang': ngoi(); tay(0, -.2, .3, -.32, .3); tay(1, .2, .3, .32, .3); break;
+    case 'tien': tay(0, -.08, .36, -.02, .33); tay(1, .08, .36, .02, .33); to(1 + ph * .2); break;
+    case 'vai5': case 'vai3': { const d = Math.max(0, Math.sin(t * 4)); ngoi(); cui(d * .13); tay(0, -.1, .4, -.02, .42 + d * .06); tay(1, .1, .4, .02, .42 + d * .06); break; }
+    case 'lui': tay(0, -.1, .42, -.02, .38); tay(1, .1, .42, .02, .38); to(1.2 - ph * .2); break;
+    case 'xinphep': cui(.08); tay(0, -.08, .26, .03, .2); tay(1, .08, .26, -.03, .2); break;
+    case 'phai_cao': dich(.07 * Math.min(1, ph * 2)); tay(1, .15, .18, .14, .06); tay(0, -.14, .44, -.07, .55); break;
+    case 'quay_phai': { const a = t * 4; tay(1, .2, .34, .24 + Math.cos(a) * .1, .34 + Math.sin(a) * .1); break; }
+    case 'trai_cao': dich(-.07 * Math.min(1, ph * 2)); tay(0, -.15, .18, -.14, .06); tay(1, .14, .44, .07, .55); break;
+    case 'quay_trai': { const a = t * 4; tay(0, -.2, .34, -.24 + Math.cos(a) * .1, .34 + Math.sin(a) * .1); break; }
+    case 'moi': ngoi(); lap(); tay(1, .12, .28, .05, .2); break;
+    case 'uong': ngoi(); lap(); tay(1, .1, .3, .02, .21); break;
+    case 'radau': ngoi(); lap(); tay(1, .18, .28, .3, .24); break;
+    case 'camloc': ngoi(); lap(); tay(1, .1, .45, .04, .52); break;
+    case 'rut': ngoi(); tay(0, -.1, .42, -.02, .4); tay(1, .1, .42, .02, .37); break;
+    case 'loc': { const a = (t * 1.6) % 1; tay(1, .17, .34, .2 + a * .1, .4 - a * .25); break; }
+    case 'mua': { const a = Math.sin(t * 3); tay(0, -.18, .26 - a * .06, -.24, .2 - a * .14); tay(1, .18, .26 + a * .06, .24, .2 + a * .14); break; }
+    case 'data': ngoi(); tay(0, -.1, .24, -.02, .15); tay(1, .1, .24, .02, .15); break;
+    case 'xegia': ngoi(); tay(0, -.1, .3, -.02, .25); tay(1, .1, .3, .02, .17); break; }
   return p; }
+function batMau(gi, bi) { const ds = viecBuoc(gi, bi), ben = benViec(nhomBuoc(GIA[gi].b[bi][0])); MAU = t => { const k = ds[Math.floor(t / 2.6) % ds.length]; MAU_TEN = KT[k].ten; return dangViec(k, t, ben); }; }
 /* ---------- trạng thái sân khấu theo giá / bước ---------- */
 function datBuoc(gi, bi) { G.gia = gi; G.b = bi; const g = GIA[gi], ti = g.b.findIndex(x => loaiBuoc(x[0]) === 'thayao'), l = loaiBuoc(g.b[bi][0]);
-  G.thayXong = !!g.mau || ti < 0 || bi > ti; G.phu = !!g.mau || !G.thayXong || l === 'thinh'; G.cam = null; HD.forEach(h => { h.choNhan = false; h.daNhan = false; if (h.tt !== 'ngoi') h.tt = 've'; }); phatBuoc(); }
+  G.thayXong = !!g.mau || ti < 0 || bi > ti; G.phu = !!g.mau || l === 'thinh'; G.chung = !g.mau && l !== 'thinh'; G.cam = null; HD.forEach(h => { h.choNhan = false; h.daNhan = false; if (h.tt !== 'ngoi') h.tt = 've'; }); phatBuoc(); }
 /* ---------- câu hỏi: bấm hoặc giơ 1/2/3 ngón giữ 1 giây ---------- */
 let CAU = null;
 function onNgon(g) { if (!CAU) return; const i = { mot: 0, hai: 1, ba: 2 }[g]; if (i != null) chonCau(i); }
-function hoi(q, nhan, so) { return new Promise(res => { CAU = { q, res, xong: false }; $('pn').innerHTML = `<div class="nhan">${nhan}${so ? ' · ' + so : ''}</div><div class="cau">${esc(q.cau)}</div>
+function hoi(q, nhan, so) { return new Promise(res => { CAU = { q, res, xong: false }; $('pn').innerHTML = `<div class="nhan">${nhan}${so ? ' · ' + so : ''}</div><div class="cau">${esc(chuan(q.cau))}</div>
   ${q.a.map((a, i) => `<button class="dap" data-i="${i}"><b>${'ABC'[i]}</b>${esc(a)}</button>`).join('')}<div class="goiy">Bấm chọn, hoặc giơ ☝️ 1 · ✌️ 2 · 🤟 3 ngón (giữ 1 giây)</div>`;
   $('pn').querySelectorAll('.dap').forEach(b => b.onclick = () => chonCau(+b.dataset.i)); }); }
 function chonCau(i) { if (!CAU || CAU.xong) return; CAU.xong = true; const q = CAU.q, dung = i === q.dung, bs = $('pn').querySelectorAll('.dap'); bs.forEach((b, j) => { if (j === q.dung) b.classList.add('dung'); else if (j === i) b.classList.add('sai'); });
@@ -455,17 +552,17 @@ function trangGia(gi) { const g = GIA[gi], k = kqGia(gi), xh = xongHet(gi);
   $('bVe').onclick = trangChu; $('man').querySelectorAll('.bai').forEach(b => b.onclick = () => { const i = +b.dataset.b; if (buocMo(gi, i)) hocBuoc(gi, i); });
   $('bThi').onclick = () => { if (xh) thiCuoi(gi); }; if ($('aCN')) $('aCN').onclick = e => { e.preventDefault(); chungNhan(gi, k.thi); }; }
 function batDauLop() { DA_BAT = true; if (!CAM.on) batCam(); }
-async function hocBuoc(gi, bi) { batDauLop(); anMan(); datBuoc(gi, bi); const g = GIA[gi], [ten] = g.b[bi], bh = baiHoc(gi, bi), seed = gi * 997 + bi * 31 + HV.lan, nh = nhomLoai(loaiBuoc(ten)); MAU = t => dangMau(nh, laNam(gi), t);
+async function hocBuoc(gi, bi) { batDauLop(); anMan(); datBuoc(gi, bi); const g = GIA[gi], [ten] = g.b[bi], bh = baiHoc(gi, bi), seed = gi * 997 + bi * 31 + HV.lan, nh = nhomBuoc(ten); batMau(gi, bi);
   await new Promise(res => { $('pn').innerHTML = `<div class="nhan">BƯỚC ${bi + 1}/${g.b.length} · HỌC</div><h2>${ten}</h2><p>${esc(bh.y)}</p><div class="muc">📜 Lề lối</div><ul>${bh.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="muc">💃 Động tác (cô trên sập đang làm mẫu)</div><ol>${bh.d.map(x => `<li>${esc(x)}</li>`).join('')}</ol><button class="nut" id="bOk">Đã hiểu → Kiểm tra kiến thức</button><button class="nut phu" id="bThoat">← Về giáo trình</button>`;
     $('bOk').onclick = res; $('bThoat').onclick = () => { MAU = null; trangGia(gi); }; });
-  MAU = null; const kt = await boCau(cauKienThuc(gi, 2, seed), '📖 KIẾN THỨC'), ll = await boCau(cauLeLoi(gi, bi, seed), '📜 LỀ LỐI'), ktN = Math.max(1, cauKienThuc(gi, 2, seed).length), llN = Math.max(1, cauLeLoi(gi, bi, seed).length);
+  MAU = null; const kt = await boCau(cauKienThuc(gi, bi, seed), '📖 KIẾN THỨC'), ll = await boCau(cauLeLoi(gi, bi, seed), '📜 LỀ LỐI'), ktN = Math.max(1, cauKienThuc(gi, bi, seed).length), llN = Math.max(1, cauLeLoi(gi, bi, seed).length);
   const th = await thucHanh(gi, bi, false), diem = Math.round(kt / ktN * 25 + ll / llN * 25 + th.ph + th.dt), k = kqGia(gi), cu = k.b[bi]; if (cu == null || diem > cu) { k.b[bi] = diem; luuHV(); }
   const dat = diem >= DAT; $('pn').innerHTML = `<div class="nhan">KẾT QUẢ BƯỚC ${bi + 1} · ${ten}</div><div class="diem ${dat ? 'ok' : ''}">${diem}<small>/100</small></div><div class="bang">
    <div>📖 Kiến thức<b>${Math.round(kt / ktN * 25)}/25</b></div><div>📜 Lề lối<b>${Math.round(ll / llN * 25)}/25</b></div><div>🤝 Phối hợp hầu dâng<b>${th.ph}/20</b></div><div>💃 Động tác<b>${th.dt}/30</b></div></div>
    <ul class="ct">${th.kq.map(x => `<li>${x.ok ? '✅' : '❌'} ${KT[x.k].ten}${x.ok ? ` · ${x.t.toFixed(1)}s` : ''}</li>`).join('')}</ul><p>${dat ? '🎉 Đạt! Bước sau đã mở.' : `Chưa đạt (cần ${DAT}đ). Xem lại bài và làm lại nhé.`}</p>
    ${dat && bi < g.b.length - 1 ? '<button class="nut" id="bTiep">Bước tiếp: ' + esc(g.b[bi + 1][0]) + ' →</button>' : ''}${dat && bi === g.b.length - 1 ? '<button class="nut" id="bThi2">🏆 Vào bài thi cuối</button>' : ''}<button class="nut ${dat ? 'phu' : ''}" id="bLai">↻ Làm lại bước này</button><button class="nut phu" id="bVe">← Về giáo trình</button>`;
   if ($('bTiep')) $('bTiep').onclick = () => hocBuoc(gi, bi + 1); if ($('bThi2')) $('bThi2').onclick = () => thiCuoi(gi); $('bLai').onclick = () => { HV.lan++; luuHV(); hocBuoc(gi, bi); }; $('bVe').onclick = () => trangGia(gi); }
-async function thiCuoi(gi) { batDauLop(); anMan(); HV.lan++; luuHV(); const g = GIA[gi]; let qd = 0, qt = 0, ts = 0, tm = 0; const kts = cauKienThuc(gi, Math.ceil(g.b.length / 2), gi * 131 + HV.lan); let kti = 0;
+async function thiCuoi(gi) { batDauLop(); anMan(); HV.lan++; luuHV(); const g = GIA[gi]; let qd = 0, qt = 0, ts = 0, tm = 0; const kts = cauGia(gi, Math.ceil(g.b.length / 2), gi * 131 + HV.lan); let kti = 0;
   datBuoc(gi, 0); await new Promise(res => { $('pn').innerHTML = `<div class="nhan">🏆 BÀI THI CUỐI</div><h2>${g.ten}</h2><p>Ráp cả ${g.b.length} bước như một giá thật. Trước mỗi bước phải chọn đúng bước tiếp theo (lề lối), rồi thực hiện động tác và phối hợp với hầu dâng. Xen giữa có câu hỏi kiến thức.</p><p>Thời gian mỗi động tác ngắn hơn lúc luyện.</p><button class="nut" id="bOk">Bắt đầu thi</button>`; $('bOk').onclick = res; });
   for (let bi = 0; bi < g.b.length; bi++) { const ll = cauLeLoi(gi, bi, gi * 17 + bi + HV.lan)[0]; ll.cau = bi === 0 ? `Giá ${g.ten} mở đầu bằng bước nào?` : `Bước tiếp theo sau "${g.b[bi - 1][0]}" là gì?`; qt++; if (await hoi(ll, `📜 LỀ LỐI · BƯỚC ${bi + 1}/${g.b.length}`)) qd++;
     datBuoc(gi, bi); baoTB(`Bước ${bi + 1}/${g.b.length} · ${g.b[bi][0]}`); const th = await thucHanh(gi, bi, true); ts += th.ph + th.dt; tm += 50;
@@ -492,7 +589,7 @@ function veViec() { if (!TH) return; const g = GIA[TH.gi], k = TH.ds[TH.i], hd =
   if ($('bBo')) $('bBo').onclick = () => { if (TH) xongViec(false, 99); }; capNhatViec(performance.now()); }
 function capNhatViec(now) { if (!TH || !$('lam')) return; const k = TH.ds[TH.i], d = KT[k]; if (!d) return; const s = trangThaiNguoi(now);
   let msg = !CAM.on ? (CAM.tb || '📷 Đang mở camera…') : !s ? '🧍 Đứng lùi cho camera thấy người' : d.cho && !TH.san ? '⏳ Chờ hầu dâng vào tới nơi…' : '👉 ' + d.ten;
-  if (TH.san && k === 'nhan') msg = '👉 Hầu dâng đang dâng — đưa tay về phía ' + (TH.ben ? 'bên phải' : 'bên trái') + ' màn hình để nhận';
+  if (TH.san && ['nhan', 'chung', 'trao'].includes(k)) msg = '👉 ' + d.ten + ' — đưa tay về phía ' + (TH.ben ? 'bên phải' : 'bên trái') + ' màn hình (' + (TH.ben ? 'tay khăn' : 'tay hương') + ')';
   $('lam').textContent = msg; $('vach').style.width = Math.round((TH.tienDo || 0) * 100) * (TH.san || !d.cho ? 1 : 0) + '%'; const con = Math.max(0, TH.han - (now - TH.t0) / 1000); $('dem').textContent = (d.dem ? `Đã làm ${Math.round((TH.tienDo || 0) * d.dem)}/${d.dem} · ` : '') + `Còn ${Math.ceil(con)} giây`; }
 /* ---------- admin: tạo mã mở khoá ---------- */
 function trangAdmin() { mhMan(`<div class="trang hep"><div class="k">ADMIN HỌC VIỆN</div><h1>🔑 Tạo mã mở khoá</h1><div class="ten">Mật khẩu: <input id="iMk" type="password"></div><div id="adm"></div></div>`);
@@ -508,7 +605,7 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   cx.globalCompositeOperation = 'lighter'; const sp = cx.createRadialGradient(tam.x, FEET - U, U * .5, tam.x, FEET - U, U * 3.2); sp.addColorStop(0, 'rgba(255,200,120,.22)'); sp.addColorStop(1, 'rgba(255,170,80,0)'); cx.fillStyle = sp; cx.fillRect(0, 0, ST.w, ST.h); cx.globalCompositeOperation = 'source-over';
   cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(tam.x, FEET - 2, U * (TT.ngoi > .5 ? 1.3 : .8), U * .1, 0, 0, 7); cx.fill();
   HD.filter(h => h.y < FEET - 2).forEach(h => veHD(h, T)); veNguoi(P, T); HD.filter(h => h.y >= FEET - 2).forEach(h => veHD(h, T));
-  const che = HD.every(h => h.do === 'thayao' && h.tt === 'dang') ? Math.min(1, HD[0].t * 2.5) : 0;
+  const che = HD.every(h => h.do === 'thayao' && h.tt === 'dang') ? Math.min(1, HD[0].t * 2.5) * (TH ? .35 : 1) : 0;
   if (che > 0) { cx.globalAlpha = che * .85; cx.fillStyle = '#b8141a'; const x1 = HD[0].x + U * .3, x2 = HD[1].x - U * .3, yt = FEET - U * 3.1; cx.beginPath(); cx.moveTo(x1, yt); cx.quadraticCurveTo((x1 + x2) / 2, yt + U * .15, x2, yt); cx.lineTo(x2, FEET - U * .5); cx.quadraticCurveTo((x1 + x2) / 2, FEET - U * .35, x1, FEET - U * .5); cx.fill(); cx.globalAlpha = 1; }
   if (G.cam === 'loc' && TT.tc[1]) { const p = TT.tc[1].p; if (tayTruoc) { const v = kc(p, tayTruoc) / Math.max(dt, .001); if (v > U * 9 && Math.random() < .7) for (let i = 0; i < 3; i++) LOC.push({ x: p.x, y: p.y, vx: (p.x - tayTruoc.x) / dt * .5 + (Math.random() - .5) * U * 2, vy: (p.y - tayTruoc.y) / dt * .5 - U * (2 + Math.random() * 2), t: 0, m: ['#d0141a', '#f2c84a', '#e86a20', '#ff8aa0'][i % 4], r: Math.random() * 6 }); } tayTruoc = { ...p }; } else tayTruoc = null;
   for (let i = LOC.length - 1; i >= 0; i--) { const l = LOC[i]; l.t += dt; l.vy += U * 9 * dt; l.x += l.vx * dt; l.y += l.vy * dt; if (l.y > ST.h * .97) { l.y = ST.h * .97; l.vx *= .5; l.vy = 0; } if (l.t > 4) { LOC.splice(i, 1); continue; } cx.save(); cx.translate(l.x, l.y); cx.rotate(l.r + l.t * 5); cx.fillStyle = l.m; cx.fillRect(-U * .07, -U * .045, U * .14, U * .09); cx.restore(); }
@@ -517,12 +614,13 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   if (LENH.g && CAU && (TT.tc[LENH.k] || TT.tc[1])) { const tl = Math.min(1, (now - LENH.t0) / 1000), p = (TT.tc[LENH.k] || TT.tc[1]).p; cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.lineWidth = 5; cx.beginPath(); cx.arc(p.x, p.y, U * .45, 0, 7); cx.stroke(); cx.strokeStyle = '#ffe08a'; cx.beginPath(); cx.arc(p.x, p.y, U * .45, -Math.PI / 2, -Math.PI / 2 + tl * Math.PI * 2); cx.stroke(); cx.font = `${U * .35}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText({ mot: '☝️', hai: '✌️', ba: '🤟' }[LENH.g], p.x, p.y - U * .75); }
   const s = Math.max(12, ST.w * .036); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.shadowColor = '#000'; cx.shadowBlur = 6; cx.font = `900 ${s * .95}px "Noto Serif",Georgia,serif`; cx.fillStyle = '#ffe08a'; cx.fillText('Học viện Tín ngưỡng', ST.w / 2, ST.h * .035);
   cx.font = `800 ${s * .78}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#fff3d6'; cx.fillText(`🪷 Giá ${giaNay().ten} · ${G.b + 1}. ${buocNay()[0]}${MAU ? ' · cô làm mẫu' : ''}`, ST.w / 2, ST.h * .072);
+  if (MAU && MAU_TEN) { cx.font = `800 ${s * .72}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#ffe08a'; cx.fillText('👀 Mẫu: ' + MAU_TEN, ST.w / 2, ST.h * .11); }
   if (now < G.tbT) { cx.globalAlpha = Math.min(1, (G.tbT - now) / 500); cx.font = `900 ${s * 1.15}px "Noto Serif",Georgia,serif`; cx.fillStyle = '#ffe08a'; cx.fillText(G.tb, ST.w / 2, ST.h * .17); cx.globalAlpha = 1; }
   cx.shadowBlur = 0; cx.restore(); vePip(); }
 $('bCai').onclick = () => { if (TH) { TH.res = () => {}; TH = null; } CAU = null; trangChu(); };
 doCo(); datBuoc(MIEN_PHI, 0); requestAnimationFrame(khung);
 if (Q.has('admin')) trangAdmin(); else trangChu();
-window.__t = { HV, G, HD, TT, TH: () => TH, CAU: () => CAU, chonCau, datDang, dangMau, maMo, hocBuoc, thiCuoi, trangGia, set gialap(v) { GIA_LAP = v; }, KT, NH: () => NH, CAM };
+window.__t = { dangViec, KTD: () => TH && TH.ds[TH.i], cauKienThuc, cauLeLoi, baiHoc, HV, G, HD, TT, TH: () => TH, CAU: () => CAU, chonCau, datDang, maMo, hocBuoc, thiCuoi, trangGia, set gialap(v) { GIA_LAP = v; }, KT, NH: () => NH, CAM };
 
 </script>
 </body>
