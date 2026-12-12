@@ -210,51 +210,65 @@
     return out;
   }
 
-  function buildSession(pool) {
-    const usage = loadJSON('h36_usage', {}), d = today();
-    const usedToday = q => usage[qidOf(q)] && usage[qidOf(q)].lastDate === d;
-    const rank = q => { const u = usage[qidOf(q)] || { count: 0, lastDate: '' }; return [u.count, u.lastDate]; };
-    const byRank = arr => arr.map(q => ({ q, r: rank(q), x: Math.random() }))
-      .sort((a, b) => a.r[0] - b.r[0] || (a.r[1] < b.r[1] ? -1 : a.r[1] > b.r[1] ? 1 : 0) || a.x - b.x).map(o => o.q);
-    const fresh = byRank(pool.filter(q => !usedToday(q)));
-    // 12/12: chia đều các dạng câu mỗi phiên (đuổi hình / thả tim mở tranh / đoán số / điền chữ)
-    const QUOTA = { hinh: 9, may: 6, so: 9, chu: 12 };
-    const chosen = [];
-    Object.entries(QUOTA).forEach(([g, n]) => fresh.filter(q => groupOf(q) === g).slice(0, n).forEach(q => chosen.push(q)));
-    fresh.forEach(q => { if (chosen.length < SESSION_LEN && !chosen.includes(q)) chosen.push(q); });
-    let reused = 0;
-    if (chosen.length < SESSION_LEN) {
-      const rest = byRank(pool.filter(q => !chosen.includes(q)));
-      while (chosen.length < SESSION_LEN && rest.length) { chosen.push(rest.shift()); reused++; }
-    }
-    const ordered = interleave(chosen);
-    const L = ordered.length;
-    const questions = ordered.map((q, i) => {
-      const stage = Math.min(4, Math.floor(i / Math.max(1, L / 4)) + 1);
+  // ===== 12/12 (theo chị Quỳnh): KHÔNG cố định 36 câu/phiên. Cả kho được xáo thành 1 VÒNG dài;
+  // phiên nào dừng ở câu 48 thì phiên sau chơi tiếp từ câu 49, tới hết kho mới xáo vòng mới.
+  // Bản đồ 36 điểm = 1 CHẶNG; qua điểm 36 thì sang chặng tiếp.
+  const CHANG = 36;
+  const chang = i => Math.floor(i / CHANG) + 1;
+  const local = i => i % CHANG;
+  function decorate(ordered) {
+    return ordered.map((q, i) => {
+      const li = local(i);
+      const stage = Math.min(4, Math.floor(li / 9) + 1);
       const topic = String(q.topic || '')
         .replace(/\s*·?\s*Chốt Miền \d+\s*·?/i, ' ·').replace(/x2 Điểm\s*·\s*/i, '')
-        .replace(/Điểm\s*\d+/i, 'Điểm ' + (i + 1)).replace(/·\s*·/g, '·');
-      return Object.assign({}, q, { id: i + 1, qid: qidOf(q), stage, topic, points: i === L - 1 ? 300 : (STAGE_POINTS[stage] || 100) });
+        .replace(/Điểm\s*\d+/i, 'Câu ' + (i + 1)).replace(/·\s*·/g, '·');
+      return Object.assign({}, q, { id: i + 1, qid: qidOf(q), stage, topic, points: li === CHANG - 1 ? 300 : (STAGE_POINTS[stage] || 100) });
     });
-    return { questions, freshCount: fresh.length, reused, poolSize: pool.length };
   }
+  function newRunOrder(pool) {
+    // ưu tiên câu ít dùng lên trước, rồi đan xen dạng câu
+    const usage = loadJSON('h36_usage', {});
+    const cnt = q => (usage[qidOf(q)] || {}).count || 0;
+    const sorted = pool.map(q => ({ q, c: cnt(q), x: Math.random() })).sort((a, b) => a.c - b.c || a.x - b.x).map(o => o.q);
+    // rải đều từng dạng câu suốt cả vòng (đuổi hình / thả tim mở tranh ít câu vẫn xuất hiện đều đặn)
+    return interleave(sorted).map(qidOf);
+  }
+  function loadRun(pool) {
+    const byId = new Map(pool.map(q => [qidOf(q), q]));
+    let run = loadJSON('h36_run', null);
+    if (!run || !Array.isArray(run.order) || !run.order.length) run = { no: 1, order: newRunOrder(pool), pos: 0, start: today() };
+    // bỏ câu đã bị xoá khỏi kho (giữ đúng vị trí đang chơi)
+    const kept = [];
+    let pos = run.pos;
+    run.order.forEach((id, i) => { if (byId.has(id)) kept.push(id); else if (i < run.pos) pos--; });
+    // câu mới thêm vào kho -> xáo rồi nối vào cuối vòng
+    const have = new Set(kept);
+    const added = pool.filter(q => !have.has(qidOf(q)));
+    if (added.length) kept.push(...interleave(added.sort(() => Math.random() - 0.5)).map(qidOf));
+    run.order = kept; run.pos = Math.max(0, Math.min(pos, kept.length));
+    if (run.pos >= kept.length) run = { no: (run.no || 1) + 1, order: newRunOrder(pool), pos: 0, start: today() };
+    saveJSON('h36_run', run);
+    return { run, questions: decorate(run.order.map(id => byId.get(id))) };
+  }
+  function saveRunPos() { if (state.run) saveJSON('h36_run', state.run); }
 
-  function startSession() {
-    const built = buildSession(state.pool);
-    state.bank = Object.assign({}, state.bankRaw, { questions: built.questions });
+  function startSession(freshRun = false) {
+    if (freshRun) {
+      const old = loadJSON('h36_run', null);
+      saveJSON('h36_run', { no: ((old && old.no) || 1) + 1, order: newRunOrder(state.pool), pos: 0, start: today() });
+    }
+    const { run, questions } = loadRun(state.pool);
+    state.run = run;
+    state.bank = Object.assign({}, state.bankRaw, { questions });
+    state.completedNodes.clear();
+    for (let i = 0; i < run.pos; i++) state.completedNodes.add(i);
     state.session = {
       id: Date.now(), date: today(), start: new Date().toISOString(),
       opened: [], winners: 0, noWinner: 0, reported: false,
-      freshAtStart: built.freshCount, reused: built.reused, poolSize: built.poolSize
+      startPos: run.pos, runNo: run.no, poolSize: state.pool.length
     };
-    // Hết câu mới trong ngày (phải dùng lại câu cũ) -> báo ngay để Tú, Quỳnh bổ sung
-    if (built.reused > 0) {
-      const flagKey = 'h36_hetcau_' + today();
-      if (!localStorage.getItem(flagKey)) {
-        try { localStorage.setItem(flagKey, '1'); } catch (_) {}
-        sendReport({ kind: 'het_cau', date: today(), poolSize: built.poolSize, freshToday: built.freshCount, reused: built.reused });
-      }
-    }
+    return run.pos;
   }
 
   function markOpened(q) {
@@ -287,9 +301,10 @@
     log.push({ id: s.id, date: s.date, start: s.start, end: new Date().toISOString(), opened: s.opened, winners: s.winners });
     saveJSON('h36_sessions', log.slice(-60));
     const sessionsToday = log.filter(x => x.date === s.date).length;
-    const freshLeft = state.pool.filter(q => !(usage[qidOf(q)] && usage[qidOf(q)].lastDate === today())).length;
+    const left = state.run ? state.run.order.length - state.run.pos : 0;
     sendReport({ kind: 'phien', date: s.date, start: s.start, end: new Date().toISOString(), sessionNo: sessionsToday,
-      opened: s.opened, counts, winners: s.winners, noWinner: s.noWinner, poolSize: s.poolSize, freshLeftToday: freshLeft, reused: s.reused });
+      opened: s.opened, counts, winners: s.winners, noWinner: s.noWinner, poolSize: s.poolSize,
+      runNo: s.runNo, fromQ: s.startPos + 1, toQ: state.run ? state.run.pos : 0, leftInRun: left });
   }
   window.addEventListener('pagehide', reportSession);
 
@@ -351,6 +366,9 @@
 
     const nextIdx = state.currentIndex + 1;
     if (nextIdx >= state.bank.questions.length) {
+      // Hết cả kho: báo Tú/Quỳnh bổ sung, hiện Bảng Vàng; bấm Phiên live mới sẽ xáo vòng mới
+      sendReport({ kind: 'het_cau', date: today(), poolSize: state.pool.length, runNo: state.run ? state.run.no : 1 });
+      state.run.pos = state.bank.questions.length; saveRunPos();
       state.viewMode = 'map';
       showFinalPodium(true);
       return;
@@ -369,7 +387,7 @@
     travelHandle = setTimeout(() => {
       state.currentIndex = nextIdx;
       window.GameSound.playReveal();
-      const targetNode = window.MAP36.NODES[nextIdx];
+      const targetNode = window.MAP36.NODES[local(nextIdx)];
       const pilgrim = document.getElementById('mapPilgrim');
       if (pilgrim && targetNode) {
         pilgrim.style.transitionDuration = `${speed.durationMs}ms`;
@@ -646,6 +664,8 @@
     state.cloudsCleared = 4;
     const wasNew = !state.completedNodes.has(state.currentIndex);
     state.completedNodes.add(state.currentIndex);
+    // tiến độ vòng chỉ tính câu đã có đáp án (câu mới mở mà tắt live thì lần sau chơi lại câu đó)
+    if (state.run && state.currentIndex + 1 > state.run.pos) { state.run.pos = state.currentIndex + 1; saveRunPos(); }
 
     // Temple grants a Blessing when departing after solving!
     state.lastBlessingName = window.MAP36.getBlessing(state.currentIndex);
@@ -698,18 +718,17 @@
     broadcastState();
   }
 
-  function resetAllScores() {
+  function resetAllScores(freshRun = false) {
     state.scores = {};
-    state.completedNodes.clear();
     state.carriedBlessings = 0;
     state.storedInAdela = 0;
     state.adelaModal = null;
     state.lastResult = null;
     state.recentFeed = [];
-    // Phiên mới: gửi báo cáo phiên cũ, chọn bộ câu mới (không lặp câu đã dùng trong ngày)
+    // Phiên mới: gửi báo cáo phiên cũ, chơi tiếp từ câu đang dừng của vòng (freshRun = xáo lại từ đầu)
     reportSession();
-    startSession();
-    loadQuestion(0, false, 'map');
+    const pos = startSession(freshRun);
+    loadQuestion(Math.min(pos, state.bank.questions.length - 1), false, 'map');
   }
 
   // --- TikFinity / Custom TikTok Live WebSocket Integration ---
@@ -1000,7 +1019,7 @@
     el.sealBadge.htmlCached = seals[st.id] || '36<br>CỬA ĐỀN';
     el.sealBadge.style.fontSize = '11.5px';
     el.stagePill.textContent = `MIỀN ${st.id}/4 · ${st.name.toUpperCase()}`;
-    el.questionCounter.textContent = `Điểm ${String(state.currentIndex + 1).padStart(2, '0')} / ${state.bank.questions.length}`;
+    el.questionCounter.textContent = `Câu ${state.currentIndex + 1}/${state.bank.questions.length} · Chặng ${chang(state.currentIndex)}`;
     if (el.musicBadge && window.GameSound && window.GameSound.getThemeInfo) {
       const mInfo = window.GameSound.getThemeInfo(q);
       el.musicBadge.textContent = window.GameSound.bgmEnabled ? `🎵 ${mInfo.name}` : '🔇 Tắt nhạc nền';
@@ -1008,16 +1027,18 @@
     el.ruleStrip.textContent = state.viewMode === 'map'
       ? (state.carriedBlessings >= 3
           ? `🎒 NẶNG LỘC (${state.carriedBlessings} túi) · ĐI CHẬM RỒI! GÕ "GỬI TỦ ADELA" ĐỂ NHẸ BƯỚC!`
-          : `🗺️ TÌM VỀ CỬA ĐỀN (36 ĐIỂM) · ĐÃ MỞ ${state.completedNodes.size}/36 ĐIỂM · GÕ "GỬI TỦ ADELA" KHI NẶNG LỘC!`)
+          : `🗺️ CHẶNG ${chang(state.currentIndex)} · ĐÃ VƯỢT ${state.run ? state.run.pos : 0}/${state.bank.questions.length} CÂU · GÕ "GỬI TỦ ADELA" KHI NẶNG LỘC!`)
       : (q.numeric ? '🔢 ĐOÁN SỐ · GÕ CON SỐ ĐÚNG VÀO BÌNH LUẬN' : (TYPE_RULE[q.type] || st.rule));
     el.topicBadge.textContent = q.topic;
     el.ptsBadge.textContent = `🏆 +${q.points} điểm nhanh nhất`;
 
     // Render 36-Node Map with live Blessing & ADELA Locker status
     if (window.MAP36 && el.map36Mount) {
+      const base = state.currentIndex - local(state.currentIndex);
+      const doneHere = new Set([...state.completedNodes].filter(i => i >= base && i < base + CHANG).map(i => i - base));
       el.map36Mount.htmlCached = window.MAP36.renderSVG(
-        state.currentIndex,
-        state.completedNodes,
+        local(state.currentIndex),
+        doneHere,
         state.bank.questions,
         { carried: state.carriedBlessings, stored: state.storedInAdela }
       );
@@ -1050,7 +1071,7 @@
       el.lastAnswer.textContent = state.lastResult.answer;
       el.lastWinner.textContent = state.lastResult.winner
         ? `Nhanh nhất: ${state.lastResult.winner} (+${state.lastResult.points}đ)`
-        : 'Hết giờ · Cùng ghi nhớ kiến thức!';
+        : 'Chưa ai đoán trúng · Cùng ghi nhớ kiến thức!';
       el.lastFact.textContent = state.lastResult.fact;
     }
 
@@ -1109,6 +1130,12 @@
     all.slice().sort((a, b) => b[1].likes - a[1].likes).slice(0, 5).forEach(([k, v]) => keep.set(k, v));
     return Object.fromEntries(keep);
   }
+  let listSentAt = 0, listKey = '';
+  function listDue() {
+    const k = state.bank ? state.bank.questions.length + ':' + (state.run ? state.run.no : 0) : '';
+    if (k !== listKey || Date.now() - listSentAt > 3000) { listKey = k; listSentAt = Date.now(); return true; }
+    return false;
+  }
   function broadcastNow() {
     const payload = {
       type: 'STATE_UPDATE',
@@ -1146,8 +1173,8 @@
         wsLastEvent: state.wsLastEvent || 0,
         answerers: uniqueAnswerers(),
         chotLeft: state.chotEndsAt ? Math.max(0, Math.ceil((state.chotEndsAt - Date.now()) / 1000)) : 0,
-        sessionList: state.bank ? state.bank.questions.map(q => q.answerText || q.answer) : [],
-        sessionInfo: state.session ? { opened: state.session.opened.length, freshAtStart: state.session.freshAtStart, poolSize: state.session.poolSize, reused: state.session.reused } : null
+        sessionList: listDue() ? state.bank.questions.map(q => q.answerText || q.answer) : null,
+        sessionInfo: state.run ? { poolSize: state.pool.length, pos: state.run.pos, runNo: state.run.no, opened: state.session ? state.session.opened.length : 0, startPos: state.session ? state.session.startPos : 0 } : null
       }
     };
     if (channel) channel.postMessage(payload);
@@ -1177,7 +1204,8 @@
       case 'PREV_Q': loadQuestion(state.currentIndex - 1, false, 'map'); break;
       case 'GOTO_Q': loadQuestion(Number(cmd.index) || 0, Boolean(cmd.autoStart), cmd.mode || 'map'); break;
       case 'GOTO_STAGE': {
-        const idx = state.bank.questions.findIndex(q => q.stage === Number(cmd.stage));
+        const base = state.currentIndex - local(state.currentIndex);
+        const idx = Math.min(state.bank.questions.length - 1, base + (Number(cmd.stage) - 1) * 9);
         if (idx >= 0) loadQuestion(idx, false, 'map');
         break;
       }
@@ -1195,6 +1223,7 @@
         broadcastState();
         break;
       case 'CHOT_10S': startChot(10); break;
+      case 'RESET_RUN': resetAllScores(true); break;
       case 'JUDGE_MODE': state.judgeMode = state.judgeMode === 'host' ? 'auto' : 'host'; renderJudgeBar(); broadcastState(); break;
       case 'BGM_VOL':
         window.GameSound.setBgmVol(window.GameSound.bgmVol + (Number(cmd.step) || 0));
@@ -1278,7 +1307,7 @@
     ['puzzleBody', 'map36Mount', 'roadmapMini', 'leaderboardList', 'finalList', 'sealBadge'].forEach(k => cacheHTML(el[k]));
     state.bankRaw = state.bank;
     state.pool = state.bank.questions.slice();
-    startSession();
+    const resumePos = startSession();
     judgeBar = document.createElement('div');
     judgeBar.className = 'judge-bar';
     el.hintBox.parentNode.insertBefore(judgeBar, el.hintBox);
@@ -1287,7 +1316,7 @@
     if (params.get('guides') === '0') state.showSafeGuides = false;
     const doneCount = Number(params.get('done')) || 0;
     for (let i = 0; i < doneCount; i++) state.completedNodes.add(i);
-    const startIdx = Math.max(0, (Number(params.get('q')) || 1) - 1);
+    const startIdx = params.get('q') ? Math.max(0, Number(params.get('q')) - 1) : Math.min(resumePos, state.bank.questions.length - 1);
     const startMode = params.get('mode') === 'puzzle' ? 'puzzle' : 'map';
     loadQuestion(startIdx, false, startMode);
     if (params.get('ws') !== '0') connectWS(params.get('wsurl') || 'ws://localhost:21213/');
