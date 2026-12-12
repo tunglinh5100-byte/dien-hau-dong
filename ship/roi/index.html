@@ -110,7 +110,7 @@ function phat(s16, t, B) { const o16 = s16 % 16, o = Math.floor(s16 / 16) % 8, h
   if (K === 'chill' ? o16 % 4 === 2 : o16 % 2 === 1) not_(mf(hop[(o16 >> 1) % 3] + 12), t, K === 'chill' ? .7 : .35, 'triangle', .04);
   // giai điệu (bài chill thỉnh thoảng nghỉ cho thoáng)
   for (const [b, n, d] of B.giai[o]) if (b === o16) giaiDieu(B, n, t, d); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { nhacTat(); if (BV.au) BV.au.pause(); } else if (st === 'choi') { if (BV.gia >= 0 && BV.au && NHAC.on) BV.au.play().catch(() => {}); else nhacBat(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { nhacTat(); if (BV.au) BV.au.pause(); } else if (BV.gia >= 0 && BV.au && NHAC.on) BV.au.play().catch(() => {}); });
 /* ---------- vẽ sẵn các lớp nền hoàng hôn (cuộn thị sai) ---------- */
 function lop(w, h, f) { const c = document.createElement('canvas'); c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR); const x = c.getContext('2d'); x.scale(DPR, DPR); f(x, w, h); return c; }
 function rnd(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -127,26 +127,37 @@ const CANH = [
 /* 16h01 anh Linh: khung cảnh & nhạc nền xoay vòng cả các GIÁ — tới lượt giá nào thì hiện cảnh đền giá đó và phát nhạc văn đúng giá */
 const KHO = '../../';
 const GIA = [
-  { ten: 'Ông Hoàng Bảy', den: 'ĐỀN BẢO HÀ', nen: 2, nhac: ['nhac-ong-tau.mp3', 'van-ong-bay.mp3'] },
-  { ten: 'Ông Hoàng Mười', den: 'ĐỀN CHỢ CỦI', nen: 0, nhac: ['om/om_05_nhac_mua-co.mp3', 'om/om_03_nhac_tau-huong.mp3'] },
-  { ten: 'Cô Chín Sòng Sơn', den: 'ĐỀN SÒNG SƠN', nen: 3, nhac: ['cc/cchin_05_nhac_mua-quat.mp3', 'cc/cchin_02_nhac_thay-khan-ao.mp3'] },
-  { ten: 'Cô Bơ Thoải Cung', den: 'ĐỀN CÔ BƠ', nen: 0, nhac: ['bo/cbo_05_nhac_cheo-thuyen.mp3'] },
-  { ten: 'Cô Sáu Sơn Trang', den: 'ĐỀN SƠN TRANG', nen: 5, nhac: ['cs/csst_07_nhac_tung-tien-loc.mp3', 'cs/csst_06_nhac_mua-moi.mp3'] },
-  { ten: 'Chúa Thác Bờ', den: 'ĐỀN THÁC BỜ', nen: 2, nhac: ['tb/ctb_06_nhac_mua-cheo.mp3', 'tb/ctb_05_nhac_mua-moi.mp3'] },
-  { ten: 'Chúa Nguyệt Hồ', den: 'ĐỀN NGUYỆT HỒ', nen: 6, nhac: ['nh/cnh_06_nhac_mua-moi.mp3'] },
-  { ten: 'Chầu Mười Đồng Mỏ', den: 'ĐỀN ĐỒNG MỎ', nen: 4, nhac: ['cm/cmdm_06_nhac_mua-kiem.mp3'] },
-  { ten: 'Chầu Bé Bắc Lệ', den: 'ĐỀN BẮC LỆ', nen: 7, nhac: ['cb-nhac-tau.mp3', 'cb-nhac-loc.mp3'] },
-  { ten: 'Cậu Bé', den: 'ĐỀN CẬU BÉ', nen: 6, nhac: ['cu-nhac-tau.mp3', 'cu-nhac-keo.mp3'] },
-  { ten: 'Tam Tòa Thánh Mẫu', den: 'PHỦ DẦY', nen: 1, nhac: ['mau/mau_van_thinh-tam-toa.mp3'] } ];
+  { ten: "Ông Hoàng Bảy", den: "ĐỀN BẢO HÀ", nen: 2, nhac: ["van-ong-thayao.mp3", "nhac-ong-tau.mp3", "nhac-ong-heo.mp3", "van-ong-bay.mp3"] },
+  { ten: "Ông Hoàng Mười", den: "ĐỀN CHỢ CỦI", nen: 0, nhac: ["om/om_01_van_thinh.mp3", "om/om_02_nhac_thay-khan-ao.mp3", "om/om_03_nhac_tau-huong.mp3", "om/om_04_nhac_khai-quang.mp3", "om/om_05_nhac_mua-co.mp3", "om/om_05b_nhac_ngam-tho.mp3", "om/om_06_van_nghe-van.mp3", "om/om_06b_van_nghe-van-2.mp3", "om/om_07_van_phat-loc.mp3", "om/om_08_van_se-gia.mp3"] },
+  { ten: "Ông Hoàng Bơ", den: "ĐỀN ÔNG HOÀNG BƠ", nen: 4, nhac: ["hbo/hbo_01_van_thinh.mp3", "hbo/hbo_02_nhac_thay-khan-ao.mp3", "hbo/hbo_03_nhac_tau-huong.mp3", "hbo/hbo_04_nhac_khai-quang.mp3", "hbo/hbo_05_nhac_cheo-thuyen.mp3", "hbo/hbo_06_van_nghe-van.mp3", "hbo/hbo_07_van_phat-loc.mp3", "hbo/hbo_08_van_se-gia.mp3"] },
+  { ten: "Cô Chín Sòng Sơn", den: "ĐỀN SÒNG SƠN", nen: 3, nhac: ["cc/cchin_01_van_thinh.mp3", "cc/cchin_02_nhac_thay-khan-ao.mp3", "cc/cchin_03_nhac_vai-huong.mp3", "cc/cchin_05_nhac_mua-quat.mp3", "cc/cchin_06_van_uong-nuoc.mp3", "cc/cchin_07_van_phat-loc-tien.mp3", "cc/cchin_08_van_phat-loc-khac.mp3", "cc/cchin_09_van_se-gia.mp3"] },
+  { ten: "Cô Bơ Thoải Cung", den: "ĐỀN CÔ BƠ", nen: 0, nhac: ["bo/cbo_01_van_thinh.mp3", "bo/cbo_02_nhac_thay-khan-ao.mp3", "bo/cbo_03_nhac_vai-huong.mp3", "bo/cbo_04_nhac_dang-nhang.mp3", "bo/cbo_05_nhac_cheo-thuyen.mp3", "bo/cbo_06_van_uong-nuoc.mp3", "bo/cbo_07_van_phat-loc.mp3", "bo/cbo_08_van_se-gia.mp3"] },
+  { ten: "Cô Bé Thượng Ngàn", den: "ĐỀN CÔ BÉ THƯỢNG", nen: 5, nhac: ["cbe/cbe_01_van_thinh.mp3", "cbe/cbe_noi_02-10.mp3"] },
+  { ten: "Cô Sáu Sơn Trang", den: "ĐỀN SƠN TRANG", nen: 7, nhac: ["cs/csst_01_van_thinh.mp3", "cs/csst_02_nhac_thay-khan-ao.mp3", "cs/csst_03_nhac_vai-huong.mp3", "cs/csst_04_nhac_bai-sai.mp3", "cs/csst_05_nhac_khai-quang.mp3", "cs/csst_06_nhac_mua-moi.mp3", "cs/csst_07_nhac_tung-tien-loc.mp3", "cs/csst_08_nhac_ban-gio-hoa.mp3", "cs/csst_09_nhac_phat-qua.mp3", "cs/csst_10_van_ngu-tra.mp3", "cs/csst_11_van_xe-gia.mp3"] },
+  { ten: "Cô Đôi Thượng Ngàn", den: "ĐỀN CÔ ĐÔI", nen: 2, nhac: ["cd/cdoi_01_van_thinh.mp3", "cd/cdoi_02_nhac_thay-khan-ao.mp3", "cd/cdoi_03_van_vai-huong.mp3", "cd/cdoi_04_van_dang-nhang.mp3", "cd/cdoi_00_nhac_mua-chung.mp3", "cd/cdoi_08_van_ngoi-nghe-van.mp3", "cd/cdoi_09_van_se-gia.mp3"] },
+  { ten: "Cậu Bé", den: "ĐỀN CẬU BÉ", nen: 6, nhac: ["cu-nhac-thinh.mp3", "cu-nhac-thayao.mp3", "cu-nhac-tau.mp3", "cu-nhac-khai.mp3", "cu-nhac-heo.mp3", "cu-nhac-antoa.mp3", "cu-nhac-loc.mp3", "cu-nhac-banloc.mp3", "cu-nhac-keo.mp3", "cu-nhac-segia.mp3"] },
+  { ten: "Chúa Thác Bờ", den: "ĐỀN THÁC BỜ", nen: 0, nhac: ["tb/ctb_01_van_thinh.mp3", "tb/ctb_02_nhac_thay-khan-ao.mp3", "tb/ctb_03_van_vai-huong.mp3", "tb/ctb_04_van_dang-nhang.mp3", "tb/ctb_05_nhac_mua-moi.mp3", "tb/ctb_06_nhac_mua-cheo.mp3", "tb/ctb_07_nhac_tung-tien.mp3", "tb/ctb_08_van_uong-ruou.mp3", "tb/ctb_09_van_se-gia.mp3"] },
+  { ten: "Chúa Nguyệt Hồ", den: "ĐỀN NGUYỆT HỒ", nen: 6, nhac: ["nh/cnh_01_van_thinh.mp3", "nh/cnh_02_nhac_thay-khan-ao.mp3", "nh/cnh_03_van_vai-huong.mp3", "nh/cnh_04_van_dang-nhang.mp3", "nh/cnh_05_nhac_khai-quang.mp3", "nh/cnh_06_nhac_mua-moi.mp3", "nh/cnh_07_nhac_tung-tien.mp3", "nh/cnh_08_van_uong-ruou.mp3", "nh/cnh_09_van_se-gia.mp3"] },
+  { ten: "Chầu Bé Bắc Lệ", den: "ĐỀN BẮC LỆ", nen: 7, nhac: ["cb-nhac-thinh.mp3", "cb-nhac-tau.mp3", "cb-nhac-nv12.mp3", "cb-nhac-nv13.mp3", "cb-nhac-loc.mp3"] },
+  { ten: "Chầu Mười Đồng Mỏ", den: "ĐỀN ĐỒNG MỎ", nen: 4, nhac: ["cm/cmdm_01_van_thinh.mp3", "cm/cmdm_02_nhac_thay-khan-ao.mp3", "cm/cmdm_03_nhac_vai-huong.mp3", "cm/cmdm_04_nhac_bai-sai.mp3", "cm/cmdm_05_nhac_mua-co.mp3", "cm/cmdm_06_nhac_mua-kiem.mp3", "cm/cmdm_07_van_uong-ruou.mp3", "cm/cmdm_08_van_phat-loc.mp3", "cm/cmdm_09_van_se-gia.mp3"] },
+  { ten: "Mẫu Thượng Ngàn", den: "ĐỀN SUỐI MỠ", nen: 5, nhac: ["van/g1-thinh.mp3", "van/g1-xe.mp3"] },
+  { ten: "Mẫu Thoải", den: "ĐỀN MẪU THOẢI", nen: 4, nhac: ["van/g2-thinh.mp3", "van/g2-xe.mp3"] },
+  { ten: "Tam Tòa Thánh Mẫu", den: "PHỦ DẦY", nen: 1, nhac: ["mau/mau_van_thinh-tam-toa.mp3"] } ];
 const SO_CANH = CANH.length; GIA.forEach((g, i) => CANH.push({ ...CANH[g.nen], ten: '🛕 ' + g.den + ' · giá ' + g.ten, den: g.den, gia: i }));
-const BV = { au: null, gia: -1, list: [], i: 0 };   // nhạc văn: 1 thẻ <audio> dùng lại (iPhone chỉ cho phát khi đã mở khoá bằng 1 lần chạm)
+/* 16h11 anh Linh: chỉ còn cảnh ĐỀN, mỗi giá phát FULL nhạc văn của giá đó từ đầu đến cuối (thỉnh → … → se giá) như một giá thật; hết văn mới sang giá khác.
+   Nhạc chạy liền mạch qua các ván (chết chơi lại vẫn nghe tiếp, không bị quay về đầu). */
+const BV = { au: null, gia: -1, list: [], i: 0, loi: 0, thuTu: [], tg: 0 };
+const TU = { thinh: 'thỉnh', thay: 'thay', khan: 'khăn', ao: 'áo', vai: 'vái', huong: 'hương', mua: 'múa', quat: 'quạt', se: 'se', xe: 'xe', gia: 'giá', phat: 'phát', loc: 'lộc', uong: 'uống', nuoc: 'nước', ruou: 'rượu', dang: 'dâng', nhang: 'nhang', cheo: 'chèo', thuyen: 'thuyền', moi: 'mồi', tung: 'tung', tien: 'tiền', khai: 'khai', quang: 'quang', tau: 'tấu', co: 'cờ', nghe: 'nghe', van: 'văn', ngam: 'ngâm', tho: 'thơ', bai: 'bái', sai: 'sai', kiem: 'kiếm', ban: 'bán', gio: 'giỏ', hoa: 'hoa', qua: 'quà', ngoi: 'ngồi', chung: 'chung', ngu: 'ngự', tra: 'trà', khac: 'khác', keo: 'kéo', antoa: 'an toạ', heo: 'hèo', banloc: 'ban lộc', segia: 'se giá', thayao: 'thay áo', nv12: 'nhạc 12', nv13: 'nhạc 13', noi: 'nối' };
+function tenBai(f) { const t = f.split('/').pop().replace('.mp3', ''); let m = t.match(/_(van|nhac)_(.+)$/); if (m) return (m[1] === 'van' ? 'Văn ' : 'Nhạc ') + m[2].split('-').map(w => TU[w] || w).join(' ');
+  m = t.match(/nhac-(.+)$/); if (m) return 'Nhạc ' + (TU[m[1]] || m[1].replace(/-/g, ' ')); m = t.match(/van-(.+)$/); if (m) return 'Văn ' + m[1].split('-').map(w => TU[w] || w).join(' '); m = t.match(/g\d+-(thinh|xe)/); if (m) return m[1] === 'thinh' ? 'Văn thỉnh' : 'Văn xe giá'; return 'Nhạc văn'; }
 function vanMoKhoa() { if (BV.au) return; BV.au = new Audio(); BV.au.preload = 'auto'; BV.au.setAttribute('playsinline', ''); BV.au.src = IM ? IM.src : ''; BV.au.play().then(() => BV.au.pause()).catch(() => {});
-  BV.au.addEventListener('ended', () => { if (BV.gia >= 0) { BV.i = (BV.i + 1) % BV.list.length; BV.au.src = KHO + BV.list[BV.i]; BV.au.play().catch(() => {}); } }); }
-function vanBat(g) { if (!BV.au || !NHAC.on) return; BV.gia = g; BV.list = GIA[g].nhac; BV.i = 0; BV.au.src = KHO + BV.list[0]; BV.au.volume = 0; const p = BV.au.play(); if (p) p.catch(() => {});
-  BV.au.onloadedmetadata = () => { const d = BV.au.duration; if (d > 150) BV.au.currentTime = Math.random() * (d - 90); BV.au.onloadedmetadata = null; };
-  if (NHAC.g && AC) NHAC.g.gain.setTargetAtTime(0, AC.currentTime, .4); }
-function vanTat() { if (BV.gia < 0) return; BV.gia = -1; if (BV.au) BV.au.pause(); if (NHAC.on && st === 'choi') nhacBat(); }
-setInterval(() => { if (!BV.au || BV.gia < 0) return; const muc = !NHAC.on || document.hidden ? 0 : st === 'choi' ? .85 : .3; BV.au.volume += (muc - BV.au.volume) * .2; if (!NHAC.on && !BV.au.paused) BV.au.pause(); }, 100);
+  BV.au.addEventListener('ended', () => baiSau()); BV.au.addEventListener('playing', () => { BV.loi = 0; }); BV.au.addEventListener('error', () => { if (BV.gia >= 0 && ++BV.loi < 4) setTimeout(baiSau, 600); }); }
+function phatBai() { BV.au.src = KHO + BV.list[BV.i]; BV.au.volume = 0; const p = BV.au.play(); if (p) p.catch(() => {}); if (st === 'choi' || st === 'hoc') BANG.push({ t: `🎵 ${BV.i + 1}/${BV.list.length} · ${tenBai(BV.list[BV.i])}`, mau: '#ffe9b0', s: 1.6 }); }
+function baiSau() { if (BV.gia < 0) return; BV.i++; if (BV.i >= BV.list.length) { giaTiep(); return; } phatBai(); }
+function giaTiep() { if (!BV.thuTu.length) BV.thuTu = GIA.map((_, i) => i).sort(() => Math.random() - .5).filter(i => i !== BV.gia); BV.gia = BV.thuTu.shift(); BV.list = GIA[BV.gia].nhac; BV.i = 0; BV.tg = 0;
+  if (BV.au && NHAC.on) phatBai(); BANG.push({ t: `🛕 Giá ${GIA[BV.gia].ten} · ${GIA[BV.gia].den}`, mau: '#ffd27a', s: 2.4 }); }
+function nhacBatVan() { am(); if (BV.gia < 0) { giaTiep(); return; } if (!NHAC.on) return; if (BV.au && BV.au.paused) { if (!BV.au.src || BV.au.src.startsWith('data:')) phatBai(); else BV.au.play().catch(() => {}); } }
+setInterval(() => { if (BV.gia >= 0 && (!NHAC.on || !BV.au)) { BV.tg += .1; if (BV.tg > 120 && st === 'choi') giaTiep(); } if (!BV.au || BV.gia < 0) return; const muc = !NHAC.on || document.hidden ? 0 : st === 'choi' || st === 'hoc' ? .9 : .35; BV.au.volume += (muc - BV.au.volume) * .2; if (!NHAC.on && !BV.au.paused) BV.au.pause(); }, 100);   /* tắt nhạc thì 2 phút đổi giá một lần */
 let THU_TU = CANH.map((_, i) => i); const NEN_C = {}; let canhCu = -1, canhMoi = 0, canhLuc = -99;
 function veNen() { for (const k in NEN_C) delete NEN_C[k]; NEN = layNen(canhMoi); }
 function layNen(id) { if (!NEN_C[id]) NEN_C[id] = taoNen(CANH[id]); return NEN_C[id]; }
@@ -186,9 +197,9 @@ function taoNen(C) {
     for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${40 + r() * 40},${15 + r() * 15},10,.45)`; x.beginPath(); x.ellipse(r() * ww, 8 + r() * (hh - 10), 2 + r() * 5, 1 + r() * 2, 0, 0, 7); x.fill(); } });
   DPR = D0; return { troi, may, doi, cay, co, dat, suong: C.suong ? suong : null }; }
 function veCanh(N, a) { cx.globalAlpha = a; cx.drawImage(N.troi, 0, G0, W, GH); cuon(N.may, quang * .05 + T * 8, G0, GH); cuon(N.doi, quang * .15, G0, GH); cuon(N.cay, quang * .35, G0, GH); if (N.suong) cuon(N.suong, quang * .25 + T * 12, G0, GH); cuon(N.co, quang * .7, G0, GH); cuon(N.dat, quang, GY - 2, GH * .16); cx.globalAlpha = 1; }
-function canhTai(t) { let i = 0; while (true) { const d = THU_TU[i % THU_TU.length] >= SO_CANH ? 60 : 40; if (t < d) return THU_TU[i % THU_TU.length]; t -= d; i++; } }
+function canhTai() { return BV.gia >= 0 ? SO_CANH + BV.gia : canhMoi; }
 function doiCanh() {   // gọi mỗi khung: đến giờ thì chuyển cảnh, hoà dần 2 giây
-  const muon = st === 'choi' ? canhTai(T) : canhMoi; if (muon !== canhMoi) { canhCu = canhMoi; canhMoi = muon; canhLuc = T; layNen(canhMoi); const C = CANH[canhMoi]; BANG.push({ t: C.gia != null ? C.ten : '🌄 ' + C.ten, mau: C.gia != null ? '#ffd27a' : '#ffe9b0', s: 2 }); if (C.gia != null) { vanBat(C.gia); BANG.push({ t: '🎵 Nhạc văn giá ' + GIA[C.gia].ten, mau: '#ffe9b0', s: 1.6 }); } else vanTat(); }
+  const muon = canhTai(); if (muon !== canhMoi) { canhCu = canhMoi; canhMoi = muon; canhLuc = T; layNen(canhMoi); }
   const p = Math.min(1, (T - canhLuc) / 2); if (p >= 1 && canhCu >= 0) { if (canhCu !== canhMoi) delete NEN_C[canhCu]; canhCu = -1; }
   if (canhCu >= 0 && NEN_C[canhCu]) { veCanh(NEN_C[canhCu], 1); veCanh(layNen(canhMoi), p); } else veCanh(layNen(canhMoi), 1); }
 
@@ -199,7 +210,7 @@ const VAT = [], HAT = [], CHU = [], CHG = [], BONG = []; let D0 = null, phaVo = 
 const NG = [{}, {}];   /* trạng thái nắm/xoè của tay trái-phải */
 const R = { x: 0, h: 0, vx: 0, vh: 0, tx: .3, th: 0, pha: 0, dat: true };   // con rối: x (0..1 bề ngang), h = độ cao so với mặt đất (px)
 const tocDo = () => W * (.29 + .23 * (1 - Math.exp(-T / 100)));   /* đầu chậm để làm quen; về sau tối đa ~0,52 màn/giây cho kịp nhìn */   /* đầu chậm hơn 15% để làm quen */
-function batDau() { am(); VAN = null; tinhBXH(); { const L = CANH.map((_, i) => i).filter(i => i < SO_CANH).sort(() => Math.random() - .5), G = CANH.map((_, i) => i).filter(i => i >= SO_CANH).sort(() => Math.random() - .5); THU_TU = []; for (let i = 0; i < Math.max(L.length, G.length); i++) { if (L[i] != null) THU_TU.push(L[i]); if (G[i] != null) THU_TU.push(G[i]); } } vanTat(); if (canhMoi !== THU_TU[0]) { canhCu = -1; for (const k in NEN_C) delete NEN_C[k]; canhMoi = THU_TU[0]; } canhLuc = -99; $('hoc').style.display = 'none'; HOC = null; datMoc(); lonT = lonLuc = dayLuc = -9; BONG.length = 0; R.vh = 0; nhacBat(); if (TAY.on) BANG.push({ t: '✋ Giữ 2 tay thoải mái trước ngực 1 giây…', mau: '#fff', s: 1.4 }); VAT.length = 0; HAT.length = 0; CHU.length = 0; T = 0; quang = 0; thu = 0; tim = 5; khien = 0; namCham = 0; voDich = 1.5; phaVo = 0; CHG.length = 0; gong = 0; thuong = 0; SK = null; skTiep = 18; SK_DA = {}; HU.mua = HU.mu = HU.gio = 0; BANG.length = 0; nvSo = 0; for (const k in DEM) DEM[k] = 0; nvMoi(); sinhTu = 0; nac = 0; R.x = .3; R.h = 0; R.vx = R.vh = 0; st = 'choi'; $('man').innerHTML = ''; tone(523, .1); tone(784, .18, 'sine', .05, .1); }
+function batDau() { am(); VAN = null; tinhBXH(); nhacBatVan(); canhLuc = -99; $('hoc').style.display = 'none'; HOC = null; datMoc(); lonT = lonLuc = dayLuc = -9; BONG.length = 0; R.vh = 0; if (TAY.on) BANG.push({ t: '✋ Giữ 2 tay thoải mái trước ngực 1 giây…', mau: '#fff', s: 1.4 }); VAT.length = 0; HAT.length = 0; CHU.length = 0; T = 0; quang = 0; thu = 0; tim = 5; khien = 0; namCham = 0; voDich = 1.5; phaVo = 0; CHG.length = 0; gong = 0; thuong = 0; SK = null; skTiep = 18; SK_DA = {}; HU.mua = HU.mu = HU.gio = 0; BANG.length = 0; nvSo = 0; for (const k in DEM) DEM[k] = 0; nvMoi(); sinhTu = 0; nac = 0; R.x = .3; R.h = 0; R.vx = R.vh = 0; st = 'choi'; $('man').innerHTML = ''; tone(523, .1); tone(784, .18, 'sine', .05, .1); }
 /* bảng kỷ lục: mỗi người chỉ 1 dòng = điểm cao nhất của người đó (14h25 anh Linh) */
 let DS_VAN = []; try { DS_VAN = JSON.parse(localStorage.getItem('roi_ds') || 'null') || JSON.parse(localStorage.getItem('roi_bxh') || '[]'); } catch (e) {}
 let BXH = [], VAN = null, vuaLuu = -1, kyLucCu = 0;
@@ -323,7 +334,7 @@ async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; am(); $('
   TAY.mo = false; }
 $('xoay').onclick = () => { TAY.xoay = (TAY.xoay + 90) % 360; localStorage.setItem('roi_xoay', TAY.xoay); };
 if (KIEU) { $('nutTay').style.display = 'block'; $('nutTay').style.opacity = TAY.hien ? 1 : .45; } $('nutTay').onclick = () => { TAY.hien = !TAY.hien; localStorage.setItem('roi_hientay', TAY.hien ? '1' : '0'); $('nutTay').style.opacity = TAY.hien ? 1 : .45; };
-$('loa').textContent = NHAC.on ? '🔊' : '🔇'; $('loa').onclick = () => { NHAC.on = !NHAC.on; localStorage.setItem('roi_nhac', NHAC.on ? '1' : '0'); $('loa').textContent = NHAC.on ? '🔊' : '🔇'; if (NHAC.on) { if (BV.gia >= 0 && BV.au) BV.au.play().catch(() => {}); else { nhacBat(); if (st !== 'choi') nhacNho(); } } else nhacTat(); };
+$('loa').textContent = NHAC.on ? '🔊' : '🔇'; $('loa').onclick = () => { NHAC.on = !NHAC.on; localStorage.setItem('roi_nhac', NHAC.on ? '1' : '0'); $('loa').textContent = NHAC.on ? '🔊' : '🔇'; if (NHAC.on) nhacBatVan(); else { nhacTat(); if (BV.au) BV.au.pause(); } };
 $('dao').onclick = () => { TAY.guong = !TAY.guong; localStorage.setItem('roi_guong2', TAY.guong ? '1' : '0'); };
 function khungCam() { const v = $('vid'), nam = TAY.xoay % 180 !== 0, vw = (nam ? v.videoHeight : v.videoWidth) || 4, vh = (nam ? v.videoWidth : v.videoHeight) || 3, s = Math.max(W / vw, CAM / vh); return { s, dw: vw * s, dh: vh * s, ox: (W - vw * s) / 2, oy: (CAM - vh * s) * .25 }; }
 function xoayDiem(p) { const r = TAY.xoay; return r === 90 ? { x: 1 - p.y, y: p.x } : r === 180 ? { x: 1 - p.x, y: 1 - p.y } : r === 270 ? { x: p.y, y: 1 - p.x } : p; }
@@ -521,14 +532,14 @@ const BAI = [
   { e: '👈', t: 'Đưa tay sang trái', m: 'Anh shipper lùi lại phía sau.', can: .4, xet: () => R.x < .28 },
   { e: '✊➜🖐️', t: 'Tung chưởng phá bia', m: 'Nắm chặt 1 tay giữ khoảng 1 giây (gồng khí), rồi xoè bung cả 5 ngón ra thật nhanh.', can: .01, bat: () => them({ k: 'bia', x: W * .82, w: W * .1, h: GH * .2 }), xet: () => !VAT.some(o => o.k === 'bia') },
   { e: '🎉', t: 'Xong rồi! Vào game nhé', m: 'Né vật cản, nhặt thư, làm nhiệm vụ và hạ Quạ Chúa. Chúc anh may mắn!', can: 1.6, xet: () => true } ];
-function batHoc() { am(); VAT.length = 0; HAT.length = 0; CHU.length = 0; CHG.length = 0; BONG.length = 0; T = 0; lonT = lonLuc = dayLuc = -9; R.x = .3; R.h = 0; R.vx = R.vh = 0; datMoc(); st = 'hoc'; $('man').innerHTML = ''; HOC = { i: -1, tg: 0 }; nhacBat(); nhacNho(); sangBai(0); }
+function batHoc() { am(); VAT.length = 0; HAT.length = 0; CHU.length = 0; CHG.length = 0; BONG.length = 0; T = 0; lonT = lonLuc = dayLuc = -9; R.x = .3; R.h = 0; R.vx = R.vh = 0; datMoc(); st = 'hoc'; $('man').innerHTML = ''; HOC = { i: -1, tg: 0 }; nhacBatVan(); sangBai(0); }
 function sangBai(i) { HOC.i = i; HOC.tg = 0; const b = BAI[i]; if (!b) { $('hoc').style.display = 'none'; HOC = null; batDau(); return; } if (b.bat) b.bat();
   const h = $('hoc'); h.style.display = 'block'; h.style.top = (G0 + GH * .03) + 'px'; h.innerHTML = `<button id="boqua">Bỏ qua ›</button><div class="b">LÀM QUEN · ${i + 1}/${BAI.length}</div><div class="t">${b.e} ${b.t}</div><div class="m">${b.m}</div><div class="vach"><i id="vach"></i></div>`; $('boqua').onclick = () => { $('hoc').style.display = 'none'; HOC = null; batDau(); }; }
 function chayHoc(dt) { if (!HOC) return; const b = BAI[HOC.i]; if (b.xet()) HOC.tg += dt; else HOC.tg = Math.max(0, HOC.tg - dt * 2); $('vach').style.width = Math.min(100, HOC.tg / b.can * 100) + '%';
   if (HOC.tg >= b.can) { tone(880, .08); tone(1320, .12, 'sine', .05, .08); sangBai(HOC.i + 1); } }
 
 /* ---------- màn chào / kết thúc ---------- */
-function manChao() { $('man').innerHTML = `<div class="the" style="max-height:${Math.round(innerHeight * .86)}px;overflow:auto"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 17h20</div><h1>Làm Dâu Trăm Họ</h1>
+function manChao() { $('man').innerHTML = `<div class="the" style="max-height:${Math.round(innerHeight * .86)}px;overflow:auto"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 17h40</div><h1>Làm Dâu Trăm Họ</h1>
   <p>Giơ tay trước camera, <b>dây rối</b> nối từ đầu ngón tay xuống anh shipper.</p><p>✋ <b>Nâng tay</b> nhấc anh lên · <b>hạ tay</b> để chạy · <b>đưa trái/phải</b> để tiến lùi.</p><p>✊➜🖐️ <b>Nắm tay gồng rồi xoè bung ra</b>: tung chưởng phá chông, rào, chim, đèn (gồng càng lâu chưởng càng to).<br>Né chông, rào, chum, trâu, quạ, diều, ong, dừa rơi, pháo · nhặt thư ✉️<br>🎯 Làm nhiệm vụ nhận quà · 👑 hạ Quạ Chúa bằng chưởng</p>
   <button class="nut n1" id="b1">📷 Bật camera & chơi</button><button class="nut n2" id="b2">Chơi bằng chạm / phím</button><details style="margin-top:10px;text-align:left"><summary style="cursor:pointer;color:#ffd0e8;font-weight:800;font-size:13px">🎁 Quà tặng khi live (qua TikFinity)</summary><table style="width:100%;font-size:12.5px;margin-top:6px;border-collapse:collapse">${QUA.map(q => `<tr style="border-top:1px solid rgba(255,255,255,.08)"><td style="padding:3px 0">${q.ten}</td><td style="text-align:right">${q.lam}</td></tr>`).join('')}<tr><td style="padding:3px 0">❤️ Mỗi 30 tim (like)</td><td style="text-align:right">Rơi 3 lá thư</td></tr><tr><td>💬 Bình luận “thư”</td><td style="text-align:right">Gửi 1 lá thư (15 giây/lần)</td></tr></table></details>${BXH.length ? `<details style="margin-top:10px;text-align:left"><summary style="cursor:pointer;color:#F2C46B;font-weight:800;font-size:13px">🏆 Bảng kỷ lục · cao nhất ${BXH[0].diem.toLocaleString('vi-VN')} (${BXH[0].ten.replace(/</g, '')})</summary>${bangHTML()}</details>` : ''}</div>`; $('b1').onclick = async () => { await batCam(); if (TAY.on) batHoc(); else batDau(); }; $('b2').onclick = batDau; }
 function manHet() { const kl = () => Math.max(kyLucCu, VAN.diem), phaCN = VAN.diem > kyLucCu && kyLucCu > 0, dauBang = vuaLuu === 0 && BXH.length > 1 && VAN === BXH[0];
