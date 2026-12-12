@@ -147,7 +147,7 @@ function datCo(x, z) { const g = new THREE.Group(); const cn = new THREE.Mesh(ne
 let sinhT = 0, dot = 0;
 function batDau(lv) { am(); S.lv = lv; for (const n of DICH) xoaNguoi(n); DICH.length = 0; for (const t of TEN) scene.remove(t.m); TEN.length = 0; for (const c of CO) scene.remove(c.g); CO.length = 0; for (const v of VAT) scene.remove(v.m); VAT.length = 0; for (const k of KHI) scene.remove(k.m); KHI.length = 0;
   Object.assign(S, { chay: true, diem: 0, giet: 0, coPha: 0, het: performance.now() + LV[lv].gio * 1000, trum: null, trumChet: false, rung: 0 }); Object.assign(PL, { mau: 100, luotT: 0, luotCD: 0, khiCD: 0, danhT: 0, combo: 0, chamT: 0, danh: false });
-  PL.pos.set(0, 0, 14); PL.huong = Math.PI; sinhT = 1.2; if (lv > 0) { CT.moc = null; CT.gom = []; CT.gomTu = 0; if (TAY.on) setTimeout(() => S.chay && !CT.moc && bao('🫴 Để tay thoải mái trước ngực 1 giây để lấy mốc', 1500), 1900); } dot = 0; $('man').style.display = 'none'; $('trum').style.display = 'none';
+  PL.pos.set(0, 0, 14); PL.huong = Math.PI; sinhT = 1.2;  dot = 0; $('man').style.display = 'none'; $('trum').style.display = 'none';
   if (lv === 2) { datCo(-14, -8); datCo(14, -10); datCo(-6, -20); datCo(9, -22); for (let i = 0; i < 3; i++) sinhDich('cung', -10 + i * 10, -16); }
   if (lv === 3) { setTimeout(() => { if (S.chay && S.lv === 3) { sinhDich('trum', 0, -18); $('trum').style.display = 'block'; bao('👹 TƯỚNG GIẶC XUẤT TRẬN!', 2000); AMT.chieng(); } }, 1500); }
   if (lv === 0) { HOC = { i: -1, tg: 0, toi: S.lvMuc || 1 }; sangBai(0); } else { HOC = null; $('hoc').style.display = 'none'; bao(`⚔️ ${LV[lv].ten}`, 1800); }
@@ -166,7 +166,7 @@ function bangHTML() { let ds = []; try { ds = JSON.parse(localStorage.getItem('t
 function moMan(h) { $('man').innerHTML = `<div class="the">${h}</div>`; $('man').style.display = 'flex'; }
 function menu() { S.chay = false; const ten = (localStorage.getItem('dm_ten') || localStorage.getItem('roi_ten') || '').replace(/"/g, '');
   moMan(`<div class="k">GAME 3D · CHIẾN TRƯỜNG</div><h1>⚔️ Trấn Giữ Biên Ải</h1><p>Vào vai vị tướng trấn giữ biên ải, đánh đuổi giặc cỏ quấy nhiễu dân lành.</p>
-  <p style="font-size:14px;text-align:left">📷 <b>Điều khiển bằng 2 tay như con rối:</b><br>✋ Hai tay cầm dây rối: <b>đưa tay sang trái/phải</b> để tướng chạy ngang · <b>nâng tay lên</b> để tiến về phía giặc · <b>hạ tay</b> để lùi về<br>⚔️ Giặc lại gần là tướng <b>tự chém</b><br>✊➜🖐️ <b>Nắm chặt rồi xoè bung</b> = kiếm khí · 💨 <b>vung tay thật nhanh</b> = lướt né</p><p style="font-size:12px;opacity:.75">Lần đầu có màn luyện võ hướng dẫn từng động tác.</p>
+  <p style="font-size:14px;text-align:left">📷 <b>Ra đòn bằng tay trước webcam:</b><br>🏃 Tướng <b>tự đi</b> tới giặc gần nhất, thấy giặc giơ vũ khí thì tự né<br>⚔️ <b>Vung tay thật nhanh</b> = chém (vung liên tiếp 3 lần → đòn xoay)<br>✊➜🖐️ <b>Nắm chặt rồi xoè bung</b> = phóng kiếm khí</p><p style="font-size:12px;opacity:.75">Lần đầu có màn luyện võ hướng dẫn từng động tác.</p>
   <p>Tên tướng: <input id="ten" maxlength="18" value="${ten}" placeholder="Tên của anh"></p>
   <button id="luyen" class="phu">🥋 Luyện võ (hướng dẫn điều khiển)</button>${[1, 2, 3].map(l => `<button ${l > S.mo ? 'disabled' : ''} data-l="${l}" class="${l === 1 ? '' : 'phu'}">${l > S.mo ? '🔒' : ['⚔️', '🚩', '👹'][l - 1]} Màn ${l}: ${LV[l].ten}</button>`).join('')}${bangHTML()}`);
   $('ten').oninput = e => localStorage.setItem('dm_ten', e.target.value.trim()); $('luyen').onclick = async () => { S.lvMuc = 1; await batCam(); CT.moc = null; CT.gom = []; CT.gomTu = 0; if (TAY.on) batDau(0); }; document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { moMan(`<div class="k">MÀN ${b.dataset.l}</div><h1>${LV[b.dataset.l].ten}</h1><p>${LV[b.dataset.l].mo}</p><button id="vao">📷 Xuất trận!</button>`); $('vao').onclick = async () => { const l = +b.dataset.l; S.lvMuc = l; await batCam(); CT.moc = null; CT.gom = []; CT.gomTu = 0; if (TAY.on && !S.daHoc) batDau(0); else batDau(l); }; }); }
@@ -221,11 +221,19 @@ function nhanTay(n) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState
   const ds = TAY.ds.slice().sort((a, b) => tam(a).x - tam(b).x); CT.trai = ds[0] || null; CT.phai = ds.length > 1 ? ds[ds.length - 1] : null;
   if (!ds.length) { CT.vT.p = null; return; }
   const c = { x: ds.reduce((a, L) => a + tam(L).x, 0) / ds.length, y: ds.reduce((a, L) => a + tam(L).y, 0) / ds.length }, sp = tocDoTay(CT.vT, c, n);
-  if (!CT.moc) { if (sp < .35) { if (!CT.gomTu) CT.gomTu = n; CT.gom.push(c); if (n - CT.gomTu > 800) { CT.moc = { x: .5, y: Math.min(.85, CT.gom.reduce((a, b) => a + b.y, 0) / CT.gom.length + .02) }; bao('✅ Đã lấy mốc tay · nâng tay để tiến lên', 1300); ton(880, .1); } } else { CT.gom = []; CT.gomTu = 0; } CT.dich = null; }
-  else { if (c.y > CT.moc.y) CT.moc.y += (c.y - CT.moc.y) * .12;   /* hạ tay thấp hơn mốc → mốc tự hạ theo, đỡ mỏi tay */
-    CT.dich = { x: Math.max(-RONG * .9, Math.min(RONG * .9, (c.x - .5) / .34 * RONG * .9)), z: Math.max(-22, Math.min(16, 15 - (CT.moc.y - .03 - c.y) / .36 * 36)) };
-    if (sp > 2.8 && n - CT.luotLuc > 800) { CT.luotLuc = n; if (S.chay) { luot(); S.daLuot = 1; } } }
+  /* 17h24 anh Linh: TƯỚNG TỰ ĐI tới mục tiêu; tay anh chỉ ra đòn — VUNG tay thật nhanh = chém · NẮM chặt rồi XOÈ bung = kiếm khí */
+  ds.forEach((L, i) => { const v = CT['v' + i] || (CT['v' + i] = { p: null, t: 0, v: 0 }), sp2 = tocDoTay(v, tam(L), n), g = CT['ng' + i] || {};
+    if (sp2 > 1.6 && n - CT.chemLuc > 220 && n - (g.cuoi || 0) > 350 && dangTay(L) !== 'nam') { CT.chemLuc = n; chem(); S.daChem = (S.daChem || 0) + 1; } });
   ds.forEach((L, i) => { const g = CT['ng' + i] || (CT['ng' + i] = {}), d = dangTay(L); if (d === 'nam') { if (!g.tu) { g.tu = n; g.dem = 0; } g.cuoi = n; g.dem++; } else { if (d === 'xoe' && g.cuoi && n - g.cuoi < 600 && (g.cuoi - g.tu > 150 || g.dem >= 3)) { kiemKhi(); S.daKhi = 1; g.cuoi = 0; } if (n - (g.cuoi || 0) > 600) g.tu = 0; } }); }
+/* tướng tự đi: tới sát mục tiêu gần nhất (giặc / cờ / bù nhìn) để anh ra đòn; thấy giặc giơ vũ khí sắp bổ thì tự né sang bên */
+function tuDi() { let muc = null, d0 = 1e9, xa = 1.9; if (S.lv === 0 && HOC && HOC.i === 3) { const dx = 0 - PL.pos.x, dz = 6 - PL.pos.z, d = Math.hypot(dx, dz); PL.huong = Math.PI; return d > .5 ? [dx / d * .6, dz / d * .6] : [0, 0]; }
+  for (const e of DICH) if (e.mau > 0) { const d = e.pos.distanceTo(PL.pos); if (d < d0) { d0 = d; muc = e.pos; xa = e.kieu === 'trum' ? 2.6 : e.kieu === 'cung' ? 1.8 : 1.9; } }
+  for (const c of CO) if (c.mau > 0) { const d = Math.hypot(c.x - PL.pos.x, c.z - PL.pos.z); if (d < d0 - 3) { d0 = d; muc = new THREE.Vector3(c.x, 0, c.z); xa = 1.8; } }
+  for (const e of DICH) if (e.mau > 0 && ['vung', 'gong', 'nhamLao', 'lao', 'gongXoay', 'xoay'].includes(e.tt)) { const dx = PL.pos.x - e.pos.x, dz = PL.pos.z - e.pos.z, d = Math.hypot(dx, dz);
+    if (d < (e.kieu === 'trum' ? 4.2 : 2.6) && e.tg > .18) { const nx = dx / (d || 1), nz = dz / (d || 1); return [nx * .6 - nz * .8, nz * .6 + nx * .8]; } }   /* né chéo ra sau */
+  if (!muc) { const dx = 0 - PL.pos.x, dz = 10 - PL.pos.z, d = Math.hypot(dx, dz); return d > .5 ? [dx / d * .6, dz / d * .6] : [0, 0]; }
+  const dx = muc.x - PL.pos.x, dz = muc.z - PL.pos.z; if (d0 > xa + .25) { const k = Math.min(1, (d0 - xa) / 1.5 + .35); return [dx / d0 * k, dz / d0 * k]; }
+  if (d0 < xa - .6) return [-dx / d0 * .4, -dz / d0 * .4]; PL.huong = Math.atan2(dx, dz); return [0, 0]; }
 /* bàn tay ảo phát sáng phía trên chiến trường + dây rối nối xuống tướng (giống game shipper) */
 const OV = document.createElement('canvas'); OV.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:3'; document.body.appendChild(OV); const OX = OV.getContext('2d');
 const _v = new THREE.Vector3();
@@ -244,15 +252,13 @@ function vePip() { const cv = $('pip'); if (!TAY.on) return; const x = cv.getCon
   if (v.readyState >= 2) { const nam = TAY.xoay % 180 !== 0, vw = nam ? v.videoHeight : v.videoWidth, vh = nam ? v.videoWidth : v.videoHeight, s = Math.max(w / vw, h / vh); x.translate(w / 2, h / 2); if (TAY.guong) x.scale(-1, 1); x.rotate(TAY.xoay * Math.PI / 180); x.drawImage(v, -v.videoWidth * s / 2, -v.videoHeight * s / 2, v.videoWidth * s, v.videoHeight * s); x.setTransform(1, 0, 0, 1, 0, 0); }
   if (performance.now() - TAY.seen < 400) for (const L of TAY.ds) { const tr = L === CT.trai; x.strokeStyle = tr ? '#6ad0ff' : '#ffb04a'; x.lineWidth = 2; for (const [a, b] of NOI) { x.beginPath(); x.moveTo(L[a].x * w, L[a].y * h); x.lineTo(L[b].x * w, L[b].y * h); x.stroke(); } }
   if (CT.moc) { x.strokeStyle = 'rgba(106,208,255,.8)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(0, CT.moc.y * h); x.lineTo(w, CT.moc.y * h); x.stroke(); x.setLineDash([]); }
-  x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, h - 16, w, 16); x.fillStyle = '#fff'; x.font = '700 10px sans-serif'; x.fillText('✋ tay = dây rối · ✊➜🖐️ kiếm khí', 5, h - 4); x.restore(); }
+  x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, h - 16, w, 16); x.fillStyle = '#fff'; x.font = '700 10px sans-serif'; x.fillText('⚔️ vung = chém · ✊➜🖐️ kiếm khí', 5, h - 4); x.restore(); }
 /* ---------- LUYỆN VÕ: hướng dẫn & thực hành trước khi xuất trận ---------- */
 const BAI = [
   { t: '🙌 Giơ 2 bàn tay trước camera', xet: () => TAY.ds.length >= 1 && performance.now() - TAY.seen < 300, can: .8 },
-  { t: '🫴 Để tay thoải mái trước ngực, giữ yên ~1 giây (lấy mốc)', xet: () => !!CT.moc, can: .01 },
-  { t: '⬆️ NÂNG tay lên → dây rối kéo tướng tiến về phía giặc', xet: () => PL.pos.z < 4, can: .01, bat: () => { PL.pos.set(0, 0, 14); } },
-  { t: '↔️ Đưa tay sang TRÁI rồi sang PHẢI', xet: () => (HOC.trai = HOC.trai || PL.pos.x < -5) && PL.pos.x > 5, can: .01 },
-  { t: '⚔️ Đưa tướng tới sát bù nhìn → tướng TỰ CHÉM', xet: () => !DICH.some(e => e.kieu === 'bu' && e.mau > 0), can: .01, bat: () => { sinhDich('bu', -6, -4); } },
-  { t: '✊➜🖐️ NẮM chặt 1 tay rồi XOÈ bung ra → kiếm khí', xet: () => S.daKhi && !DICH.some(e => e.kieu === 'bu' && e.mau > 0), can: .01, bat: () => { S.daKhi = 0; sinhDich('bu', PL.pos.x - .9, PL.pos.z - 8); sinhDich('bu', PL.pos.x + .9, PL.pos.z - 8); } },
+  { t: '⚔️ Tướng tự đi tới bù nhìn — VUNG tay thật nhanh để CHÉM', xet: () => !DICH.some(e => e.kieu === 'bu' && e.mau > 0), can: .01, bat: () => { sinhDich('bu', -4, 4); } },
+  { t: '🌀 Vung tay liên tiếp 3 lần → đòn thứ 3 xoay một vòng', xet: () => (S.daChem || 0) >= 3 && !DICH.some(e => e.kieu === 'bu' && e.mau > 0), can: .01, bat: () => { S.daChem = 0; sinhDich('bu', 4, 2); sinhDich('bu', 5.2, 3); } },
+  { t: '✊➜🖐️ NẮM chặt 1 tay rồi XOÈ bung ra → phóng kiếm khí', xet: () => S.daKhi && !DICH.some(e => e.kieu === 'bu' && e.mau > 0), can: .01, bat: () => { S.daKhi = 0; sinhDich('bu', -1, -10); sinhDich('bu', 1, -10); } },
   { t: '🏆 Luyện xong! Chuẩn bị xuất trận…', xet: () => true, can: 1.4 } ];
 let HOC = null;
 
@@ -263,11 +269,10 @@ function khung() { requestAnimationFrame(khung); const now = performance.now(); 
   const L = LV[S.lv];
   if (S.chay) {
     /* --- người chơi --- */
-    let ix = J.x, iy = J.y; if (TAY.on && CT.dich && performance.now() - TAY.seen < 500) { const dx = CT.dich.x - PL.pos.x, dz = CT.dich.z - PL.pos.z, dd = Math.hypot(dx, dz); if (dd > .35) { const k = Math.min(1, dd / 1.6); ix = dx / dd * k; iy = dz / dd * k; } } if (phim.a || phim.arrowleft) ix = -1; if (phim.d || phim.arrowright) ix = 1; if (phim.w || phim.arrowup) iy = -1; if (phim.s || phim.arrowdown) iy = 1; const n = Math.min(1, Math.hypot(ix, iy)), di = n > .15 && PL.danhT <= .05;
+    let ix = J.x, iy = J.y; if (TAY.on) { const m = tuDi(); ix = m[0]; iy = m[1]; } if (phim.a || phim.arrowleft) ix = -1; if (phim.d || phim.arrowright) ix = 1; if (phim.w || phim.arrowup) iy = -1; if (phim.s || phim.arrowdown) iy = 1; const n = Math.min(1, Math.hypot(ix, iy)), di = n > .15 && PL.danhT <= .05;
     PL.luotT -= dt; PL.luotCD -= dt; PL.khiCD -= dt; PL.chamT -= dt; PL.comboT -= dt;
     if (di) PL.huong = Math.atan2(ix, iy);
-    let sp = di ? (TAY.on ? 10 : 6.8) * n : 0; if (PL.luotT > 0) sp = 16;
-    if (TAY.on) { S.tuChem = (S.tuChem || 0) - dt; if (S.tuChem <= 0 && PL.danhT <= 0) { const gan = DICH.some(e => e.mau > 0 && e.pos.distanceTo(PL.pos) < 2.7 * (e.kieu === 'trum' ? 1.3 : 1)) || CO.some(c => c.mau > 0 && Math.hypot(c.x - PL.pos.x, c.z - PL.pos.z) < 3); if (gan) { chem(); S.tuChem = .32; } } }   /* chế độ webcam: giặc vào tầm là tự chém */
+    let sp = di ? (TAY.on ? 7.5 : 6.8) * n : 0; if (PL.luotT > 0) sp = 16;
     PL.pos.x += Math.sin(PL.huong) * sp * dt + PL.vt.x * dt; PL.pos.z += Math.cos(PL.huong) * sp * dt + PL.vt.z * dt; PL.vt.multiplyScalar(Math.max(0, 1 - dt * 8));
     const d0 = Math.hypot(PL.pos.x, PL.pos.z); if (d0 > RONG) PL.pos.multiplyScalar(RONG / d0);
     if (PL.danhT > 0) { PL.danhT -= dt; const tot = PL.combo === 3 ? .42 : .3, p = 1 - PL.danhT / tot, tay = PL.tay[1];
