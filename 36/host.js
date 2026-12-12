@@ -113,7 +113,11 @@
   // đáp án ngắn <= 3 ký tự thì bình luận phải chỉ gồm đúng đáp án đó
   function hasWord(norm, c) {
     if (c.length <= 3) return norm === c || norm === ('so ' + c);
-    return (' ' + norm + ' ').includes(' ' + c + ' ');
+    if ((' ' + norm + ' ').includes(' ' + c + ' ')) return true;
+    // 12/12: khán giả hay gõ dính liền "baoha", "denbaoha", "tamphu" -> so sau khi bỏ khoảng trắng
+    const cc = c.replace(/ /g, ''), nc = norm.replace(/ /g, '');
+    if (cc.length < 5) return nc === cc;
+    return nc === cc || nc.includes(cc);
   }
 
   // --- Auto-scale 1080x1920 cleanly to any viewport / OBS Browser Source ---
@@ -694,58 +698,71 @@
   }
 
   // --- TikFinity / Custom TikTok Live WebSocket Integration ---
+  // 12/12: TỰ kết nối TikFinity khi mở game và tự nối lại mỗi 8 giây nếu rớt (trước đây phải bấm nút,
+  // mà nút ở bảng điều khiển thì không tới được màn live -> bình luận không vào game)
+  let wsWanted = true, wsRetry = null;
   function connectWS(url) {
+    wsWanted = true;
+    clearTimeout(wsRetry);
     if (ws) {
-      try { ws.close(); } catch (_) {}
-      ws = null;
+      const old = ws; ws = null;
+      old.onclose = null;
+      try { old.close(); } catch (_) {}
     }
-    state.wsUrl = url || 'ws://localhost:21213/';
+    state.wsUrl = url || state.wsUrl || 'ws://localhost:21213/';
     try {
-      ws = new WebSocket(state.wsUrl);
-      ws.onopen = () => {
+      const sock = new WebSocket(state.wsUrl);
+      ws = sock;
+      sock.onopen = () => {
+        if (ws !== sock) return;
         state.wsConnected = true;
+        state.wsLastEvent = 0;
         renderWSStatus();
         broadcastState();
       };
-      ws.onclose = () => {
+      sock.onclose = () => {
+        if (ws !== sock) return;
+        ws = null;
         state.wsConnected = false;
         renderWSStatus();
         broadcastState();
+        if (wsWanted) wsRetry = setTimeout(() => connectWS(), 8000);
       };
-      ws.onerror = () => {
-        state.wsConnected = false;
-        renderWSStatus();
-        broadcastState();
-      };
-      ws.onmessage = (evt) => {
+      sock.onerror = () => {};
+      sock.onmessage = (evt) => {
         try {
           const msg = JSON.parse(evt.data);
-          // TikFinity standard format: { event: 'chat'|'like'|'gift', data: {...} }
-          const ev = msg.event || msg.type;
+          // TikFinity: { event: 'chat'|'like'|'gift'|..., data: {...} } — so khớp mềm như game Làm Dâu Trăm Họ
+          const ev = String(msg.event || msg.type || '').toLowerCase();
           const d = msg.data || msg;
-          if (ev === 'chat' && (d.comment || d.text)) {
-            const u = d.uniqueId || d.nickname || d.user || 'khan_gia';
-            handleIncomingComment(u, d.comment || d.text);
-          } else if (ev === 'like') {
-            const u = d.uniqueId || d.nickname || d.user || null;
-            const count = Number(d.likeCount || d.count || 1);
-            addHearts(count, u);
-          } else if (ev === 'gift') {
-            // Gift boosts hearts generously!
-            const u = d.uniqueId || d.nickname || d.user || null;
-            const boost = Math.max(50, (Number(d.diamondCount || 1) * 25));
-            addHearts(boost, u);
+          const u = d.uniqueId || d.nickname || d.user || 'khan_gia';
+          state.wsLastEvent = Date.now();
+          if (ev.includes('chat') || ev.includes('comment')) {
+            const text = d.comment || d.text || d.message || '';
+            if (text) { state.wsChats = (state.wsChats || 0) + 1; handleIncomingComment(u, text); }
+          } else if (ev.includes('like')) {
+            addHearts(Number(d.likeCount || d.count || 1), u);
+          } else if (ev.includes('gift')) {
+            // Quà dạng chuỗi (hoa hồng bấm liên tục) bắn nhiều sự kiện: chỉ tính khi kết thúc chuỗi
+            if (Number(d.giftType) === 1 && !d.repeatEnd) return;
+            const n = Math.max(1, Number(d.repeatCount) || 1);
+            addHearts(Math.max(50, Number(d.diamondCount || 1) * 25 * n), u);
           }
         } catch (_) {}
       };
     } catch (_) {
+      ws = null;
       state.wsConnected = false;
       renderWSStatus();
+      if (wsWanted) wsRetry = setTimeout(() => connectWS(), 10000);
     }
   }
 
   function disconnectWS() {
+    wsWanted = false;
+    clearTimeout(wsRetry);
     if (ws) {
+      ws.onclose = null;
       try { ws.close(); } catch (_) {}
       ws = null;
     }
@@ -1081,6 +1098,8 @@
         wsConnected: state.wsConnected,
         recentFeed: state.recentFeed.slice(0, 12),
         judgeMode: state.judgeMode,
+        wsChats: state.wsChats || 0,
+        wsLastEvent: state.wsLastEvent || 0,
         answerers: uniqueAnswerers(),
         chotLeft: state.chotEndsAt ? Math.max(0, Math.ceil((state.chotEndsAt - Date.now()) / 1000)) : 0,
         sessionList: state.bank ? state.bank.questions.map(q => q.answerText || q.answer) : [],
@@ -1226,6 +1245,7 @@
     const startIdx = Math.max(0, (Number(params.get('q')) || 1) - 1);
     const startMode = params.get('mode') === 'puzzle' ? 'puzzle' : 'map';
     loadQuestion(startIdx, false, startMode);
+    if (params.get('ws') !== '0') connectWS(params.get('wsurl') || 'ws://localhost:21213/');
     // 11/12: nhạc nền chạy ngay từ màn bản đồ (trước chỉ bắt đầu khi mở cửa đền)
     startBgm();
   }
