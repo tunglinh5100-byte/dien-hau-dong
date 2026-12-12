@@ -34,14 +34,14 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 .bang{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.bang div{background:rgba(255,230,180,.08);border-radius:10px;padding:8px;font-size:12.5px;color:#e8cfa8}.bang b{display:block;font-size:18px;color:#fff}
 .ct{font-size:13px!important}.ma{font:900 34px monospace;color:#ffe08a;text-align:center;margin:14px 0;letter-spacing:.1em}
 .nc{position:fixed;width:40px;height:40px;border-radius:50%;border:1.5px solid #d4a64a;background:rgba(40,6,6,.75);color:#fff;font-size:16px;z-index:7;cursor:pointer;bottom:calc(env(safe-area-inset-bottom) + 12px)}
-#bCai{right:10px}#bXoay{right:56px}#bGuong{right:102px}#bLoa{right:148px}#bAn,#bSau,#bTruoc{display:none}
+#bCai{right:10px}#bXoay{right:56px}#bGuong{right:102px}#bLoa{right:148px}#bGiong{right:194px}#bAn,#bSau,#bTruoc{display:none}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <button class="nc" id="bTruoc"></button><button class="nc" id="bSau"></button><button class="nc" id="bAn"></button>
-<button class="nc" id="bCai" title="Về trang chủ Học viện">🏠</button><button class="nc" id="bXoay" title="Xoay camera (webcam lắp ngược)">🔄</button><button class="nc" id="bGuong" title="Đảo trái/phải">⇄</button><button class="nc" id="bLoa" title="Bật/tắt nhạc văn">🔊</button>
+<button class="nc" id="bGiong" title="Bật/tắt giọng đọc câu hỏi và yêu cầu">🗣️</button><button class="nc" id="bCai" title="Về trang chủ Học viện">🏠</button><button class="nc" id="bXoay" title="Xoay camera (webcam lắp ngược)">🔄</button><button class="nc" id="bGuong" title="Đảo trái/phải">⇄</button><button class="nc" id="bLoa" title="Bật/tắt nhạc văn">🔊</button>
 <div id="pn"></div><div id="man"></div>
 <script type="module">
 /* HỌC VIỆN TÍN NGƯỠNG — dùng chung lõi sập hầu (/sap): nhận dáng người + ngón tay, cô trên sập, hầu dâng, kịch bản giá */
@@ -341,6 +341,14 @@ const xongHet = gi => GIA[gi].b.every((_, i) => (kqGia(gi).b[i] || 0) >= DAT);
 function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const tron = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* ---------- GIỌNG ĐỌC (20h24 góp ý Quỳnh): đọc to câu hỏi, yêu cầu — học viên đứng xa điện thoại vẫn nghe được ---------- */
+let GIONG = localStorage.getItem('hv_giong') !== '0', VOICE = null, NOI_LUC = 0;
+function chonGiong() { try { const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)); VOICE = vs.find(v => /HoaiMy|Hoài My|Linh|female|Nữ/i.test(v.name)) || vs.find(v => /Google|Online|Natural/i.test(v.name)) || vs[0] || null; } catch (e) {} }
+if ('speechSynthesis' in window) { chonGiong(); speechSynthesis.onvoiceschanged = chonGiong; }
+const sach = t => String(t).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/[←→↻▶✅❌⏳👉]/g, '').replace(/\s+/g, ' ').trim();
+function noi(t, them) { if (!GIONG || !('speechSynthesis' in window) || !t) return; try { if (!them) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sach(t)); u.lang = 'vi-VN'; if (VOICE) u.voice = VOICE; u.rate = 1.05;
+  u.onstart = () => { AU.volume = .25; }; u.onend = () => { if (!speechSynthesis.speaking) AU.volume = 1; }; NOI_LUC = performance.now(); speechSynthesis.speak(u); } catch (e) {} }
+$('bGiong').style.opacity = GIONG ? 1 : .45; $('bGiong').onclick = () => { GIONG = !GIONG; localStorage.setItem('hv_giong', GIONG ? '1' : '0'); $('bGiong').style.opacity = GIONG ? 1 : .45; if (GIONG) noi('Đã bật giọng đọc'); else { try { speechSynthesis.cancel(); } catch (e) {} AU.volume = 1; } };
 /* ---------- ngân hàng câu hỏi (bộ câu hỏi Quỳnh soạn, dùng chung với game) ---------- */
 let NH = []; fetch('../pl/hoi.json').then(r => r.json()).then(d => { NH = d.filter(q => q.gia !== 'Câu hỏi chờ' && q.a && q.a.length === 3); }).catch(() => {});
 const RIENG = { 'Tam Tòa Thánh Mẫu': ['Tam Tòa Thánh Mẫu', 'Mẫu Thượng Thiên (Mẫu Đệ Nhất – Liễu Hạnh)', 'Mẫu Thượng Ngàn (Mẫu Đệ Nhị)', 'Mẫu Thoải (Mẫu Đệ Tam)'], 'Quan Lớn Đệ Nhất': ['Quan Đệ Nhất'], 'Quan Lớn Đệ Nhị': ['Quan Đệ Nhị'], 'Quan Lớn Đệ Tam': ['Quan Đệ Tam'], 'Quan Lớn Đệ Tứ': ['Quan Đệ Tứ'], 'Quan Lớn Đệ Ngũ': ['Quan Đệ Ngũ'],
@@ -464,6 +472,7 @@ function sangViec() { TH.i++; TH.giu = 0; TH.st = {}; TH.t0 = performance.now();
   if (k === 'moi') G.cam = TH.uong;
   if (k === 'camloc') { goiHau(TH.ben, 'loc'); h.choNhan = true; }
   if (k === 'xegia') { goiHau(1, 'xe'); }
+  { const d = KT[k]; noi(d.cho && d.cho !== 'phu' ? 'Chờ hầu dâng vào. Sau đó: ' + d.ten : (TH.i ? 'Tiếp theo: ' : (TH.thi ? 'Bước ' + (TH.bi + 1) + ': ' + GIA[TH.gi].b[TH.bi][0] + '. ' : 'Thực hành. ')) + d.ten); }
   veViec(); }
 function xongViec(ok, t) { const k = TH.ds[TH.i], h = HD[TH.ben]; TH.kq.push({ k, ok, t }); if (ok) { ton(); tia(LAST_P ? md(LAST_P[11], LAST_P[12]).x : ST.w / 2, FEET - U * 2.4, 12); }
   if (k === 'nhan') h.daNhan = true;
@@ -474,7 +483,7 @@ function xongViec(ok, t) { const k = TH.ds[TH.i], h = HD[TH.ben]; TH.kq.push({ k
   if (k === 'trao') { G.cam = null; h.do = null; h.daNhan = true; for (let i = 0; i < 24; i++) LOC.push({ x: h.x, y: h.y - U, vx: (Math.random() - .5) * U * 6, vy: -U * (2 + Math.random() * 3), t: 0, m: ['#d0141a', '#f2c84a', '#e86a20', '#ff8aa0'][i % 4], r: Math.random() * 6 }); }
   sangViec(); }
 function chamTH(now, dt) { const s = trangThaiNguoi(now); if (s) { if (TH) { const k = TH.ds[TH.i], d = KT[k]; if (d) {
-    const san = !d.cho || (d.cho === 'mot' ? HD[TH.ben].tt === 'dang' : d.cho === 'hai' ? HD.every(h => h.tt === 'dang') : G.phu); if (!san) TH.t0 = now; else if (!TH.san) { TH.san = true; TH.t0 = now; }
+    const san = !d.cho || (d.cho === 'mot' ? HD[TH.ben].tt === 'dang' : d.cho === 'hai' ? HD.every(h => h.tt === 'dang') : G.phu); if (!san) TH.t0 = now; else if (!TH.san) { TH.san = true; TH.t0 = now; if (d.cho === 'phu') noi('Hầu dâng đã trùm khăn. ' + d.ten); else if (d.cho) noi('Hầu dâng đã tới, bên ' + (TH.ben ? 'phải' : 'trái') + '. ' + d.ten); }
     if (san) { let tienDo = 0; TH.st.dt = dt; if (d.dem) tienDo = d.buoc(s, TH.st, now) / d.dem; else { if (d.ok(s, TH.st)) TH.giu += dt; else TH.giu = Math.max(0, TH.giu - dt * 2); tienDo = TH.giu / d.can; }
       if (k === 'giang' && TT.ngoi < .5) tienDo = Math.min(tienDo, .5);   /* vẫn phải ngồi */
       TH.tienDo = Math.min(1, tienDo); const tg = (now - TH.t0) / 1000; if (tienDo >= 1) xongViec(true, tg); else if (tg > TH.han) xongViec(false, tg); } } }
@@ -523,11 +532,11 @@ function datBuoc(gi, bi) { G.gia = gi; G.b = bi; const g = GIA[gi], ti = g.b.fin
 /* ---------- câu hỏi: bấm hoặc giơ 1/2/3 ngón giữ 1 giây ---------- */
 let CAU = null;
 function onNgon(g) { if (!CAU) return; const i = { mot: 0, hai: 1, ba: 2 }[g]; if (i != null) chonCau(i); }
-function hoi(q, nhan, so) { return new Promise(res => { CAU = { q, res, xong: false }; $('pn').innerHTML = `<div class="nhan">${nhan}${so ? ' · ' + so : ''}</div><div class="cau">${esc(chuan(q.cau))}</div>
+function hoi(q, nhan, so) { return new Promise(res => { CAU = { q, res, xong: false }; noi(`Câu hỏi ${sach(nhan).toLowerCase()}. ${chuan(q.cau)} . A: ${q.a[0]}. B: ${q.a[1]}. C: ${q.a[2]}. Giơ 1, 2 hoặc 3 ngón tay để chọn.`); $('pn').innerHTML = `<div class="nhan">${nhan}${so ? ' · ' + so : ''}</div><div class="cau">${esc(chuan(q.cau))}</div>
   ${q.a.map((a, i) => `<button class="dap" data-i="${i}"><b>${'ABC'[i]}</b>${esc(a)}</button>`).join('')}<div class="goiy">Bấm chọn, hoặc giơ ☝️ 1 · ✌️ 2 · 🤟 3 ngón (giữ 1 giây)</div>`;
   $('pn').querySelectorAll('.dap').forEach(b => b.onclick = () => chonCau(+b.dataset.i)); }); }
 function chonCau(i) { if (!CAU || CAU.xong) return; CAU.xong = true; const q = CAU.q, dung = i === q.dung, bs = $('pn').querySelectorAll('.dap'); bs.forEach((b, j) => { if (j === q.dung) b.classList.add('dung'); else if (j === i) b.classList.add('sai'); });
-  const r = CAU.res; setTimeout(() => { CAU = null; r(dung); }, dung ? 1100 : 2200); if (dung) ton(); }
+  noi(dung ? 'Đúng rồi.' : 'Chưa đúng. Đáp án đúng là: ' + q.a[q.dung]); const r = CAU.res; setTimeout(() => { CAU = null; r(dung); }, dung ? 1300 : 3800); if (dung) ton(); }
 async function boCau(ds, nhan) { let d = 0; for (let i = 0; i < ds.length; i++) if (await hoi(ds[i], nhan, `Câu ${i + 1}/${ds.length}`)) d++; return d; }
 /* ---------- giao diện ---------- */
 const mhMan = h => { $('man').innerHTML = h; $('man').style.display = 'block'; $('pn').style.display = 'none'; MAU = null; }, anMan = () => { $('man').style.display = 'none'; $('pn').style.display = 'block'; };
@@ -554,10 +563,10 @@ function trangGia(gi) { const g = GIA[gi], k = kqGia(gi), xh = xongHet(gi);
 function batDauLop() { DA_BAT = true; if (!CAM.on) batCam(); }
 async function hocBuoc(gi, bi) { batDauLop(); anMan(); datBuoc(gi, bi); const g = GIA[gi], [ten] = g.b[bi], bh = baiHoc(gi, bi), seed = gi * 997 + bi * 31 + HV.lan, nh = nhomBuoc(ten); batMau(gi, bi);
   await new Promise(res => { $('pn').innerHTML = `<div class="nhan">BƯỚC ${bi + 1}/${g.b.length} · HỌC</div><h2>${ten}</h2><p>${esc(bh.y)}</p><div class="muc">📜 Lề lối</div><ul>${bh.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="muc">💃 Động tác (cô trên sập đang làm mẫu)</div><ol>${bh.d.map(x => `<li>${esc(x)}</li>`).join('')}</ol><button class="nut" id="bOk">Đã hiểu → Kiểm tra kiến thức</button><button class="nut phu" id="bThoat">← Về giáo trình</button>`;
-    $('bOk').onclick = res; $('bThoat').onclick = () => { MAU = null; trangGia(gi); }; });
+    $('bOk').onclick = res; $('bThoat').onclick = () => { MAU = null; trangGia(gi); }; noi(`Bước ${bi + 1}: ${ten}. ${bh.y} Lề lối: ${bh.l.join('. ')}. Động tác: ${bh.d.join('. ')}. Cô trên sập đang làm mẫu. Bấm Đã hiểu để làm câu hỏi.`); });
   MAU = null; const kt = await boCau(cauKienThuc(gi, bi, seed), '📖 KIẾN THỨC'), ll = await boCau(cauLeLoi(gi, bi, seed), '📜 LỀ LỐI'), ktN = Math.max(1, cauKienThuc(gi, bi, seed).length), llN = Math.max(1, cauLeLoi(gi, bi, seed).length);
   const th = await thucHanh(gi, bi, false), diem = Math.round(kt / ktN * 25 + ll / llN * 25 + th.ph + th.dt), k = kqGia(gi), cu = k.b[bi]; if (cu == null || diem > cu) { k.b[bi] = diem; luuHV(); }
-  const dat = diem >= DAT; $('pn').innerHTML = `<div class="nhan">KẾT QUẢ BƯỚC ${bi + 1} · ${ten}</div><div class="diem ${dat ? 'ok' : ''}">${diem}<small>/100</small></div><div class="bang">
+  const dat = diem >= DAT; noi(`Bước ${ten} được ${diem} điểm. ${dat ? 'Đạt, bước sau đã mở.' : 'Chưa đạt, cần ' + DAT + ' điểm. Hãy làm lại.'}`); $('pn').innerHTML = `<div class="nhan">KẾT QUẢ BƯỚC ${bi + 1} · ${ten}</div><div class="diem ${dat ? 'ok' : ''}">${diem}<small>/100</small></div><div class="bang">
    <div>📖 Kiến thức<b>${Math.round(kt / ktN * 25)}/25</b></div><div>📜 Lề lối<b>${Math.round(ll / llN * 25)}/25</b></div><div>🤝 Phối hợp hầu dâng<b>${th.ph}/20</b></div><div>💃 Động tác<b>${th.dt}/30</b></div></div>
    <ul class="ct">${th.kq.map(x => `<li>${x.ok ? '✅' : '❌'} ${KT[x.k].ten}${x.ok ? ` · ${x.t.toFixed(1)}s` : ''}</li>`).join('')}</ul><p>${dat ? '🎉 Đạt! Bước sau đã mở.' : `Chưa đạt (cần ${DAT}đ). Xem lại bài và làm lại nhé.`}</p>
    ${dat && bi < g.b.length - 1 ? '<button class="nut" id="bTiep">Bước tiếp: ' + esc(g.b[bi + 1][0]) + ' →</button>' : ''}${dat && bi === g.b.length - 1 ? '<button class="nut" id="bThi2">🏆 Vào bài thi cuối</button>' : ''}<button class="nut ${dat ? 'phu' : ''}" id="bLai">↻ Làm lại bước này</button><button class="nut phu" id="bVe">← Về giáo trình</button>`;
@@ -567,7 +576,7 @@ async function thiCuoi(gi) { batDauLop(); anMan(); HV.lan++; luuHV(); const g = 
   for (let bi = 0; bi < g.b.length; bi++) { const ll = cauLeLoi(gi, bi, gi * 17 + bi + HV.lan)[0]; ll.cau = bi === 0 ? `Giá ${g.ten} mở đầu bằng bước nào?` : `Bước tiếp theo sau "${g.b[bi - 1][0]}" là gì?`; qt++; if (await hoi(ll, `📜 LỀ LỐI · BƯỚC ${bi + 1}/${g.b.length}`)) qd++;
     datBuoc(gi, bi); baoTB(`Bước ${bi + 1}/${g.b.length} · ${g.b[bi][0]}`); const th = await thucHanh(gi, bi, true); ts += th.ph + th.dt; tm += 50;
     if (bi % 2 === 1 && kts[kti]) { qt++; if (await hoi(kts[kti++], '📖 KIẾN THỨC')) qd++; } }
-  const diem = Math.round(40 * qd / Math.max(1, qt) + 60 * ts / Math.max(1, tm)), k = kqGia(gi); if (k.thi == null || diem > k.thi) { k.thi = diem; luuHV(); } const xl = xepLoai(diem);
+  const diem = Math.round(40 * qd / Math.max(1, qt) + 60 * ts / Math.max(1, tm)), k = kqGia(gi); if (k.thi == null || diem > k.thi) { k.thi = diem; luuHV(); } const xl = xepLoai(diem); noi(`Bài thi giá ${g.ten} được ${diem} điểm, xếp loại ${xl}.`);
   $('pn').innerHTML = `<div class="nhan">KẾT QUẢ BÀI THI · ${g.ten}</div><div class="diem ${diem >= DAT ? 'ok' : ''}">${diem}<small>/100</small></div><p style="text-align:center;font-weight:900;color:#ffe08a">${xl}</p><div class="bang"><div>📖📜 Câu hỏi<b>${qd}/${qt}</b></div><div>🤝💃 Thực hành<b>${Math.round(ts / Math.max(1, tm) * 100)}%</b></div></div>
    ${diem >= DAT ? '<button class="nut" id="bCN">📜 Nhận chứng nhận</button>' : `<p>Cần ${DAT}đ để đạt. Luyện lại các bước còn yếu rồi thi lại nhé.</p>`}<button class="nut phu" id="bLai">↻ Thi lại</button><button class="nut phu" id="bVe">← Về giáo trình</button>`;
   if ($('bCN')) $('bCN').onclick = () => chungNhan(gi, diem); $('bLai').onclick = () => thiCuoi(gi); $('bVe').onclick = () => trangGia(gi); }
@@ -588,6 +597,7 @@ function veViec() { if (!TH) return; const g = GIA[TH.gi], k = TH.ds[TH.i], hd =
    <div class="lam" id="lam"></div><div class="vach"><i id="vach"></i></div><div class="goiy" id="dem"></div>${TH.thi ? '' : '<button class="nut phu nho2" id="bBo">Bỏ qua việc này</button>'}`;
   if ($('bBo')) $('bBo').onclick = () => { if (TH) xongViec(false, 99); }; capNhatViec(performance.now()); }
 function capNhatViec(now) { if (!TH || !$('lam')) return; const k = TH.ds[TH.i], d = KT[k]; if (!d) return; const s = trangThaiNguoi(now);
+  if (CAM.on && !s && now - NOI_LUC > 9000) noi('Hãy đứng lùi ra xa cho camera thấy người.');
   let msg = !CAM.on ? (CAM.tb || '📷 Đang mở camera…') : !s ? '🧍 Đứng lùi cho camera thấy người' : d.cho && !TH.san ? '⏳ Chờ hầu dâng vào tới nơi…' : '👉 ' + d.ten;
   if (TH.san && ['nhan', 'chung', 'trao'].includes(k)) msg = '👉 ' + d.ten + ' — đưa tay về phía ' + (TH.ben ? 'bên phải' : 'bên trái') + ' màn hình (' + (TH.ben ? 'tay khăn' : 'tay hương') + ')';
   $('lam').textContent = msg; $('vach').style.width = Math.round((TH.tienDo || 0) * 100) * (TH.san || !d.cho ? 1 : 0) + '%'; const con = Math.max(0, TH.han - (now - TH.t0) / 1000); $('dem').textContent = (d.dem ? `Đã làm ${Math.round((TH.tienDo || 0) * d.dem)}/${d.dem} · ` : '') + `Còn ${Math.ceil(con)} giây`; }
@@ -614,7 +624,9 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   if (LENH.g && CAU && (TT.tc[LENH.k] || TT.tc[1])) { const tl = Math.min(1, (now - LENH.t0) / 1000), p = (TT.tc[LENH.k] || TT.tc[1]).p; cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.lineWidth = 5; cx.beginPath(); cx.arc(p.x, p.y, U * .45, 0, 7); cx.stroke(); cx.strokeStyle = '#ffe08a'; cx.beginPath(); cx.arc(p.x, p.y, U * .45, -Math.PI / 2, -Math.PI / 2 + tl * Math.PI * 2); cx.stroke(); cx.font = `${U * .35}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText({ mot: '☝️', hai: '✌️', ba: '🤟' }[LENH.g], p.x, p.y - U * .75); }
   const s = Math.max(12, ST.w * .036); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.shadowColor = '#000'; cx.shadowBlur = 6; cx.font = `900 ${s * .95}px "Noto Serif",Georgia,serif`; cx.fillStyle = '#ffe08a'; cx.fillText('Học viện Tín ngưỡng', ST.w / 2, ST.h * .035);
   cx.font = `800 ${s * .78}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#fff3d6'; cx.fillText(`🪷 Giá ${giaNay().ten} · ${G.b + 1}. ${buocNay()[0]}${MAU ? ' · cô làm mẫu' : ''}`, ST.w / 2, ST.h * .072);
-  if (MAU && MAU_TEN) { cx.font = `800 ${s * .72}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#ffe08a'; cx.fillText('👀 Mẫu: ' + MAU_TEN, ST.w / 2, ST.h * .11); }
+  if (TH && TH.ds[TH.i] && KT[TH.ds[TH.i]]) { const tx = KT[TH.ds[TH.i]].ten, fs = Math.max(15, ST.w * .052); cx.font = `900 ${fs}px "Be Vietnam Pro",sans-serif`; const mw = ST.w * .92, ws = tx.split(' '), ln = []; let cur = ''; for (const w of ws) { const t2 = cur ? cur + ' ' + w : w; if (cx.measureText(t2).width > mw && cur) { ln.push(cur); cur = w; } else cur = t2; } ln.push(cur);
+    const y0 = ST.h * .115; cx.fillStyle = 'rgba(30,4,4,.72)'; cx.fillRect(ST.w * .02, y0 - fs * .8, ST.w * .96, ln.length * fs * 1.2 + fs * .9); cx.fillStyle = '#ffe08a'; ln.forEach((l, i) => cx.fillText(l, ST.w / 2, y0 + i * fs * 1.2)); const bw = ST.w * .9, by = y0 + ln.length * fs * 1.2 - fs * .15; cx.fillStyle = 'rgba(255,255,255,.2)'; cx.fillRect(ST.w * .05, by, bw, 6); cx.fillStyle = '#6fe08a'; cx.fillRect(ST.w * .05, by, bw * (TH.tienDo || 0), 6); }
+  else if (MAU && MAU_TEN) { cx.font = `800 ${s * .72}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#ffe08a'; cx.fillText('👀 Mẫu: ' + MAU_TEN, ST.w / 2, ST.h * .11); }
   if (now < G.tbT) { cx.globalAlpha = Math.min(1, (G.tbT - now) / 500); cx.font = `900 ${s * 1.15}px "Noto Serif",Georgia,serif`; cx.fillStyle = '#ffe08a'; cx.fillText(G.tb, ST.w / 2, ST.h * .17); cx.globalAlpha = 1; }
   cx.shadowBlur = 0; cx.restore(); vePip(); }
 $('bCai').onclick = () => { if (TH) { TH.res = () => {}; TH = null; } CAU = null; trangChu(); };
