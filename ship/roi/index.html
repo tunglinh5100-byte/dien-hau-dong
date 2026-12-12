@@ -184,7 +184,7 @@ const TAY = { on: false, mo: false, hl: null, ds: [], tH: 0, seen: 0, guong: loc
 const NOI = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
 async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; am(); $('tt').style.display = 'block'; $('tt').textContent = '⏳ Đang mở camera & bộ nhận tay…';
   try { if (!TAY.hl) { const V = await import(new URL('../mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../mp/wasm', location.href).href);
-      const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
+      const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .6, minHandPresenceConfidence: .55, minTrackingConfidence: .5 });
       try { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false }); const v = $('vid'); v.srcObject = s; await v.play();
     TAY.on = true; $('dao').style.display = 'block'; $('xoay').style.display = 'block'; $('tt').style.display = 'none';
@@ -196,8 +196,14 @@ $('loa').textContent = NHAC.on ? '🔊' : '🔇'; $('loa').onclick = () => { NHA
 $('dao').onclick = () => { TAY.guong = !TAY.guong; localStorage.setItem('roi_guong2', TAY.guong ? '1' : '0'); };
 function khungCam() { const v = $('vid'), nam = TAY.xoay % 180 !== 0, vw = (nam ? v.videoHeight : v.videoWidth) || 4, vh = (nam ? v.videoWidth : v.videoHeight) || 3, s = Math.max(W / vw, CAM / vh); return { s, dw: vw * s, dh: vh * s, ox: (W - vw * s) / 2, oy: (CAM - vh * s) * .25 }; }
 function xoayDiem(p) { const r = TAY.xoay; return r === 90 ? { x: 1 - p.y, y: p.x } : r === 180 ? { x: 1 - p.x, y: 1 - p.y } : r === 270 ? { x: p.y, y: 1 - p.x } : p; }
-function nhanTay(n) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState < 2 || n - TAY.tH < 33) return; TAY.tH = n;
-  try { const r = TAY.hl.detectForVideo(v, n), k = khungCam(); TAY.goc = (r.landmarks || []).map(L => L.map(q => { const p = xoayDiem(q); return { x: TAY.guong ? 1 - p.x : p.x, y: p.y }; })); TAY.ds = KIEU ? TAY.goc.map(L => L.map(p => ({ x: W * (.06 + .88 * p.x), y: G0 + GH * (.02 + .62 * p.y) }))) : TAY.goc.map(L => L.map(p => ({ x: k.ox + p.x * k.dw, y: k.oy + p.y * k.dh }))); if (TAY.ds.length) TAY.seen = n; } catch (e) { TAY.loi = (e && e.message) || String(e); } }
+const DC = document.createElement('canvas'), DX = DC.getContext('2d', { willReadFrequently: false }); let MUOT = [];
+function nguonNhan(v) {   // xoay khung hình cho tay ĐỨNG THẲNG trước khi đưa vào bộ nhận → bắt chuẩn hơn nhiều khi webcam lắp ngược/nằm nghiêng
+  if (!TAY.xoay) return v; const vw = v.videoWidth, vh = v.videoHeight, sc = Math.min(1, 640 / Math.max(vw, vh)), nam = TAY.xoay % 180 !== 0, w = Math.round((nam ? vh : vw) * sc), h = Math.round((nam ? vw : vh) * sc);
+  if (DC.width !== w || DC.height !== h) { DC.width = w; DC.height = h; } DX.setTransform(1, 0, 0, 1, w / 2, h / 2); DX.rotate(TAY.xoay * Math.PI / 180); DX.drawImage(v, -vw * sc / 2, -vh * sc / 2, vw * sc, vh * sc); return DC; }
+function lamMuot(ds) {   // lọc rung: tay đứng yên thì mượt, tay vung nhanh thì bám sát ngay
+  ds.sort((a, b) => a[0].x - b[0].x); const ra = ds.map((L, i) => { const c = MUOT[i]; if (!c || MUOT.length !== ds.length) return L; const d = Math.hypot(L[9].x - c[9].x, L[9].y - c[9].y), a = Math.min(1, .4 + d * 9); return L.map((p, j) => ({ x: c[j].x + (p.x - c[j].x) * a, y: c[j].y + (p.y - c[j].y) * a })); }); MUOT = ra; return ra; }
+function nhanTay(n) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState < 2 || n - TAY.tH < 30) return; TAY.tH = n;
+  try { const r = TAY.hl.detectForVideo(nguonNhan(v), n), k = khungCam(); TAY.goc = lamMuot((r.landmarks || []).map(L => L.map(p => ({ x: TAY.guong ? 1 - p.x : p.x, y: p.y })))); TAY.ds = KIEU ? TAY.goc.map(L => L.map(p => ({ x: W * (.06 + .88 * p.x), y: G0 + GH * (.02 + .62 * p.y) }))) : TAY.goc.map(L => L.map(p => ({ x: k.ox + p.x * k.dw, y: k.oy + p.y * k.dh }))); if (TAY.ds.length) TAY.seen = n; else MUOT = []; } catch (e) { TAY.loi = (e && e.message) || String(e); } }
 // điểm điều khiển = trung bình đầu ngón trỏ các bàn tay đang thấy
 const MOC = { y: null, gom: [], tu: 0 };   // mốc tay nghỉ (toạ độ 0..1 của cả khung camera)
 function datMoc() { MOC.y = null; MOC.gom = []; MOC.tu = 0; }
@@ -349,7 +355,7 @@ function chayHoc(dt) { if (!HOC) return; const b = BAI[HOC.i]; if (b.xet()) HOC.
   if (HOC.tg >= b.can) { tone(880, .08); tone(1320, .12, 'sine', .05, .08); sangBai(HOC.i + 1); } }
 
 /* ---------- màn chào / kết thúc ---------- */
-function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 13h50</div><h1>Làm Dâu Trăm Họ</h1>
+function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 14h10</div><h1>Làm Dâu Trăm Họ</h1>
   <p>Giơ tay trước camera, <b>dây rối</b> nối từ đầu ngón tay xuống anh shipper.</p><p>✋ <b>Nâng tay</b> nhấc anh lên · <b>hạ tay</b> để chạy · <b>đưa trái/phải</b> để tiến lùi.</p><p>✊➜🖐️ <b>Nắm tay gồng rồi xoè bung ra</b>: tung chưởng phá chông, rào, chim, đèn (gồng càng lâu chưởng càng to).<br>Né chông, rào, chum, trâu, quạ, diều, ong, dừa rơi, pháo · nhặt thư ✉️<br>🎯 Làm nhiệm vụ nhận quà · 👑 hạ Quạ Chúa bằng chưởng</p>
   <button class="nut n1" id="b1">📷 Bật camera & chơi</button><button class="nut n2" id="b2">Chơi bằng chạm / phím</button></div>`; $('b1').onclick = async () => { await batCam(); if (TAY.on) batHoc(); else batDau(); }; $('b2').onclick = batDau; }
 function manHet() { $('man').innerHTML = `<div class="the"><div class="k">HẾT LƯỢT</div><h1>${diem().toLocaleString('vi-VN')} điểm</h1><p>✉️ ${thu} thư · ${Math.floor(quang / W * 8)} m · kỷ lục ${hi.toLocaleString('vi-VN')}</p>
