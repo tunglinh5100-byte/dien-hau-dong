@@ -18,13 +18,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .nut{display:block;width:100%;margin-top:10px;padding:13px 0;border:0;border-radius:14px;font:800 16px "Be Vietnam Pro",sans-serif;cursor:pointer}
 .n1{background:linear-gradient(135deg,#0f7c8a,#178a56);color:#fff}.n2{background:rgba(255,255,255,.12);color:#fff}
 #dao{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 10px);width:38px;height:38px;border-radius:19px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;display:none;cursor:pointer}
+#xoay{position:fixed;right:56px;top:calc(env(safe-area-inset-top) + 10px);width:38px;height:38px;border-radius:19px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:17px;display:none;cursor:pointer}
 #tt{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 14px);font-size:12px;color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:10px;display:none}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
-<button id="dao" title="Đảo trái/phải">⇄</button>
+<button id="dao" title="Đảo trái/phải">⇄</button><button id="xoay" title="Xoay camera 90°">🔄</button>
 <div id="tt"></div>
 <div id="man"></div>
 <script type="module">
@@ -93,20 +94,22 @@ function hop(o) { const y = GY - R.h, uu = hR() / 10; const a = { l: W * R.x - 1
 const hR = () => Math.min(GH * .24, W * .22);
 
 /* ---------- camera + nhận 2 bàn tay (MediaPipe Tasks, chạy trên máy) ---------- */
-const TAY = { on: false, mo: false, hl: null, ds: [], tH: 0, seen: 0, guong: localStorage.getItem('roi_guong') === '1', loi: '', gio: 0 };
+const TAY = { on: false, mo: false, hl: null, ds: [], tH: 0, seen: 0, guong: localStorage.getItem('roi_guong') === '1', loi: '', gio: 0, xoay: +localStorage.getItem('roi_xoay') || 0 };   /* xoay: 0/90/180/270 độ — cho webcam lắp ngược/nằm nghiêng */
 const NOI = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
 async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; am(); $('tt').style.display = 'block'; $('tt').textContent = '⏳ Đang mở camera & bộ nhận tay…';
   try { if (!TAY.hl) { const V = await import(new URL('../mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../mp/wasm', location.href).href);
       const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
       try { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false }); const v = $('vid'); v.srcObject = s; await v.play();
-    TAY.on = true; $('dao').style.display = 'block'; $('tt').style.display = 'none';
+    TAY.on = true; $('dao').style.display = 'block'; $('xoay').style.display = 'block'; $('tt').style.display = 'none';
   } catch (e) { TAY.loi = (e && e.message) || String(e); $('tt').textContent = '⚠️ Không bật được camera: ' + TAY.loi.slice(0, 60); }
   TAY.mo = false; }
+$('xoay').onclick = () => { TAY.xoay = (TAY.xoay + 90) % 360; localStorage.setItem('roi_xoay', TAY.xoay); };
 $('dao').onclick = () => { TAY.guong = !TAY.guong; localStorage.setItem('roi_guong', TAY.guong ? '1' : '0'); };
-function khungCam() { const v = $('vid'), vw = v.videoWidth || 4, vh = v.videoHeight || 3, s = Math.max(W / vw, CAM / vh); return { s, dw: vw * s, dh: vh * s, ox: (W - vw * s) / 2, oy: (CAM - vh * s) / 2 }; }
+function khungCam() { const v = $('vid'), nam = TAY.xoay % 180 !== 0, vw = (nam ? v.videoHeight : v.videoWidth) || 4, vh = (nam ? v.videoWidth : v.videoHeight) || 3, s = Math.max(W / vw, CAM / vh); return { s, dw: vw * s, dh: vh * s, ox: (W - vw * s) / 2, oy: (CAM - vh * s) / 2 }; }
+function xoayDiem(p) { const r = TAY.xoay; return r === 90 ? { x: 1 - p.y, y: p.x } : r === 180 ? { x: 1 - p.x, y: 1 - p.y } : r === 270 ? { x: p.y, y: 1 - p.x } : p; }
 function nhanTay(n) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState < 2 || n - TAY.tH < 33) return; TAY.tH = n;
-  try { const r = TAY.hl.detectForVideo(v, n), k = khungCam(); TAY.ds = (r.landmarks || []).map(L => L.map(p => ({ x: k.ox + (TAY.guong ? 1 - p.x : p.x) * k.dw, y: k.oy + p.y * k.dh }))); if (TAY.ds.length) TAY.seen = n; } catch (e) { TAY.loi = (e && e.message) || String(e); } }
+  try { const r = TAY.hl.detectForVideo(v, n), k = khungCam(); TAY.ds = (r.landmarks || []).map(L => L.map(q => { const p = xoayDiem(q); return { x: k.ox + (TAY.guong ? 1 - p.x : p.x) * k.dw, y: k.oy + p.y * k.dh }; })); if (TAY.ds.length) TAY.seen = n; } catch (e) { TAY.loi = (e && e.message) || String(e); } }
 // điểm điều khiển = trung bình đầu ngón trỏ các bàn tay đang thấy
 function dieuKhien(n) { if (!TAY.on || !TAY.ds.length || n - TAY.seen > 400) return false; let x = 0, y = 0; for (const L of TAY.ds) { x += L[8].x; y += L[8].y; } x /= TAY.ds.length; y /= TAY.ds.length;
   R.tx = Math.max(.1, Math.min(.85, .1 + (x / W - .12) / .76 * .75)); const fy = y / CAM, cao = GY - G0 - hR() - H * .015; R.th = Math.max(0, Math.min(1, (.6 - fy) / .45)) * cao;   /* tay ở nửa dưới khung cam → chạy trên đất; nâng lên → bay */ return true; }
@@ -169,7 +172,7 @@ function veDay(D) {   // dây rối: đầu ngón tay thật → con rối
   for (const [a, b] of ngon) { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + 10; cx.strokeStyle = 'rgba(255,255,255,.22)'; cx.lineWidth = 3.2; cx.beginPath(); cx.moveTo(a.x, a.y); cx.quadraticCurveTo(mx, my, b.x, b.y); cx.stroke();
     cx.strokeStyle = 'rgba(250,245,235,.92)'; cx.lineWidth = 1.1; cx.beginPath(); cx.moveTo(a.x, a.y); cx.quadraticCurveTo(mx, my, b.x, b.y); cx.stroke(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(a.x, a.y, 3, 0, 7); cx.fill(); } }
 function veCam() { cx.save(); cx.beginPath(); cx.rect(0, 0, W, CAM); cx.clip(); const v = $('vid');
-  if (TAY.on && v.readyState >= 2) { const k = khungCam(); if (TAY.guong) { cx.translate(W, 0); cx.scale(-1, 1); cx.drawImage(v, W - k.ox - k.dw, k.oy, k.dw, k.dh); cx.setTransform(DPR, 0, 0, DPR, 0, 0); } else cx.drawImage(v, k.ox, k.oy, k.dw, k.dh);
+  if (TAY.on && v.readyState >= 2) { const k = khungCam(), ww = v.videoWidth * k.s, hh = v.videoHeight * k.s; cx.translate(k.ox + k.dw / 2, k.oy + k.dh / 2); if (TAY.guong) cx.scale(-1, 1); cx.rotate(TAY.xoay * Math.PI / 180); cx.drawImage(v, -ww / 2, -hh / 2, ww, hh); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (performance.now() - TAY.seen < 400) for (const L of TAY.ds) { cx.strokeStyle = '#7CF2A6'; cx.lineWidth = 2.2; cx.shadowColor = 'rgba(0,0,0,.4)'; cx.shadowBlur = 3; for (const [a, b] of NOI) { cx.beginPath(); cx.moveTo(L[a].x, L[a].y); cx.lineTo(L[b].x, L[b].y); cx.stroke(); }
       cx.shadowBlur = 0; for (let i = 0; i < 21; i++) { cx.fillStyle = [4, 8, 12, 16, 20].includes(i) ? '#fff' : '#eafff1'; cx.beginPath(); cx.arc(L[i].x, L[i].y, [4, 8, 12, 16, 20].includes(i) ? 3.6 : 2.6, 0, 7); cx.fill(); } } }
   else { const g = cx.createLinearGradient(0, 0, 0, CAM); g.addColorStop(0, '#1d1024'); g.addColorStop(1, '#3a1a3a'); cx.fillStyle = g; cx.fillRect(0, 0, W, CAM); cx.fillStyle = 'rgba(255,255,255,.55)'; cx.font = `700 ${Math.max(13, W * .035)}px "Be Vietnam Pro",sans-serif`; cx.textAlign = 'center';
