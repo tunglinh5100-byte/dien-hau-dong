@@ -192,14 +192,15 @@
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
 
   // Đan xen: mỗi dạng câu rải đều theo vị trí lý tưởng, rồi tách các câu cùng dạng đứng liền nhau
+  const groupOf = q => q.numeric ? 'so' : (TYPE_GROUP[q.type] || q.type);
   function interleave(list) {
     const groups = {};
-    list.forEach(q => { const g = TYPE_GROUP[q.type] || q.type; (groups[g] = groups[g] || []).push(q); });
+    list.forEach(q => { const g = groupOf(q); (groups[g] = groups[g] || []).push(q); });
     const L = list.length, placed = [];
     Object.values(groups).forEach(arr => arr.forEach((q, k) => placed.push({ q, pos: (k + 0.5) / arr.length * L + Math.random() * 0.6 })));
     placed.sort((a, b) => a.pos - b.pos);
     const out = placed.map(p => p.q);
-    const g = q => TYPE_GROUP[q.type] || q.type;
+    const g = groupOf;
     for (let i = 1; i < out.length; i++) {
       if (g(out[i]) !== g(out[i - 1])) continue;
       for (let j = i + 1; j < out.length; j++) {
@@ -216,7 +217,11 @@
     const byRank = arr => arr.map(q => ({ q, r: rank(q), x: Math.random() }))
       .sort((a, b) => a.r[0] - b.r[0] || (a.r[1] < b.r[1] ? -1 : a.r[1] > b.r[1] ? 1 : 0) || a.x - b.x).map(o => o.q);
     const fresh = byRank(pool.filter(q => !usedToday(q)));
-    const chosen = fresh.slice(0, SESSION_LEN);
+    // 12/12: chia đều các dạng câu mỗi phiên (đuổi hình / thả tim mở tranh / đoán số / điền chữ)
+    const QUOTA = { hinh: 9, may: 6, so: 9, chu: 12 };
+    const chosen = [];
+    Object.entries(QUOTA).forEach(([g, n]) => fresh.filter(q => groupOf(q) === g).slice(0, n).forEach(q => chosen.push(q)));
+    fresh.forEach(q => { if (chosen.length < SESSION_LEN && !chosen.includes(q)) chosen.push(q); });
     let reused = 0;
     if (chosen.length < SESSION_LEN) {
       const rest = byRank(pool.filter(q => !chosen.includes(q)));
@@ -562,7 +567,13 @@
       const onlyOneNum = (normComment.match(/\d+/g) || []).length === 1;
       matched = (exactNum && onlyOneNum) || aliasHit;
     } else {
-      matched = candidates.some(c => c.length >= 2 && hasWord(normComment, c));
+      if (q.numeric) {
+        // Đoán số: bình luận chỉ chứa đúng 1 con số và con số đó đúng ("17", "ngày 17", "mùng 1" đều được)
+        const nums = (normComment.match(/\d+/g) || []).map(x => String(Number(x)));
+        matched = nums.length === 1 && nums[0] === String(Number(q.answer));
+      } else {
+        matched = candidates.some(c => c.length >= 2 && hasWord(normComment, c));
+      }
     }
 
     if (wantsDeposit && !matched) {
@@ -820,7 +831,7 @@
     let charIdx = 0;
 
     let html = `<div class="word-section">
-      <div class="word-lbl">Ô CHỮ ĐÁP ÁN · ${totalLetters} CHỮ CÁI (${words.length} TIẾNG)</div>
+      <div class="word-lbl">${/^\d+$/.test(answer) ? `ĐÁP ÁN LÀ MỘT SỐ · ${totalLetters} CHỮ SỐ` : `Ô CHỮ ĐÁP ÁN · ${totalLetters} CHỮ CÁI (${words.length} TIẾNG)`}</div>
       <div class="tile-groups">`;
 
     words.forEach((word, wIdx) => {
@@ -998,7 +1009,7 @@
       ? (state.carriedBlessings >= 3
           ? `🎒 NẶNG LỘC (${state.carriedBlessings} túi) · ĐI CHẬM RỒI! GÕ "GỬI TỦ ADELA" ĐỂ NHẸ BƯỚC!`
           : `🗺️ TÌM VỀ CỬA ĐỀN (36 ĐIỂM) · ĐÃ MỞ ${state.completedNodes.size}/36 ĐIỂM · GÕ "GỬI TỦ ADELA" KHI NẶNG LỘC!`)
-      : (TYPE_RULE[q.type] || st.rule);
+      : (q.numeric ? '🔢 ĐOÁN SỐ · GÕ CON SỐ ĐÚNG VÀO BÌNH LUẬN' : (TYPE_RULE[q.type] || st.rule));
     el.topicBadge.textContent = q.topic;
     el.ptsBadge.textContent = `🏆 +${q.points} điểm nhanh nhất`;
 
