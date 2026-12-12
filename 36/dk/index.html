@@ -92,6 +92,23 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
 </div>
 <div class="hang"><select id="chon"></select><button class="xam" id="bDi" style="padding:11px 6px;font-size:15px">Đi tới</button></div>
 
+<h2>📖 Truyện đang kể (Gọi hồn con trai)</h2>
+<div class="card" id="truyenCard">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <b id="tTime" style="font-size:24px;color:var(--gold)">--:-- / --:--</b><span id="tTrang" style="font-size:13px;opacity:.8">chưa phát</span>
+  </div>
+  <input type="range" id="tSlider" min="0" max="4100" value="0" step="1" style="width:100%;margin:12px 0 8px;accent-color:#e6b552;height:30px;padding:0">
+  <div class="g4" style="grid-template-columns:repeat(5,1fr)">
+    <button class="xam" data-tj="-30" style="font-size:15px;padding:13px 4px">⏪ 30s</button>
+    <button class="xam" data-tj="-10" style="font-size:15px;padding:13px 4px">◀ 10s</button>
+    <button class="xanhla" id="tPlay" style="font-size:15px;padding:13px 4px">▶ Kể</button>
+    <button class="xam" data-tj="10" style="font-size:15px;padding:13px 4px">10s ▶</button>
+    <button class="xam" data-tj="30" style="font-size:15px;padding:13px 4px">30s ⏩</button>
+  </div>
+  <div class="hang" style="grid-template-columns:1fr 92px 92px"><input id="tGo" placeholder="phút:giây vd 23:40" inputmode="numeric"><button class="xam" id="tGoBtn" style="padding:11px 4px;font-size:15px">Tua tới</button><button class="do" id="tRestart" style="padding:11px 4px;font-size:13px">↺ Từ đầu</button></div>
+  <div style="font-size:12.5px;opacity:.75;margin-top:8px">Game tự nhớ chỗ đang kể mỗi giây: tải lại trang (Ctrl+F5) là kể tiếp đúng đoạn. Nếu lệch, kéo thanh trên hoặc gõ phút:giây để tua.</div>
+</div>
+
 <h2>🎛️ Màn hình & âm thanh</h2>
 <div class="g2">
   <button class="xanh" data-k="TOGGLE_BGM" id="bNhac">🎵 Nhạc nền<span class="vd" id="bNhacVd">bật / tắt</span></button>
@@ -132,14 +149,14 @@ Kênh: <code id="kenh"></code>
 <div id="st">Sẵn sàng</div>
 
 <script src="../../ship/mqtt.min.js"></script>
-<script src="../net.js?v=20261212d"></script>
+<script src="../net.js?v=20261212e"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
   const st = $('st'), ket = $('ket');
   $('kenh').textContent = (window.H36Net && H36Net.kenh) || '';
   const TEN = { TOGGLE_PAUSE: 'Mở đền / tạm dừng', TRAVEL_NEXT: 'Đền tiếp theo', HINT_OR_CLOUD: 'Gợi ý', REVEAL_WIN: 'Mở đáp án / chốt', TOGGLE_MAP: 'Bản đồ',
-    ADD_HEARTS: 'Thêm tim', DEPOSIT_ADELA: 'Gửi lộc tủ ADELA', GOTO_STAGE: 'Chuyển miền', GOTO_Q: 'Chuyển câu', TOGGLE_BGM: 'Nhạc nền', CHOT_10S: 'Chốt đáp án 10 giây', JUDGE_MODE: 'Đổi cách chốt', PREV_Q: 'Câu trước', BGM_MODE: 'Đổi loại nhạc', BGM_VOL: 'Chỉnh âm lượng nhạc', TOGGLE_SOUND: 'Hiệu ứng tiếng',
+    ADD_HEARTS: 'Thêm tim', DEPOSIT_ADELA: 'Gửi lộc tủ ADELA', GOTO_STAGE: 'Chuyển miền', GOTO_Q: 'Chuyển câu', TOGGLE_BGM: 'Nhạc nền', TRUYEN_SEEK: 'Tua truyện', TRUYEN_JUMP: 'Tua truyện', TRUYEN_TOGGLE: 'Dừng / kể tiếp truyện', TRUYEN_RESTART: 'Kể lại từ đầu', CHOT_10S: 'Chốt đáp án 10 giây', JUDGE_MODE: 'Đổi cách chốt', PREV_Q: 'Câu trước', BGM_MODE: 'Đổi loại nhạc', BGM_VOL: 'Chỉnh âm lượng nhạc', TOGGLE_SOUND: 'Hiệu ứng tiếng',
     TOGGLE_AUTONEXT: 'Tự sang đền', TOGGLE_GUIDES: 'Khung căn', SHOW_FINAL: 'Bảng Vàng', RESET_SCORES: 'Phiên live mới', RESET_RUN: 'Xáo lại kho câu', WS_CONNECT: 'Nối TikFinity', WS_DISCONNECT: 'Ngắt TikFinity', REQUEST_STATE: '' };
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('dhdd_live_sync_v1') : null;
   function gui(action, extra) {
@@ -170,6 +187,34 @@ Kênh: <code id="kenh"></code>
     xaoLuc = Date.now(); $('bXao').firstChild.textContent = '⚠️ Bấm lần nữa để xáo lại từ câu 1';
     setTimeout(() => { if (xaoLuc) $('bXao').firstChild.textContent = '🔀 Xáo lại kho câu, chơi từ câu 1'; xaoLuc = 0; }, 4000);
   };
+  // ---- Truyện: tua / dừng / kể lại ----
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+  let keoLuc = 0;
+  const sl = $('tSlider');
+  ['pointerdown', 'touchstart', 'input'].forEach(ev => sl.addEventListener(ev, () => { keoLuc = Date.now(); $('tTime').firstChild && ($('tTime').textContent = fmt(sl.value) + ' / ' + fmt(sl.max)); }, { passive: true }));
+  sl.addEventListener('change', () => { gui('TRUYEN_SEEK', { t: Number(sl.value) }); keoLuc = Date.now(); });
+  document.querySelectorAll('[data-tj]').forEach(b => b.addEventListener('click', () => { gui('TRUYEN_JUMP', { d: Number(b.dataset.tj) }); keoLuc = 0; }));
+  $('tPlay').onclick = () => gui('TRUYEN_TOGGLE');
+  $('tGoBtn').onclick = () => {
+    const v = $('tGo').value.trim().replace(/[.,h]/g, ':'); if (!v) return;
+    const p = v.split(':').map(Number); if (p.some(isNaN)) { st.textContent = 'Gõ dạng phút:giây, ví dụ 23:40'; return; }
+    const t = p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0] * 60;
+    gui('TRUYEN_SEEK', { t }); $('tGo').value = ''; keoLuc = 0;
+  };
+  let tuDauLuc = 0;
+  $('tRestart').onclick = () => {
+    if (Date.now() - tuDauLuc < 4000) { gui('TRUYEN_RESTART'); tuDauLuc = 0; $('tRestart').textContent = '↺ Từ đầu'; return; }
+    tuDauLuc = Date.now(); $('tRestart').textContent = 'Bấm lần nữa';
+    setTimeout(() => { if (tuDauLuc) $('tRestart').textContent = '↺ Từ đầu'; tuDauLuc = 0; }, 4000);
+  };
+  function veTruyen(tr) {
+    if (!tr) return;
+    if (tr.dur) sl.max = tr.dur;
+    if (Date.now() - keoLuc > 2500 && document.activeElement !== sl) { sl.value = tr.t; $('tTime').textContent = fmt(tr.t) + ' / ' + (tr.dur ? fmt(tr.dur) : '--:--'); }
+    $('tTrang').textContent = !tr.on ? 'đang tắt / nhạc khác · bấm ▶ Kể để kể truyện' : tr.userPaused ? '⏸ Quỳnh đã dừng' : tr.paused ? '⏳ đang tải / chờ bấm vào màn game' : '▶ đang kể';
+    $('tPlay').textContent = tr.on && !tr.paused ? '⏸ Dừng' : '▶ Kể';
+  }
+
   $('bChot').onclick = () => { const t = $('ten').value.trim(); gui('REVEAL_WIN', { winner: t || null }); $('ten').value = ''; };
   $('bWs').onclick = () => gui('WS_CONNECT', { url: 'ws://localhost:21213/' });
   let chonLuc = 0;
@@ -208,6 +253,7 @@ Kênh: <code id="kenh"></code>
     $('pNhac').textContent = s.bgmEnabled ? `🎵 ${s.musicName || 'Nhạc đền'}` : '🔇 Tắt nhạc';
     $('daM').textContent = q.answerText || q.answer;
     napCau(s.sessionList);
+    veTruyen(s.truyen);
     const host = s.judgeMode !== 'auto';
     $('judgeVd').textContent = host ? 'đang: Quỳnh bấm chốt · bấm để đổi sang tự chốt khi có người đúng' : 'đang: tự chốt khi có người đúng · bấm để đổi sang Quỳnh chốt';
     $('bChot10').style.display = host ? '' : 'none';

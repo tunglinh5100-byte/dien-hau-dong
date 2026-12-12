@@ -1158,6 +1158,7 @@
         bgmEnabled: window.GameSound.bgmEnabled,
         bgmMode: window.GameSound.mode,
         bgmVol: window.GameSound.bgmVol,
+        truyen: window.GameSound.truyenInfo ? window.GameSound.truyenInfo() : null,
         musicName: (window.GameSound && window.GameSound.getThemeInfo) ? window.GameSound.getThemeInfo(currentQ()).name : '',
         hearts: state.hearts,
         heartTarget: state.heartTarget,
@@ -1230,6 +1231,22 @@
         if (window.GameSound.bgmEnabled && window.GameSound.enabled) window.GameSound.playTempleMusic(currentQ());
         broadcastState();
         break;
+      case 'TRUYEN_SEEK':
+      case 'TRUYEN_JUMP':
+      case 'TRUYEN_TOGGLE':
+      case 'TRUYEN_RESTART': {
+        const gs = window.GameSound;
+        // điều khiển truyện thì tự chuyển sang chế độ truyện + bật nhạc nền
+        if (gs.mode !== 'truyen') gs.setMode('truyen', null);
+        if (!gs.bgmEnabled) gs.bgmEnabled = true;
+        if (cmd.action === 'TRUYEN_SEEK') gs.truyenSeek(cmd.t);
+        else if (cmd.action === 'TRUYEN_JUMP') gs.truyenJump(cmd.d);
+        else if (cmd.action === 'TRUYEN_RESTART') { gs.truyenUserPaused = false; gs.truyenSeek(0); }
+        else if (gs.truyenToggle() === 'start') startBgm();
+        if (!gs.truyenEl && !gs.truyenUserPaused) startBgm();
+        render(); broadcastState();
+        break;
+      }
       case 'BGM_MODE':
         { const order = ['truyen', 'ma', 'den']; window.GameSound.setMode(order[(order.indexOf(window.GameSound.mode) + 1) % 3], state.viewMode === 'puzzle' ? currentQ() : null); }
         if (state.viewMode !== 'puzzle' && window.GameSound.bgmEnabled && window.GameSound.enabled) window.GameSound.playTempleMusic(currentQ());
@@ -1324,6 +1341,7 @@
     startBgm();
   }
 
+  setInterval(() => { const gs = window.GameSound; if (gs && gs.truyenEl && !gs.truyenEl.paused) broadcastState(); }, 1000);
   function startBgm() {
     const gs = window.GameSound;
     if (gs && gs.bgmEnabled && gs.enabled) gs.playTempleMusic(currentQ());

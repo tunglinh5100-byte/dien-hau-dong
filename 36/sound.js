@@ -94,21 +94,51 @@ class GameSound {
   }
   _truyenVol() { return Math.min(1, 0.3 * this.bgmVol); }
 
-  // Truyện ma phát nối tiếp (nhớ chỗ đang nghe, tải lại trang vẫn nghe tiếp)
+  // Truyện ma phát nối tiếp (nhớ chỗ đang nghe mỗi giây, tải lại trang vẫn kể tiếp đúng đoạn)
+  // 12/12: bảng điều khiển xem timeline, tua, dừng/kể tiếp, kể lại từ đầu
+  _savedT() { try { return Number(localStorage.getItem('h36_truyen_t')) || 0; } catch (_) { return 0; } }
+  _saveT(t) { try { localStorage.setItem('h36_truyen_t', String(Math.floor(t))); } catch (_) {} }
   _playTruyen() {
-    if (this.truyenEl) { if (this.truyenEl.paused) this.truyenEl.play().catch(() => {}); return; }
+    if (this.truyenEl) { if (this.truyenEl.paused && !this.truyenUserPaused) this.truyenEl.play().catch(() => {}); return; }
     const a = new Audio('truyen-ma.ogg');
     a.loop = true; a.preload = 'auto'; a.volume = this._truyenVol();
-    a.addEventListener('loadedmetadata', () => { try { const t = Number(localStorage.getItem('h36_truyen_t')) || 0; if (t > 0 && t < a.duration - 5) a.currentTime = t; } catch (_) {} }, { once: true });
-    this._truyenSave = setInterval(() => { try { localStorage.setItem('h36_truyen_t', String(Math.floor(a.currentTime))); } catch (_) {} }, 5000);
+    this.truyenReady = false;
+    a.addEventListener('loadedmetadata', () => {
+      const t = this.pendingSeek != null ? this.pendingSeek : this._savedT();
+      this.pendingSeek = null;
+      if (t > 0 && t < a.duration - 3) a.currentTime = t;
+      this.truyenReady = true;   // chỉ bắt đầu ghi vị trí sau khi đã tua về chỗ cũ (tránh ghi đè bằng 0)
+    }, { once: true });
+    this._truyenSave = setInterval(() => { if (this.truyenReady && !a.paused) this._saveT(a.currentTime); }, 1000);
     this.truyenEl = a;
-    a.play().catch(() => {});
+    if (!this.truyenUserPaused) a.play().catch(() => {});
   }
   _stopTruyen() {
     if (!this.truyenEl) return;
-    try { localStorage.setItem('h36_truyen_t', String(Math.floor(this.truyenEl.currentTime))); this.truyenEl.pause(); } catch (_) {}
+    try { if (this.truyenReady) this._saveT(this.truyenEl.currentTime); this.truyenEl.pause(); } catch (_) {}
     clearInterval(this._truyenSave);
     this.truyenEl = null;
+  }
+  truyenInfo() {
+    const a = this.truyenEl;
+    const dur = a && isFinite(a.duration) ? a.duration : (this.truyenDur || 4110);
+    if (a && isFinite(a.duration)) this.truyenDur = a.duration;
+    return { on: !!a && this.mode === 'truyen', t: a && this.truyenReady ? Math.floor(a.currentTime) : Math.floor(this._savedT()),
+      dur: Math.floor(dur), paused: !a || a.paused, userPaused: !!this.truyenUserPaused };
+  }
+  truyenSeek(t) {
+    t = Math.max(0, Number(t) || 0);
+    const a = this.truyenEl;
+    if (a && this.truyenReady && isFinite(a.duration)) { a.currentTime = Math.min(t, a.duration - 1); this._saveT(a.currentTime); }
+    else { this.pendingSeek = t; this._saveT(t); }
+  }
+  truyenJump(d) { const i = this.truyenInfo(); this.truyenSeek(i.t + (Number(d) || 0)); }
+  truyenToggle() {
+    const a = this.truyenEl;
+    if (!a) { this.truyenUserPaused = false; return 'start'; }
+    if (a.paused) { this.truyenUserPaused = false; a.play().catch(() => {}); }
+    else { this.truyenUserPaused = true; a.pause(); if (this.truyenReady) this._saveT(a.currentTime); }
+    return 'ok';
   }
 
   _tone(freq, duration, type = 'sine', vol = 0.08, delay = 0, dest = null) {
