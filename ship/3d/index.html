@@ -89,43 +89,42 @@ function cong() { const g = new THREE.Group(), mau = M('#a8322a'), vang = M('#e8
 function chuTex(t, mau, nen) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.fillStyle = nen; x.fillRect(0, 0, 256, 64); x.fillStyle = mau; x.font = '800 40px "Be Vietnam Pro",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 34); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; }
 const deco = []; for (let i = 0; i < 26; i++) { const kieu = i % 3, o = kieu === 0 ? tre() : kieu === 1 ? nha() : co(); const s = i % 2 ? 1 : -1; o.position.set(s * (7.5 + Math.random() * 6), 0, -i * 8.5); if (kieu === 1) o.rotation.y = s * -Math.PI / 2; CANH.add(o); deco.push(o); }
 const CONG = cong(); CONG.position.z = -200; scene.add(CONG);
-/* ---------- shipper Quỳnh trên xe máy ---------- */
+/* ---------- 7h46 anh Linh: anh shipper CHẠY BỘ, mặc áo choàng ---------- */
 const XE = new THREE.Group(); scene.add(XE);
-const banh = () => { const b = new THREE.Mesh(new THREE.TorusGeometry(.42, .055, 8, 24), M('#1d1d1d')); b.rotation.y = Math.PI / 2;
-  for (let k = 0; k < 4; k++) { const n = new THREE.Mesh(new THREE.BoxGeometry(.8, .025, .025), M('#bfbfbf')); n.rotation.z = k * Math.PI / 4; b.add(n); } return b; };
-const ong = (A, B, r, mau) => { const a = new THREE.Vector3(...A), b = new THREE.Vector3(...B), d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), M(mau)); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m; };
-{ const b1 = banh(), b2 = banh(); b1.position.set(0, .47, -.85); b2.position.set(0, .47, .8); XE.add(b1, b2); XE.userData.banh = [b1, b2];
-  // khung xe đạp (đỏ), giò đạp ở giữa
-  const DO = '#c8382c', TRUC = [0, .5, -.02], YEN = [0, 1.08, .22], CO = [0, 1.15, -.68];
-  [[TRUC, YEN], [YEN, CO], [TRUC, CO], [TRUC, [0, .47, .8]], [YEN, [0, .47, .8]], [CO, [0, .47, -.85]]].forEach(([a, b]) => XE.add(ong(a, b, .045, DO)));
-  XE.add(ong([0, 1.15, -.68], [0, 1.35, -.75], .04, '#333'));
-  const yen = new THREE.Mesh(new THREE.BoxGeometry(.24, .08, .42), M('#2a2420')); yen.position.set(0, 1.12, .22); XE.add(yen);
-  const gac = new THREE.Mesh(new THREE.BoxGeometry(.62, .05, .7), M('#555')); gac.position.set(0, 1.08, .85); XE.add(gac); XE.add(ong([0, 1.08, .55], [0, .47, .8], .03, '#555'));
-  const dia = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .04, 16), M('#9a9a9a')); dia.rotation.z = Math.PI / 2; dia.position.set(.08, .5, -.02); XE.add(dia);
-  // chân: đùi + cẳng + giày, tính lại mỗi khung theo vòng đạp (IK 2 khúc)
-  const QUAN = '#2b3440'; XE.userData.chan = [-1, 1].map(s => { const dui = new THREE.Mesh(new THREE.CylinderGeometry(.085, .075, 1, 8), M(QUAN)), cang = new THREE.Mesh(new THREE.CylinderGeometry(.072, .06, 1, 8), M(QUAN)), giay = new THREE.Mesh(new THREE.BoxGeometry(.13, .1, .26), M('#1b1b1b')), bd = new THREE.Mesh(new THREE.BoxGeometry(.16, .03, .1), M('#777'));
-    XE.add(dui, cang, giay, bd); return { s, dui, cang, giay, bd }; });
-  const ghi = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1, 6), M('#333')); ghi.rotation.z = Math.PI / 2; ghi.position.set(0, 1.35, -.75); XE.add(ghi);
-  const thung = new THREE.Mesh(new THREE.BoxGeometry(.75, .6, .6), M('#e8b54e')); thung.position.set(0, 1.4, .85); XE.add(thung);
-  const no = new THREE.Mesh(new THREE.BoxGeometry(.78, .1, .64), M('#c8382c')); no.position.set(0, 1.71, .85); XE.add(no); const no2 = new THREE.Mesh(new THREE.BoxGeometry(.1, .62, .63), M('#c8382c')); no2.position.set(0, 1.4, .85); XE.add(no2);
-  const nguoi = new THREE.Group(); nguoi.position.set(0, 1.15, .15); XE.add(nguoi); XE.userData.nguoi = nguoi;
-  const ao = new THREE.Mesh(new THREE.CapsuleGeometry(.27, .55, 4, 10), M('#0f7c8a')); /* áo xanh ADELA */ ao.position.y = .5; ao.rotation.x = -.25; nguoi.add(ao);
-  const dau = new THREE.Mesh(new THREE.SphereGeometry(.22, 14, 12), M('#f1c9a0')); dau.position.set(0, 1.08, -.12); nguoi.add(dau);
-  const mu = new THREE.Mesh(new THREE.SphereGeometry(.25, 14, 10, 0, Math.PI * 2, 0, Math.PI / 1.8), M('#e8b54e')); mu.position.set(0, 1.12, -.12); nguoi.add(mu);
-  const lung = new THREE.Mesh(new THREE.PlaneGeometry(.5, .17), new THREE.MeshBasicMaterial({ map: chuTex('ADELA', '#ffffff', '#0f7c8a'), transparent: true })); lung.position.set(0, .62, .29); lung.rotation.x = -.25; nguoi.add(lung);
-  XE.userData.tay = [-1, 1].map(s => { const vai = new THREE.Group(); vai.position.set(s * .3, .82, -.05); nguoi.add(vai); const tay = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .55, 3, 6), M('#0f7c8a')); tay.position.y = -.32; vai.add(tay);
-    const ban = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), M('#f1c9a0')); ban.position.y = -.65; vai.add(ban); vai.rotation.x = -1.15; vai.rotation.z = s * .2; return vai; });
-  const phanh = new THREE.Mesh(new THREE.BoxGeometry(.5, .12, .05), new THREE.MeshBasicMaterial({ color: '#5a1410' })); phanh.position.set(0, 1.05, 1.17); XE.add(phanh); XE.userData.den = phanh;
-  XE.userData.diem = { dau: new THREE.Vector3(0, 2.45, 0), trai: new THREE.Vector3(-.45, 1.4, -.75), phai: new THREE.Vector3(.45, 1.4, -.75), thung: new THREE.Vector3(0, 1.75, .85) }; }
-let goc = 0; const _h = new THREE.Vector3(), _p = new THREE.Vector3(), _k = new THREE.Vector3(), _d = new THREE.Vector3(), _Y = new THREE.Vector3(0, 1, 0);
-function noi(m, A, B) { _d.subVectors(B, A); m.position.copy(A).addScaledVector(_d, .5); m.scale.set(1, _d.length(), 1); m.quaternion.setFromUnitVectors(_Y, _d.normalize()); }
-function dap(dt, v) {   // Quỳnh đạp xe: giò quay theo tốc độ, chân bám bàn đạp
-  goc += v * dt * 1.35; const ng = XE.userData.nguoi, L1 = .5, L2 = .52;
-  for (const c of XE.userData.chan) { const a = goc + (c.s > 0 ? Math.PI : 0); _p.set(c.s * .17, .5 + Math.sin(a) * .2, -.02 - Math.cos(a) * .2);
-    _h.set(c.s * .13, ng.position.y + .02, ng.position.z + .05);
-    const d = Math.min(L1 + L2 - .01, _h.distanceTo(_p)), A = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))); _d.subVectors(_p, _h).normalize();
-    const pz = _d.z, py = _d.y; _k.set(_h.x + (_p.x - _h.x) * .5, _h.y + L1 * (py * Math.cos(A) + pz * Math.sin(A)), _h.z + L1 * (pz * Math.cos(A) - py * Math.sin(A)));   // gối hướng ra trước
-    noi(c.dui, _h, _k); noi(c.cang, _k, _p); c.giay.position.set(_p.x, _p.y + .03, _p.z - .03); c.bd.position.copy(_p); } }
+const capeTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 320; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, '#0f7c8a'); g.addColorStop(1, '#178a56'); x.fillStyle = g; x.fillRect(0, 0, 256, 320);
+  x.strokeStyle = '#F2C46B'; x.lineWidth = 10; x.strokeRect(5, -10, 246, 325); x.fillStyle = '#fff'; x.font = '900 54px "Be Vietnam Pro",sans-serif'; x.textAlign = 'center'; x.fillText('ADELA', 128, 150); x.font = '700 24px "Be Vietnam Pro",sans-serif'; x.fillStyle = '#F2C46B'; x.fillText('SHIPPER', 128, 190);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+{ XE.userData.banh = [];
+  const AO = '#0f7c8a', QUAN = '#2b3440', DA = '#e9bf95';
+  const nguoi = new THREE.Group(); nguoi.position.set(0, 1.0, 0); XE.add(nguoi); XE.userData.nguoi = nguoi;
+  const ao = new THREE.Mesh(new THREE.CapsuleGeometry(.25, .45, 4, 10), M(AO)); ao.position.y = .45; ao.scale.set(1.1, 1, .8); nguoi.add(ao);
+  const dau = new THREE.Mesh(new THREE.SphereGeometry(.2, 14, 12), M(DA)); dau.position.set(0, 1.08, -.02); nguoi.add(dau);
+  const toc = new THREE.Mesh(new THREE.SphereGeometry(.21, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2.1), M('#1e1a17')); toc.position.set(0, 1.1, 0); nguoi.add(toc);
+  const mu = new THREE.Mesh(new THREE.SphereGeometry(.215, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), M('#F2C46B')); mu.position.set(0, 1.12, 0); nguoi.add(mu);
+  const luoi = new THREE.Mesh(new THREE.BoxGeometry(.3, .03, .2), M('#F2C46B')); luoi.position.set(0, 1.14, -.25); nguoi.add(luoi);
+  // áo choàng: tấm vải nhiều ô lưới, gợn sóng theo gió khi chạy
+  const cg = new THREE.PlaneGeometry(.9, 1.25, 8, 12); cg.translate(0, -.625, 0); cg.userData.goc = cg.attributes.position.array.slice();
+  const ac = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ map: capeTex, side: THREE.DoubleSide, roughness: .8 })); ac.position.set(0, .88, .2); nguoi.add(ac); XE.userData.ao = ac;
+  const co = new THREE.Mesh(new THREE.TorusGeometry(.2, .04, 6, 16), M('#F2C46B')); co.rotation.x = Math.PI / 2; co.position.y = .88; nguoi.add(co);
+  XE.userData.tay = [-1, 1].map(s => { const vai = new THREE.Group(); vai.position.set(s * .33, .8, 0); nguoi.add(vai); const tay = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .5, 3, 6), M(AO)); tay.position.y = -.3; vai.add(tay);
+    const ban = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), M(DA)); ban.position.y = -.62; vai.add(ban); return vai; });
+  XE.userData.chan = [-1, 1].map(s => { const hong = new THREE.Group(); hong.position.set(s * .13, 1.0, 0); XE.add(hong);
+    const dui = new THREE.Mesh(new THREE.CapsuleGeometry(.09, .34, 3, 8), M(QUAN)); dui.position.y = -.24; hong.add(dui);
+    const goi = new THREE.Group(); goi.position.y = -.48; hong.add(goi); const cang = new THREE.Mesh(new THREE.CapsuleGeometry(.075, .34, 3, 8), M(QUAN)); cang.position.y = -.23; goi.add(cang);
+    const giay = new THREE.Mesh(new THREE.BoxGeometry(.14, .1, .28), M('#f4f4f4')); giay.position.set(0, -.47, -.06); goi.add(giay); return { s, hong, goi }; });
+  const den = new THREE.Mesh(new THREE.BoxGeometry(.001, .001, .001), new THREE.MeshBasicMaterial({ color: '#5a1410' })); XE.add(den); XE.userData.den = den;
+  XE.userData.diem = { dau: new THREE.Vector3(0, 2.4, 0), trai: new THREE.Vector3(-.45, 1.55, -.1), phai: new THREE.Vector3(.45, 1.55, -.1), thung: new THREE.Vector3(0, 1.45, .6) }; }
+let goc = 0;
+function chay(dt, v, bay) {   // chạy bộ: chân & tay đánh nhịp theo tốc độ, áo choàng bay phần phật
+  goc += (4 + v * .5) * dt; const ng = XE.userData.nguoi, nhip = Math.abs(Math.sin(goc));
+  ng.position.y = 1.0 + (bay ? 0 : nhip * .07);
+  for (const c of XE.userData.chan) { const p = goc + (c.s > 0 ? Math.PI : 0), sw = Math.sin(p);
+    c.hong.position.y = ng.position.y; c.hong.rotation.x = bay ? (c.s > 0 ? .9 : -.3) : .1 + sw * .85;
+    c.goi.rotation.x = bay ? -1.4 : -(.25 + Math.max(0, Math.cos(p)) * 1.5); }
+  const ac = XE.userData.ao, g = ac.geometry, P = g.attributes.position.array, O = g.userData.goc, t = performance.now() / 1000, gio = Math.min(1, .35 + v / 40);
+  ac.rotation.x = -(.35 + gio * .75) - Math.sin(t * 7) * .06 * gio;
+  for (let i = 0; i < P.length; i += 3) { const d = -O[i + 1] / 1.25; P[i] = O[i] * (1 + d * .35); P[i + 2] = Math.sin(t * 13 - d * 5 + O[i] * 3) * .13 * d * gio; }
+  g.attributes.position.needsUpdate = true; g.computeVertexNormals(); }
 const bong = new THREE.Mesh(new THREE.CircleGeometry(.9, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .22 })); bong.rotation.x = -Math.PI / 2; bong.position.y = .02; bong.scale.set(.7, 1.4, 1); XE.add(bong);
 const khien = new THREE.Mesh(new THREE.SphereGeometry(1.6, 20, 14), new THREE.MeshBasicMaterial({ color: '#8EC5FF', transparent: true, opacity: .22 })); khien.position.y = 1.2; khien.visible = false; XE.add(khien);
 /* ---------- vật cản & lễ ---------- */
@@ -154,12 +153,12 @@ function them(loai, lane, z, ai) { const o = TAO[loai](loai === 'loc' ? ai : und
 const DEN = ['Phủ Tây Hồ', 'Đền Sòng Sơn', 'Phủ Dầy', 'Đền Bắc Lệ', 'Đền Đông Cuông', 'Đền Cửa Ông', 'Đền Cô Bơ', 'Đền Độc Cước', 'Đền Bảo Hà', 'Đền Ông Hoàng Mười', 'Đền Cô Chín Sòng Sơn', 'Đền Cậu Bé', 'Đền Chúa Thác Bờ', 'Đền Bà Đế', 'Đền Mẫu Thượng Ngàn'];
 let mocDiem = 1000, st = 'ready', lane = 1, px = 0, hearts = 3, score = 0, hi = +localStorage.getItem('ship3d_hi') || 0, stage = 0, denScore = 0, denLoc = 0, dist = 0, ganNhat = 0, banTu = 0, inv = 0, khienDen = 0, nghi = 0, T = 0, feedDs = [];
 const level = () => Math.floor(stage / 3) + 1, denIdx = () => stage % 3, canDiem = () => 1200 + stage * 260, canLoc = () => 6 + Math.min(6, stage);
-const tocDo = () => (13 + 15 * (1 - Math.exp(-stage / 9))) * (T < nghi ? .8 : 1) * (HD.boc > T ? 1.35 : 1);
+const tocDo = () => (19 + 23 * (1 - Math.exp(-stage / 6))) * (T < nghi ? .8 : 1) * (HD.boc > T ? 1.35 : 1);
 function bao(t) {}   // 23h28 anh Linh: bỏ dòng tin trên màn hình cho gọn
 const BAY = []; function pop(t) { const e = [...new Intl.Segmenter().segment(String(t).trim())][0]; if (!e || /^[\p{L}\p{N}+\-]/u.test(e.segment)) return; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emoTex(e.segment), transparent: true, depthTest: false })); sp.scale.set(1.3, 1.3, 1); sp.position.set(px, 4.4, -1); sp.userData.t = .9; scene.add(sp); BAY.push(sp); }   // 23h46 anh Linh: không để hàng chữ nào che đường
 const AC = window.AudioContext ? new AudioContext() : null; function tone(f, d = .1, ty = 'sine', v = .05) { if (!AC) return; try { const o = AC.createOscillator(), g = AC.createGain(); o.type = ty; o.frequency.value = f; g.gain.value = v; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
 function man(html) { $('the').innerHTML = html; $('man').style.display = 'flex'; }
-function manChao() { man(`<div class="k">QUỲNH CHỞ LỄ VỀ ĐIỆN HẦU · 3D</div><h1>Làm Dâu Trăm Họ</h1><p>Nhặt bao lộc, né xe. Càng xa càng nhiều điểm.</p><p style="text-align:left;display:inline-block;margin-top:10px">👉 Hất 2 đầu ngón trỏ + giữa sang trái/phải: sang làn<br>⤴️ Hất 2 ngón đó lên: nhảy qua ổ gà, rào, xe máy<br>🤘 Rock: bốc đầu tăng tốc, điểm ×2<br>🤙 Gọi điện: bóp còi, xe phía trước dạt ra<br>👌 OK: khiên vàng 5 giây<br>👍 Like: Quỳnh vẫy chào, rắc lộc</p><br><button id="bd">Bắt đầu chạy</button>`); $('bd').onclick = batDau; }
+function manChao() { man(`<div class="k">ANH SHIPPER CHẠY LỄ VỀ ĐIỆN HẦU · 3D</div><h1>Làm Dâu Trăm Họ</h1><p>Nhặt bao lộc, né xe. Càng xa càng nhiều điểm.</p><p style="text-align:left;display:inline-block;margin-top:10px">👉 Hất 2 đầu ngón trỏ + giữa sang trái/phải: sang làn<br>⤴️ Hất 2 ngón đó lên: nhảy qua ổ gà, rào, xe máy<br>🤘 Rock: chạy siêu tốc, điểm ×2<br>🤙 Gọi điện: bóp còi, xe phía trước dạt ra<br>👌 OK: khiên vàng 5 giây<br>👍 Like: Shipper vẫy chào, rắc lộc</p><br><button id="bd">Bắt đầu chạy</button>`); $('bd').onclick = batDau; }
 function batDau() { if (AC && AC.state === 'suspended') AC.resume(); $('man').style.display = 'none'; for (const v of VAT) NHOM.remove(v.o); VAT.length = 0; st = 'play'; lane = 1; hearts = 3; score = 0; stage = 0; mocDiem = 1000; T = 0; denScore = 0; denLoc = 0; banTu = 0; inv = 0; nghi = T + 2500; capHud(); bao('📍 Tới ' + DEN[0]); }
 function hetMang() { st = 'over'; tone(160, .5, 'sawtooth', .07); if (score > hi) { hi = score; localStorage.setItem('ship3d_hi', hi); }
   man(`<div class="k" style="color:#FF6B5E">HẾT MẠNG</div><h1>${score.toLocaleString('vi-VN')}</h1><p>điểm</p><p>Kỷ lục ${hi.toLocaleString('vi-VN')}</p><button id="bd">Chơi lại</button>`); $('bd').onclick = batDau; }
@@ -177,8 +176,8 @@ const PHAO = []; function phao() { const g = new THREE.Mesh(new THREE.SphereGeom
 function sinh() { const z = -110;
   if (T < nghi) { if (Math.random() < .5) them('loc', Math.floor(Math.random() * 3), z); return; }
   const hang = Math.random(); const tr = Math.floor(Math.random() * 3);
-  if (hang < .3) them('loc', tr, z); else { const loai = ['oto', 'moto', 'ho', 'non', 'trau'][Math.floor(Math.random() * (stage < 2 ? 3 : 5))]; them(loai, tr, z);
-    if (stage >= 4 && Math.random() < .25) { const l2 = (tr + 1 + Math.floor(Math.random() * 2)) % 3; them('moto', l2, z - 4); } if (Math.random() < .35) them('loc', (tr + 1) % 3, z - 6); } }
+  if (hang < .3) them('loc', tr, z); else { const loai = ['oto', 'moto', 'ho', 'non', 'trau'][Math.floor(Math.random() * (stage < 1 ? 3 : 5))]; them(loai, tr, z);
+    if (stage >= 2 && Math.random() < .2 + Math.min(.25, stage * .03)) { const l2 = (tr + 1 + Math.floor(Math.random() * 2)) % 3; them('moto', l2, z - 4); } if (Math.random() < .35) them('loc', (tr + 1) % 3, z - 6); } }
 /* ---------- quà TikTok (TikFinity) & bình luận ---------- */
 const giup = { 'finger heart': 'mang', 'tiktok': 'khien', 'heart me': 'khien', 'doughnut': 'don' };
 function quaXem(ai, d) { const ten = String(d.giftName || ''), k = giup[ten.toLowerCase()], xu = +d.diamondCount || 1;
@@ -297,18 +296,18 @@ function loop() { const dt = Math.min(.05, clock.getDelta()), n = performance.no
   CONG.position.z += v * dt; if (CONG.position.z > 15) CONG.position.z = -400;
   { const K = 34, C = 2 * Math.sqrt(K) * .92; vx += ((LANE[lane] - px) * K - vx * C) * dt; px += vx * dt; } XE.position.x = px;   // lò xo êm, không giật
   XE.rotation.z += (Math.max(-.4, Math.min(.4, -vx * .085)) - XE.rotation.z) * Math.min(1, dt * 6); XE.rotation.y += (-vx * .045 - XE.rotation.y) * Math.min(1, dt * 6);   // nghiêng & bẻ lái theo tốc độ ngang, như ôm cua thật
-  dap(dt, play ? v : 4);
-  const ng = XE.userData.nguoi, tk = (n - HD.nhay) / 750, dangNhay = tk >= 0 && tk < 1;
-  const boc = play && HD.boc > T; XE.rotation.x += ((boc ? .42 + Math.sin(n / 120) * .04 : 0) - XE.rotation.x) * Math.min(1, dt * 7);   // 🤘 bốc đầu
-  ng.rotation.z = XE.rotation.z * .6; ng.rotation.x += ((boc ? -.35 : dangNhay ? -.15 : 0) - ng.rotation.x) * Math.min(1, dt * 8);
-  if (boc && Math.random() < .7) { const g = new THREE.Mesh(new THREE.SphereGeometry(.09, 5, 4), new THREE.MeshBasicMaterial({ color: Math.random() < .5 ? '#FFB13B' : '#FF5A2E' })); g.position.set(px + (Math.random() - .5) * .4, .35 + XE.position.y, 1.5); g.userData.v = new THREE.Vector3((Math.random() - .5) * 2, 1 + Math.random() * 2, 6 + Math.random() * 4); g.userData.t = .45; scene.add(g); PHAO.push(g); }
+  const ng = XE.userData.nguoi, tk = (n - HD.nhay) / 750, dangNhay = tk >= 0 && tk < 1; chay(dt, play ? v : 3, dangNhay);
+  const boc = play && HD.boc > T; XE.rotation.x += ((boc ? -.32 : -.08) - XE.rotation.x) * Math.min(1, dt * 7);   // 🤘 lao người chạy siêu tốc
+  ng.rotation.z = XE.rotation.z * .6; ng.rotation.x += ((boc ? -.15 : dangNhay ? .1 : 0) - ng.rotation.x) * Math.min(1, dt * 8);
+  if (boc && Math.random() < .7) { const g = new THREE.Mesh(new THREE.SphereGeometry(.09, 5, 4), new THREE.MeshBasicMaterial({ color: Math.random() < .5 ? '#FFB13B' : '#FF5A2E' })); g.position.set(px + (Math.random() - .5) * .4, .15 + XE.position.y, .5); g.userData.v = new THREE.Vector3((Math.random() - .5) * 2, 1 + Math.random() * 2, 6 + Math.random() * 4); g.userData.t = .45; scene.add(g); PHAO.push(g); }
   const [tt, tp] = XE.userData.tay, chao = n - HD.chao < 1600;
   const muc = (o, x, z) => { o.rotation.x += (x - o.rotation.x) * Math.min(1, dt * 10); o.rotation.z += (z - o.rotation.z) * Math.min(1, dt * 10); };
-  if (dangNhay) { muc(tt, -2.8, -.5); muc(tp, -2.8, .5); } else if (boc) { muc(tt, -1.5, -.25); muc(tp, -1.5, .25); } else if (n - HD.coi < 700) { muc(tt, -1.15, -.2); muc(tp, -1.6, .05 + Math.sin(n / 40) * .12); } else if (chao) { muc(tt, -1.15, -.2); muc(tp, -2.9, .9 + Math.sin(n / 90) * .5); } else { muc(tt, -1.15, -.2); muc(tp, -1.15, .2); }
+  const vung = s => -Math.sin(goc + (s > 0 ? 0 : Math.PI)) * .9;   // tay đánh ngược nhịp chân
+  if (dangNhay) { muc(tt, -2.9, -.4); muc(tp, -2.9, .4); } else if (boc) { muc(tt, 1.1, -.3); muc(tp, 1.1, .3); } else if (n - HD.coi < 700) { muc(tt, vung(-1), -.1); muc(tp, -2.5, .7 + Math.sin(n / 40) * .1); } else if (chao) { muc(tt, vung(-1), -.1); muc(tp, -2.9, .9 + Math.sin(n / 90) * .5); } else { muc(tt, vung(-1), -.12); muc(tp, vung(1), .12); }
   XE.userData.den.material.color.set(boc ? '#ffb13b' : '#5a1410');
-  XE.userData.banh.forEach(b => b.rotation.x += v * dt * 2.5); XE.position.y = (play ? Math.sin(n / 90) * .02 : 0) + (dangNhay ? Math.sin(tk * Math.PI) * 2.1 : 0) + XE.rotation.x * .7; bong.scale.set(.7 * (1 - XE.position.y * .2), 1.4 * (1 - XE.position.y * .2), 1); bong.position.y = .02 - XE.position.y;
+  XE.userData.banh.forEach(b => b.rotation.x += v * dt * 2.5); XE.position.y = (play ? Math.sin(n / 90) * .02 : 0) + (dangNhay ? Math.sin(tk * Math.PI) * 2.1 : 0); bong.scale.set(.7 * (1 - XE.position.y * .2), 1.4 * (1 - XE.position.y * .2), 1); bong.position.y = .02 - XE.position.y;
   khien.visible = T < khienDen; if (!khien.visible) khien.material.color.set('#8EC5FF'); if (inv > 0) { inv -= dt; XE.visible = Math.floor(n / 100) % 2 === 0; } else XE.visible = true;
-  if (play) { banTu += v * dt; const gap = Math.max(9, 17 - stage * .5); if (banTu > gap) { banTu = 0; sinh(); } }
+  if (play) { banTu += v * dt; const gap = Math.max(7, 13.5 - stage * .6); if (banTu > gap) { banTu = 0; sinh(); } }
   for (let i = VAT.length - 1; i >= 0; i--) { const o = VAT[i]; o.z += (o.xe ? v * .55 : v) * dt; o.o.position.z = o.z; if (o.dat) { o.o.position.x += (LANE[o.lane] - o.o.position.x) * Math.min(1, dt * 6); o.o.rotation.y = (LANE[o.lane] - o.o.position.x) * .25; } if (o.o.userData.xoay) o.o.userData.xoay.rotation.y += dt * 3;
     if (o.an) { o.o.position.y += dt * 6; o.o.scale.multiplyScalar(.92); if (o.o.scale.x < .05) { NHOM.remove(o.o); VAT.splice(i, 1); } continue; }
     const tren = XE.position.y > .7 && (o.loai === 'ho' || o.loai === 'non' || o.loai === 'moto');
@@ -318,7 +317,7 @@ function loop() { const dt = Math.min(.05, clock.getDelta()), n = performance.no
       else { o.an = true; hearts--; inv = 1.5; tone(120, .3, 'sawtooth', .08); pop(hearts > 1 ? `💥 Còn ${hearts - 1} mạng` : '💥 Mạng cuối!', '#FF6B5E'); if (navigator.vibrate) navigator.vibrate(120); if (hearts <= 0) hetMang(); } }
     else if (play && o.z > 2.2 && !o.qua && o.loai !== 'loc') { o.qua = true; score += 15; denScore += 15; }
     if (o.z > 14) { NHOM.remove(o.o); VAT.splice(i, 1); } }
-  if (play) { stage = Math.floor(T / 35000); if (score >= mocDiem) { mocDiem += 1000; for (let i = 0; i < 12; i++) phao(); tone(660, .12); tone(880, .2); pop('🎉 ' + (mocDiem - 1000).toLocaleString('vi-VN') + ' điểm!'); CONG.position.z = -60; } }
+  if (play) { stage = Math.floor(T / 25000); if (score >= mocDiem) { mocDiem += 1000; for (let i = 0; i < 12; i++) phao(); tone(660, .12); tone(880, .2); pop('🎉 ' + (mocDiem - 1000).toLocaleString('vi-VN') + ' điểm!'); CONG.position.z = -60; } }
   for (let i = PHAO.length - 1; i >= 0; i--) { const p = PHAO[i]; p.userData.t -= dt; p.userData.v.y -= 9 * dt; p.position.addScaledVector(p.userData.v, dt); if (p.userData.t <= 0) { scene.remove(p); PHAO.splice(i, 1); } }
   for (let i = BUI.length - 1; i >= 0; i--) { const b = BUI[i]; b.userData.t -= dt; b.position.addScaledVector(b.userData.v, dt); b.material.opacity = Math.max(0, b.userData.t); if (b.userData.t <= 0) { scene.remove(b); b.material.dispose(); BUI.splice(i, 1); } }
   for (let i = BAY.length - 1; i >= 0; i--) { const b = BAY[i]; b.userData.t -= dt; b.position.y += dt * 1.6; b.material.opacity = Math.min(1, b.userData.t * 2.5); if (b.userData.t <= 0) { scene.remove(b); BAY.splice(i, 1); } }
