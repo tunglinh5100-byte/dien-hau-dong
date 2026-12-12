@@ -191,7 +191,7 @@ async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; am(); $('
   try { if (!TAY.hl) { const V = await import(new URL('../mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../mp/wasm', location.href).href);
       const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .6, minHandPresenceConfidence: .55, minTrackingConfidence: .5 });
       try { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
-    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } }, audio: false }); const v = $('vid'); v.srcObject = s; await v.play();
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false }); const v = $('vid'); v.srcObject = s; await v.play();
     TAY.on = true; $('dao').style.display = 'block'; $('xoay').style.display = 'block'; $('tt').style.display = 'none';
   } catch (e) { TAY.loi = (e && e.message) || String(e); $('tt').textContent = '⚠️ Không bật được camera: ' + TAY.loi.slice(0, 60); }
   TAY.mo = false; }
@@ -206,8 +206,8 @@ function nguonNhan(v) {   // xoay khung hình cho tay ĐỨNG THẲNG trước k
   if (!TAY.xoay) return v; const vw = v.videoWidth, vh = v.videoHeight, sc = Math.min(1, 640 / Math.max(vw, vh)), nam = TAY.xoay % 180 !== 0, w = Math.round((nam ? vh : vw) * sc), h = Math.round((nam ? vw : vh) * sc);
   if (DC.width !== w || DC.height !== h) { DC.width = w; DC.height = h; } DX.setTransform(1, 0, 0, 1, w / 2, h / 2); DX.rotate(TAY.xoay * Math.PI / 180); DX.drawImage(v, -vw * sc / 2, -vh * sc / 2, vw * sc, vh * sc); return DC; }
 function lamMuot(ds) {   // lọc rung: tay đứng yên thì mượt, tay vung nhanh thì bám sát ngay
-  ds.sort((a, b) => a[0].x - b[0].x); const ra = ds.map((L, i) => { const c = MUOT[i]; if (!c || MUOT.length !== ds.length) return L; const d = Math.hypot(L[9].x - c[9].x, L[9].y - c[9].y), a = Math.min(1, .4 + d * 9); return L.map((p, j) => ({ x: c[j].x + (p.x - c[j].x) * a, y: c[j].y + (p.y - c[j].y) * a })); }); MUOT = ra; return ra; }
-function nhanTay(n) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState < 2 || n - TAY.tH < 30) return; TAY.tH = n;
+  ds.sort((a, b) => a[0].x - b[0].x); const ra = ds.map((L, i) => { const c = MUOT[i]; if (!c || MUOT.length !== ds.length) return L; const d = Math.hypot(L[9].x - c[9].x, L[9].y - c[9].y), a = Math.min(1, .65 + d * 14); return L.map((p, j) => ({ x: c[j].x + (p.x - c[j].x) * a, y: c[j].y + (p.y - c[j].y) * a })); }); MUOT = ra; return ra; }
+function nhanTay(n) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState < 2 || n - TAY.tH < 22) return; TAY.tH = n;
   try { const r = TAY.hl.detectForVideo(nguonNhan(v), n), k = khungCam(); TAY.goc = lamMuot((r.landmarks || []).map(L => L.map(p => ({ x: TAY.guong ? 1 - p.x : p.x, y: p.y })))); TAY.ds = KIEU ? TAY.goc.map(L => L.map(p => ({ x: W * (.06 + .88 * p.x), y: G0 + GH * (.02 + .62 * p.y) }))) : TAY.goc.map(L => L.map(p => ({ x: k.ox + p.x * k.dw, y: k.oy + p.y * k.dh }))); if (TAY.ds.length) TAY.seen = n; else MUOT = []; } catch (e) { TAY.loi = (e && e.message) || String(e); } }
 // điểm điều khiển = trung bình đầu ngón trỏ các bàn tay đang thấy
 const MOC = { y: null, gom: [], tu: 0 };   // mốc tay nghỉ (toạ độ 0..1 của cả khung camera)
@@ -360,7 +360,7 @@ function chayHoc(dt) { if (!HOC) return; const b = BAI[HOC.i]; if (b.xet()) HOC.
   if (HOC.tg >= b.can) { tone(880, .08); tone(1320, .12, 'sine', .05, .08); sangBai(HOC.i + 1); } }
 
 /* ---------- màn chào / kết thúc ---------- */
-function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 14h25</div><h1>Làm Dâu Trăm Họ</h1>
+function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 14h40</div><h1>Làm Dâu Trăm Họ</h1>
   <p>Giơ tay trước camera, <b>dây rối</b> nối từ đầu ngón tay xuống anh shipper.</p><p>✋ <b>Nâng tay</b> nhấc anh lên · <b>hạ tay</b> để chạy · <b>đưa trái/phải</b> để tiến lùi.</p><p>✊➜🖐️ <b>Nắm tay gồng rồi xoè bung ra</b>: tung chưởng phá chông, rào, chim, đèn (gồng càng lâu chưởng càng to).<br>Né chông, rào, chum, trâu, quạ, diều, ong, dừa rơi, pháo · nhặt thư ✉️<br>🎯 Làm nhiệm vụ nhận quà · 👑 hạ Quạ Chúa bằng chưởng</p>
   <button class="nut n1" id="b1">📷 Bật camera & chơi</button><button class="nut n2" id="b2">Chơi bằng chạm / phím</button>${BXH.length ? `<details style="margin-top:10px;text-align:left"><summary style="cursor:pointer;color:#F2C46B;font-weight:800;font-size:13px">🏆 Bảng kỷ lục · cao nhất ${BXH[0].diem.toLocaleString('vi-VN')} (${BXH[0].ten.replace(/</g, '')})</summary>${bangHTML()}</details>` : ''}</div>`; $('b1').onclick = async () => { await batCam(); if (TAY.on) batHoc(); else batDau(); }; $('b2').onclick = batDau; }
 function manHet() { const top = vuaLuu >= 0, pha = vuaLuu === 0 && BXH.length > 1;
@@ -378,7 +378,7 @@ function loop(n) { requestAnimationFrame(loop); const dt = Math.min(.05, (n - tr
   if (!dieuKhien(n)) dieuKhienTay(dt); xetChuong(n);
   if (st === 'het' && TAY.on && TAY.goc && TAY.goc.length === 2 && TAY.goc.every(L => L[8].y < .25)) { TAY.gio += dt; if (TAY.gio > .8) batDau(); } else TAY.gio = 0;
   // con rối treo dây: lò xo mềm, có quán tính đung đưa
-  { const K = 55, C = 2 * Math.sqrt(K) * .62; R.vx += ((R.tx - R.x) * K - R.vx * C) * dt; R.x += R.vx * dt; R.vh += ((R.th - R.h) * K - R.vh * C) * dt; R.h += R.vh * dt; if (R.h < 0) { R.h = 0; if (R.vh < 0) R.vh = 0; } }
+  { const K = 150, C = 2 * Math.sqrt(K) * .78, h2 = dt / 2; for (let k = 0; k < 2; k++) { R.vx += ((R.tx - R.x) * K - R.vx * C) * h2; R.x += R.vx * h2; R.vh += ((R.th - R.h) * K - R.vh * C) * h2; R.h += R.vh * h2; }   /* dây căng hơn → bám tay nhanh gấp ~2 lần */ if (R.h < 0) { R.h = 0; if (R.vh < 0) R.vh = 0; } }
   if (R.vh > GH * 1.6 && T - lonLuc > 1.4 && R.h > GH * .08) { lonLuc = T; lonT = T; DEM.lon++; tone(520, .15, 'triangle', .03); tone(780, .2, 'triangle', .03, .08); }   /* vọt lên nhanh → lộn nhào */
   R.dat = R.h < 3; const v = choi ? tocDo() : hoc ? W * .12 : W * .18; quang += choi ? v * dt : 0; R.pha += dt * (R.dat ? 7 + v / W * 9 : 2);
   tocDoHienTai = v; if (choi) { suKien(dt); if (!SK || SK.id === 'muaThu') sinhTu += v * dt; if (sinhTu > W * Math.max(.92, 1.2 - T * .0015)) { sinhTu = 0; sinh(); }
