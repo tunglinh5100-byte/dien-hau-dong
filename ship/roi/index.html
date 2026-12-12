@@ -153,12 +153,20 @@ const VAT = [], HAT = [], CHU = [], CHG = [], BONG = []; let D0 = null, phaVo = 
 const NG = [{}, {}];   /* trạng thái nắm/xoè của tay trái-phải */
 const R = { x: 0, h: 0, vx: 0, vh: 0, tx: .3, th: 0, pha: 0, dat: true };   // con rối: x (0..1 bề ngang), h = độ cao so với mặt đất (px)
 const tocDo = () => W * (.29 + .23 * (1 - Math.exp(-T / 100)));   /* đầu chậm để làm quen; về sau tối đa ~0,52 màn/giây cho kịp nhìn */   /* đầu chậm hơn 15% để làm quen */
-function batDau() { am(); if (canhMoi !== 0) { canhCu = -1; for (const k in NEN_C) delete NEN_C[k]; canhMoi = 0; } canhLuc = -99; vuaLuu = -1; $('hoc').style.display = 'none'; HOC = null; datMoc(); lonT = lonLuc = dayLuc = -9; BONG.length = 0; R.vh = 0; nhacBat(); if (TAY.on) BANG.push({ t: '✋ Giữ 2 tay thoải mái trước ngực 1 giây…', mau: '#fff', s: 1.4 }); VAT.length = 0; HAT.length = 0; CHU.length = 0; T = 0; quang = 0; thu = 0; tim = 5; khien = 0; namCham = 0; voDich = 1.5; phaVo = 0; CHG.length = 0; gong = 0; thuong = 0; SK = null; skTiep = 18; SK_DA = {}; BANG.length = 0; nvSo = 0; for (const k in DEM) DEM[k] = 0; nvMoi(); sinhTu = 0; nac = 0; R.x = .3; R.h = 0; R.vx = R.vh = 0; st = 'choi'; $('man').innerHTML = ''; tone(523, .1); tone(784, .18, 'sine', .05, .1); }
-let BXH = []; try { BXH = JSON.parse(localStorage.getItem('roi_bxh') || '[]'); } catch (e) {} let vuaLuu = -1;
-function luuBXH() { const d = new Date(), muc = { ten: localStorage.getItem('roi_ten') || 'Người chơi', diem: diem(), thu, m: Math.floor(quang / W * 8), pha: phaVo, ngay: `${d.getDate()}/${d.getMonth() + 1} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` };
-  BXH.push(muc); BXH.sort((a, b) => b.diem - a.diem); BXH = BXH.slice(0, 10); vuaLuu = BXH.indexOf(muc); localStorage.setItem('roi_bxh', JSON.stringify(BXH)); }
+function batDau() { am(); VAN = null; tinhBXH(); if (canhMoi !== 0) { canhCu = -1; for (const k in NEN_C) delete NEN_C[k]; canhMoi = 0; } canhLuc = -99; $('hoc').style.display = 'none'; HOC = null; datMoc(); lonT = lonLuc = dayLuc = -9; BONG.length = 0; R.vh = 0; nhacBat(); if (TAY.on) BANG.push({ t: '✋ Giữ 2 tay thoải mái trước ngực 1 giây…', mau: '#fff', s: 1.4 }); VAT.length = 0; HAT.length = 0; CHU.length = 0; T = 0; quang = 0; thu = 0; tim = 5; khien = 0; namCham = 0; voDich = 1.5; phaVo = 0; CHG.length = 0; gong = 0; thuong = 0; SK = null; skTiep = 18; SK_DA = {}; BANG.length = 0; nvSo = 0; for (const k in DEM) DEM[k] = 0; nvMoi(); sinhTu = 0; nac = 0; R.x = .3; R.h = 0; R.vx = R.vh = 0; st = 'choi'; $('man').innerHTML = ''; tone(523, .1); tone(784, .18, 'sine', .05, .1); }
+/* bảng kỷ lục: mỗi người chỉ 1 dòng = điểm cao nhất của người đó (14h25 anh Linh) */
+let DS_VAN = []; try { DS_VAN = JSON.parse(localStorage.getItem('roi_ds') || 'null') || JSON.parse(localStorage.getItem('roi_bxh') || '[]'); } catch (e) {}
+let BXH = [], VAN = null, vuaLuu = -1, kyLucCu = 0;
+const tenMoi = () => localStorage.getItem('roi_ten') || 'Người chơi', khoaTen = t => t.trim().toLowerCase();
+function tinhBXH() { const tot = {}; for (const r of DS_VAN) { const k = khoaTen(r.ten); if (!tot[k] || r.diem > tot[k].diem) tot[k] = r; } BXH = Object.values(tot).sort((a, b) => b.diem - a.diem).slice(0, 10);
+  vuaLuu = VAN ? BXH.findIndex(r => khoaTen(r.ten) === khoaTen(VAN.ten)) : -1; }
+function luuVan() { DS_VAN.sort((a, b) => b.diem - a.diem); DS_VAN = DS_VAN.slice(0, 200); localStorage.setItem('roi_ds', JSON.stringify(DS_VAN)); tinhBXH(); }
+function kyLucCaNhan(ten, tru) { let m = 0; for (const r of DS_VAN) if (r !== tru && khoaTen(r.ten) === khoaTen(ten)) m = Math.max(m, r.diem); return m; }
+function luuBXH() { const d = new Date(); VAN = { ten: tenMoi(), diem: diem(), thu, m: Math.floor(quang / W * 8), pha: phaVo, ngay: `${d.getDate()}/${d.getMonth() + 1} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` };
+  kyLucCu = kyLucCaNhan(VAN.ten); DS_VAN.push(VAN); luuVan(); }
 function bangHTML(n = 10) { if (!BXH.length) return '<p style="opacity:.7">Chưa có kỷ lục nào, chơi ván đầu nhé!</p>';
   return '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px">' + BXH.slice(0, n).map((r, i) => `<tr style="${i === vuaLuu ? 'background:rgba(124,242,166,.18);' : ''}border-top:1px solid rgba(255,255,255,.08)"><td style="padding:4px 2px;width:26px;text-align:center">${['🥇', '🥈', '🥉'][i] || i + 1}</td><td style="text-align:left">${r.ten.replace(/</g, '')}</td><td style="text-align:right;font-weight:800;color:#F2C46B">${r.diem.toLocaleString('vi-VN')}</td><td style="text-align:right;opacity:.65;font-size:11px;padding-left:6px">${r.ngay}</td></tr>`).join('') + '</table>'; }
+tinhBXH();
 function ketThuc() { st = 'het'; nhacNho(); luuBXH(); if (diem() > hi) { hi = diem(); localStorage.setItem('roi_hi', hi); } tone(330, .3, 'triangle'); tone(220, .5, 'triangle', .05, .25); setTimeout(manHet, 700); }
 const diem = () => thu * 10 + phaVo * 25 + thuong + Math.floor(quang / W * 8);
 
@@ -411,17 +419,18 @@ function chayHoc(dt) { if (!HOC) return; const b = BAI[HOC.i]; if (b.xet()) HOC.
   if (HOC.tg >= b.can) { tone(880, .08); tone(1320, .12, 'sine', .05, .08); sangBai(HOC.i + 1); } }
 
 /* ---------- màn chào / kết thúc ---------- */
-function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 15h30</div><h1>Làm Dâu Trăm Họ</h1>
+function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 15h40</div><h1>Làm Dâu Trăm Họ</h1>
   <p>Giơ tay trước camera, <b>dây rối</b> nối từ đầu ngón tay xuống anh shipper.</p><p>✋ <b>Nâng tay</b> nhấc anh lên · <b>hạ tay</b> để chạy · <b>đưa trái/phải</b> để tiến lùi.</p><p>✊➜🖐️ <b>Nắm tay gồng rồi xoè bung ra</b>: tung chưởng phá chông, rào, chim, đèn (gồng càng lâu chưởng càng to).<br>Né chông, rào, chum, trâu, quạ, diều, ong, dừa rơi, pháo · nhặt thư ✉️<br>🎯 Làm nhiệm vụ nhận quà · 👑 hạ Quạ Chúa bằng chưởng</p>
   <button class="nut n1" id="b1">📷 Bật camera & chơi</button><button class="nut n2" id="b2">Chơi bằng chạm / phím</button>${BXH.length ? `<details style="margin-top:10px;text-align:left"><summary style="cursor:pointer;color:#F2C46B;font-weight:800;font-size:13px">🏆 Bảng kỷ lục · cao nhất ${BXH[0].diem.toLocaleString('vi-VN')} (${BXH[0].ten.replace(/</g, '')})</summary>${bangHTML()}</details>` : ''}</div>`; $('b1').onclick = async () => { await batCam(); if (TAY.on) batHoc(); else batDau(); }; $('b2').onclick = batDau; }
-function manHet() { const top = vuaLuu >= 0, pha = vuaLuu === 0 && BXH.length > 1;
-  $('man').innerHTML = `<div class="the" style="max-height:${Math.round(H * .62)}px;overflow:auto"><div class="k">${pha ? '🏆 PHÁ KỶ LỤC!' : 'HẾT LƯỢT'}</div><h1>${diem().toLocaleString('vi-VN')} điểm</h1><p>✉️ ${thu} thư · 💥 ${phaVo} vật · ${Math.floor(quang / W * 8)} m</p>
-  ${top ? `<p style="margin-top:8px">Vào bảng hạng <b>#${vuaLuu + 1}</b> · tên: <input id="ten" maxlength="18" value="${(localStorage.getItem('roi_ten') || 'Người chơi').replace(/"/g, '')}" style="width:130px;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:700 13px 'Be Vietnam Pro',sans-serif"></p>` : ''}
-  <div class="k" style="margin-top:10px">🏆 BẢNG KỶ LỤC</div><div id="bang">${bangHTML()}</div>
+function manHet() { const kl = () => Math.max(kyLucCu, VAN.diem), phaCN = VAN.diem > kyLucCu && kyLucCu > 0, dauBang = vuaLuu === 0 && BXH.length > 1 && VAN === BXH[0];
+  const dongCN = () => phaCN || kyLucCu === 0 ? `🎉 Kỷ lục cá nhân mới: <b>${VAN.diem.toLocaleString('vi-VN')}</b>` : `Kỷ lục cá nhân: <b>${kl().toLocaleString('vi-VN')}</b> · còn thiếu ${(kyLucCu - VAN.diem + 1).toLocaleString('vi-VN')} điểm để phá`;
+  $('man').innerHTML = `<div class="the" style="max-height:${Math.round(H * .66)}px;overflow:auto"><div class="k">${dauBang ? '🏆 ĐỨNG ĐẦU BẢNG!' : phaCN ? '🎉 PHÁ KỶ LỤC CÁ NHÂN!' : 'HẾT LƯỢT'}</div><h1>${VAN.diem.toLocaleString('vi-VN')} điểm</h1><p>✉️ ${thu} thư · 💥 ${phaVo} vật · ${Math.floor(quang / W * 8)} m</p>
+  <p style="margin-top:8px">Người chơi: <input id="ten" maxlength="18" value="${VAN.ten.replace(/"/g, '')}" style="width:140px;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:700 13px 'Be Vietnam Pro',sans-serif"></p>
+  <p id="cn">${dongCN()}</p>
+  <div class="k" style="margin-top:10px">🏆 BẢNG KỶ LỤC · MỖI NGƯỜI 1 DÒNG</div><div id="bang">${bangHTML()}</div>
   <p>${TAY.on ? '🙌 Giơ cả 2 tay lên cao để chơi lại' : ''}</p><button class="nut n1" id="b1">Chơi lại</button></div>`;
-  if (top) $('ten').oninput = e => { const t = e.target.value.trim() || 'Người chơi'; localStorage.setItem('roi_ten', t); BXH[vuaLuu].ten = t; localStorage.setItem('roi_bxh', JSON.stringify(BXH)); $('bang').innerHTML = bangHTML(); };
+  $('ten').oninput = e => { const t = e.target.value.trim() || 'Người chơi'; localStorage.setItem('roi_ten', t); VAN.ten = t; kyLucCu = kyLucCaNhan(t, VAN); luuVan(); $('bang').innerHTML = bangHTML(); $('cn').innerHTML = dongCN(); };
   $('b1').onclick = batDau; TAY.gio = 0; }
-
 /* ---------- vòng lặp ---------- */
 let truoc = performance.now(); const DO = { f: 60 };
 function loop(n) { requestAnimationFrame(loop); const dt = Math.min(.1, (n - truoc) / 1000); truoc = n; nhanTay(n);
