@@ -52,35 +52,60 @@ function tone(f, d = .1, t = 'sine', g = .05, tre = 0) { if (!AC) return; const 
 
 /* ---------- NHẠC NỀN tự soạn (không file, không bản quyền): điệu dân gian ngũ cung Rê, 126 nhịp/phút
    sáo trúc dẫn giai điệu · đàn tranh rải hợp âm · trống cái, trống con, mõ, phách · đánh trùm thì nhạc dồn dập hơn ---------- */
-const NHAC = { on: localStorage.getItem('roi_nhac') !== '0', g: null, ns: null, buoc: 0, toi: 0, hen: 0, to: .7 };
+const NHAC = { on: localStorage.getItem('roi_nhac') !== '0', g: null, ns: null, buoc: 0, toi: 0, hen: 0, to: .7, dang: -1, buoc0: 0, ds: [], bai: 0 };
 const mf = m => 440 * Math.pow(2, (m - 69) / 12);
-const HOP = [[62, 66, 69], [55, 59, 62], [52, 55, 59], [57, 61, 64]];   // Rê – Sol – Mi thứ – La
-const GIAI = [
-  [[0, 74, 2], [2, 76, 2], [4, 79, 3], [8, 81, 2], [10, 79, 2], [12, 76, 4]], [[0, 79, 2], [2, 81, 2], [4, 83, 3], [8, 86, 2], [10, 83, 2], [12, 81, 4]],
-  [[0, 83, 2], [2, 81, 2], [4, 79, 2], [6, 76, 2], [8, 79, 3], [12, 76, 2], [14, 74, 2]], [[0, 76, 3], [4, 81, 4], [8, 79, 2], [10, 76, 2], [12, 74, 4]],
-  [[0, 86, 1], [1, 83, 1], [2, 81, 2], [4, 83, 2], [6, 86, 2], [8, 88, 4], [12, 86, 4]], [[0, 83, 2], [2, 86, 2], [4, 83, 2], [6, 81, 2], [8, 79, 4], [12, 81, 4]],
-  [[0, 79, 1], [1, 81, 1], [2, 79, 2], [4, 76, 2], [6, 74, 2], [8, 76, 2], [10, 79, 2], [12, 81, 4]], [[0, 81, 2], [2, 79, 2], [4, 76, 2], [6, 74, 2], [8, 74, 8]]];
+/* 13h55 anh Linh: nhạc đều đều nghe mệt → 5 bài khác hẳn nhau, tự đổi bài sau mỗi ~30–40 giây, đánh trùm có bài riêng.
+   Giai điệu sinh theo hạt giống cố định (mỗi bài luôn nghe giống nhau), có câu A – A' – B – kết như bài dân ca. */
+const NHIP = [[[0, 2], [2, 2], [4, 3], [8, 2], [10, 2], [12, 4]], [[0, 1], [1, 1], [2, 2], [4, 2], [6, 2], [8, 4], [12, 4]], [[0, 3], [4, 1], [5, 1], [6, 2], [8, 2], [10, 2], [12, 2], [14, 2]], [[0, 4], [4, 4], [8, 2], [10, 2], [12, 4]], [[0, 6], [8, 2], [10, 6]], [[0, 2], [3, 1], [4, 2], [7, 1], [8, 2], [11, 1], [12, 4]]];
+function taoGiai(hat, thang, nhips) { const r = rnd(hat), pool = []; for (let o = -1; o <= 2; o++) for (const n of thang) { const m = n + 12 * o; if (m >= 64 && m <= 91) pool.push(m); } pool.sort((a, b) => a - b);
+  let i = pool.findIndex(m => m >= 74); const cau = () => { const nh = nhips[Math.floor(r() * nhips.length)]; return nh.map(([b, d]) => { i = Math.max(0, Math.min(pool.length - 1, i + Math.floor(r() * 5) - 2)); return [b, pool[i], d]; }); };
+  const A = [cau(), cau()], B = [cau(), cau()], A2 = [A[0], cau()], goc = pool.find(m => m % 12 === thang[0] % 12 && m >= 69) || pool[3];
+  const ket = A[1].map((x, k, arr) => k === arr.length - 1 ? [x[0], goc, x[2]] : x); return [A[0], A[1], A2[0], A2[1], B[0], B[1], A[0], ket]; }
+const tri = (g, kieu = 'truong') => kieu === 'truong' ? [g, g + 4, g + 7] : [g, g + 3, g + 7];
+const BNH = [
+  { ten: 'Đường làng', bpm: 124, lead: 'sao', trong: 'deu', hop: [tri(62), tri(57), tri(59, 'thu'), tri(55)], giai: taoGiai(11, [62, 64, 66, 69, 71], [NHIP[0], NHIP[1], NHIP[2]]) },
+  { ten: 'Chợ phiên', bpm: 138, lead: 'bau', trong: 'cho', hop: [tri(57, 'thu'), tri(52, 'thu'), tri(53), tri(55)], giai: taoGiai(29, [57, 60, 62, 64, 67], [NHIP[2], NHIP[5], NHIP[1]]) },
+  { ten: 'Chiều hoàng hôn', bpm: 96, lead: 'tranh', trong: 'chill', hop: [tri(55), tri(52, 'thu'), tri(48), tri(50)], giai: taoGiai(47, [55, 57, 59, 62, 64], [NHIP[3], NHIP[4], NHIP[0]]) },
+  { ten: 'Hội làng', bpm: 132, lead: 'ken', trong: 'hoi', hop: [tri(55), tri(50), tri(52, 'thu'), tri(48)], giai: taoGiai(73, [55, 57, 59, 62, 64], [NHIP[0], NHIP[5], NHIP[3]]) },
+  { ten: 'Đánh trùm', bpm: 148, lead: 'ken', trong: 'trum', hop: [tri(52, 'thu'), tri(48), tri(50), tri(47, 'thu')], giai: taoGiai(97, [52, 55, 57, 59, 62], [NHIP[1], NHIP[2], NHIP[5]]) } ];
 function nhacBat() { am(); if (!AC || !NHAC.on) return; if (!NHAC.g) { NHAC.g = AC.createGain(); NHAC.g.gain.value = 0; NHAC.g.connect(AC.destination);
     const b = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; NHAC.ns = b; }
   NHAC.g.gain.cancelScheduledValues(AC.currentTime); NHAC.g.gain.setTargetAtTime(NHAC.to, AC.currentTime, .3);
   if (!NHAC.hen) { NHAC.toi = AC.currentTime + .1; NHAC.hen = setInterval(lichNhac, 25); } }
 function nhacNho() { if (NHAC.g && AC) NHAC.g.gain.setTargetAtTime(NHAC.to * .35, AC.currentTime, .5); }
 function nhacTat() { if (NHAC.hen) clearInterval(NHAC.hen); NHAC.hen = 0; if (NHAC.g && AC) NHAC.g.gain.setTargetAtTime(0, AC.currentTime, .1); }
-function lichNhac() { if (!AC) return; const trum = VAT.some(o => o.k === 'boss'), bpm = trum ? 142 : 126, b16 = 60 / bpm / 4; while (NHAC.toi < AC.currentTime + .15) { phat(NHAC.buoc, NHAC.toi, trum); NHAC.toi += b16; NHAC.buoc++; } }
-function not_(f, t, dai, kieu, to, vib = 0) { const o = AC.createOscillator(), g = AC.createGain(); o.type = kieu; o.frequency.setValueAtTime(f, t);
-  if (vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .012, t + .15); l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dai + .1); }
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + dai); o.connect(g).connect(NHAC.g); o.start(t); o.stop(t + dai + .05); }
+function baiTiep() { if (!NHAC.ds.length) { NHAC.ds = [0, 1, 2, 3].sort(() => Math.random() - .5); if (NHAC.ds[0] === NHAC.bai) NHAC.ds.push(NHAC.ds.shift()); } NHAC.bai = NHAC.ds.shift(); }
+function lichNhac() { if (!AC) return; const trum = VAT.some(o => o.k === 'boss');
+  while (NHAC.toi < AC.currentTime + .15) { const s16 = NHAC.buoc - NHAC.buoc0, dauO = s16 % 16 === 0;
+    if (dauO) { const muon = trum ? 4 : NHAC.dang === 4 || NHAC.dang < 0 || s16 >= 16 * 16 ? (NHAC.dang === 4 || NHAC.dang < 0 ? NHAC.bai : (baiTiep(), NHAC.bai)) : NHAC.dang;
+      if (muon !== NHAC.dang) { NHAC.dang = muon; NHAC.buoc0 = NHAC.buoc; if (st === 'choi') BANG.push({ t: '🎵 ' + BNH[muon].ten, mau: '#cfe9ff', s: 1.4 }); on_(NHAC.toi, .9, 'highpass', 5000, .12); } }
+    const B = BNH[NHAC.dang < 0 ? 0 : NHAC.dang]; phat(NHAC.buoc - NHAC.buoc0, NHAC.toi, B); NHAC.toi += 60 / B.bpm / 4; NHAC.buoc++; } }
+function not_(f, t, dai, kieu, to, vib = 0, truot = 0, loc = 0) { const o = AC.createOscillator(), g = AC.createGain(); o.type = kieu; if (truot) { o.frequency.setValueAtTime(f * truot, t); o.frequency.exponentialRampToValueAtTime(f, t + .11); } else o.frequency.setValueAtTime(f, t);
+  if (vib) { const l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * vib, t + .18); l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dai + .1); }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + dai);
+  if (loc) { const bq = AC.createBiquadFilter(); bq.type = 'lowpass'; bq.frequency.value = loc; o.connect(bq).connect(g); } else o.connect(g); g.connect(NHAC.g); o.start(t); o.stop(t + dai + .05); }
 function on_(t, dai, loc, f, to) { const s = AC.createBufferSource(), bq = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NHAC.ns; bq.type = loc; bq.frequency.value = f; g.gain.setValueAtTime(to, t); g.gain.exponentialRampToValueAtTime(.0008, t + dai); s.connect(bq).connect(g).connect(NHAC.g); s.start(t); s.stop(t + dai + .02); }
-function phat(buoc, t, trum) { const o16 = buoc % 16, o = Math.floor(buoc / 16) % 8, hop = HOP[o % 4];
-  // trống cái
-  if (o16 === 0 || o16 === 8 || (o % 2 && o16 === 10) || (trum && o16 % 4 === 0)) { const k = AC.createOscillator(), g = AC.createGain(); k.frequency.setValueAtTime(130, t); k.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); k.connect(g).connect(NHAC.g); k.start(t); k.stop(t + .3); }
-  if (o16 === 4 || o16 === 12) { on_(t, .14, 'bandpass', 1800, .35); not_(220, t, .08, 'triangle', .12); }                 // trống con
-  if (trum ? true : o16 % 2 === 0) on_(t, .035, 'highpass', 7000, o16 % 4 === 2 ? .12 : .07);                              // phách
-  if (o16 === 3 || o16 === 7 || o16 === 14) not_(o16 === 14 ? 1250 : 980, t, .06, 'sine', .14);                           // mõ
-  if ([0, 3, 6, 8, 11, 14].includes(o16)) not_(mf(hop[0] - 12 + (o16 === 6 || o16 === 14 ? 7 : 0)), t, .22, 'triangle', .22);  // bass
-  if (o16 % 2 === 1) not_(mf(hop[(o16 >> 1) % 3] + 12), t, .35, 'triangle', .045);                                           // đàn tranh rải
-  for (const [b, n, d] of GIAI[o]) if (b === o16) { not_(mf(n), t, d * 60 / (trum ? 142 : 126) / 4 + .12, 'triangle', .1, 1); not_(mf(n) * 2, t, .06, 'sine', .02); }  // sáo
-}
+function trongCai(t, to = .55, f0 = 130) { const k = AC.createOscillator(), g = AC.createGain(); k.frequency.setValueAtTime(f0, t); k.frequency.exponentialRampToValueAtTime(42, t + .18); g.gain.setValueAtTime(to, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); k.connect(g).connect(NHAC.g); k.start(t); k.stop(t + .3); }
+function chieng(t) { for (const [f, a] of [[196, .1], [311, .05], [433, .035]]) not_(f, t, 1.6, 'sine', a); }
+function giaiDieu(B, n, t, d) { const f = mf(n), dai = d * 60 / B.bpm / 4 + .12;
+  if (B.lead === 'sao') { not_(f, t, dai, 'triangle', .1, .012); not_(f * 2, t, .06, 'sine', .02); }
+  else if (B.lead === 'bau') not_(f, t, dai + .1, 'sine', .14, .02, .94);                      // đàn bầu: vuốt dây trượt lên nốt, rung sâu
+  else if (B.lead === 'ken') { not_(f, t, dai, 'square', .05, .015, 0, 1700); not_(f / 2, t, dai, 'triangle', .03); }   // kèn bầu
+  else { not_(f, t, .9, 'triangle', .09); not_(f * 2, t, .4, 'sine', .025); } }                   // đàn tranh gảy
+function phat(s16, t, B) { const o16 = s16 % 16, o = Math.floor(s16 / 16) % 8, hop = B.hop[o % 4], nghi = o === 6;   // ô 7 của mỗi vòng: nghỉ bớt trống cho đỡ đều
+  const K = B.trong;
+  if (K === 'deu') { if (!nghi && (o16 === 0 || o16 === 8 || (o % 2 && o16 === 10))) trongCai(t); if (o16 === 4 || o16 === 12) { on_(t, .14, 'bandpass', 1800, .33); not_(220, t, .08, 'triangle', .1); } if (o16 % 2 === 0) on_(t, .035, 'highpass', 7000, o16 % 4 === 2 ? .11 : .06); if (o16 === 3 || o16 === 7 || o16 === 14) not_(o16 === 14 ? 1250 : 980, t, .06, 'sine', .13); }
+  else if (K === 'cho') { if (!nghi && [0, 6, 8, 14].includes(o16)) trongCai(t, .5); if (o16 === 4 || o16 === 12) on_(t, .1, 'bandpass', 2400, .3); if (o16 % 2 === 1) not_(o16 % 4 === 1 ? 1100 : 1450, t, .05, 'sine', .12); on_(t, .025, 'highpass', 8000, o16 % 2 ? .04 : .08); }
+  else if (K === 'chill') { if (o16 === 0 || o16 === 10) trongCai(t, .35, 100); if (o16 === 8) on_(t, .08, 'bandpass', 3200, .12); if (o16 % 2 === 1) on_(t + .02, .03, 'highpass', 9000, .035); if (o16 === 0) for (const n of hop) not_(mf(n), t, 2.4, 'sine', .028); }
+  else if (K === 'hoi') { if (o16 % 4 === 0) trongCai(t, .55, 120); if (o16 === 4 || o16 === 12 || (o === 7 && o16 >= 12)) { on_(t, .12, 'bandpass', 1500, .3); not_(180, t, .1, 'sine', .14); } if (o16 % 2 === 0) on_(t, .04, 'highpass', 6500, .07); if (o16 === 0 && o % 2 === 0) chieng(t); }
+  else { if (o16 % 4 === 0) trongCai(t, .6, 150); if (o16 === 4 || o16 === 12) on_(t, .12, 'bandpass', 2000, .34); on_(t, .025, 'highpass', 8000, .07); if (o === 7 && o16 >= 8) not_(220 - (o16 - 8) * 15, t, .12, 'sine', .2); }
+  // bass
+  const bassNhip = K === 'trum' ? o16 % 2 === 0 : K === 'chill' ? [0, 7, 10].includes(o16) : K === 'cho' ? [0, 3, 6, 10, 12].includes(o16) : [0, 3, 6, 8, 11, 14].includes(o16);
+  if (bassNhip) not_(mf(hop[0] - 12 + ((K !== 'trum' && (o16 === 6 || o16 === 14)) ? 7 : 0)), t, K === 'chill' ? .5 : .22, 'triangle', .22);
+  // rải hợp âm
+  if (K === 'chill' ? o16 % 4 === 2 : o16 % 2 === 1) not_(mf(hop[(o16 >> 1) % 3] + 12), t, K === 'chill' ? .7 : .35, 'triangle', .04);
+  // giai điệu (bài chill thỉnh thoảng nghỉ cho thoáng)
+  for (const [b, n, d] of B.giai[o]) if (b === o16) giaiDieu(B, n, t, d); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) nhacTat(); else if (st === 'choi') nhacBat(); });
 /* ---------- vẽ sẵn các lớp nền hoàng hôn (cuộn thị sai) ---------- */
 function lop(w, h, f) { const c = document.createElement('canvas'); c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR); const x = c.getContext('2d'); x.scale(DPR, DPR); f(x, w, h); return c; }
@@ -361,7 +386,7 @@ function chayHoc(dt) { if (!HOC) return; const b = BAI[HOC.i]; if (b.xet()) HOC.
   if (HOC.tg >= b.can) { tone(880, .08); tone(1320, .12, 'sine', .05, .08); sangBai(HOC.i + 1); } }
 
 /* ---------- màn chào / kết thúc ---------- */
-function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 14h40</div><h1>Làm Dâu Trăm Họ</h1>
+function manChao() { $('man').innerHTML = `<div class="the"><div class="k">ANH SHIPPER ADELA · ${KIEU ? 'BÀN TAY ẢO' : 'RỐI TAY'} · BẢN 12/12 15h00</div><h1>Làm Dâu Trăm Họ</h1>
   <p>Giơ tay trước camera, <b>dây rối</b> nối từ đầu ngón tay xuống anh shipper.</p><p>✋ <b>Nâng tay</b> nhấc anh lên · <b>hạ tay</b> để chạy · <b>đưa trái/phải</b> để tiến lùi.</p><p>✊➜🖐️ <b>Nắm tay gồng rồi xoè bung ra</b>: tung chưởng phá chông, rào, chim, đèn (gồng càng lâu chưởng càng to).<br>Né chông, rào, chum, trâu, quạ, diều, ong, dừa rơi, pháo · nhặt thư ✉️<br>🎯 Làm nhiệm vụ nhận quà · 👑 hạ Quạ Chúa bằng chưởng</p>
   <button class="nut n1" id="b1">📷 Bật camera & chơi</button><button class="nut n2" id="b2">Chơi bằng chạm / phím</button>${BXH.length ? `<details style="margin-top:10px;text-align:left"><summary style="cursor:pointer;color:#F2C46B;font-weight:800;font-size:13px">🏆 Bảng kỷ lục · cao nhất ${BXH[0].diem.toLocaleString('vi-VN')} (${BXH[0].ten.replace(/</g, '')})</summary>${bangHTML()}</details>` : ''}</div>`; $('b1').onclick = async () => { await batCam(); if (TAY.on) batHoc(); else batDau(); }; $('b2').onclick = batDau; }
 function manHet() { const top = vuaLuu >= 0, pha = vuaLuu === 0 && BXH.length > 1;
