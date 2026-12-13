@@ -78,6 +78,18 @@
           { p: 'en/rituals/quan-lon-de-nhat/index.html', l: 'en' },
           { p: 'zh/rituals/quan-lon-de-nhat/index.html', l: 'zh' }
         ]
+      },
+      {
+        id: 'G7l6oHeYNh8',
+        dur: 'PT57S',
+        uploadDate: '2026-12-12T01:32:10Z',
+        title: { vi: 'Giá Quan Lớn Đệ Ngũ Tuần Tranh – Uy Danh Sông Nước Tứ Phủ', en: 'Fifth Great Mandarin Tuần Tranh (Quan Lớn Đệ Ngũ) – River Guardian of Vietnam\'s Four Palaces', zh: '第五尊官巡争（Quan Lớn Đệ Ngũ）– 越南四府江河守护神' },
+        desc: { vi: 'Video ngắn giới thiệu giá hầu Quan Lớn Đệ Ngũ Tuần Tranh cai quản ngã ba sông nước Ninh Giang (Hải Dương) trong nghệ thuật Hầu đồng Tứ phủ (UNESCO 2016).', en: 'Short cultural highlight of the Fifth Great Mandarin Tuần Tranh of Ninh Giang River in Vietnam\'s UNESCO-inscribed Hầu Đồng Four Palaces tradition.', zh: '展示越南2016年联合国非遗四府道母神系中第五尊官巡争的文化短视频。' },
+        pages: [
+          { p: 'vi/gia/quan-lon-de-ngu/index.html', l: 'vi' },
+          { p: 'en/rituals/quan-lon-de-ngu/index.html', l: 'en' },
+          { p: 'zh/rituals/quan-lon-de-ngu/index.html', l: 'zh' }
+        ]
       }
   ];
 
