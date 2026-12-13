@@ -28,8 +28,8 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="man"></div>
 <script type="module">
 /* HÔ NĂM MƯỜI · anh Linh 13/12 8h56: Tường Vy đóng vai một người chơi, nói chuyện bằng giọng, người chơi chơi với Tường Vy qua camera + giọng nói.
-   Luật: mỗi bên 2 tay. Mỗi lượt cả hai cùng giơ tay (xoè = 5, nắm = 0), người đến lượt HÔ một số 0/5/10/15/20.
-   Tổng tay xoè của cả hai × 5 đúng bằng số hô → người hô "ăn", được rút 1 tay. Ai rút hết 2 tay trước là thắng. Lượt hô luân phiên.
+   Luật (anh Linh 9h15): 2 người đối diện qua camera, chơi theo lượt. Người đến lượt HÔ một số 0/5/10/15/20, cùng lúc cả hai cụp hoặc xoè cả 5 ngón mỗi bàn tay.
+   Tổng ngón xoè của 4 bàn tay đúng bằng số hô → người hô THẮNG ván. Sai → người hô thua lượt, chuyển sang người kia hô.
    Camera (MediaPipe Hand) đếm tay xoè/nắm của người chơi. Micro (nhận giọng tiếng Việt của trình duyệt) nghe số người chơi hô. Tường Vy nói bằng giọng tiếng Việt Google. */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), cv = $('cv'), cx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1; function doCo() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; } addEventListener('resize', doCo); doCo();
@@ -79,20 +79,21 @@ $('bTieng').onclick = () => { TIENG = !TIENG; localStorage.setItem('ho_tieng', T
 /* ---------- ván đấu ---------- */
 const V = { tay: [2, 2], luot: 0, pha: 'cho', dem: 0, hoT: 0, soToi: null, soVy: null, tayToi: 0, tayVy: 0, lichSu: [], ketQua: '', van: 0, vyMat: 'cuoi', anT: 0 };
 /* Tường Vy đoán số tay xoè của người chơi theo thói quen (mức Khó nhớ nhiều hơn) */
-function vyRaTay() { const n = V.tay[1]; return Math.floor(Math.random() * (n + 1)); }
-function vyDoan() { const toiMax = V.tay[0], ls = V.lichSu.slice(-6), dem = Array(toiMax + 1).fill(1); ls.forEach(x => { if (x <= toiMax) dem[x] += MUC === 'kho' ? 3 : 1; });
+function vyRaTay() { return Math.floor(Math.random() * 3); }
+function vyDoan() { const toiMax = 2, ls = V.lichSu.slice(-6), dem = Array(toiMax + 1).fill(1); ls.forEach(x => { if (x <= toiMax) dem[x] += MUC === 'kho' ? 3 : 1; });
   let g; if (MUC === 'de' || Math.random() < (MUC === 'kho' ? .25 : .5)) g = Math.floor(Math.random() * (toiMax + 1)); else g = dem.indexOf(Math.max(...dem)); return g; }
 const SO_CHU = { 0: 'không', 5: 'năm', 10: 'mười', 15: 'mười lăm', 20: 'hai mươi' };
 function vaoLuot() { V.pha = 'bao'; V.soToi = null; V.soVy = null; V.ketQua = ''; V.vyMat = 'cuoi'; SO_NGHE = null; NGHE_CHU = ''; V.tayVyHien = null;
   const toi = V.luot === 0; $('so').style.display = toi ? 'flex' : 'none';
   noi(toi ? ngauNhien([`Đến lượt ${X()} hô nhé. Một, hai, ba thì ${X()} hô số và giơ tay cùng lúc.`, `Lượt của ${X()} đó. Chuẩn bị hô nha.`, `${Xh()} hô đi, em sẵn sàng rồi.`]) : ngauNhien(['Đến lượt em hô nè. Một, hai, ba thì giơ tay nha.', `Giờ em hô nhé, ${X()} chuẩn bị giơ tay.`, 'Lượt của em. Đừng để em đoán ra nha.']), () => { V.pha = 'dem'; V.dem = performance.now(); }); }
-function chot() { const toi = V.luot === 0, tx = Math.min(V.tay[0], V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
+function chot() { const toi = V.luot === 0, tx = Math.min(2, V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
   if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; noi(ngauNhien([`Ơ, em chưa nghe ${X()} hô số nào. Mình làm lại lượt này nhé.`, `${Xh()} hô to lên chút nha, em chưa nghe rõ. Làm lại nè.`]), () => setTimeout(vaoLuot, 400)); return; }
   const an = so === tong; V.pha = 'kq'; V.ketQua = an ? 'an' : 'truot';
-  let cau; if (an) { V.tay[toi ? 0 : 1]--; V.vyMat = toi ? 'buon' : 'vui'; cau = toi ? ngauNhien([`Trời ơi, ${X()} hô ${SO_CHU[so]} trúng rồi. ${Xh()} được rút một tay.`, `Đúng ${SO_CHU[so]} luôn. ${Xh()} giỏi quá, rút một tay đi.`, `Huhu, ${X()} đoán trúng em rồi.`]) : ngauNhien([`Yeah, em hô ${SO_CHU[so]} trúng rồi nhé. Em rút một tay.`, `Em ăn rồi nha ${X()} ơi.`, `Hihi, em đoán ra ${X()} rồi.`]); }
-  else { V.vyMat = toi ? 'cuoi' : 'buon'; cau = `Tổng là ${SO_CHU[tong]}. ` + (toi ? ngauNhien([`${Xh()} hô ${SO_CHU[so]} trượt rồi.`, `Hụt rồi ${X()} ơi.`, 'Chưa trúng nha.']) : ngauNhien(['Em hô trượt mất rồi.', 'Ui, em đoán sai.', `${Xh()} lừa em giỏi ghê.`])); }
-  if (!V.tay[0] || !V.tay[1]) { const toiThang = !V.tay[0]; toiThang ? BXH.thang++ : BXH.thua++; localStorage.setItem('ho_bxh', JSON.stringify(BXH)); V.pha = 'het';
-    cau += toiThang ? ` ${Xh()} rút hết tay rồi. ${Xh()} thắng ván này, em chịu thua.` : ` Em rút hết tay rồi. Em thắng nha ${X()}, chơi ván nữa không?`; noi(cau, () => moHet(toiThang)); return; }
+  let cau = `Tổng là ${SO_CHU[tong]}. `; if (an) { V.vyMat = toi ? 'buon' : 'vui'; toi ? BXH.thang++ : BXH.thua++; localStorage.setItem('ho_bxh', JSON.stringify(BXH));
+    cau += toi ? ngauNhien([`${Xh()} hô ${SO_CHU[so]} trúng rồi, ${X()} thắng ván này.`, `Đúng ${SO_CHU[so]} luôn, ${X()} giỏi quá, ${X()} thắng.`, `Huhu, ${X()} đoán trúng em rồi. ${Xh()} thắng.`]) : ngauNhien([`Em hô ${SO_CHU[so]} trúng rồi nhé, em thắng ván này.`, `Em thắng rồi nha ${X()} ơi.`, `Hihi, em đoán ra ${X()} rồi, em thắng.`]);
+    cau += ` Tỉ số ${X()} ${BXH.thang}, em ${BXH.thua}. Ván mới, ` + (toi ? 'em hô trước nhé.' : `${X()} hô trước nhé.`); V.pha = 'het';
+    noi(cau, () => setTimeout(() => { V.luot = toi ? 1 : 0; V.lichSu = V.lichSu.slice(-6); vaoLuot(); }, 700)); return; }
+  V.vyMat = toi ? 'cuoi' : 'buon'; cau += toi ? ngauNhien([`${Xh()} hô ${SO_CHU[so]} trượt rồi. Đến lượt em hô.`, `Hụt rồi ${X()} ơi, chuyển lượt cho em nhé.`, 'Chưa trúng nha, giờ em hô.']) : ngauNhien([`Em hô trượt mất rồi. Đến lượt ${X()} hô.`, `Ui, em đoán sai. ${Xh()} hô đi.`, `${Xh()} lừa em giỏi ghê. Lượt ${X()} nè.`]);
   noi(cau, () => setTimeout(() => { V.luot = 1 - V.luot; vaoLuot(); }, 500)); }
 $('so').onclick = e => { const s = e.target.dataset.s; if (s == null || V.luot !== 0 || !['bao', 'dem', 'ho'].includes(V.pha)) return; SO_NGHE = +s; SO_LUC = performance.now(); NGHE_CHU = s; };
 /* ---------- vẽ ---------- */
@@ -120,10 +121,10 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   /* bố cục: dọc → Vy trên, camera dưới · ngang → Vy trái, camera phải */
   const doc = W < H * 1.05, vyX = doc ? W / 2 : W * .27, vyY = doc ? H * .245 : H * .5, s = doc ? Math.min(W * .22, H * .105) : Math.min(W * .14, H * .2);
   const cw = doc ? W * .92 : W * .5, ch = cw * .75, cxp = doc ? (W - cw) / 2 : W * .47, cyp = doc ? H * .55 : (H - ch) / 2;
-  /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 3) bip(560 + k * 60); } if (V.luot === 0 && k >= 0) NGHE = true; if (e >= 2.25) { V.pha = 'ho'; V.hoT = now; bip(990, .25); NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; noi(ngauNhien(['Hô ', '', 'Em hô ']) + SO_CHU[V.soVy] + '!'); } else V.tayVy = vyRaTay(); V.tayVyHien = true; } }
+  /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 3) bip(560 + k * 60); } if (V.luot === 0 && k >= 0) NGHE = true; if (e >= 2.25) { V.pha = 'ho'; V.hoT = now; bip(990, .25); NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; noi(ngauNhien(['Hô ', '', 'Em hô ']) + SO_CHU[V.soVy] + '!'); } else V.tayVy = vyRaTay(); V.tayVyHien = true; V.vyBen = Math.random() < .5 ? 0 : 1; } }
   if (V.pha === 'ho') { const e = (now - V.hoT) / 1000; if (e < 1.1) V.tayToi = tayXoe(); if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem - 300) V.soToi = SO_NGHE; if (e > (V.luot === 0 ? 3 : 1.6) && !NOI) { NGHE = false; chot(); } }
   /* Tường Vy + hai tay */ veVy(vyX, vyY, s, T); const hien = V.tayVyHien, lac = V.pha === 'dem' ? Math.sin(T * 12) * s * .06 : 0;
-  for (const i of [0, 1]) { const con = i < V.tay[1], xo = hien ? i < V.tayVy : false; veTayVy(vyX + (i ? 1 : -1) * s * .95, vyY + s * .35 + lac, s, xo, con, T, i ? 1 : -1); }
+  for (const i of [0, 1]) { const xo = hien ? (V.tayVy === 2 || (V.tayVy === 1 && i === V.vyBen)) : false; veTayVy(vyX + (i ? 1 : -1) * s * .95, vyY + s * .35 + lac, s, xo, true, T, i ? 1 : -1); }
   cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#ffe08a'; cx.font = `900 ${Math.max(14, s * .2)}px "Be Vietnam Pro",sans-serif`; cx.fillText('Tường Vy', vyX, vyY - s * 1.62);
   /* lời Tường Vy */ if (CHU) { const fs = Math.max(13, Math.min(18, W * .035)); cx.font = `700 ${fs}px "Be Vietnam Pro",sans-serif`; const mw = doc ? W * .9 : W * .42, ws = CHU.split(' '), ln = []; let c2 = ''; for (const w of ws) { const t2 = c2 ? c2 + ' ' + w : w; if (cx.measureText(t2).width > mw && c2) { ln.push(c2); c2 = w; } else c2 = t2; } ln.push(c2);
     const by = doc ? H * .41 - (ln.length - 1) * fs * .65 : vyY + s * 1.55, bx = vyX; cx.fillStyle = 'rgba(255,255,255,.93)'; cx.beginPath(); cx.roundRect(bx - mw / 2 - 10, by - fs, mw + 20, ln.length * fs * 1.3 + fs * .6, 12); cx.fill(); cx.fillStyle = '#0b3b38'; ln.forEach((l, i) => cx.fillText(l, bx, by + i * fs * 1.3)); }
@@ -132,25 +133,25 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
     for (const L of CAM.ds) { const n = xoe(L), p = L[9], px = cxp + p.x * cw, py = cyp + p.y * ch; cx.fillStyle = n >= 3 ? 'rgba(20,184,166,.85)' : n <= 1 ? 'rgba(232,80,60,.85)' : 'rgba(200,200,200,.7)'; cx.beginPath(); cx.arc(px, py, Math.min(cw, ch) * .09, 0, 7); cx.fill(); cx.font = `${Math.min(cw, ch) * .1}px sans-serif`; cx.fillText(n >= 3 ? '🖐️' : n <= 1 ? '✊' : '?', px, py); } }
   else { cx.fillStyle = '#9fe8dc'; cx.font = '700 15px "Be Vietnam Pro",sans-serif'; cx.fillText(CAM.tb || '📷 Camera chưa bật', cxp + cw / 2, cyp + ch / 2); }
   cx.restore(); cx.strokeStyle = '#f2c84a'; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(cxp, cyp, cw, ch, 16); cx.stroke();
-  const fs2 = Math.max(13, Math.min(17, W * .033)); cx.font = `800 ${fs2}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#fff'; cx.fillText(`${TEN || 'Bạn'} · còn ${V.tay[0]} tay  ${'🖐️'.repeat(V.tay[0])}`, cxp + cw / 2, cyp - fs2 * .9);
-  cx.fillText(`Tường Vy · còn ${V.tay[1]} tay`, vyX, vyY + s * 1.05 + (doc ? 0 : 0));
+  const fs2 = Math.max(13, Math.min(17, W * .033)); cx.font = `800 ${fs2}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#fff'; cx.fillText(`${TEN || 'Bạn'} · ${V.pha === 'ho' || V.pha === 'kq' || V.pha === 'het' ? 'xoè ' + Math.min(2, V.tayToi) * 5 + ' ngón' : 'giơ 2 bàn tay'}  ${'🖐️'.repeat(Math.min(2, tayXoe()))}${'✊'.repeat(Math.min(2 - Math.min(2, tayXoe()), tayNam()))}`, cxp + cw / 2, cyp - fs2 * .9);
+  if (V.tayVyHien) cx.fillText(`Tường Vy xoè ${V.tayVy * 5} ngón`, vyX, vyY + s * 1.05);
   /* trạng thái lượt */ const mid = doc ? H * .5 : H * .1, mx = doc ? W / 2 : W * .5; cx.font = `900 ${Math.max(18, Math.min(30, W * .055))}px "Be Vietnam Pro",sans-serif`;
   if (V.pha === 'dem') { const k = Math.floor((now - V.dem) / 750); cx.fillStyle = '#ffe08a'; cx.fillText(['Một…', 'Hai…', 'Ba…'][Math.min(2, k)] + (V.luot === 0 ? '  (bạn hô!)' : ''), mx, mid); }
   else if (V.pha === 'ho') { cx.fillStyle = '#ffe08a'; cx.fillText(V.luot === 0 ? (V.soToi != null ? `Bạn hô: ${V.soToi}` : '🎤 HÔ ĐI!') : `Tường Vy hô: ${V.soVy}`, mx, mid); }
-  else if (V.pha === 'kq' || V.pha === 'het') { cx.fillStyle = V.ketQua === 'an' ? '#6fe08a' : '#ffb0a0'; cx.fillText(V.ketQua === 'chua' ? 'Chưa nghe số — làm lại' : `Tổng ${V.tong} · ${(V.luot === 0 ? 'Bạn' : 'Tường Vy')} hô ${V.luot === 0 ? V.soToi : V.soVy} → ${V.ketQua === 'an' ? 'ĂN!' : 'trượt'}`, mx, mid); }
+  else if (V.pha === 'kq' || V.pha === 'het') { cx.fillStyle = V.ketQua === 'an' ? '#6fe08a' : '#ffb0a0'; cx.fillText(V.ketQua === 'chua' ? 'Chưa nghe số — làm lại' : `Tổng ${V.tong} · ${(V.luot === 0 ? 'Bạn' : 'Tường Vy')} hô ${V.luot === 0 ? V.soToi : V.soVy} → ${V.ketQua === 'an' ? 'THẮNG!' : 'trượt, đổi lượt'}`, mx, mid); }
   else if (V.pha === 'bao') { cx.fillStyle = '#9fe8dc'; cx.fillText(V.luot === 0 ? 'Lượt bạn hô' : 'Lượt Tường Vy hô', mx, mid); }
   /* micro */ cx.font = `700 ${Math.max(11, fs2 * .8)}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = MIC_LOI ? '#ffb0a0' : '#9fe8dc'; cx.fillText(MIC_LOI || (NGHE ? '🎤 Đang nghe: ' + (NGHE_CHU || '…') : '🎤 Micro sẵn sàng'), W / 2, H - (V.luot === 0 && $('so').style.display === 'flex' ? 72 : 22));
-  cx.fillStyle = 'rgba(255,255,255,.6)'; cx.fillText(`Thắng ${BXH.thang} · Thua ${BXH.thua}`, W / 2, doc ? H * .025 + 12 : 18); }
+  cx.fillStyle = 'rgba(255,255,255,.6)'; cx.font = `900 ${Math.max(13, fs2)}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#ffe08a'; cx.textAlign = 'left'; cx.fillText(`${TEN || 'Bạn'} ${BXH.thang} – ${BXH.thua} Vy`, 12, 26); cx.textAlign = 'center'; }
 requestAnimationFrame(khung);
 /* ---------- màn hình ---------- */
 function mhMo() { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">TRÒ CHƠI DÂN GIAN</div><h1>✋ Hô Năm Mười</h1><p>Chơi với <b>Tường Vy</b> qua camera và giọng nói.</p>
-  <ul><li>Mỗi bên có 2 tay. Đếm "một, hai, ba" rồi cả hai cùng giơ tay: <b>xoè = 5</b>, <b>nắm = 0</b>.</li><li>Người đến lượt <b>hô to</b> một số: 0, 5, 10, 15 hoặc 20.</li><li>Tổng tay xoè của cả hai đúng bằng số hô → người hô <b>ăn</b>, được rút 1 tay.</li><li>Ai rút hết 2 tay trước là <b>thắng</b>. Hai bên thay phiên nhau hô.</li></ul>
+  <ul><li>Hai người đối diện nhau qua camera, chơi theo lượt.</li><li>Người đến lượt <b>hô</b> một số: 0, 5, 10, 15 hoặc 20. Cùng lúc cả hai <b>cụp hoặc xoè cả 5 ngón</b> mỗi bàn tay.</li><li>Đếm tổng ngón xoè của 4 bàn tay. <b>Đúng</b> số đã hô → người hô <b>thắng</b> ván.</li><li><b>Sai</b> → người hô thua lượt, chuyển sang người kia hô.</li><li>Ví dụ: bạn hô 5, bạn xoè tay trái, cụp tay phải; Tường Vy cụp cả 2 tay → tổng 5 → bạn thắng.</li></ul>
   <input id="iTen" maxlength="20" placeholder="Tên của bạn" value="${TEN.replace(/"/g, '')}"><select id="sX"><option value="anh">Tường Vy gọi bạn là: anh</option><option value="chị">Tường Vy gọi bạn là: chị</option><option value="bạn">Tường Vy gọi bạn là: bạn</option><option value="em">Tường Vy gọi bạn là: em</option></select>
   <select id="sM"><option value="de">Mức dễ</option><option value="thuong">Mức thường</option><option value="kho">Mức khó (Tường Vy nhớ thói quen của bạn)</option></select>
   <button class="nut" id="bVao">🎤📷 Vào chơi (cho phép camera + micro)</button><p style="font-size:12px;opacity:.75">Giơ 2 tay trước camera cho thấy rõ. Nếu micro không nghe được, bấm nút số ở dưới màn hình để hô.</p></div>`;
   $('sX').value = XUNG; $('sM').value = MUC; $('bVao').onclick = () => { TEN = $('iTen').value.trim(); XUNG = $('sX').value; MUC = $('sM').value; localStorage.setItem('ho_ten', TEN); localStorage.setItem('ho_xung', XUNG); localStorage.setItem('ho_muc', MUC); $('man').style.display = 'none'; batDau(); }; }
-async function batDau() { bip(440, .05); batCam(); batMic(); Object.assign(V, { tay: [2, 2], luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
-  noi(`Chào ${X()} ${TEN}! Em là Tường Vy. Mình chơi hô năm mười nhé. Mỗi lần em đếm một, hai, ba, mình cùng giơ tay. Xoè là năm, nắm là không. Người đến lượt hô tổng số. Ai đoán trúng được rút một tay, rút hết trước là thắng. ${Xh()} hô trước nha!`, () => setTimeout(vaoLuot, 300)); }
+async function batDau() { bip(440, .05); batCam(); batMic(); Object.assign(V, { luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
+  noi(`Chào ${X()} ${TEN}! Em là Tường Vy. Mình chơi hô năm mười nhé. Mỗi lượt một người hô không, năm, mười, mười lăm hoặc hai mươi. Cùng lúc hai mình cụp hoặc xoè cả năm ngón mỗi bàn tay. Tổng số ngón xoè đúng bằng số hô thì người hô thắng. Sai thì chuyển lượt cho người kia. ${Xh()} hô trước nha!`, () => setTimeout(vaoLuot, 300)); }
 function moHet(toiThang) { $('so').style.display = 'none'; setTimeout(() => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><h1>${toiThang ? '🏆 Bạn thắng!' : '😄 Tường Vy thắng!'}</h1><p>Tổng: bạn thắng ${BXH.thang} ván · Tường Vy thắng ${BXH.thua} ván</p><button class="nut" id="bLai">Chơi ván mới</button><button class="nut phu" id="bDoi">Đổi tên / mức chơi</button></div>`;
   $('bLai').onclick = () => { $('man').style.display = 'none'; Object.assign(V, { tay: [2, 2], luot: 0, lichSu: [] }); noi(ngauNhien([`Ván mới nè. ${Xh()} hô trước nhé.`, `Chơi tiếp nào ${X()} ơi. ${Xh()} hô trước.`]), () => setTimeout(vaoLuot, 300)); }; $('bDoi').onclick = mhMo; }, 600); }
 mhMo();
