@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Hô Năm Mười · chơi với Tường Vy</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#082a2a;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vid{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
+#man{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;z-index:9;background:rgba(2,20,20,.55)}
+.the{background:linear-gradient(#0f4a46,#062a28);border:2px solid #f2c84a;border-radius:20px;padding:18px;max-width:430px;width:100%;max-height:92vh;overflow:auto;text-align:center;box-shadow:0 12px 40px #000}
+.the h1{margin:4px 0 8px;font:900 26px "Be Vietnam Pro",sans-serif;color:#ffe08a}.the p{margin:6px 0;line-height:1.5;font-size:14px;color:#e4fbf6}.the .k{font-size:11px;letter-spacing:.15em;color:#f2c84a;font-weight:900}
+.the ul{text-align:left;font-size:13.5px;line-height:1.55;padding-left:20px;color:#e4fbf6;margin:6px 0}
+.the input,.the select{padding:9px 11px;border-radius:10px;border:1px solid #f2c84a;background:#042020;color:#fff;font:700 15px "Be Vietnam Pro",sans-serif;width:100%;box-sizing:border-box;margin:4px 0}
+.nut{display:block;width:100%;margin-top:9px;padding:13px;border:0;border-radius:12px;background:linear-gradient(#ffe08a,#e8b13a);color:#3a2000;font:900 16px "Be Vietnam Pro",sans-serif;cursor:pointer}.nut.phu{background:rgba(255,255,255,.1);color:#ffe9b8;border:1px solid #f2c84a}
+#so{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:none;gap:6px;z-index:6}#so button{width:54px;height:46px;border-radius:12px;border:1.5px solid #f2c84a;background:rgba(4,32,32,.85);color:#ffe08a;font:900 18px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.nc{position:fixed;top:calc(env(safe-area-inset-top) + 8px);width:40px;height:40px;border-radius:50%;border:1.5px solid #f2c84a;background:rgba(4,32,32,.8);color:#fff;font-size:16px;z-index:7;cursor:pointer}#bXoay{right:10px}#bGuong{right:56px}#bTieng{right:102px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="vid" playsinline muted autoplay></video>
+<button class="nc" id="bXoay" title="Xoay camera">🔄</button><button class="nc" id="bGuong" title="Đảo trái/phải">⇄</button><button class="nc" id="bTieng" title="Bật/tắt tiếng">🔊</button>
+<div id="so"><button data-s="0">0</button><button data-s="5">5</button><button data-s="10">10</button><button data-s="15">15</button><button data-s="20">20</button></div>
+<div id="man"></div>
+<script type="module">
+/* HÔ NĂM MƯỜI · anh Linh 13/12 8h56: Tường Vy đóng vai một người chơi, nói chuyện bằng giọng, người chơi chơi với Tường Vy qua camera + giọng nói.
+   Luật: mỗi bên 2 tay. Mỗi lượt cả hai cùng giơ tay (xoè = 5, nắm = 0), người đến lượt HÔ một số 0/5/10/15/20.
+   Tổng tay xoè của cả hai × 5 đúng bằng số hô → người hô "ăn", được rút 1 tay. Ai rút hết 2 tay trước là thắng. Lượt hô luân phiên.
+   Camera (MediaPipe Hand) đếm tay xoè/nắm của người chơi. Micro (nhận giọng tiếng Việt của trình duyệt) nghe số người chơi hô. Tường Vy nói bằng giọng tiếng Việt Google. */
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1; function doCo() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; } addEventListener('resize', doCo); doCo();
+const DOC = W > H * 1.05 ? 0 : 1;
+let TEN = localStorage.getItem('ho_ten') || '', XUNG = localStorage.getItem('ho_xung') || 'anh', MUC = localStorage.getItem('ho_muc') || 'thuong', TIENG = localStorage.getItem('ho_tieng') !== '0';
+const BXH = (() => { try { return JSON.parse(localStorage.getItem('ho_bxh') || '{"thang":0,"thua":0}'); } catch (e) { return { thang: 0, thua: 0 }; } })();
+/* ---------- giọng nói của Tường Vy ---------- */
+let GA = null, HANG = [], NOI = false, NOI_XONG = 0;
+const catCau = t => { const ra = []; let cur = ''; for (const m of String(t).split(/(?<=[.!?,])\s+/)) { if ((cur + ' ' + m).length > 180 && cur) { ra.push(cur); cur = m; } else cur = (cur + ' ' + m).trim(); } if (cur) ra.push(cur); return ra; };
+function noi(t, cb) { HANG = []; try { if (GA) GA.pause(); } catch (e) {} GA = null; NOI_CB = cb || null; if (!TIENG) { CHU = t; setTimeout(() => { const f = NOI_CB; NOI_CB = null; f && f(); }, 400 + t.length * 45); return; } CHU = t; HANG = catCau(t); docTiep(); }
+let NOI_CB = null, CHU = '', CHU_T = 0;
+function docTiep() { const c = HANG.shift(); if (!c) { NOI = false; NOI_XONG = performance.now(); GA = null; const f = NOI_CB; NOI_CB = null; f && f(); return; } NOI = true;
+  const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&total=1&idx=0&textlen=' + c.length + '&q=' + encodeURIComponent(c)); GA = a; a.playbackRate = 1.12;
+  a.onended = () => { if (GA === a) docTiep(); }; a.onerror = () => { if (GA === a) setTimeout(docTiep, 300 + c.length * 40); }; a.play().catch(() => { if (GA === a) setTimeout(docTiep, 300 + c.length * 40); }); }
+const ngauNhien = a => a[Math.floor(Math.random() * a.length)];
+const X = () => XUNG, Xh = () => XUNG[0].toUpperCase() + XUNG.slice(1);
+/* ---------- tiếng bíp đếm ngược ---------- */
+let AC = null; function bip(f = 660, d = .12) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.25, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + .02); } catch (e) {} }
+/* ---------- nghe người chơi hô (nhận giọng tiếng Việt) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let REC = null, NGHE = false, NGHE_CHU = '', SO_NGHE = null, SO_LUC = 0, MIC_LOI = '';
+const boDau = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').toLowerCase();
+function docSo(t) { const s = boDau(t), re = /(hai muoi|hai muoi|20|muoi lam|muoi nam|15|muoi|10|nam|lam|5|khong|0)/g; let m, cuoi = null; while ((m = re.exec(s))) cuoi = m[1];
+  if (cuoi == null) return null; return /hai muoi|20/.test(cuoi) ? 20 : /muoi (lam|nam)|15/.test(cuoi) ? 15 : /muoi|10/.test(cuoi) ? 10 : /nam|lam|5/.test(cuoi) ? 5 : 0; }
+function batMic() { if (!SR) { MIC_LOI = 'Trình duyệt này không nghe được giọng — dùng nút số bên dưới'; return; } if (REC) return; REC = new SR(); REC.lang = 'vi-VN'; REC.continuous = true; REC.interimResults = true;
+  REC.onresult = e => { if (NOI || performance.now() - NOI_XONG < 350) return; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; NGHE_CHU = t; const so = docSo(t); if (so != null && NGHE) { SO_NGHE = so; SO_LUC = performance.now(); } } };
+  REC.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') MIC_LOI = 'Chưa cho phép micro — dùng nút số bên dưới'; };
+  REC.onend = () => { if (!MIC_LOI.startsWith('Chưa')) try { REC.start(); } catch (e) {} };
+  try { REC.start(); } catch (e) {} }
+/* ---------- camera + đếm tay xoè / nắm ---------- */
+const CAM = { on: false, hl: null, tH: 0, seen: 0, ds: [], xoay: Q.has('xoay') ? +Q.get('xoay') % 360 : +localStorage.getItem('ho_xoay') || 0, guong: localStorage.getItem('ho_guong') !== '0', tb: '' };
+const DCV = document.createElement('canvas'), DX = DCV.getContext('2d');
+function nguon(v) { if (!CAM.xoay) return v; const vw = v.videoWidth, vh = v.videoHeight, s = Math.min(1, 640 / Math.max(vw, vh)), nam = CAM.xoay % 180 !== 0, w = Math.round((nam ? vh : vw) * s), h = Math.round((nam ? vw : vh) * s);
+  if (DCV.width !== w || DCV.height !== h) { DCV.width = w; DCV.height = h; } DX.setTransform(1, 0, 0, 1, w / 2, h / 2); DX.rotate(CAM.xoay * Math.PI / 180); DX.drawImage(v, -vw * s / 2, -vh * s / 2, vw * s, vh * s); return DCV; }
+async function batCam() { if (CAM.on) return; CAM.tb = '⏳ Đang mở camera…';
+  try { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
+    const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
+    try { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); }
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); const v = $('vid'); v.srcObject = s; await v.play(); CAM.on = true; CAM.tb = '';
+  } catch (e) { CAM.tb = '⚠️ Không bật được camera: ' + ((e && e.message) || e).toString().slice(0, 60); } }
+function xoe(L) { const w = L[0], d = i => Math.hypot(L[i].x - w.x, L[i].y - w.y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.1).length; }
+function nhanTay(n) { const v = $('vid'); if (!CAM.on || !CAM.hl || v.readyState < 2 || n - CAM.tH < 40) return; CAM.tH = n;
+  try { const kq = CAM.hl.detectForVideo(nguon(v), n); CAM.ds = (kq.landmarks || []).map(L => L.map(p => ({ x: CAM.guong ? 1 - p.x : p.x, y: p.y }))); if (CAM.ds.length) CAM.seen = n; } catch (e) {} }
+const tayXoe = () => CAM.ds.filter(L => xoe(L) >= 3).length, tayNam = () => CAM.ds.filter(L => xoe(L) <= 1).length;
+$('bXoay').onclick = () => { CAM.xoay = (CAM.xoay + 90) % 360; localStorage.setItem('ho_xoay', CAM.xoay); };
+$('bGuong').onclick = () => { CAM.guong = !CAM.guong; localStorage.setItem('ho_guong', CAM.guong ? '1' : '0'); };
+$('bTieng').onclick = () => { TIENG = !TIENG; localStorage.setItem('ho_tieng', TIENG ? '1' : '0'); $('bTieng').textContent = TIENG ? '🔊' : '🔇'; }; $('bTieng').textContent = TIENG ? '🔊' : '🔇';
+/* ---------- ván đấu ---------- */
+const V = { tay: [2, 2], luot: 0, pha: 'cho', dem: 0, hoT: 0, soToi: null, soVy: null, tayToi: 0, tayVy: 0, lichSu: [], ketQua: '', van: 0, vyMat: 'cuoi', anT: 0 };
+/* Tường Vy đoán số tay xoè của người chơi theo thói quen (mức Khó nhớ nhiều hơn) */
+function vyRaTay() { const n = V.tay[1]; return Math.floor(Math.random() * (n + 1)); }
+function vyDoan() { const toiMax = V.tay[0], ls = V.lichSu.slice(-6), dem = Array(toiMax + 1).fill(1); ls.forEach(x => { if (x <= toiMax) dem[x] += MUC === 'kho' ? 3 : 1; });
+  let g; if (MUC === 'de' || Math.random() < (MUC === 'kho' ? .25 : .5)) g = Math.floor(Math.random() * (toiMax + 1)); else g = dem.indexOf(Math.max(...dem)); return g; }
+const SO_CHU = { 0: 'không', 5: 'năm', 10: 'mười', 15: 'mười lăm', 20: 'hai mươi' };
+function vaoLuot() { V.pha = 'bao'; V.soToi = null; V.soVy = null; V.ketQua = ''; V.vyMat = 'cuoi'; SO_NGHE = null; NGHE_CHU = ''; V.tayVyHien = null;
+  const toi = V.luot === 0; $('so').style.display = toi ? 'flex' : 'none';
+  noi(toi ? ngauNhien([`Đến lượt ${X()} hô nhé. Một, hai, ba thì ${X()} hô số và giơ tay cùng lúc.`, `Lượt của ${X()} đó. Chuẩn bị hô nha.`, `${Xh()} hô đi, em sẵn sàng rồi.`]) : ngauNhien(['Đến lượt em hô nè. Một, hai, ba thì giơ tay nha.', `Giờ em hô nhé, ${X()} chuẩn bị giơ tay.`, 'Lượt của em. Đừng để em đoán ra nha.']), () => { V.pha = 'dem'; V.dem = performance.now(); }); }
+function chot() { const toi = V.luot === 0, tx = Math.min(V.tay[0], V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
+  if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; noi(ngauNhien([`Ơ, em chưa nghe ${X()} hô số nào. Mình làm lại lượt này nhé.`, `${Xh()} hô to lên chút nha, em chưa nghe rõ. Làm lại nè.`]), () => setTimeout(vaoLuot, 400)); return; }
+  const an = so === tong; V.pha = 'kq'; V.ketQua = an ? 'an' : 'truot';
+  let cau; if (an) { V.tay[toi ? 0 : 1]--; V.vyMat = toi ? 'buon' : 'vui'; cau = toi ? ngauNhien([`Trời ơi, ${X()} hô ${SO_CHU[so]} trúng rồi. ${Xh()} được rút một tay.`, `Đúng ${SO_CHU[so]} luôn. ${Xh()} giỏi quá, rút một tay đi.`, `Huhu, ${X()} đoán trúng em rồi.`]) : ngauNhien([`Yeah, em hô ${SO_CHU[so]} trúng rồi nhé. Em rút một tay.`, `Em ăn rồi nha ${X()} ơi.`, `Hihi, em đoán ra ${X()} rồi.`]); }
+  else { V.vyMat = toi ? 'cuoi' : 'buon'; cau = `Tổng là ${SO_CHU[tong]}. ` + (toi ? ngauNhien([`${Xh()} hô ${SO_CHU[so]} trượt rồi.`, `Hụt rồi ${X()} ơi.`, 'Chưa trúng nha.']) : ngauNhien(['Em hô trượt mất rồi.', 'Ui, em đoán sai.', `${Xh()} lừa em giỏi ghê.`])); }
+  if (!V.tay[0] || !V.tay[1]) { const toiThang = !V.tay[0]; toiThang ? BXH.thang++ : BXH.thua++; localStorage.setItem('ho_bxh', JSON.stringify(BXH)); V.pha = 'het';
+    cau += toiThang ? ` ${Xh()} rút hết tay rồi. ${Xh()} thắng ván này, em chịu thua.` : ` Em rút hết tay rồi. Em thắng nha ${X()}, chơi ván nữa không?`; noi(cau, () => moHet(toiThang)); return; }
+  noi(cau, () => setTimeout(() => { V.luot = 1 - V.luot; vaoLuot(); }, 500)); }
+$('so').onclick = e => { const s = e.target.dataset.s; if (s == null || V.luot !== 0 || !['bao', 'dem', 'ho'].includes(V.pha)) return; SO_NGHE = +s; SO_LUC = performance.now(); NGHE_CHU = s; };
+/* ---------- vẽ ---------- */
+const XANH = '#14b8a6', XANH2 = '#0c7a70';
+function veVy(x, y, s, t) { const mat = V.vyMat, noiMieng = NOI ? Math.abs(Math.sin(t * 18)) : 0, chop = (t % 3.7) < .12;
+  cx.save(); cx.translate(x, y);
+  /* tóc dài sau lưng */ cx.fillStyle = '#1a0f0c'; cx.beginPath(); cx.ellipse(0, -s * 1.1, s * .62, s * .95, 0, 0, 7); cx.fill();
+  /* áo dài xanh ngọc */ const g = cx.createLinearGradient(0, -s * .5, 0, s * 1.2); g.addColorStop(0, XANH); g.addColorStop(1, XANH2); cx.fillStyle = g; cx.beginPath(); cx.moveTo(-s * .55, -s * .45); cx.quadraticCurveTo(-s * .75, s * .4, -s * .9, s * 1.3); cx.lineTo(s * .9, s * 1.3); cx.quadraticCurveTo(s * .75, s * .4, s * .55, -s * .45); cx.quadraticCurveTo(0, -s * .62, -s * .55, -s * .45); cx.fill();
+  cx.strokeStyle = '#ffe08a'; cx.lineWidth = s * .03; cx.beginPath(); cx.moveTo(-s * .12, -s * .55); cx.quadraticCurveTo(0, -s * .38, s * .12, -s * .55); cx.stroke(); cx.fillStyle = 'rgba(255,224,138,.85)'; cx.font = `800 ${s * .13}px "Be Vietnam Pro",sans-serif`; cx.textAlign = 'center'; cx.fillText('ADELA', 0, s * .05);
+  /* cổ, mặt */ cx.fillStyle = '#f0c8a0'; cx.fillRect(-s * .1, -s * .7, s * .2, s * .2); cx.beginPath(); cx.ellipse(0, -s * 1, s * .38, s * .44, 0, 0, 7); cx.fill();
+  cx.fillStyle = '#1a0f0c'; cx.beginPath(); cx.ellipse(0, -s * 1.22, s * .42, s * .3, 0, Math.PI * 1.02, Math.PI * 1.98); cx.fill(); cx.beginPath(); cx.moveTo(-s * .4, -s * 1.15); cx.quadraticCurveTo(-s * .1, -s * 1.3, s * .05, -s * 1.12); cx.quadraticCurveTo(s * .25, -s * 1.3, s * .42, -s * 1.12); cx.lineTo(s * .4, -s * 1.3); cx.lineTo(-s * .4, -s * 1.3); cx.fill();
+  cx.fillStyle = '#2a1410'; for (const sx of [-1, 1]) { if (chop) cx.fillRect(sx * s * .14 - s * .06, -s * 1.03, s * .12, s * .02); else { cx.beginPath(); cx.ellipse(sx * s * .14, -s * 1.02, s * .05, mat === 'vui' ? s * .035 : s * .06, 0, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(sx * s * .14 + s * .015, -s * 1.04, s * .015, 0, 7); cx.fill(); cx.fillStyle = '#2a1410'; } }
+  cx.fillStyle = 'rgba(240,120,120,.35)'; for (const sx of [-1, 1]) { cx.beginPath(); cx.ellipse(sx * s * .24, -s * .9, s * .07, s * .04, 0, 0, 7); cx.fill(); }
+  cx.fillStyle = '#b83a3a'; cx.beginPath(); if (noiMieng > .05) cx.ellipse(0, -s * .8, s * .08, s * .03 + noiMieng * s * .05, 0, 0, 7); else if (mat === 'buon') { cx.strokeStyle = '#b83a3a'; cx.lineWidth = s * .03; cx.arc(0, -s * .74, s * .09, Math.PI * 1.15, Math.PI * 1.85); cx.stroke(); } else cx.arc(0, -s * .83, s * .1, .2, Math.PI - .2); cx.fill();
+  cx.restore(); }
+function veTayVy(x, y, s, xoeTay, conTay, t, ben) { cx.save(); cx.translate(x, y); if (!conTay) { cx.globalAlpha = .25; } const r = s * .2;
+  cx.fillStyle = XANH; cx.fillRect(-r * .7, 0, r * 1.4, s * .6); cx.fillStyle = '#ffe08a'; cx.fillRect(-r * .75, -r * .1, r * 1.5, r * .25);
+  cx.fillStyle = '#f0c8a0'; if (xoeTay) { cx.beginPath(); cx.ellipse(0, -r * .7, r * .85, r * .8, 0, 0, 7); cx.fill(); for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * .32; cx.save(); cx.translate(Math.cos(a) * r * .55, -r * .7 + Math.sin(a) * r * .55); cx.rotate(a + Math.PI / 2); cx.beginPath(); cx.roundRect(-r * .17, -r * 1.25, r * .34, r * 1.2, r * .17); cx.fill(); cx.restore(); }
+    cx.save(); cx.translate(ben * r * .7, -r * .55); cx.rotate(ben * .9); cx.beginPath(); cx.roundRect(-r * .17, -r * .95, r * .34, r * .9, r * .17); cx.fill(); cx.restore(); }
+  else { cx.beginPath(); cx.roundRect(-r * .85, -r * 1.5, r * 1.7, r * 1.5, r * .45); cx.fill(); cx.strokeStyle = 'rgba(150,90,60,.6)'; cx.lineWidth = 1.5; for (let i = 1; i < 4; i++) { cx.beginPath(); cx.moveTo(-r * .85 + i * r * .425, -r * 1.5); cx.lineTo(-r * .85 + i * r * .425, -r * 1.05); cx.stroke(); } }
+  cx.restore(); }
+let truoc = performance.now(), T = 0;
+function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (now - truoc) / 1000); truoc = now; T += dt; nhanTay(now);
+  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b3b38'); g.addColorStop(1, '#03191a'); cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  /* bố cục: dọc → Vy trên, camera dưới · ngang → Vy trái, camera phải */
+  const doc = W < H * 1.05, vyX = doc ? W / 2 : W * .27, vyY = doc ? H * .245 : H * .5, s = doc ? Math.min(W * .22, H * .105) : Math.min(W * .14, H * .2);
+  const cw = doc ? W * .92 : W * .5, ch = cw * .75, cxp = doc ? (W - cw) / 2 : W * .47, cyp = doc ? H * .55 : (H - ch) / 2;
+  /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 3) bip(560 + k * 60); } if (V.luot === 0 && k >= 0) NGHE = true; if (e >= 2.25) { V.pha = 'ho'; V.hoT = now; bip(990, .25); NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; noi(ngauNhien(['Hô ', '', 'Em hô ']) + SO_CHU[V.soVy] + '!'); } else V.tayVy = vyRaTay(); V.tayVyHien = true; } }
+  if (V.pha === 'ho') { const e = (now - V.hoT) / 1000; if (e < 1.1) V.tayToi = tayXoe(); if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem - 300) V.soToi = SO_NGHE; if (e > (V.luot === 0 ? 3 : 1.6) && !NOI) { NGHE = false; chot(); } }
+  /* Tường Vy + hai tay */ veVy(vyX, vyY, s, T); const hien = V.tayVyHien, lac = V.pha === 'dem' ? Math.sin(T * 12) * s * .06 : 0;
+  for (const i of [0, 1]) { const con = i < V.tay[1], xo = hien ? i < V.tayVy : false; veTayVy(vyX + (i ? 1 : -1) * s * .95, vyY + s * .35 + lac, s, xo, con, T, i ? 1 : -1); }
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#ffe08a'; cx.font = `900 ${Math.max(14, s * .2)}px "Be Vietnam Pro",sans-serif`; cx.fillText('Tường Vy', vyX, vyY - s * 1.62);
+  /* lời Tường Vy */ if (CHU) { const fs = Math.max(13, Math.min(18, W * .035)); cx.font = `700 ${fs}px "Be Vietnam Pro",sans-serif`; const mw = doc ? W * .9 : W * .42, ws = CHU.split(' '), ln = []; let c2 = ''; for (const w of ws) { const t2 = c2 ? c2 + ' ' + w : w; if (cx.measureText(t2).width > mw && c2) { ln.push(c2); c2 = w; } else c2 = t2; } ln.push(c2);
+    const by = doc ? H * .41 - (ln.length - 1) * fs * .65 : vyY + s * 1.55, bx = vyX; cx.fillStyle = 'rgba(255,255,255,.93)'; cx.beginPath(); cx.roundRect(bx - mw / 2 - 10, by - fs, mw + 20, ln.length * fs * 1.3 + fs * .6, 12); cx.fill(); cx.fillStyle = '#0b3b38'; ln.forEach((l, i) => cx.fillText(l, bx, by + i * fs * 1.3)); }
+  /* camera người chơi */ const v = $('vid'); cx.save(); cx.beginPath(); cx.roundRect(cxp, cyp, cw, ch, 16); cx.clip(); cx.fillStyle = '#021414'; cx.fillRect(cxp, cyp, cw, ch);
+  if (CAM.on && v.readyState >= 2) { const src = CAM.xoay ? DCV : v; if (CAM.guong) { cx.translate(cxp + cw, cyp); cx.scale(-1, 1); cx.drawImage(src, 0, 0, cw, ch); cx.setTransform(DPR, 0, 0, DPR, 0, 0); } else cx.drawImage(src, cxp, cyp, cw, ch);
+    for (const L of CAM.ds) { const n = xoe(L), p = L[9], px = cxp + p.x * cw, py = cyp + p.y * ch; cx.fillStyle = n >= 3 ? 'rgba(20,184,166,.85)' : n <= 1 ? 'rgba(232,80,60,.85)' : 'rgba(200,200,200,.7)'; cx.beginPath(); cx.arc(px, py, Math.min(cw, ch) * .09, 0, 7); cx.fill(); cx.font = `${Math.min(cw, ch) * .1}px sans-serif`; cx.fillText(n >= 3 ? '🖐️' : n <= 1 ? '✊' : '?', px, py); } }
+  else { cx.fillStyle = '#9fe8dc'; cx.font = '700 15px "Be Vietnam Pro",sans-serif'; cx.fillText(CAM.tb || '📷 Camera chưa bật', cxp + cw / 2, cyp + ch / 2); }
+  cx.restore(); cx.strokeStyle = '#f2c84a'; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(cxp, cyp, cw, ch, 16); cx.stroke();
+  const fs2 = Math.max(13, Math.min(17, W * .033)); cx.font = `800 ${fs2}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#fff'; cx.fillText(`${TEN || 'Bạn'} · còn ${V.tay[0]} tay  ${'🖐️'.repeat(V.tay[0])}`, cxp + cw / 2, cyp - fs2 * .9);
+  cx.fillText(`Tường Vy · còn ${V.tay[1]} tay`, vyX, vyY + s * 1.05 + (doc ? 0 : 0));
+  /* trạng thái lượt */ const mid = doc ? H * .5 : H * .1, mx = doc ? W / 2 : W * .5; cx.font = `900 ${Math.max(18, Math.min(30, W * .055))}px "Be Vietnam Pro",sans-serif`;
+  if (V.pha === 'dem') { const k = Math.floor((now - V.dem) / 750); cx.fillStyle = '#ffe08a'; cx.fillText(['Một…', 'Hai…', 'Ba…'][Math.min(2, k)] + (V.luot === 0 ? '  (bạn hô!)' : ''), mx, mid); }
+  else if (V.pha === 'ho') { cx.fillStyle = '#ffe08a'; cx.fillText(V.luot === 0 ? (V.soToi != null ? `Bạn hô: ${V.soToi}` : '🎤 HÔ ĐI!') : `Tường Vy hô: ${V.soVy}`, mx, mid); }
+  else if (V.pha === 'kq' || V.pha === 'het') { cx.fillStyle = V.ketQua === 'an' ? '#6fe08a' : '#ffb0a0'; cx.fillText(V.ketQua === 'chua' ? 'Chưa nghe số — làm lại' : `Tổng ${V.tong} · ${(V.luot === 0 ? 'Bạn' : 'Tường Vy')} hô ${V.luot === 0 ? V.soToi : V.soVy} → ${V.ketQua === 'an' ? 'ĂN!' : 'trượt'}`, mx, mid); }
+  else if (V.pha === 'bao') { cx.fillStyle = '#9fe8dc'; cx.fillText(V.luot === 0 ? 'Lượt bạn hô' : 'Lượt Tường Vy hô', mx, mid); }
+  /* micro */ cx.font = `700 ${Math.max(11, fs2 * .8)}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = MIC_LOI ? '#ffb0a0' : '#9fe8dc'; cx.fillText(MIC_LOI || (NGHE ? '🎤 Đang nghe: ' + (NGHE_CHU || '…') : '🎤 Micro sẵn sàng'), W / 2, H - (V.luot === 0 && $('so').style.display === 'flex' ? 72 : 22));
+  cx.fillStyle = 'rgba(255,255,255,.6)'; cx.fillText(`Thắng ${BXH.thang} · Thua ${BXH.thua}`, W / 2, doc ? H * .025 + 12 : 18); }
+requestAnimationFrame(khung);
+/* ---------- màn hình ---------- */
+function mhMo() { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">TRÒ CHƠI DÂN GIAN</div><h1>✋ Hô Năm Mười</h1><p>Chơi với <b>Tường Vy</b> qua camera và giọng nói.</p>
+  <ul><li>Mỗi bên có 2 tay. Đếm "một, hai, ba" rồi cả hai cùng giơ tay: <b>xoè = 5</b>, <b>nắm = 0</b>.</li><li>Người đến lượt <b>hô to</b> một số: 0, 5, 10, 15 hoặc 20.</li><li>Tổng tay xoè của cả hai đúng bằng số hô → người hô <b>ăn</b>, được rút 1 tay.</li><li>Ai rút hết 2 tay trước là <b>thắng</b>. Hai bên thay phiên nhau hô.</li></ul>
+  <input id="iTen" maxlength="20" placeholder="Tên của bạn" value="${TEN.replace(/"/g, '')}"><select id="sX"><option value="anh">Tường Vy gọi bạn là: anh</option><option value="chị">Tường Vy gọi bạn là: chị</option><option value="bạn">Tường Vy gọi bạn là: bạn</option><option value="em">Tường Vy gọi bạn là: em</option></select>
+  <select id="sM"><option value="de">Mức dễ</option><option value="thuong">Mức thường</option><option value="kho">Mức khó (Tường Vy nhớ thói quen của bạn)</option></select>
+  <button class="nut" id="bVao">🎤📷 Vào chơi (cho phép camera + micro)</button><p style="font-size:12px;opacity:.75">Giơ 2 tay trước camera cho thấy rõ. Nếu micro không nghe được, bấm nút số ở dưới màn hình để hô.</p></div>`;
+  $('sX').value = XUNG; $('sM').value = MUC; $('bVao').onclick = () => { TEN = $('iTen').value.trim(); XUNG = $('sX').value; MUC = $('sM').value; localStorage.setItem('ho_ten', TEN); localStorage.setItem('ho_xung', XUNG); localStorage.setItem('ho_muc', MUC); $('man').style.display = 'none'; batDau(); }; }
+async function batDau() { bip(440, .05); batCam(); batMic(); Object.assign(V, { tay: [2, 2], luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
+  noi(`Chào ${X()} ${TEN}! Em là Tường Vy. Mình chơi hô năm mười nhé. Mỗi lần em đếm một, hai, ba, mình cùng giơ tay. Xoè là năm, nắm là không. Người đến lượt hô tổng số. Ai đoán trúng được rút một tay, rút hết trước là thắng. ${Xh()} hô trước nha!`, () => setTimeout(vaoLuot, 300)); }
+function moHet(toiThang) { $('so').style.display = 'none'; setTimeout(() => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><h1>${toiThang ? '🏆 Bạn thắng!' : '😄 Tường Vy thắng!'}</h1><p>Tổng: bạn thắng ${BXH.thang} ván · Tường Vy thắng ${BXH.thua} ván</p><button class="nut" id="bLai">Chơi ván mới</button><button class="nut phu" id="bDoi">Đổi tên / mức chơi</button></div>`;
+  $('bLai').onclick = () => { $('man').style.display = 'none'; Object.assign(V, { tay: [2, 2], luot: 0, lichSu: [] }); noi(ngauNhien([`Ván mới nè. ${Xh()} hô trước nhé.`, `Chơi tiếp nào ${X()} ơi. ${Xh()} hô trước.`]), () => setTimeout(vaoLuot, 300)); }; $('bDoi').onclick = mhMo; }, 600); }
+mhMo();
+window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
+</script>
+</body>
+</html>
