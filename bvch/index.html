@@ -86,14 +86,18 @@ function vaoBuoc(k) { const g = gia(), s = g.steps[k]; if (!s) return xeGiaXong(
     if (!lien) { try { NHAC.au.currentTime = s.a || 0; } catch (e) {} } if (NHAC.on) { const p = NHAC.au.play(); if (p && p.catch) p.catch(() => {}); } }
   const nx = g.steps[k + 1]; if (nx && nx.src) layVideo(nx.src);
   if (s.buoc !== G.buoc) { G.buoc = s.buoc; if (TT.st === 'choi') doiBuoc(); } }
-function batGia(i) { G.i = (i + GIAS.length) % GIAS.length; G.buoc = ''; G.tg = 0; G.tong = tongGia(gia()); G.xong = 0; DOT.n = 0; DOT.trum = false; NHAC.file = null; try { NHAC.au.pause(); } catch (e) {} vaoBuoc(0);
+function batGia(i) { TT.thuaGia = 0; G.i = (i + GIAS.length) % GIAS.length; G.buoc = ''; G.tg = 0; G.tong = tongGia(gia()); G.xong = 0; DOT.n = 0; DOT.trum = false; NHAC.file = null; try { NHAC.au.pause(); } catch (e) {} vaoBuoc(0);
   const g = gia(); anh('../nen/dien-' + g.nen + '.jpg?v=1'); anh('../nen/dien-' + GIAS[(G.i + 1) % GIAS.length].nen + '.jpg?v=1');
   bao(`⚔️ Ải ${G.i + 1}/${GIAS.length} · ${g.ten}`, g.chu + ' — ' + g.y, '#ffe39a', 4.2); localStorage.setItem('bvch_gia', g.id); }
 function buocNhac(dt) { const g = gia(), s = g.steps[G.b]; if (!s) return; G.tBuoc += dt; G.tg += dt;
   let het; if (s.au && NHAC.on && !NHAC.au.error) { const t = NHAC.au.currentTime; het = NHAC.au.ended || t >= s.b - .05 || (NHAC.au.paused && G.tBuoc > (s.b - s.a) + 3); }
   else het = G.tBuoc >= (s.b - s.a);
   if (het) vaoBuoc(G.b + 1); }
-function xeGiaXong() { if (TT.st === 'choi') { TT.chanh++; const bon = 300 + TT.huong * 40; cong(bon); bao(`✨ ${gia().ten} đã xe giá`, `Canh hầu an toàn · +${bon} điểm`, '#9ff2b4', 3.5); DICH.forEach(d => { no(d.x, d.y - 20 * d.s, '#ffe39a', 14); }); DICH.length = 0; am([784, 988, 1318], .14); }
+const THUA_KHOA = 5;   /* thua đủ 5 lượt trong một ải thì không được đổi giá: hết giá phải chơi lại ải đó */
+function biKhoa() { return TT.st === 'choi' && (TT.thuaGia || 0) >= THUA_KHOA; }
+function xeGiaXong(nguon) { if (biKhoa()) { if (nguon === 'ok') { chu(W / 2, 470, `🔒 Đã thua ${THUA_KHOA} lượt — chưa được qua ải`, '#ff9a7a', 2); am([196, 147], .3, 'square', .05); return; }
+    bao(`🔒 Chưa qua được ải ${G.i + 1}`, `Thua ${THUA_KHOA} lượt — chơi lại ${gia().ten}`, '#ff9a7a', 4); DICH.length = 0; batGia(G.i); return; }
+  if (TT.st === 'choi') { TT.chanh++; const bon = 300 + TT.huong * 40; cong(bon); bao(`✨ ${gia().ten} đã xe giá`, `Canh hầu an toàn · +${bon} điểm`, '#9ff2b4', 3.5); DICH.forEach(d => { no(d.x, d.y - 20 * d.s, '#ffe39a', 14); }); DICH.length = 0; am([784, 988, 1318], .14); }
   batGia(G.i + 1); }
 
 /* ---------- trạng thái chơi ---------- */
@@ -172,7 +176,7 @@ function capDich(dt) { if (TT.st !== 'choi') return; const p = doKho();
 function trungDon(d) { const m = MA[d.ma]; if (TT.khien > 0) { TT.khien--; no(d.x, d.y - 20, '#9fe0ff', 18); chu(d.x - 30, d.y - 40, '🛡️ Khiên đỡ', '#9fe0ff'); am([660, 880], .12); return; }
   const mat = 1; m.hp = 0; m.rung = 1; m.chay = .01; if (d.trum) { const ke = MA.filter(o => o.hp > 0).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0]; if (ke) { ke.hp = 0; ke.chay = .01; } } TT.huong = maCon(); TT.combo = 0; TT.rungMan = .4; no(m.x, m.y - 30, '#ff5a3a', 22); chu(m.x, m.y - 90, 'Mã bị đốt!', '#ff8a6a'); am([140, 110], .3, 'square', .07);
   if (TT.huong <= 0) thua(); }
-function thua() { TT.thua = 5.5; if (TT.diem > TT.kyLuc) { TT.kyLuc = TT.diem; localStorage.setItem('bvch_kyluc', TT.kyLuc); TT.moi = 1; } else TT.moi = 0; TT.diemCu = TT.diem;
+function thua() { TT.thua = 5.5; TT.thuaGia = (TT.thuaGia || 0) + 1; if (TT.thuaGia === THUA_KHOA) setTimeout(() => bao(`🔒 Thua ${THUA_KHOA} lượt ở ải này`, 'Không được đổi giá — phải giữ trọn canh hầu này', '#ff9a7a', 4), 5600); if (TT.diem > TT.kyLuc) { TT.kyLuc = TT.diem; localStorage.setItem('bvch_kyluc', TT.kyLuc); TT.moi = 1; } else TT.moi = 0; TT.diemCu = TT.diem;
   bao('Canh hầu bị quấy phá!', `Điểm ${TT.diem} · Kỷ lục ${TT.kyLuc} — chơi lại sau 5 giây`, '#ff9a7a', 5.2); DICH.forEach(d => no(d.x, d.y, '#888', 8)); DICH.length = 0; }
 
 /* ---------- ra chiêu ---------- */
@@ -296,7 +300,7 @@ function laOK(L) { const co = L[0], palm = d2(L[0], L[9]) || .1, duoi = (t, pip,
   return d2(L[4], L[8]) < palm * .38 && duoi(12, 10, 9) && duoi(16, 14, 13) && duoi(20, 18, 17); }
 const OK = { R: 0, L: 0, khoa: { R: 0, L: 0 } }, OK_GIU = 3;
 function xetOK(ben, h, ts) { const co = !!(h && laOK(h.L)); if (!co) { OK[ben] = 0; OK.khoa[ben] = 0; return; } if (OK.khoa[ben]) return; if (!OK[ben]) OK[ben] = ts;
-  if (ts - OK[ben] >= OK_GIU) { OK.khoa[ben] = 1; OK[ben] = 0; am([523, 784, 1046], .25, 'triangle', .08); HIEU.push({ k: 'loe', t: 0 }); if (ben === 'R') xeGiaXong(); else { TT.chanh = Math.max(0, TT.chanh - 1); batGia(G.i - 1); } } }
+  if (ts - OK[ben] >= OK_GIU) { OK.khoa[ben] = 1; OK[ben] = 0; am([523, 784, 1046], .25, 'triangle', .08); HIEU.push({ k: 'loe', t: 0 }); if (ben === 'R') xeGiaXong('ok'); else if (biKhoa()) { chu(W / 2, 470, `🔒 Đã thua ${THUA_KHOA} lượt — chưa được đổi giá`, '#ff9a7a', 2); } else { TT.chanh = Math.max(0, TT.chanh - 1); batGia(G.i - 1); } } }
 function nhanTay(now) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState < 2 || now - TAY.tH < 40) return; TAY.tH = now; const t0 = performance.now();
   try { const r = TAY.hl.detectForVideo(nguonNhan(v), now), ar = tiLe(), ts = now / 1000; TAY.ds = (r.landmarks || []).map(L => L.map(p => ({ x: TAY.guong ? 1 - p.x : p.x, y: p.y })));
     const thay = {}, ds = TAY.ds.map(L => ({ L, cx: L[0].x, ...demNgon(L) })).sort((a, b) => a.cx - b.cx);
@@ -490,7 +494,7 @@ function veHUD(t) { const g = gia();
   DS.forEach((b, i) => { const x = x0 + gap * i, la = i === cur; ctx.beginPath(); ctx.arc(x, yb, la ? 6 + Math.sin(t * 5) : 4, 0, 7); ctx.fillStyle = i < cur ? '#e6b552' : la ? '#ffe39a' : 'rgba(40,10,6,.9)'; ctx.fill(); ctx.strokeStyle = '#e6b552'; ctx.lineWidth = 1.5; ctx.stroke(); });
   // điểm: 1 con số, trên chiếu, bên trái hàng mã
   ctx.textAlign = 'left'; ctx.font = '900 32px "Be Vietnam Pro",sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,10,4,.9)'; const tg = gonSo(TT.diem); ctx.strokeText(tg, CAM.x + 4, LINE + 30); ctx.fillStyle = '#ffe39a'; ctx.fillText(tg, CAM.x + 4, LINE + 30);
-  const wtg = ctx.measureText(tg).width; ctx.font = '800 12px "Be Vietnam Pro",sans-serif'; ctx.lineWidth = 4; const kl = '🏆 Kỷ lục ' + gonSo(TT.kyLuc); ctx.strokeText(kl, CAM.x + 14 + wtg, LINE + 32); ctx.fillStyle = '#fff'; ctx.fillText(kl, CAM.x + 14 + wtg, LINE + 32);
+  const wtg = ctx.measureText(tg).width; ctx.font = '800 12px "Be Vietnam Pro",sans-serif'; ctx.lineWidth = 4; const kl = '🏆 Kỷ lục ' + gonSo(TT.kyLuc); ctx.strokeText(kl, CAM.x + 14 + wtg, LINE + 32); ctx.fillStyle = '#fff'; ctx.fillText(kl, CAM.x + 14 + wtg, LINE + 32); if (TT.thuaGia) { const tx = `${TT.thuaGia >= THUA_KHOA ? '🔒' : '💀'} Thua ${Math.min(TT.thuaGia, THUA_KHOA)}/${THUA_KHOA}`, kx = CAM.x + 24 + wtg + ctx.measureText(kl).width; ctx.strokeText(tx, kx, LINE + 32); ctx.fillStyle = '#ff9a7a'; ctx.fillText(tx, kx, LINE + 32); }
   let ix = CAM.x + CAM.w - 10; for (const [on, e] of [[TT.khien > 0, '🛡️'], [TT.cham > 0, '🔔'], [TT.nhanh > 0, '💨']]) if (on) { const c = emo(e, 16); ctx.drawImage(c, ix - c.width / 2, LINE + 30 - c.height / 2); ix -= 24; }
 }
 function veHieu(dt, t) { for (let i = TIA.length - 1; i >= 0; i--) { const b = TIA[i]; b.t += dt; if (b.t > .32) { TIA.splice(i, 1); continue; } if (b.t < 0) continue; const f = b.t / .32, x = b.x0 + (b.x1 - b.x0) * Math.min(1, f * 1.4), y = b.y0 + (b.y1 - b.y0) * Math.min(1, f * 1.4), ang = Math.atan2(b.y1 - b.y0, b.x1 - b.x0), c = MAU[b.n];
@@ -554,7 +558,7 @@ addEventListener('keydown', e => { PHIM[e.key] = 1; if (TT.st !== 'choi') return
     cl.on('connect', () => { cl.subscribe(T_LENH, { qos: 0 }); gui(true); }); cl.on('message', (t, b) => { try { lam(String(b)); } catch (e) {} }); cl.on('error', () => {}); } } catch (e) {}
   (function ntfy() { try { const es = new EventSource('https://ntfy.sh/' + KENH + '/sse'); es.onmessage = e => { try { lam(String(JSON.parse(e.data).message || '').trim()); } catch (x) {} }; es.onerror = () => { es.close(); setTimeout(ntfy, 15000); }; } catch (e) {} })();
   setInterval(() => gui(false), 1000); window.__dk = lam; })();
-window.__bvch = { TAY, HERO, xetHat, TT, G, DICH, raChieu, sinh, batGia, VE, xetVong, khopTron, nhanTayGia: (key, pts) => { VE[key] = { pts, n: pts[0].n, cool: 0, tien: 0 }; return xetVong(key, pts[pts.length - 1].t); } };
+window.__bvch = { xeGiaXong, TAY, HERO, xetHat, TT, G, DICH, raChieu, sinh, batGia, VE, xetVong, khopTron, nhanTayGia: (key, pts) => { VE[key] = { pts, n: pts[0].n, cool: 0, tien: 0 }; return xetVong(key, pts[pts.length - 1].t); } };
 </script>
 </body>
 </html>
