@@ -304,11 +304,14 @@ function xetOK(ben, h, ts) { const co = !!(h && laOK(h.L)); if (!co) { OK[ben] =
 function nhanTay(now) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readyState < 2 || now - TAY.tH < 40) return; TAY.tH = now; const t0 = performance.now();
   try { const r = TAY.hl.detectForVideo(nguonNhan(v), now), ar = tiLe(), ts = now / 1000; TAY.ds = (r.landmarks || []).map(L => L.map(p => ({ x: TAY.guong ? 1 - p.x : p.x, y: p.y })));
     const thay = {}, ds = TAY.ds.map(L => ({ L, cx: L[0].x, ...demNgon(L) })).sort((a, b) => a.cx - b.cx);
-    let di = null, ra = null; if (ds.length >= 2) { di = ds[0]; ra = ds[ds.length - 1]; } else if (ds.length === 1) { if (ds[0].cx < .5) di = ds[0]; else ra = ds[0]; }
+    /* 14/12 19:27 anh Linh: tay nào cũng được — tay NẮM thì dắt nhân vật đi, tay GIƠ SỐ thì vẩy/giữ để chém */
+    ds.forEach(h => { h.so = demSo(h.L).n; h.ok = laOK(h.L); });
+    let di = ds.find(h => h.n === 0 && !h.ok) || null, ra = ds.find(h => h !== di && h.so >= 1 && !h.ok) || null;
+    if (!di) di = ds.find(h => h !== ra && !h.ok) || null; if (!ra && ds.length >= 2) ra = ds.find(h => h !== di) || null;
     TAY.di = di; TAY.ra = ra;
-    if (di && di.n === 0) { const nx = 26 + (W - 52) * clamp((di.L[9].x - .04) / .4, 0, 1), ny = HERO_Y0 + (HERO_Y1 - HERO_Y0) * clamp((di.L[9].y - .52) / .4, 0, 1); HERO.tx += (nx - HERO.tx) * .6; HERO.ty += (ny - HERO.ty) * .6; }   /* vùng tay nhỏ hơn: đưa tay ít là nhân vật đi khắp chiếu */
-    xetOK('R', ra, ts); xetOK('L', di, ts);
-    if (ra) { Object.assign(ra, demSo(ra.L)); const key = 'ra', { L, n, p } = ra; thay[key] = 1; let B = VE[key]; if (!B) B = VE[key] = { pts: [], n: 0, cool: 0, tien: 0 };
+    if (di && di.n === 0) { const phai = di.cx >= .5, nx = 26 + (W - 52) * clamp((di.L[9].x - (phai ? .52 : .04)) / .4, 0, 1), ny = HERO_Y0 + (HERO_Y1 - HERO_Y0) * clamp((di.L[9].y - .52) / .4, 0, 1); HERO.tx += (nx - HERO.tx) * .6; HERO.ty += (ny - HERO.ty) * .6; }   /* vùng tay nhỏ hơn: đưa tay ít là nhân vật đi khắp chiếu */
+    xetOK('R', ds.find(h => h.cx >= .5 && h.ok) || null, ts); xetOK('L', ds.find(h => h.cx < .5 && h.ok) || null, ts);   /* 👌 vẫn theo bên: phải = qua ải, trái = về ải */
+    if (ra) { Object.assign(ra, demSo(ra.L)); const key = 'ra', { L, n, p } = ra; thay[key] = 1; let B = VE[key]; if (!B) B = VE[key] = { pts: [], n: 0, cool: 0, tien: 0 }; const ben = ra.cx >= .5; if (B.ben !== ben) { B.ben = ben; B.pts = []; B.hist = []; }
       B.hist = (B.hist || []).concat(n).slice(-5); const dem = {}; B.hist.forEach(v => dem[v] = (dem[v] || 0) + 1); const nOn = +Object.keys(dem).sort((a, b) => dem[b] - dem[a])[0];
       if (nOn !== B.n) { B.n = nOn; B.tu = ts; }
       B.last = ts; B.p = p; B.L = L; B.nam = !!ra.nam;
