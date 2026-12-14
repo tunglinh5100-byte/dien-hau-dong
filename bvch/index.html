@@ -241,7 +241,7 @@ let AC = null; function amCtx() { if (!AC) try { AC = new (window.AudioContext |
 function am(fs, dur, type, vol) { const a = amCtx(); if (!a) return; const t = a.currentTime; fs.forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .05); g.gain.linearRampToValueAtTime(vol || .06, t + i * .05 + .01); g.gain.exponentialRampToValueAtTime(.0001, t + i * .05 + dur); o.connect(g).connect(a.destination); o.start(t + i * .05); o.stop(t + i * .05 + dur + .05); }); }
 
 /* ---------- camera + nhận tay (MediaPipe chạy trên máy) ---------- */
-const TAY = { on: false, mo: false, hl: null, ds: [], tH: 0, guong: localStorage.getItem('bvch_guong') !== '0', xoay: +localStorage.getItem('bvch_xoay') || 0, loi: '', ms: 0 };
+const TAY = { on: false, mo: false, hl: null, ds: [], tH: 0, guong: localStorage.getItem('bvch_guong') !== '0', xoay: Q.has('xoay') ? +Q.get('xoay') % 360 : +localStorage.getItem('bvch_xoay') || 0, loi: '', ms: 0 };
 const NOI = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]];
 async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; const tt = $('tt'); tt.style.display = 'block'; tt.textContent = '⏳ Đang mở camera & bộ nhận tay…';
   try { if (!TAY.hl) { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
