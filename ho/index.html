@@ -198,10 +198,11 @@ async function batCam(sanStream) { if (CAM.on || !CAM_MUON) { if (!CAM_MUON) tat
     CAM.on = true; CAM.tb = ''; return true;
   } catch (e) { CAM.tb = '⚠️ Không bật được camera — dùng nút ✊ / 🖐️'; return false; } }
 function xoe(L) { const w = L[0], d = i => Math.hypot(L[i].x - w.x, L[i].y - w.y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.1).length; }
-let CAM_KHUNG = 0, CAM_TG = 0, CAM_LAST = -1, CAM_DUNG = 0, CAM_DANG_XIN = false;
+let CAM_HONG = 0, CAM_KHUNG = 0, CAM_TG = 0, CAM_LAST = -1, CAM_DUNG = 0, CAM_DANG_XIN = false;
 function canhCam(n) { const v = $('vid'); if (!CAM.on || CAM_DANG_XIN || n - CAM_TG < 700) return; CAM_TG = n; const tr = v.srcObject && v.srcObject.getVideoTracks()[0];
   if (v.paused) { v.play().catch(() => {}); }
-  if (!tr || tr.readyState === 'ended') { CAM_DUNG = 0; CAM_DANG_XIN = true; try { v.srcObject && v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+  const hong = !tr || tr.readyState === 'ended' || tr.muted || v.readyState < 2; CAM_HONG = hong ? CAM_HONG + 1 : 0;   /* hình đen/câm > 3 giây → xin lại camera */
+  if (!tr || tr.readyState === 'ended' || CAM_HONG >= 5) { CAM_HONG = 0; CAM_DUNG = 0; CAM_DANG_XIN = true; try { v.srcObject && v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(s2 => { v.srcObject = s2; return v.play(); }).catch(() => {}).finally(() => { CAM_DANG_XIN = false; }); } }
 function nhanTay(n) { canhCam(n); const v = $('vid'); if (!CAM.on || !CAM.hl || v.readyState < 2 || n - CAM.tH < 60) return; CAM.tH = n;
   try { const kq = CAM.hl.detectForVideo(nguon(v), n); CAM.ds = (kq.landmarks || []).map(L => L.map(p => ({ x: CAM.guong ? 1 - p.x : p.x, y: p.y }))); if (CAM.ds.length) CAM.seen = n; } catch (e) {} }
@@ -337,10 +338,9 @@ async function batDau() { bip(440, .05); napTruoc(); V.pha = ''; $('bBD').style.
   const ve = () => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">CHUẨN BỊ</div><h1>🔐 Cấp quyền</h1><p>Điện thoại sẽ hỏi quyền — ${X()} bấm <b>Cho phép</b> nhé.</p>${dong('📷 Camera', CAM_MUON ? TT.cam : '— đang tắt')}${dong('🎤 Micro', MIC_ON ? TT.mic : '— đang tắt')}${dong('🔊 Âm thanh', TIENG ? TT.am : '— đang tắt')}</div>`; };
   ve(); let st = null;
   /* 14/12 11h43: xin camera RIÊNG (chỉ hình), xin micro RIÊNG rồi trả micro ngay — không cắt track âm thanh khỏi luồng camera nữa (iPhone bị đứng hình) */
-  /* 14/12 15h05: xin camera + micro trong MỘT luồng, giữ suốt ván — mở micro riêng giữa chừng làm iPhone tắt camera ~1 giây (đúng lúc ra tay) */
-  if (CAM_MUON || MIC_ON) { try { st = await hanGio(navigator.mediaDevices.getUserMedia({ video: CAM_MUON ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false, audio: MIC_ON ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false }), 30000); } catch (e) { st = null; } }
-  if (st && st.getAudioTracks().length) { TAI.st = new MediaStream(st.getAudioTracks()); taoTaiAC(); }
-  if (st && st.getVideoTracks().length) st = new MediaStream(st.getVideoTracks());
+  /* 14/12 15h12: 1 luồng chung làm iPhone đen camera luôn → quay lại 2 luồng riêng, nhưng mở cả hai NGAY LÚC VÀO và giữ suốt ván (micro trước, camera sau) — không bật/tắt giữa ván nữa */
+  if (MIC_ON) { try { TAI.st = await hanGio(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), 30000); taoTaiAC(); } catch (e) { TAI.st = null; } }
+  if (CAM_MUON) { try { st = await hanGio(navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }), 30000); } catch (e) { st = null; } }
   if (CAM_MUON) { TT.cam = st && st.getVideoTracks().length ? '⏳ đang tải nhận diện tay…' : '⚠ không mở được — dùng nút ✊/🖐️'; ve(); }
   TT.mic = '⏳ đang bật…'; ve();
   const pCam = CAM_MUON && st && st.getVideoTracks().length ? batCam(st) : Promise.resolve(false); pCam.then(() => capNhatNutTay());
@@ -374,7 +374,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>🔄 Xoay hình camera</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 15h30</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 15h40</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu mở từ màn hình chính mà không nghe tiếng: bấm "Nghe thử" một lần, và tắt chế độ im lặng của điện thoại. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
@@ -392,7 +392,7 @@ function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerH
 $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '14/12 · 15h30';
+const PB = '14/12 · 15h40';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
