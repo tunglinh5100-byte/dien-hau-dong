@@ -150,14 +150,14 @@ function doKho() { return clamp(G.tg / Math.max(60, G.tong), 0, 1); }
 function chuoiSo(n, trum) { const a = []; for (let i = 0; i < n; i++) a.push(1 + Math.floor(Math.random() * 2)); if (trum) for (let i = 0; i < 2; i++) a.push(1 + Math.floor(Math.random() * 2)); return a; }
 function sinh(trum) { const g = gia(), p = doKho(), lv = Math.min(3, TT.chanh);
   const loai = trum ? g.trum[0] : pick(g.dich), L = LOAI[loai] || LOAI.giac;
-  const n = trum ? 5 + Math.min(3, lv) : clamp(Math.round(rnd(.6, 1.4) * (1 + p * 1.8 + lv * .25)) + (L.hp > 1 ? 1 : 0) - 1, 1, 4);
-  let x, y; const ben = Math.random(); if (trum || ben < .55) { x = rnd(30, W - 30); y = H + 10; } else { x = ben < .78 ? -30 : W + 30; y = rnd(H - 260, H - 40); } if (false) { x = W + 30; y = rnd(730, 880); }
+  const n = trum ? 5 + Math.min(3, lv) : (Math.random() < .18 + p * .35 ? 2 : 1);   /* lính thường 1–2 số: chém là đổ, cho sướng tay */
+  const x = rnd(CAM.x + CAM.w + 14, W - 24), y = H + rnd(10, 40);   /* tất cả đi từ dưới màn hình lên, không lọt vào vùng sau/dưới khung camera */
   const song = MA.filter(m => m.hp > 0), m0 = song.length ? song.reduce((a, b) => Math.abs(b.x - x) + rnd(0, 120) < Math.abs(a.x - x) ? b : a) : MA[0], tx = m0.x, ty = m0.y + 6;
-  DICH.push({ loai, L, x, y, tx, ty, ma: m0.i, so: chuoiSo(n, trum), goc: 0, v: L.v * (1 + p * .35 + lv * .08) * rnd(.85, 1.15), ph: Math.random() * 6, s: 1, trum: !!trum, ten: trum ? g.trum[1] : '', rung: 0, chet: 0 });
+  DICH.push({ loai, L, x, y, tx, ty, ma: m0.i, so: chuoiSo(n, trum), goc: 0, v: L.v * .85 * (1 + p * .35 + lv * .08) * rnd(.85, 1.15), ph: Math.random() * 6, s: 1, trum: !!trum, ten: trum ? g.trum[1] : '', rung: 0, chet: 0 });
   DICH[DICH.length - 1].goc = DICH[DICH.length - 1].so.length; if (trum) { bao(`⚠️ ${g.trum[1]}`, 'Đánh đúng số theo thứ tự để hạ', '#ff9a7a', 3.2); am([196, 147], .35, 'sawtooth', .06); } }
 function capDich(dt) { if (TT.st !== 'choi') return; const p = doKho();
-  DOT.hen -= dt; const tran = 10 + Math.round(p * 8) + Math.min(4, TT.chanh), nhip = clamp(1.7 - p * .9 - Math.min(3, TT.chanh) * .1, .55, 1.9) * (DICH.length > tran ? 2.2 : 1);
-  if (DOT.hen <= 0 && TT.thua <= 0) { DOT.hen = nhip * rnd(.75, 1.25); const toan = 1 + (Math.random() < .35 + p * .35 ? 1 : 0) + (p > .5 && Math.random() < .3 ? 1 : 0); for (let i = 0; i < toan; i++) sinh(false); }
+  DOT.hen -= dt; const tran = 16 + Math.round(p * 12) + Math.min(6, TT.chanh * 2), nhip = clamp(1.05 - p * .55 - Math.min(3, TT.chanh) * .06, .38, 1.2) * (DICH.length > tran ? 2.2 : 1);
+  if (DOT.hen <= 0 && TT.thua <= 0) { DOT.hen = nhip * rnd(.75, 1.25); const toan = 1 + (Math.random() < .5 + p * .3 ? 1 : 0) + (Math.random() < .2 + p * .3 ? 1 : 0); for (let i = 0; i < toan; i++) sinh(false); }
   const cham = TT.cham > 0 ? .35 : 1, nhanh = TT.nhanh > 0 ? 1.5 : 1;
   for (let i = DICH.length - 1; i >= 0; i--) { const d = DICH[i]; d.ph += dt * 6; d.rung = Math.max(0, d.rung - dt * 3);
     if (d.chet) { d.chet += dt; if (d.chet > .5) DICH.splice(i, 1); continue; }
@@ -299,7 +299,7 @@ function nhanTay(now) { const v = $('vid'); if (!TAY.on || !TAY.hl || v.readySta
         let so = xetVong(key, ts);
         if (so && so <= 2) raChieu(so, 'vong');
         else { so = xetHat(B, ts); if (so && so <= 2) raChieu(so, 'hat');
-          else if (B.n >= 1 && B.n <= 2 && ts - (B.tu || ts) >= .25 && ts >= (B.tuDong || 0) && coTrongTam(B.n)) { B.tuDong = ts + .6; raChieu(B.n, 'giu'); } } }   /* giữ yên 1 hoặc 2 ngón: tự ra chiêu mỗi 0,6 giây khi có kẻ phá đúng số trong tầm */
+          else if (B.n >= 1 && B.n <= 2 && ts - (B.tu || ts) >= .25 && ts >= (B.tuDong || 0) && coTrongTam(B.n)) { B.tuDong = ts + .4; raChieu(B.n, 'giu'); } } }   /* giữ yên 1 hoặc 2 ngón: tự ra chiêu mỗi 0,6 giây khi có kẻ phá đúng số trong tầm */
       else { B.pts = []; B.tien = 0; } }
     for (const k in VE) if (!thay[k] && ts - (VE[k].last || 0) > .3) { VE[k].pts = []; VE[k].tien = 0; VE[k].p = null; }
     TAY.ms = TAY.ms * .9 + (performance.now() - t0) * .1; } catch (e) { TAY.loi = (e && e.message) || String(e); } }
