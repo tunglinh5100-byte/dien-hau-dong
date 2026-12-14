@@ -731,7 +731,7 @@ async function tayMo() { if (TAY.on || TAY.mo) return; TAY.mo = true; TAY.tt = '
     TAY.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false });
     if (!TAY.v) { TAY.v = document.createElement('video'); TAY.v.muted = true; TAY.v.playsInline = true; TAY.v.setAttribute('playsinline', ''); TAY.v.style.cssText = 'position:fixed;left:0;bottom:0;width:64px;height:48px;opacity:0.01;pointer-events:none;z-index:-1'; document.body.appendChild(TAY.v); }
     TAY.v.srcObject = TAY.stream; await TAY.v.play(); TAY.on = true; TAY.tt = 'Giơ tay trước camera'; bao('🖐️ Đã bật điều khiển bằng tay', '#1d6b33');
-    const nho = document.createElement('canvas'), DT = matchMedia('(pointer:coarse)').matches ? 45 : 33;
+    const nho = document.createElement('canvas'), DT = matchMedia('(pointer:coarse)').matches ? 40 : 30;
     const vong = () => { if (!TAY.on) return; const n = performance.now(), v = TAY.v;
       if (v.readyState >= 2 && n - TAY.tH > DT && !TAY.bH) { TAY.tH = n; if (nho.width !== 320) { nho.width = 320; nho.height = Math.round(320 * v.videoHeight / v.videoWidth) || 240; } nho.getContext('2d').drawImage(v, 0, 0, nho.width, nho.height);
         try { if (TAY.kieu === 'moi') { const r = TAY.hl.detectForVideo(nho, n); tayKQ((r.landmarks && r.landmarks[0]) || null); } else { TAY.bH = true; TAY.hands.send({ image: nho }).catch(() => { TAY.bH = false; }); } } catch (e) { TAY.tt = 'Lỗi nhận tay: ' + ((e && e.message) || e); } }
@@ -740,26 +740,48 @@ async function tayMo() { if (TAY.on || TAY.mo) return; TAY.mo = true; TAY.tt = '
   TAY.mo = false; }
 function tayTat() { TAY.on = false; TAY.lm = null; TAY.k = { L: false, R: false, S: false, J: false }; if (TAY.stream) TAY.stream.getTracks().forEach(t => t.stop()); TAY.stream = null; bao('📷 Đã tắt điều khiển bằng tay', '#3a3a3a'); }
 const kc = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+/* 14/12 12h11 anh Linh: độ nhạy trên điện thoại chưa ổn → làm lại bộ đọc cử chỉ cho ổn định:
+   1) làm mượt toạ độ 21 điểm tay (trung bình trượt) để tay run nhẹ không đổi lệnh
+   2) mọi ngưỡng tính theo cỡ bàn tay (cổ tay → gốc ngón giữa), tay xa hay gần camera đều như nhau
+   3) ngón duỗi/gập xét độ thẳng của ngón + có "vùng đệm" (đã duỗi thì phải gập rõ mới tính gập, và ngược lại)
+   4) hướng chỉ có vùng đệm góc: vào "chỉ ngang" khi lệch ≤ 40° so với phương ngang, ra khi > 58°
+   5) lệnh mới phải giữ ≥ 2 lần nhận liên tiếp (~80 ms) mới đổi; mất tay < 0,35 giây vẫn giữ lệnh cũ (không khựng)
+   6) xòe 4 ngón là nhảy, không bắt buộc thấy ngón cái */
+const NGON = [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+function thang3(a, b, c) { const ux = b.x - a.x, uy = b.y - a.y, vx = c.x - b.x, vy = c.y - b.y, d = Math.hypot(ux, uy) * Math.hypot(vx, vy); return d ? (ux * vx + uy * vy) / d : 0; }
+function docTay(lm) {
+  const sm = TAY.sm && TAY.sm.length === 21 ? TAY.sm : lm.map(p => ({ x: p.x, y: p.y }));
+  const co0 = Math.max(0.02, kc(lm[0], lm[9])), al = co0 < 0.12 ? 0.42 : 0.55;   // tay xa camera (nhỏ) thì làm mượt mạnh hơn
+  for (let i = 0; i < 21; i++) { sm[i].x += (lm[i].x - sm[i].x) * al; sm[i].y += (lm[i].y - sm[i].y) * al; } TAY.sm = sm;
+  const w = sm[0], co = Math.max(0.02, kc(w, sm[9])); TAY.xa = co < 0.1;
+  TAY.du = TAY.du || [false, false, false, false];
+  NGON.forEach(([m, p, d, t], i) => { const th = (thang3(sm[m], sm[p], sm[d]) + thang3(sm[p], sm[d], sm[t])) / 2, xa = kc(w, sm[t]) / Math.max(1e-4, kc(w, sm[p])), dai = kc(sm[m], sm[t]) / co;
+    if (TAY.du[i]) { if (th < 0.25 || xa < 1.0 || dai < 0.45) TAY.du[i] = false; } else if (th > 0.6 && xa > 1.12 && dai > 0.6) TAY.du[i] = true; });
+  const [tro, giua, ap, ut] = TAY.du, so = TAY.du.filter(Boolean).length;
+  let vx = sm[8].x - sm[5].x, vy = sm[8].y - sm[5].y; if (TAY.guong) vx = -vx;
+  const dai = Math.hypot(vx, vy) / co, ngangNay = TAY.ngang ? Math.abs(vy) < Math.abs(vx) * 1.6 : Math.abs(vy) < Math.abs(vx) * 0.84;
+  TAY.ngang = tro && dai > 0.45 && ngangNay;
+  const huong = TAY.ngang ? (vx > 0 ? 1 : -1) : 0;
+  let lenh = 'dung';
+  if (so >= 4) lenh = 'nhay'; else if (tro && huong) lenh = (giua && !ap ? 'nhanh' : 'di') + (huong > 0 ? 'P' : 'T');
+  return { lenh, so };
+}
+const LENH_K = { dung: {}, nhay: { J: 1 }, diP: { R: 1 }, diT: { L: 1 }, nhanhP: { R: 1, S: 1 }, nhanhT: { L: 1, S: 1 } };
+const LENH_CHU = { dung: '✊ Đứng', nhay: '🖐️ Nhảy', diP: '☝️ Chạy ▶', diT: '☝️ Lùi ◀', nhanhP: '✌️ Chạy nhanh ▶', nhanhT: '✌️ Lùi nhanh ◀' };
+function datLenh(l) { const k = LENH_K[l] || {}; if (k.J && !TAY.k.J) keys.jp = true; TAY.k = { L: !!k.L, R: !!k.R, S: !!k.S, J: !!k.J }; TAY.lenh = l; }
 function tayKQ(lm) {
-  const now = performance.now(); TAY.lm = lm;
-  if (!lm) { TAY.k = { L: false, R: false, S: false, J: false }; TAY.giu = { n: -1, tu: 0 }; TAY.cu = ''; return; }
-  TAY.seen = now; const w = lm[0];
-  const duoi = (tip, pip) => kc(w, lm[tip]) > kc(w, lm[pip]) * 1.12;   // ngón duỗi: đầu ngón xa cổ tay hơn khớp giữa
-  const tro = duoi(8, 6), giua = duoi(12, 10), ap = duoi(16, 14), ut = duoi(20, 18), cai = kc(lm[4], lm[17]) > kc(lm[3], lm[17]) * 1.1;
-  const so = [tro, giua, ap, ut].filter(Boolean).length, xoe = so >= 4 && cai;
-  // hướng ngón trỏ (gốc 5 → đầu 8), soi gương cho cam trước
-  let dx = lm[8].x - lm[5].x, dy = lm[8].y - lm[5].y; if (TAY.guong) dx = -dx;
-  const ngang = Math.abs(dx) > Math.abs(dy) * 0.75 && Math.abs(dx) > 0.04, huong = ngang ? (dx > 0 ? 1 : -1) : 0;
-  // câu đố / màn kết quả: giữ số ngón ~1 giây
+  const now = performance.now(); TAY.nKQ = (TAY.nKQ || 0) + 1;
+  if (!lm) { TAY.lm = null; if (now - TAY.seen > 350) { datLenh('dung'); TAY.sm = null; TAY.du = null; TAY.ngang = false; TAY.giu = { n: -1, tu: 0 }; TAY.cu = ''; TAY.cho = null; } return; }
+  TAY.lm = lm; TAY.seen = now; const { lenh, so } = docTay(lm);
   const hoi = TL && !TL.xong, ket = st && st.s !== 'play';
-  if (hoi || ket) { TAY.k = { L: false, R: false, S: false, J: false }; const n = hoi ? so : (xoe ? 5 : -1);
+  if (hoi || ket) { datLenh('dung'); const n = hoi ? so : (so >= 4 ? 5 : -1);
     if (n !== TAY.giu.n) TAY.giu = { n, tu: now }; else if (n > 0 && now - TAY.giu.tu > 1000) { if (hoi && n <= 4) { chonDA(n - 1); sfx.coin(); } else if (ket && n === 5) batDau(CFG.tuSang ? giaIdx + 1 : giaIdx); TAY.giu = { n: -2, tu: now }; }
-    TAY.cu = hoi ? (so ? `${so} ngón → ${'ABCD'[so - 1] || '?'}` : 'Giơ 1–4 ngón để chọn') : (xoe ? 'Giữ xòe tay để sang giá' : 'Xòe tay ~1 giây để sang giá'); return; }
+    TAY.cu = hoi ? (so ? `${so} ngón → ${'ABCD'[so - 1]} (giữ 1 giây)` : 'Giơ 1–4 ngón để chọn') : (so >= 4 ? 'Giữ xòe tay để sang giá' : 'Xòe tay ~1 giây để sang giá'); return; }
   TAY.giu = { n: -1, tu: 0 };
-  const J = xoe, S = !xoe && tro && giua && !ap && huong !== 0, chi = !xoe && tro && huong !== 0;
-  if (J && !TAY.k.J) keys.jp = true;
-  TAY.k = { L: chi && huong < 0, R: chi && huong > 0, S, J };
-  TAY.cu = J ? '🖐️ Nhảy' : S ? (huong > 0 ? '✌️ Chạy nhanh ▶' : '✌️ Lùi nhanh ◀') : chi ? (huong > 0 ? '☝️ Chạy ▶' : '☝️ Lùi ◀') : tro ? '☝️ Đứng' : '✊ Đứng';
+  if (lenh === TAY.lenh) { TAY.cho = null; }
+  else if (TAY.cho && TAY.cho.l === lenh) { if (++TAY.cho.n >= (lenh === 'dung' && TAY.lenh !== 'nhay' ? 3 : 2)) { datLenh(lenh); TAY.cho = null; } }   // dừng lại cần chắc hơn (3 lần) để đang chạy không bị khựng
+  else TAY.cho = { l: lenh, n: 1 };
+  TAY.cu = TAY.xa ? '⚠️ Đưa tay lại gần camera' : LENH_CHU[TAY.lenh || 'dung'];
 }
 const NOI_TAY = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 function veTay(now) { if (!TAY.on && !TAY.mo) return;
@@ -767,10 +789,12 @@ function veTay(now) { if (!TAY.on && !TAY.mo) return;
   g.fillStyle = 'rgba(10,6,4,.8)'; rr(bx - 6, by - 6, bw + 12, bh + 56, 18); g.fill();
   if (v && v.readyState >= 2) { g.save(); rr(bx, by, bw, bh, 14); g.clip(); if (TAY.guong) { g.translate(bx + bw, by); g.scale(-1, 1); } else g.translate(bx, by); g.drawImage(v, 0, 0, bw, bh); g.restore(); }
   const thay = TAY.lm && now - TAY.seen < 500;
-  if (thay) { const P = TAY.lm.map(p => [bx + (TAY.guong ? 1 - p.x : p.x) * bw, by + p.y * bh]); g.strokeStyle = '#F2C94C'; g.lineWidth = 3; g.beginPath(); for (const [a, b] of NOI_TAY) { g.moveTo(P[a][0], P[a][1]); g.lineTo(P[b][0], P[b][1]); } g.stroke();
+  if (thay) { const P = (TAY.sm || TAY.lm).map(p => [bx + (TAY.guong ? 1 - p.x : p.x) * bw, by + p.y * bh]); g.strokeStyle = '#F2C94C'; g.lineWidth = 3; g.beginPath(); for (const [a, b] of NOI_TAY) { g.moveTo(P[a][0], P[a][1]); g.lineTo(P[b][0], P[b][1]); } g.stroke();
     g.fillStyle = '#fff'; for (const q of P) { g.beginPath(); g.arc(q[0], q[1], 4, 0, 7); g.fill(); } g.fillStyle = '#ef4444'; g.beginPath(); g.arc(P[8][0], P[8][1], 8, 0, 7); g.fill();
     if (TAY.giu.n > 0 && TAY.giu.tu) { const k = Math.min(1, (now - TAY.giu.tu) / 1000); g.strokeStyle = '#34d399'; g.lineWidth = 8; g.beginPath(); g.arc(bx + bw / 2, by + bh / 2, 46, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); g.stroke(); } }
   chu(thay ? TAY.cu : (TAY.tt || 'Giơ tay trước camera'), bx + bw / 2, by + bh + 36, 24, thay ? '#FFE08A' : '#fecaca', 800, 'center', false);
+  if (now - (TAY.fpsLuc || 0) > 1000) { TAY.fps = (TAY.nKQ || 0) - (TAY.nKQcu || 0); TAY.nKQcu = TAY.nKQ || 0; TAY.fpsLuc = now; }
+  chu(`${TAY.kieu === 'moi' ? 'bộ mới' : 'bộ cũ'} · ${TAY.fps || 0} lần/giây`, bx + 10, by + 22, 15, 'rgba(255,255,255,.75)', 700, 'left');
 }
 
 /* ================= 4 NÚT CẢM ỨNG (mở game trên điện thoại) =================
