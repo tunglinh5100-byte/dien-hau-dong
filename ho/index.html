@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Hô Năm Mười · chơi với Tường Vy</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap">
@@ -76,7 +77,7 @@ function batMic() { if (!MIC_ON) { MIC_LOI = 'Micro đang tắt — bấm nút s
   REC.onstart = () => { MIC_CHAY = true; }; const kt = REC.onend; REC.onend = () => { MIC_CHAY = false; kt && kt(); };
   try { REC.start(); } catch (e) {} }
 /* 14/12 11h34: iPhone hay "chết" phiên nghe sau vài câu (nhất là sau khi Tường Vy vừa nói) → mỗi lượt mở lại phiên nghe mới ngay lúc bắt đầu đếm */
-let MIC_CHAY = false;
+let MIC_CHAY = false, MIC_CAM = 0;
 function nghiLaiMic() { if (!REC || !MIC_ON) return; NGHE_CHU = ''; try { REC.abort(); } catch (e) {} setTimeout(() => { if (REC && !MIC_CHAY) try { REC.start(); } catch (e) {} }, 250); }
 function choMic() { return new Promise(res => { if (!MIC_ON || !SR) { batMic(); res(false); return; } let xong = false; const kt = ok => { if (!xong) { xong = true; res(ok); } }; batMic(); if (!REC) { kt(false); return; } const st = REC.onstart, er = REC.onerror; REC.onstart = e => { st && st(e); kt(true); }; REC.onerror = e => { er && er(e); if (/not-allowed/.test(e.error)) kt(false); }; setTimeout(() => kt(!MIC_LOI), 6000); }); }
 /* ---------- camera + đếm tay xoè / nắm ---------- */
@@ -93,7 +94,13 @@ async function batCam(sanStream) { if (CAM.on || !CAM_MUON) { if (!CAM_MUON) tat
     CAM.on = true; CAM.tb = ''; return true;
   } catch (e) { CAM.tb = '⚠️ Không bật được camera — dùng nút ✊ / 🖐️'; return false; } }
 function xoe(L) { const w = L[0], d = i => Math.hypot(L[i].x - w.x, L[i].y - w.y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.1).length; }
-function nhanTay(n) { const v = $('vid'); if (!CAM.on || !CAM.hl || v.readyState < 2 || n - CAM.tH < 40) return; CAM.tH = n;
+let CAM_KHUNG = 0, CAM_TG = 0, CAM_LAST = -1, CAM_DUNG = 0, CAM_DANG_XIN = false;
+function canhCam(n) { const v = $('vid'); if (!CAM.on || CAM_DANG_XIN || n - CAM_TG < 700) return; CAM_TG = n; const tr = v.srcObject && v.srcObject.getVideoTracks()[0];
+  if (v.paused) { v.play().catch(() => {}); }
+  if (v.requestVideoFrameCallback) { if (!v._dem) { v._dem = 1; const f = () => { CAM_KHUNG++; v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); } if (CAM_KHUNG === CAM_LAST) CAM_DUNG++; else CAM_DUNG = 0; CAM_LAST = CAM_KHUNG; }
+  if (!tr || tr.readyState === 'ended' || CAM_DUNG >= 3) { CAM_DUNG = 0; CAM_DANG_XIN = true; try { v.srcObject && v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(s2 => { v.srcObject = s2; return v.play(); }).catch(() => {}).finally(() => { CAM_DANG_XIN = false; }); } }
+function nhanTay(n) { canhCam(n); const v = $('vid'); if (!CAM.on || !CAM.hl || v.readyState < 2 || n - CAM.tH < 40) return; CAM.tH = n;
   try { const kq = CAM.hl.detectForVideo(nguon(v), n); CAM.ds = (kq.landmarks || []).map(L => L.map(p => ({ x: CAM.guong ? 1 - p.x : p.x, y: p.y }))); if (CAM.ds.length) CAM.seen = n; } catch (e) {} }
 const tayXoe = () => CAM.on ? Math.min(1, CAM.ds.filter(L => xoe(L) >= 3).length) : TAY_NUT, tayNam = () => CAM.on ? Math.min(1, CAM.ds.filter(L => xoe(L) <= 1).length) : 1 - TAY_NUT;
 function tatCam() { const v = $('vid'); try { (v.srcObject && v.srcObject.getTracks() || []).forEach(t => t.stop()); } catch (e) {} v.srcObject = null; CAM.on = false; CAM.ds = []; CAM.tb = '📷 Camera đang tắt — dùng nút ✊ / 🖐️'; }
@@ -113,7 +120,7 @@ $('bBD').onclick = () => { if (V.pha !== 'san') return; moKhoaAm(); batDauLuot()
 function batDauLuot() { V.pha = 'bao'; const toi = V.luot === 0; $('so').style.display = toi ? 'flex' : 'none';
   noi(toi ? ngauNhien([`Đến lượt ${X()} hô nhé.`, `Lượt của ${X()} đó. Chuẩn bị hô nha.`, `${Xh()} hô đi, em sẵn sàng rồi.`]) : ngauNhien(['Đến lượt em hô nè.', `Giờ em hô nhé, ${X()} chuẩn bị giơ tay.`, 'Lượt của em. Đừng để em đoán ra nha.']).replace(/ Một, hai, ba thì.*$/, ''), () => { V.pha = 'dem'; V.dem = performance.now(); if (V.luot === 0) nghiLaiMic(); }); }
 function chot() { const toi = V.luot === 0, tx = Math.min(1, V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
-  if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; noi(ngauNhien([`Ơ, em chưa nghe ${X()} hô số nào. Mình làm lại lượt này nhé.`, `${Xh()} hô to lên chút nha, em chưa nghe rõ. Làm lại nè.`]), () => setTimeout(vaoLuot, 200)); return; }
+  if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; MIC_CAM = NGHE_CHU ? 0 : MIC_CAM + 1; if (MIC_CAM >= 2) { MIC_CAM = 0; noi(`Điện thoại này chưa cho em nghe giọng ${X()} trên trang web. ${Xh()} bấm nút số không, năm, mười ở dưới để hô nhé.`, () => setTimeout(vaoLuot, 200)); return; } noi(ngauNhien([`Ơ, em chưa nghe ${X()} hô số nào. Mình làm lại lượt này nhé.`, `${Xh()} hô to lên chút nha, em chưa nghe rõ. Làm lại nè.`]), () => setTimeout(vaoLuot, 200)); return; }
   const an = so === tong; V.pha = 'kq'; V.ketQua = an ? 'an' : 'truot';
   let cau = `Tổng là ${SO_CHU[tong]}. `; if (an) { V.vyMat = toi ? 'buon' : 'vui'; toi ? BXH.thang++ : BXH.thua++; let kyLucMoi = false; if (toi) { CHUOI++; if (CHUOI > KY_LUC) { KY_LUC = CHUOI; kyLucMoi = KY_LUC > 1; localStorage.setItem('ho_kyluc', KY_LUC); } V.noiChuoi = CHUOI >= 2 ? ` ${Xh()} thắng liền ${CHUOI} ván rồi đó.` + (kyLucMoi ? ' Kỷ lục mới luôn!' : '') : ''; } else { V.noiChuoi = CHUOI >= 2 ? ` Chuỗi ${CHUOI} ván thắng của ${X()} dừng lại rồi nha.` : ''; CHUOI = 0; } localStorage.setItem('ho_bxh', JSON.stringify(BXH));
     V.thang = toi ? 0 : 1; V.leu = !toi;
@@ -202,11 +209,12 @@ async function batDau() { bip(440, .05); V.pha = ''; $('bBD').style.display = 'n
   const dong = (ten, tt) => `<div class="dong"><span>${ten}</span><b style="font-size:13px;color:${tt[0] === '✅' ? '#6fe08a' : tt[0] === '⚠' ? '#ffb0a0' : '#ffe08a'}">${tt}</b></div>`, TT = { cam: '⏳ đang xin…', mic: '⏳ chờ…', am: '✅ đã bật' };
   const ve = () => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">CHUẨN BỊ</div><h1>🔐 Cấp quyền</h1><p>Điện thoại sẽ hỏi quyền — ${X()} bấm <b>Cho phép</b> nhé.</p>${dong('📷 Camera', CAM_MUON ? TT.cam : '— đang tắt')}${dong('🎤 Micro', MIC_ON ? TT.mic : '— đang tắt')}${dong('🔊 Âm thanh', TIENG ? TT.am : '— đang tắt')}</div>`; };
   ve(); let st = null;
-  if (CAM_MUON || MIC_ON) { try { st = await hanGio(navigator.mediaDevices.getUserMedia({ video: CAM_MUON ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false, audio: MIC_ON }), 30000); } catch (e) { st = null; } }
-  if (st) st.getAudioTracks().forEach(t => t.stop());
+  /* 14/12 11h43: xin camera RIÊNG (chỉ hình), xin micro RIÊNG rồi trả micro ngay — không cắt track âm thanh khỏi luồng camera nữa (iPhone bị đứng hình) */
+  if (CAM_MUON) { try { st = await hanGio(navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }), 30000); } catch (e) { st = null; } }
+  if (MIC_ON) { try { const a = await hanGio(navigator.mediaDevices.getUserMedia({ audio: true }), 30000); a.getTracks().forEach(t => t.stop()); } catch (e) {} }
   if (CAM_MUON) { TT.cam = st && st.getVideoTracks().length ? '⏳ đang tải nhận diện tay…' : '⚠ không mở được — dùng nút ✊/🖐️'; ve(); }
   TT.mic = '⏳ đang bật…'; ve();
-  const [okCam, okMic] = await Promise.all([CAM_MUON && st && st.getVideoTracks().length ? batCam(new MediaStream(st.getVideoTracks())) : Promise.resolve(false), choMic()]);
+  const [okCam, okMic] = await Promise.all([CAM_MUON && st && st.getVideoTracks().length ? batCam(st) : Promise.resolve(false), choMic()]);
   TT.cam = okCam ? '✅ sẵn sàng' : '⚠ không dùng được — dùng nút ✊/🖐️'; TT.mic = okMic ? '✅ sẵn sàng' : '⚠ không nghe được — bấm nút số'; ve();
   V_SANSANG = true; capNhatNutTay(); await new Promise(r => setTimeout(r, 900)); $('man').style.display = 'none';
   Object.assign(V, { luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
@@ -233,6 +241,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>🔄 Xoay hình camera</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 12h00</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu mở từ màn hình chính mà không nghe tiếng: bấm "Nghe thử" một lần, và tắt chế độ im lặng của điện thoại. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
