@@ -92,27 +92,30 @@ input,select{width:100%;font:inherit;font-size:15px;padding:11px 10px;border-rad
 </div>
 <div class="hang"><select id="chon"></select><button class="xam" id="bDi" style="padding:11px 6px;font-size:15px">Đi tới</button></div>
 
-<h2>📖 Truyện đang kể (Gọi hồn con trai)</h2>
+<h2>🥁 Nhạc chầu văn đang hát</h2>
 <div class="card" id="truyenCard">
   <div style="display:flex;justify-content:space-between;align-items:baseline">
     <b id="tTime" style="font-size:24px;color:var(--gold)">--:-- / --:--</b><span id="tTrang" style="font-size:13px;opacity:.8">chưa phát</span>
   </div>
+  <div id="tGia" style="font-size:19px;font-weight:800;margin-top:6px">--</div>
   <input type="range" id="tSlider" min="0" max="4100" value="0" step="1" style="width:100%;margin:12px 0 8px;accent-color:#e6b552;height:30px;padding:0">
   <div class="g4" style="grid-template-columns:repeat(5,1fr)">
     <button class="xam" data-tj="-30" style="font-size:15px;padding:13px 4px">⏪ 30s</button>
     <button class="xam" data-tj="-10" style="font-size:15px;padding:13px 4px">◀ 10s</button>
-    <button class="xanhla" id="tPlay" style="font-size:15px;padding:13px 4px">▶ Kể</button>
+    <button class="xanhla" id="tPlay" style="font-size:15px;padding:13px 4px">▶ Hát</button>
     <button class="xam" data-tj="10" style="font-size:15px;padding:13px 4px">10s ▶</button>
     <button class="xam" data-tj="30" style="font-size:15px;padding:13px 4px">30s ⏩</button>
   </div>
   <div class="hang" style="grid-template-columns:1fr 92px 92px"><input id="tGo" placeholder="phút:giây vd 23:40" inputmode="numeric"><button class="xam" id="tGoBtn" style="padding:11px 4px;font-size:15px">Tua tới</button><button class="do" id="tRestart" style="padding:11px 4px;font-size:13px">↺ Từ đầu</button></div>
-  <div style="font-size:12.5px;opacity:.75;margin-top:8px">Game tự nhớ chỗ đang kể mỗi giây: tải lại trang (Ctrl+F5) là kể tiếp đúng đoạn. Nếu lệch, kéo thanh trên hoặc gõ phút:giây để tua.</div>
+  <div style="font-size:13px;opacity:.85;margin:10px 0 4px">Nhảy tới giá:</div>
+  <div id="tGiaDs" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px"></div>
+  <div style="font-size:12.5px;opacity:.75;margin-top:8px">Phát full bài từng giá, bắt đầu từ Quan Đệ Nhất theo trình tự bảng điều khiển đền, hết vòng lại hát từ đầu. Game tự nhớ chỗ đang hát mỗi giây: tải lại trang (Ctrl+F5) là hát tiếp đúng đoạn.</div>
 </div>
 
 <h2>🎛️ Màn hình & âm thanh</h2>
 <div class="g2">
   <button class="xanh" data-k="TOGGLE_BGM" id="bNhac">🎵 Nhạc nền<span class="vd" id="bNhacVd">bật / tắt</span></button>
-  <button class="xanh" data-k="BGM_MODE" id="bLoai" style="grid-column:1/-1">👻 Đổi loại nhạc<span class="vd" id="bLoaiVd">truyện ma → nhạc rùng rợn → nhạc từng đền</span></button>
+  <button class="xanh" data-k="BGM_MODE" id="bLoai" style="grid-column:1/-1">👻 Đổi loại nhạc<span class="vd" id="bLoaiVd">chầu văn → nhạc rùng rợn → nhạc từng đền</span></button>
   <button class="xanh" data-k="BGM_VOL" data-st="-0.5">🔉 Nhạc nhỏ lại</button>
   <button class="xanh" data-k="BGM_VOL" data-st="0.5">🔊 Nhạc to lên<span class="vd" id="bVolVd">mức --</span></button>
   <button class="xanh" data-k="TOGGLE_SOUND" id="bTieng">🔊 Hiệu ứng tiếng<span class="vd" id="bTiengVd">bật / tắt</span></button>
@@ -156,7 +159,7 @@ Kênh: <code id="kenh"></code>
   const st = $('st'), ket = $('ket');
   $('kenh').textContent = (window.H36Net && H36Net.kenh) || '';
   const TEN = { TOGGLE_PAUSE: 'Mở đền / tạm dừng', TRAVEL_NEXT: 'Đền tiếp theo', HINT_OR_CLOUD: 'Gợi ý', REVEAL_WIN: 'Mở đáp án / chốt', TOGGLE_MAP: 'Bản đồ',
-    ADD_HEARTS: 'Thêm tim', DEPOSIT_ADELA: 'Gửi lộc tủ ADELA', GOTO_STAGE: 'Chuyển miền', GOTO_Q: 'Chuyển câu', TOGGLE_BGM: 'Nhạc nền', TRUYEN_SEEK: 'Tua truyện', TRUYEN_JUMP: 'Tua truyện', TRUYEN_TOGGLE: 'Dừng / kể tiếp truyện', TRUYEN_RESTART: 'Kể lại từ đầu', CHOT_10S: 'Chốt đáp án 10 giây', JUDGE_MODE: 'Đổi cách chốt', PREV_Q: 'Câu trước', BGM_MODE: 'Đổi loại nhạc', BGM_VOL: 'Chỉnh âm lượng nhạc', TOGGLE_SOUND: 'Hiệu ứng tiếng',
+    ADD_HEARTS: 'Thêm tim', DEPOSIT_ADELA: 'Gửi lộc tủ ADELA', GOTO_STAGE: 'Chuyển miền', GOTO_Q: 'Chuyển câu', TOGGLE_BGM: 'Nhạc nền', TRUYEN_SEEK: 'Tua chầu văn', TRUYEN_JUMP: 'Tua truyện', TRUYEN_TOGGLE: 'Dừng / kể tiếp truyện', TRUYEN_RESTART: 'Kể lại từ đầu', CHOT_10S: 'Chốt đáp án 10 giây', JUDGE_MODE: 'Đổi cách chốt', PREV_Q: 'Câu trước', BGM_MODE: 'Đổi loại nhạc', BGM_VOL: 'Chỉnh âm lượng nhạc', TOGGLE_SOUND: 'Hiệu ứng tiếng',
     TOGGLE_AUTONEXT: 'Tự sang đền', TOGGLE_GUIDES: 'Khung căn', SHOW_FINAL: 'Bảng Vàng', RESET_SCORES: 'Phiên live mới', RESET_RUN: 'Xáo lại kho câu', WS_CONNECT: 'Nối TikFinity', WS_DISCONNECT: 'Ngắt TikFinity', REQUEST_STATE: '' };
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('dhdd_live_sync_v1') : null;
   function gui(action, extra) {
@@ -211,8 +214,13 @@ Kênh: <code id="kenh"></code>
     if (!tr) return;
     if (tr.dur) sl.max = tr.dur;
     if (Date.now() - keoLuc > 2500 && document.activeElement !== sl) { sl.value = tr.t; $('tTime').textContent = fmt(tr.t) + ' / ' + (tr.dur ? fmt(tr.dur) : '--:--'); }
-    $('tTrang').textContent = !tr.on ? 'đang tắt / nhạc khác · bấm ▶ Kể để kể truyện' : tr.userPaused ? '⏸ Quỳnh đã dừng' : tr.paused ? '⏳ đang tải / chờ bấm vào màn game' : '▶ đang kể';
-    $('tPlay').textContent = tr.on && !tr.paused ? '⏸ Dừng' : '▶ Kể';
+    $('tTrang').textContent = !tr.on ? 'đang tắt / nhạc khác · bấm ▶ Hát' : tr.userPaused ? '⏸ đã dừng' : tr.paused ? '⏳ đang tải / chờ bấm vào màn game' : '▶ đang hát';
+    $('tPlay').textContent = tr.on && !tr.paused ? '⏸ Dừng' : '▶ Hát';
+    if (tr.gia) $('tGia').textContent = tr.gia + ' · ' + tr.buoc + ' (bài ' + tr.bai + '/' + tr.soBai + ')';
+    if (tr.giaList && $('tGiaDs').dataset.n != tr.giaList.length) { $('tGiaDs').dataset.n = tr.giaList.length;
+      $('tGiaDs').innerHTML = tr.giaList.map(g => `<button class="xam" data-gt="${g[1]}" style="font-size:13.5px;padding:10px 4px">${g[0]}</button>`).join('');
+      $('tGiaDs').querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { gui('TRUYEN_SEEK', { t: Number(b.dataset.gt) }); keoLuc = 0; }); }
+    $('tGiaDs').querySelectorAll('[data-gt]').forEach(b => { const on = b.textContent === tr.gia; b.style.outline = on ? '2px solid #e6b552' : ''; });
   }
 
   $('bChot').onclick = () => { const t = $('ten').value.trim(); gui('REVEAL_WIN', { winner: t || null }); $('ten').value = ''; };
@@ -268,7 +276,7 @@ Kênh: <code id="kenh"></code>
       $('bTuVd').textContent = c > 0 ? `đang mang ${c} lộc${c >= 3 ? ' · NẶNG, đi chậm rồi!' : ''} · bấm để cất hết cho nhẹ bước` : 'đang nhẹ bước, chưa mang lộc nào';
       $('bTu').style.opacity = c > 0 ? '1' : '.55'; }
     $('bNhacVd').textContent = s.bgmEnabled ? 'đang BẬT' : 'đang TẮT';
-    $('bLoaiVd').textContent = 'đang: ' + ({ truyen: 'truyện ma Gọi hồn con trai', ma: 'nhạc rùng rợn tự tạo', den: 'nhạc riêng từng đền' }[s.bgmMode] || '--') + ' · bấm để đổi';
+    $('bLoaiVd').textContent = 'đang: ' + ({ truyen: 'nhạc chầu văn', ma: 'nhạc rùng rợn tự tạo', den: 'nhạc riêng từng đền' }[s.bgmMode] || '--') + ' · bấm để đổi';
     $('bVolVd').textContent = 'mức ' + (s.bgmVol || 2) + ' / 4';
     $('bTiengVd').textContent = s.soundEnabled ? 'đang BẬT' : 'đang TẮT';
     $('bAutoVd').textContent = s.autoNext ? 'đang BẬT (6,5 giây)' : 'đang TẮT · Quỳnh tự bấm';

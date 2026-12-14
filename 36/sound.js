@@ -12,7 +12,7 @@ class GameSound {
     this.step = 0;
     this.audioEl = null;
     // 11/12 (anh Linh): chế độ nhạc nền — 'ma' = nhạc kể chuyện ma (mặc định), 'den' = nhạc riêng từng đền của anh Tú
-    // 'truyen' = truyện ma Gọi hồn con trai (file Quỳnh gửi, mặc định) · 'ma' = nhạc rùng rợn tự tạo · 'den' = nhạc từng đền
+    // 'truyen' = nhạc chầu văn các giá (14/12, mặc định; trước là truyện ma) · 'ma' = nhạc rùng rợn tự tạo · 'den' = nhạc từng đền
     this.mode = 'truyen';
     this.truyenEl = null;
     this.drone = null;
@@ -92,52 +92,62 @@ class GameSound {
     if (this.bgmBus) this.bgmBus.gain.value = this.bgmVol;
     if (this.truyenEl) this.truyenEl.volume = this._truyenVol();
   }
-  _truyenVol() { return Math.min(1, 0.3 * this.bgmVol); }
+  _truyenVol() { return Math.min(1, 0.45 * this.bgmVol); }
 
-  // Truyện ma phát nối tiếp (nhớ chỗ đang nghe mỗi giây, tải lại trang vẫn kể tiếp đúng đoạn)
-  // 12/12: bảng điều khiển xem timeline, tua, dừng/kể tiếp, kể lại từ đầu
-  _savedT() { try { return Number(localStorage.getItem('h36_truyen_t')) || 0; } catch (_) { return 0; } }
-  _saveT(t) { try { localStorage.setItem('h36_truyen_t', String(Math.floor(t))); } catch (_) {} }
+  // 14/12 anh Linh: nhạc nền = nhạc chầu văn các giá (chauvan.js), full bài, bắt đầu từ Quan Đệ Nhất theo trình tự
+  // bảng điều khiển đền, hết vòng lặp lại. Vẫn giữ timeline như truyện cũ: nhớ vị trí mỗi giây, tải lại trang phát tiếp đúng chỗ,
+  // bảng điều khiển tua / dừng / phát lại từ đầu (t là giây tính trên cả danh sách).
+  _pl() { if (!this._plc) { const L = window.CHAU_VAN || []; let c = 0; this._plc = L.map(r => { const o = { g: r[0], b: r[1], src: r[2], d: r[3], s: c }; c += r[3]; return o; }); this._plDur = c; } return this._plc; }
+  _plFind(t) { const L = this._pl(); if (!L.length) return { i: 0, off: 0 }; t = ((t % this._plDur) + this._plDur) % this._plDur; let i = L.length - 1; while (i > 0 && L[i].s > t) i--; return { i, off: t - L[i].s }; }
+  _savedT() { try { return Number(localStorage.getItem('h36_chauvan_t')) || 0; } catch (_) { return 0; } }
+  _saveT(t) { try { localStorage.setItem('h36_chauvan_t', String(Math.floor(t))); } catch (_) {} }
+  _curT() { const a = this.truyenEl, L = this._pl(); if (!a || !this.truyenReady || !L[this._plI]) return this._savedT(); return L[this._plI].s + (a.currentTime || 0); }
+  _plLoad(i, off) {
+    const L = this._pl(); if (!L.length) return;
+    i = ((i % L.length) + L.length) % L.length; this._plI = i;
+    let a = this._plNext && this._plNextI === i ? this._plNext : null; this._plNext = null;
+    if (this.truyenEl) { try { this.truyenEl.onended = null; this.truyenEl.pause(); } catch (_) {} }
+    if (!a) { a = new Audio(L[i].src); a.preload = 'auto'; }
+    a.volume = this._truyenVol(); this.truyenReady = false;
+    const vao = () => { if (off > 0.5) try { a.currentTime = Math.min(off, (a.duration || L[i].d) - 1); } catch (_) {} this.truyenReady = true; };
+    if (a.readyState >= 1) vao(); else a.addEventListener('loadedmetadata', vao, { once: true });
+    a.onended = () => this._plLoad(this._plI + 1, 0);
+    this.truyenEl = a;
+    // tải sẵn bài kế tiếp để chuyển bài liền mạch
+    const j = (i + 1) % L.length; this._plNextI = j; this._plNext = new Audio(L[j].src); this._plNext.preload = 'auto';
+    if (!this.truyenUserPaused) a.play().catch(() => {});
+  }
   _playTruyen() {
     if (this.truyenEl) { if (this.truyenEl.paused && !this.truyenUserPaused) this.truyenEl.play().catch(() => {}); return; }
-    const a = new Audio('truyen-ma.ogg');
-    a.loop = true; a.preload = 'auto'; a.volume = this._truyenVol();
-    this.truyenReady = false;
-    a.addEventListener('loadedmetadata', () => {
-      const t = this.pendingSeek != null ? this.pendingSeek : this._savedT();
-      this.pendingSeek = null;
-      if (t > 0 && t < a.duration - 3) a.currentTime = t;
-      this.truyenReady = true;   // chỉ bắt đầu ghi vị trí sau khi đã tua về chỗ cũ (tránh ghi đè bằng 0)
-    }, { once: true });
-    this._truyenSave = setInterval(() => { if (this.truyenReady && !a.paused) this._saveT(a.currentTime); }, 1000);
-    this.truyenEl = a;
-    if (!this.truyenUserPaused) a.play().catch(() => {});
+    const t = this.pendingSeek != null ? this.pendingSeek : this._savedT(); this.pendingSeek = null;
+    const f = this._plFind(t); this._plLoad(f.i, f.off);
+    clearInterval(this._truyenSave);
+    this._truyenSave = setInterval(() => { if (this.truyenEl && this.truyenReady && !this.truyenEl.paused) this._saveT(this._curT()); }, 1000);
   }
   _stopTruyen() {
     if (!this.truyenEl) return;
-    try { if (this.truyenReady) this._saveT(this.truyenEl.currentTime); this.truyenEl.pause(); } catch (_) {}
-    clearInterval(this._truyenSave);
+    try { if (this.truyenReady) this._saveT(this._curT()); this.truyenEl.onended = null; this.truyenEl.pause(); } catch (_) {}
+    clearInterval(this._truyenSave); this._plNext = null;
     this.truyenEl = null;
   }
   truyenInfo() {
-    const a = this.truyenEl;
-    const dur = a && isFinite(a.duration) ? a.duration : (this.truyenDur || 4110);
-    if (a && isFinite(a.duration)) this.truyenDur = a.duration;
-    return { on: !!a && this.mode === 'truyen', t: a && this.truyenReady ? Math.floor(a.currentTime) : Math.floor(this._savedT()),
-      dur: Math.floor(dur), paused: !a || a.paused, userPaused: !!this.truyenUserPaused };
+    const L = this._pl(), a = this.truyenEl, t = Math.floor(this._curT()), f = this._plFind(t), r = L[f.i] || {};
+    return { on: !!a && this.mode === 'truyen', t, dur: Math.floor(this._plDur || 0), paused: !a || a.paused, userPaused: !!this.truyenUserPaused,
+      gia: r.g || '', buoc: r.b || '', bai: f.i + 1, soBai: L.length, giaList: this._giaList() };
   }
+  _giaList() { if (!this._gl) { this._gl = []; for (const r of this._pl()) if (!this._gl.length || this._gl[this._gl.length - 1][0] !== r.g) this._gl.push([r.g, Math.floor(r.s)]); } return this._gl; }
   truyenSeek(t) {
-    t = Math.max(0, Number(t) || 0);
-    const a = this.truyenEl;
-    if (a && this.truyenReady && isFinite(a.duration)) { a.currentTime = Math.min(t, a.duration - 1); this._saveT(a.currentTime); }
-    else { this.pendingSeek = t; this._saveT(t); }
+    t = Math.max(0, Number(t) || 0); if (this._plDur) t = t % this._plDur;
+    this._saveT(t);
+    if (this.truyenEl) { const f = this._plFind(t); if (f.i === this._plI && this.truyenReady) { try { this.truyenEl.currentTime = f.off; } catch (_) {} } else this._plLoad(f.i, f.off); }
+    else this.pendingSeek = t;
   }
-  truyenJump(d) { const i = this.truyenInfo(); this.truyenSeek(i.t + (Number(d) || 0)); }
+  truyenJump(d) { this.truyenSeek(this._curT() + (Number(d) || 0)); }
   truyenToggle() {
     const a = this.truyenEl;
     if (!a) { this.truyenUserPaused = false; return 'start'; }
     if (a.paused) { this.truyenUserPaused = false; a.play().catch(() => {}); }
-    else { this.truyenUserPaused = true; a.pause(); if (this.truyenReady) this._saveT(a.currentTime); }
+    else { this.truyenUserPaused = true; a.pause(); if (this.truyenReady) this._saveT(this._curT()); }
     return 'ok';
   }
 
@@ -246,7 +256,7 @@ class GameSound {
   }
 
   getThemeInfo(question) {
-    if (this.mode === 'truyen') return { key: 'truyen', name: 'Truyện ma: Gọi hồn con trai' };
+    if (this.mode === 'truyen') { const i = this.truyenInfo(); return { key: 'truyen', name: 'Nhạc chầu văn' + (i.gia ? ': ' + i.gia : '') }; }
     if (this.mode === 'ma') return { key: 'ke_chuyen_ma', ...this.THEMES.ke_chuyen_ma };
     const key = (question && question.musicTheme) || this._inferTheme(question);
     return { key, ...(this.THEMES[key] || this.THEMES.thien_phu) };
