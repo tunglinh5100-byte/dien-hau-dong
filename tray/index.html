@@ -469,7 +469,7 @@ function capNhat(dt) {
   if (st.gio > 0) { st.gio = Math.max(0, st.gio - dt); if (Math.random() < dt * 18) st.leaves.push({ x: st.cam + VW + 10, y: WTOP + 60 + Math.random() * (GROUND_Y - WTOP - 80), vx: -380 - Math.random() * 180, vy: 30 + Math.random() * 60, r: Math.random() * 6 }); }
   if (st.dao > 0) st.dao = Math.max(0, st.dao - dt);
   if (p.inv > 0) p.inv = Math.max(0, p.inv - dt);
-  let L = keys.left || !!giu.L, Rr = keys.right || !!giu.R || (CFG.tuChay && !(keys.left || giu.L));
+  let L = keys.left || !!giu.L, Rr = keys.right || !!giu.R || ((CFG.tuChay || CAM_UNG) && !(keys.left || giu.L));
   if (st.dao > 0) [L, Rr] = [Rr, L];
   const maxV = (keys.shift || giu.S) ? 340 : 250, acc = p.ground ? 1900 : 1250, fr = p.ground ? 1700 : 350;
   if (L && !Rr) { p.vx = Math.max(-maxV, p.vx - acc * dt); p.f = -1; } else if (Rr && !L) { p.vx = Math.min(maxV, p.vx + acc * dt); p.f = 1; } else { if (Math.abs(p.vx) <= fr * dt) p.vx = 0; else p.vx -= Math.sign(p.vx) * fr * dt; }
@@ -639,7 +639,7 @@ function veHUD(now) {
   feed.forEach(f => { const a = Math.max(0, Math.min(1, 1 - (now - f.at - 6000) / 1200)); if (a <= 0) return; g.globalAlpha = a; const ls = catDong(f.txt, 960, 25, 800); const hh = ls.length * 32 + 18;
     g.fillStyle = f.mau; rr(40, fy, W - 80, hh, 16); g.fill(); g.strokeStyle = '#FFD700'; g.lineWidth = 2; g.stroke(); ls.forEach((l, j) => chu(l, W / 2, fy + 36 + j * 32, 25, '#fff', 800, 'center', false)); g.globalAlpha = 1; fy += hh + 8; });
 }
-let cardDay = 0;
+let cardDay = 0, oRect = [];
 function veCauHoi(now) {
   if (!TL) return; const x = 40, y = 352, w = W - 80;
   const qs = catDong(TL.q, w - 60, 34, 900), oh = 104, h = 120 + qs.length * 44 + oh * 2 + 20 + (TL.xong ? 120 : 52);
@@ -649,7 +649,7 @@ function veCauHoi(now) {
   if (!TL.xong) { g.fillStyle = TL.con < 6 ? '#b91c1c' : '#7f1d1d'; rr(x + w - 110, y + 20, 84, 44, 12); g.fill(); chu(Math.ceil(Math.max(0, TL.con)) + 's', x + w - 68, y + 52, 26, '#fecaca', 900, 'center', false); }
   qs.forEach((l, i) => chu(l, x + 30, y + 104 + i * 44, 34, '#FFF7E0', 900, 'left', false));
   const oy = y + 104 + qs.length * 44 - 10, ow = (w - 80) / 2, tong = TL.vote.reduce((a, b) => a + b, 0);
-  TL.o.forEach((t, i) => { const ox = x + 30 + (i % 2) * (ow + 20), yy = oy + Math.floor(i / 2) * (oh + 12);
+  oRect = []; TL.o.forEach((t, i) => { const ox = x + 30 + (i % 2) * (ow + 20), yy = oy + Math.floor(i / 2) * (oh + 12); oRect.push([ox, yy, ow, oh]);
     let bg = 'rgba(0,0,0,.55)', bd = 'rgba(245,158,11,.6)', tc = '#FFF7E0';
     if (TL.xong) { if (i === TL.d) { bg = '#059669'; bd = '#6ee7b7'; tc = '#fff'; } else if (i === TL.chon) { bg = '#b91c1c'; bd = '#fca5a5'; tc = '#fff'; } else { bg = 'rgba(0,0,0,.35)'; bd = 'rgba(255,255,255,.12)'; tc = 'rgba(255,243,200,.45)'; } }
     g.fillStyle = bg; rr(ox, yy, ow, oh, 18); g.fill(); g.strokeStyle = bd; g.lineWidth = 3; g.stroke();
@@ -681,6 +681,8 @@ function veKetQua(now) {
   chu(CFG.tuSang ? `Sang giá ${sau.stt}: ${sau.ten} sau ${con}s` : `Chơi lại giá này sau ${con}s`, W / 2, 1030, 28, '#a7f3d0', 800, 'center', false);
 }
 function veDuoi() {   // vùng 25% dưới: bình luận TikTok đè lên, chỉ để chữ nhỏ bên phải (không quan trọng)
+  if (CAM_UNG) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, VIEW_Y0, 230, VIEW_Y1 - VIEW_Y0); chu('◀ giữ', 115, VIEW_Y1 - 30, 26, 'rgba(255,255,255,.6)', 800, 'center', false);
+    chu('Chạm để nhảy · giữ lâu nhảy cao', W - 30, VIEW_Y1 + 118, 22, 'rgba(255,240,200,.7)', 700, 'right'); }
   chu('🎵 ' + (NHAC.on ? (NHAC.ten || '') : 'Nhạc văn đang tắt'), W - 30, VIEW_Y1 + 46, 22, 'rgba(255,240,200,.85)', 700, 'right');
   chu(`Tổng phiên: ${tong.toLocaleString('vi-VN')} điểm`, W - 30, VIEW_Y1 + 80, 20, 'rgba(255,240,200,.7)', 700, 'right');
 }
@@ -706,6 +708,22 @@ addEventListener('keydown', e => { const c = e.code;
   if (c === 'BracketLeft') batDau(giaIdx - 1); if (c === 'BracketRight') batDau(giaIdx + 1);
   if (c === 'KeyR') batDau(giaIdx); if (c === 'KeyN') NHAC.bat(!NHAC.on); if (c === 'KeyM') datTieng(!MUTE); });
 addEventListener('keyup', e => { const c = e.code; if (c === 'ArrowLeft' || c === 'KeyA') keys.left = false; if (c === 'ArrowRight' || c === 'KeyD') keys.right = false; if (c === 'ArrowUp' || c === 'KeyW' || c === 'Space') keys.jump = false; if (c === 'ShiftLeft' || c === 'ShiftRight') keys.shift = false; });
+
+/* ================= CHƠI BẰNG CHẠM (mở thẳng trên điện thoại) =================
+   Chạm lần đầu là bật chế độ cảm ứng: nhân vật tự chạy, chạm bất kỳ đâu = nhảy (giữ lâu nhảy cao),
+   giữ mép trái màn hình = lùi lại. Câu đố: chạm thẳng vào ô đáp án. Màn kết quả: chạm để sang giá ngay. */
+let CAM_UNG = false;
+function toaDo(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType !== 'mouse') CAM_UNG = true; sfx.unlock(); NHAC.goLai();
+  const [x, y] = toaDo(e);
+  if (TL && !TL.xong) { const i = oRect.findIndex(([ox, oy, ow, oh]) => x >= ox && x <= ox + ow && y >= oy && y <= oy + oh); if (i >= 0) chonDA(i); return; }
+  if (TL && TL.xong) { dongCauHoi(); return; }
+  if (st.s !== 'play') { batDau(CFG.tuSang ? giaIdx + 1 : giaIdx); return; }
+  try { cv.setPointerCapture(e.pointerId); } catch (x2) {}
+  if (x < 230 && y > VIEW_Y0) { keys.left = true; cv._lui = e.pointerId; return; }
+  keys.jp = true; keys.jump = true; cv._nhay = e.pointerId; });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => cv.addEventListener(ev, e => { if (cv._lui === e.pointerId) { keys.left = false; cv._lui = null; } if (cv._nhay === e.pointerId) { keys.jump = false; cv._nhay = null; } }));
+cv.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ================= BẢNG ĐIỀU KHIỂN TỪ XA (/tray/dk/) ================= */
 let dkNhan = null;
@@ -767,7 +785,7 @@ if (Q.get('thu') === '1') { const bx = $('thu'); bx.style.display = 'flex';
    ['❓ Mở câu hỏi', () => { if (!TL) moCauHoi(); }], ['⏭ Giá sau', () => batDau(giaIdx + 1)], ['🏁 Về đích ngay', () => { st.p.x = LV.FLAG - 60; }], ['💔 Thua ngay', () => { st.h = 1; dau(true); }]]
    .forEach(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; bx.appendChild(b); }); }
 
-window.TRAY = { GIA, batDau, keys, get TL() { return TL; }, get st() { return st; }, get LV() { return LV; }, chonDA, moCauHoi, quaXem, DK };
+window.TRAY = { GIA, batDau, keys, get oR() { return oRect[2]; }, get TL() { return TL; }, get st() { return st; }, get LV() { return LV; }, chonDA, moCauHoi, quaXem, DK };
 const giaQ = Q.get('gia'); batDau(giaQ != null ? +giaQ - 1 : giaIdx);
 requestAnimationFrame(loop);
 </script>
