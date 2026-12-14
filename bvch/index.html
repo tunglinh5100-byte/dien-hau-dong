@@ -55,6 +55,14 @@ const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max
 /* ---------- ảnh nền ---------- */
 const IMG = {}; function anh(src) { let im = IMG[src]; if (!im) { im = IMG[src] = new Image(); im.src = src; } return im.complete && im.naturalWidth ? im : null; }
 const CHIEU = '../chieu1.jpg?v=1';
+/* nền dưới đổi luân phiên mỗi hiệp + trôi chậm liên tục, không đứng im (tránh bị coi là clip chiếu lại) */
+const NEN_DUOI = ['../chieu1.jpg?v=1', '../pc-thoithuong.jpg?v=1', '../chieu.jpg?v=1', '../pc-nuirung.jpg?v=1', '../pc-songnuoc.jpg?v=1'], NEN = { i: 0, cu: -1, f: 1 };
+function doiNenDuoi() { NEN.cu = NEN.i; NEN.i = (NEN.i + 1) % NEN_DUOI.length; NEN.f = 0; anh(NEN_DUOI[(NEN.i + 1) % NEN_DUOI.length]); }
+/* HIỆP: đánh ~2 phút rồi nghỉ tay 20 giây */
+const HIEP = { so: 1, t: 0, nghi: false, giet: 0 }, HIEP_DANH = 120, HIEP_NGHI = 20;
+function capHiep(dt) { if (TT.st !== 'choi') return; HIEP.t += dt;
+  if (!HIEP.nghi && HIEP.t >= HIEP_DANH) { HIEP.nghi = true; HIEP.t = 0; DICH.forEach(d => { no(d.x, d.y - 20 * d.s, 'rgba(200,200,200,.8)', 8); }); DICH.length = 0; doiNenDuoi(); bao(`⏸ Hết hiệp ${HIEP.so} — nghỉ tay ${HIEP_NGHI} giây`, `Hiệp này hạ ${HIEP.giet} giặc`, '#9fe0ff', 3.5); am([523, 392], .3, 'triangle', .06); }
+  else if (HIEP.nghi && HIEP.t >= HIEP_NGHI) { HIEP.nghi = false; HIEP.t = 0; HIEP.so++; HIEP.giet = 0; DOT.hen = 1.5; bao(`⚔️ Hiệp ${HIEP.so}`, 'Giặc lại kéo tới — giữ mã!', '#ffe39a', 2.5); am([392, 523, 659], .2, 'sawtooth', .05); if (DOT.choTrum) { DOT.choTrum = false; setTimeout(() => sinh(true), 1500); } } }
 
 /* ---------- clip cô đồng (video tách nền: nửa trên màu, nửa dưới mặt nạ) → WebGL ---------- */
 const CV_W = 360, CV_H = 640, CV_FX = 178, CV_FY = 585;
@@ -109,7 +117,7 @@ function cacBuoc(g) { if (g._ds) return g._ds; const a = []; g.steps.forEach(st 
 function conLai() { const g = gia(), s0 = g.steps[G.b]; if (!s0) return 0; let r = 0; for (let k = G.b + 1; k < g.steps.length; k++) r += Math.max(0, g.steps[k].b - g.steps[k].a);
   const tNow = s0.au && NHAC.on && NHAC.file === s0.au && !NHAC.au.error ? NHAC.au.currentTime : s0.a + G.tBuoc; return r + clamp(s0.b - tNow, 0, s0.b - s0.a); }
 function cong(x) { x = Math.round(x); const truoc = Math.floor(TT.diem / MOC_MANG); TT.diem += x; if (Math.floor(TT.diem / MOC_MANG) > truoc && TT.st === 'choi') { TT.mang++; bao('❤️ +1 mạng', `Đạt ${gonSo(Math.floor(TT.diem / MOC_MANG) * MOC_MANG)} điểm`, '#9ff2b4', 2.5); am([659, 880, 1175], .18); } if (TT.diem > TT.kyLuc) { TT.kyLuc = TT.diem; try { localStorage.setItem('bvch_kyluc', TT.kyLuc); } catch (e) {} } TT.tong += x; try { localStorage.setItem('bvch_tong_' + NGAY, TT.tong); } catch (e) {} }
-function haDich() { TT.giet++; TT.hTong++; try { localStorage.setItem('bvch_ha_' + NGAY, TT.hTong); } catch (e) {} }
+function haDich() { HIEP.giet++; TT.giet++; TT.hTong++; try { localStorage.setItem('bvch_ha_' + NGAY, TT.hTong); } catch (e) {} }
 const DICH = [], HIEU = [], CHU = [], TIA = [];
 /* HÀNG MÃ bên phải khung hình: kẻ phá lao lên tấn công mã; mỗi mã chịu 2 đòn (rách → cháy) */
 /* HÀNG MÃ của canh đàn (như trang live): xếp hàng ngang trước sập, quay lên ban Công Đồng; kẻ phá lao lên đốt mã */
@@ -157,7 +165,7 @@ const TEN_LOAI = { giac: 'Giặc', khien: 'Giặc mang khiên', co: 'Giặc cầ
 /* độ khó: theo tiến độ trong giá + số giá đã qua */
 function doKho() { return clamp(G.tg / Math.max(60, G.tong), 0, 1); }
 function chuoiSo(n, trum) { const a = []; for (let i = 0; i < n; i++) a.push(pick(SO_CHEM)); if (trum) { a.push(pick(SO_CHEM)); for (let i = 1; i < a.length; i++) if (a[i] === a[i - 1]) a[i] = pick(SO_CHEM.filter(v => v !== a[i - 1])); } return a; }   /* trùm: dãy số xen kẽ, phải chém đúng thứ tự */
-function sinh(trum) { const g = gia(), p = doKho(), lv = Math.min(3, TT.chanh);
+function sinh(trum) { if (HIEP.nghi) { if (trum) DOT.choTrum = true; return; } const g = gia(), p = doKho(), lv = Math.min(3, TT.chanh);
   const loai = trum ? g.trum[0] : pick(g.dich), L = LOAI[loai] || LOAI.giac;
   const n = trum ? 5 + Math.min(3, lv) : (Math.random() < .18 + p * .35 ? 2 : 1);   /* lính thường 1–2 số: chém là đổ, cho sướng tay */
   const x = rnd(CAM.x + CAM.w + 14, W - 24), y = H + rnd(10, 40);   /* tất cả đi từ dưới màn hình lên, không lọt vào vùng sau/dưới khung camera */
@@ -343,7 +351,11 @@ const EMO = {}; function emo(ch, px) { const k = ch + '|' + px; let c = EMO[k]; 
 function veNen() { const g = gia(), im = anh('../nen/dien-' + g.nen + '.jpg?v=1'), cal = g.cal, k = W / 768;
   const off = clamp(cal[0] * k - 478, 0, 1376 * k - LINE); G.nenOff = off;
   if (im) ctx.drawImage(im, 0, off / k, 768, LINE / k, 0, 0, W, LINE); else { ctx.fillStyle = '#3a0f0a'; ctx.fillRect(0, 0, W, LINE); }
-  const ch = anh(CHIEU), y0 = LINE, hh = H - y0; if (ch) { const sh = ch.naturalHeight, sw = ch.naturalWidth, need = sw * hh / W; ctx.drawImage(ch, 0, Math.max(0, (sh - need) / 2), sw, Math.min(sh, need), 0, y0, W, hh); } else { ctx.fillStyle = '#e8d6a8'; ctx.fillRect(0, y0, W, hh); }
+  const y0 = LINE, hh = H - y0, t = performance.now() / 1000; NEN.f = Math.min(1, NEN.f + 1 / 90);
+  const veDuoi = (src, a) => { const ch = anh(src); if (!ch) return false; const sh = ch.naturalHeight, sw = ch.naturalWidth, k = 1.08 + .03 * Math.sin(t * .05), dw = W * k, dh = Math.max(hh * k, dw * sh / sw), ox = -(dw - W) / 2 + Math.sin(t * .07) * 14, oy = y0 - (dh - hh) / 2 + Math.cos(t * .05) * 10;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, hh); ctx.clip(); ctx.globalAlpha = a; ctx.drawImage(ch, ox, oy, dw, dh); ctx.restore(); return true; };
+  if (NEN.cu >= 0 && NEN.f < 1) veDuoi(NEN_DUOI[NEN.cu], 1); if (!veDuoi(NEN_DUOI[NEN.i], NEN.f < 1 && NEN.cu >= 0 ? NEN.f : 1)) { ctx.fillStyle = '#e8d6a8'; ctx.fillRect(0, y0, W, hh); }
+  for (let k = 0; k < 14; k++) { const px = (k * 97 + t * (8 + k % 5 * 3)) % (W + 40) - 20, py = y0 + 20 + ((k * 53 + t * (14 + k % 3 * 6)) % (hh - 30)), r = 1.4 + (k % 3); ctx.fillStyle = `rgba(255,${200 + k % 3 * 20},140,${.25 + .2 * Math.sin(t * 2 + k)})`; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill(); }   /* bụi sáng bay nhẹ */
   const gr = ctx.createLinearGradient(0, y0, 0, y0 + 50); gr.addColorStop(0, 'rgba(30,8,4,.55)'); gr.addColorStop(1, 'rgba(30,8,4,0)'); ctx.fillStyle = gr; ctx.fillRect(0, y0, W, 50);
   ctx.fillStyle = 'rgba(20,6,4,.25)'; ctx.fillRect(0, y0, W, hh); }
 function veCo(t) { const g = gia(), s = g.steps[G.b]; if (!s || !vCo) return; const cal = g.cal, k = W / 768, sapW = (cal[3] - cal[2]) * k, x = (cal[2] + cal[3]) / 2 * k, y = (cal[1] + (cal[0] - cal[1]) * .55) * k - G.nenOff;
@@ -524,14 +536,14 @@ function veBao(dt) { if (!BAO) return; BAO.s -= dt; if (BAO.s <= 0) { BAO = null
 /* ---------- vòng lặp ---------- */
 let last = performance.now();
 function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.1, (now - last) / 1000); last = now; const t = now / 1000;
-  if (TT.st === 'choi') { buocNhac(dt); nhanTay(now); phimDi(dt); capHero(dt); capDich(dt);
+  if (TT.st === 'choi') { buocNhac(dt); nhanTay(now); phimDi(dt); capHero(dt); capHiep(dt); capDich(dt);
     if (TT.thua > 0) { TT.thua -= dt; if (TT.thua <= 0) { TT.diem = 0; maHoiPhuc(); TT.combo = 0; TT.linhKhi = 0; TT.chanh = 0; bao('Canh hầu mới', 'Giữ hàng mã cho trọn canh!', '#ffe39a', 2); } }
     TT.tuyet = Math.max(0, TT.tuyet - dt); TT.cham = Math.max(0, TT.cham - dt); TT.nhanh = Math.max(0, TT.nhanh - dt); TT.comboT = Math.max(0, TT.comboT - dt); if (TT.comboT <= 0) TT.combo = 0; }
   capNhatClip();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.save(); if (TT.rungMan > 0) { TT.rungMan -= dt; ctx.translate(Math.sin(t * 80) * 5 * TT.rungMan, 0); }
   veNen(); veCo(t); veHangMa(t);
   DICH.sort((a, b) => a.y - b.y); let daVe = false; for (const d of DICH) { if (!daVe && d.y > HERO.y) { veHero(t); daVe = true; } veDich(d, t); } if (!daVe) veHero(t); veTieuDe();
-  veHUD(t); veCam(t); veMang(); veDay(t); veVongTien(); veOK(t); veHieu(dt, t); veBao(dt); ctx.restore();
+  veHUD(t); if (HIEP.nghi && TT.st === 'choi') { const con = Math.ceil(HIEP_NGHI - HIEP.t); ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(25,6,3,.7)'; ctx.beginPath(); ctx.roundRect(W / 2 - 110, 740, 220, 76, 16); ctx.fill(); ctx.strokeStyle = '#9fe0ff'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#9fe0ff'; ctx.font = '800 14px "Be Vietnam Pro",sans-serif'; ctx.fillText('NGHỈ TAY', W / 2, 762); ctx.font = '900 30px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(`0:${String(con).padStart(2, '0')}`, W / 2, 795); ctx.restore(); } veCam(t); veMang(); veDay(t); veVongTien(); veOK(t); veHieu(dt, t); veBao(dt); ctx.restore();
   if (TT.huong <= 2 && TT.st === 'choi' && TT.thua <= 0) { ctx.fillStyle = `rgba(200,0,0,${.08 + .06 * Math.sin(t * 6)})`; ctx.fillRect(0, 0, W, H); } }
 requestAnimationFrame(khung);
 
@@ -562,7 +574,7 @@ addEventListener('keydown', e => { PHIM[e.key] = 1; if (TT.st !== 'choi') return
     cl.on('connect', () => { cl.subscribe(T_LENH, { qos: 0 }); gui(true); }); cl.on('message', (t, b) => { try { lam(String(b)); } catch (e) {} }); cl.on('error', () => {}); } } catch (e) {}
   (function ntfy() { try { const es = new EventSource('https://ntfy.sh/' + KENH + '/sse'); es.onmessage = e => { try { lam(String(JSON.parse(e.data).message || '').trim()); } catch (x) {} }; es.onerror = () => { es.close(); setTimeout(ntfy, 15000); }; } catch (e) {} })();
   setInterval(() => gui(false), 1000); window.__dk = lam; })();
-window.__bvch = { xeGiaXong, TAY, HERO, xetHat, TT, G, DICH, raChieu, sinh, batGia, VE, xetVong, khopTron, nhanTayGia: (key, pts) => { VE[key] = { pts, n: pts[0].n, cool: 0, tien: 0 }; return xetVong(key, pts[pts.length - 1].t); } };
+window.__bvch = { HIEP, xeGiaXong, TAY, HERO, xetHat, TT, G, DICH, raChieu, sinh, batGia, VE, xetVong, khopTron, nhanTayGia: (key, pts) => { VE[key] = { pts, n: pts[0].n, cool: 0, tien: 0 }; return xetVong(key, pts[pts.length - 1].t); } };
 </script>
 </body>
 </html>
