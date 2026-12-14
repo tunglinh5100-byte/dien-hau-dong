@@ -59,6 +59,10 @@ details.cq summary{font-weight:800;color:var(--gold);font-size:15px;cursor:point
   <button class="xam" id="bTuChay" data-k="chay:1">🏃 Tự chạy: TẮT<span class="vd">bật thì nhân vật tự chạy, chỉ cần bấm Nhảy</span></button>
 </div>
 
+<div class="g2" style="margin-top:10px;grid-template-columns:1.6fr 1fr">
+  <button class="xanh" data-k="tay" id="bTay">🖐️ Điều khiển bằng tay: TẮT<span class="vd">camera của máy đang chạy game</span></button>
+  <button class="xam" data-k="tay:guong">⇄ Đảo trái/phải</button>
+</div>
 <div id="tl"></div>
 
 <h2>🎭 Giá hầu (mỗi giá một bối cảnh)</h2>
@@ -109,7 +113,8 @@ details.cq summary{font-weight:800;color:var(--gold);font-size:15px;cursor:point
 <b>Mỗi lượt:</b> chạm Cờ Ngũ Sắc ở Cổng Tam Quan là thắng (+500). Hết 3 tim là thua. Sau 7 giây game tự sang giá kế tiếp (đổi cảnh, đổi màn, đổi nhạc văn).<br>
 <b>Ô "?":</b> nhảy đội đầu hoặc đáp lên là mở. Ô vàng là câu đố vui đền phủ: game dừng để trả lời, khán giả gõ A/B/C/D để vote (mỗi người 1 phiếu). Người live bấm đáp án ở đây, hoặc bấm "Chốt theo số đông". Hết 25 giây tự chốt theo số đông. Đúng +150. Ô xanh là Khiên Bình An.<br>
 <b>Khán giả:</b> tặng quà theo bảng Cài quà. Thả đủ tim → bẫy. Gõ "gió"/"bão" → gió ngược. Tên người tặng hiện trên bẫy.<br>
-Trên máy tính cũng dùng phím được: ← → đi, ↑/Space nhảy, Shift chạy nhanh, 1–4 chọn đáp án, V chốt số đông, [ ] đổi giá, R chơi lại, N nhạc, M tiếng.<br>
+<b>Điều khiển bằng tay (camera):</b> ☝️ ngón trỏ chỉ phải = chạy, chỉ trái = lùi, chỉ lên = đứng · ✌️ hai ngón chỉ sang bên = chạy nhanh · 🖐️ xòe cả bàn tay = nhảy (xòe lâu nhảy cao). Câu đố: giơ 1/2/3/4 ngón giữ 1 giây = A/B/C/D. Hết lượt: xòe tay 1 giây = sang giá. Nếu chỉ phải mà nhân vật đi trái thì bấm ⇄ Đảo trái/phải.<br>
+Trên máy tính cũng dùng phím được (T bật/tắt camera tay), ← → đi, ↑/Space nhảy, Shift chạy nhanh, 1–4 chọn đáp án, V chốt số đông, [ ] đổi giá, R chơi lại, N nhạc, M tiếng.<br>
 Kênh: <code id="kenh"></code>
 </div>
 <div id="st">Sẵn sàng</div>
@@ -121,7 +126,7 @@ const T_LENH = 'dtho/' + KENH + '/lenh', T_TT = 'dtho/' + KENH + '/tt', T_CFG = 
 const $ = id => document.getElementById(id), stEl = $('st'); $('kenh').textContent = KENH;
 $('chonGia').innerHTML = '<option value="">— Nhảy tới giá… —</option>' + GIA.map((t, i) => `<option value="${i}">${i + 1}. ${t}</option>`).join('');
 const TEN = { choi: 'Chơi lại', sau: 'Giá sau', truoc: 'Giá trước', 'tl:hoi': 'Mở câu đố', 'tl:dong': 'Chốt theo số đông', 'tl:mo': 'Mở đáp án', 'tl:x': 'Đóng câu đố', 'tu:1': 'Bật tự sang giá', 'tu:0': 'Tắt tự sang giá',
-  'chay:1': 'Bật tự chạy', 'chay:0': 'Tắt tự chạy', nhac: 'Nhạc văn', tieng: 'Toàn bộ tiếng', 'q:heal': 'Quà cứu', 'q:rose': 'Mưa đèn', 'q:gio': 'Gió ngược', 'q:da': 'Đá lăn', 'q:big': 'Quà lớn', 'q:tim': 'Đủ tim' };
+  'chay:1': 'Bật tự chạy', 'chay:0': 'Tắt tự chạy', nhac: 'Nhạc văn', tay: 'Điều khiển bằng tay', 'tay:guong': 'Đảo trái/phải camera', tieng: 'Toàn bộ tiếng', 'q:heal': 'Quà cứu', 'q:rose': 'Mưa đèn', 'q:gio': 'Gió ngược', 'q:da': 'Đá lăn', 'q:big': 'Quà lớn', 'q:tim': 'Đủ tim' };
 let cl = null, tt = null, ttLuc = 0, dem = 0;
 try { cl = mqtt.connect(MQ, { clientId: 'tray-dk-' + Math.random().toString(36).slice(2, 8), reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30 });
   cl.on('connect', () => { cl.subscribe([T_TT, T_CFGH]); veKet(); setTimeout(noiThang, 600); }); cl.on('close', veKet); cl.on('offline', veKet); cl.on('error', () => {});
@@ -193,6 +198,7 @@ function ve() { if (!tt) return; const s = tt;
   $('ttC').textContent = `🎭 ${s.ten} · ${'❤️'.repeat(Math.max(0, s.h)) || '0 tim'} · ${Number(s.sc).toLocaleString('vi-VN')} điểm · ${s.pct}% đường · 🎵 ${s.nhac ? s.bai : 'tắt'}`;
   const bt = $('bTuChay'); bt.dataset.k = s.chay ? 'chay:0' : 'chay:1'; bt.firstChild.textContent = s.chay ? '🏃 Tự chạy: BẬT' : '🏃 Tự chạy: TẮT'; bt.classList.toggle('bat', !!s.chay);
   const bs = $('bTuSang'); bs.dataset.k = s.tu ? 'tu:0' : 'tu:1'; bs.firstChild.textContent = s.tu ? '⏭ Tự sang giá sau mỗi lượt: BẬT' : '⏭ Tự sang giá sau mỗi lượt: TẮT';
+  $('bTay').firstChild.textContent = s.tay ? '🖐️ Điều khiển bằng tay: BẬT' : '🖐️ Điều khiển bằng tay: TẮT'; $('bTay').classList.toggle('bat', !!s.tay);
   $('bNhac').firstChild.textContent = s.nhac ? '🎵 Nhạc văn: BẬT' : '🎵 Nhạc văn: TẮT'; $('bTieng').firstChild.textContent = s.mute ? '🔇 Tiếng: ĐANG TẮT' : '🔊 Tiếng: ĐANG BẬT';
   if (!$('ten').value && s.nc) $('ten').placeholder = 'Đang là: ' + s.nc;
   veTL(s); veKet(); }
