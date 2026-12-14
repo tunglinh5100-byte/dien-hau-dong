@@ -40,7 +40,7 @@ details{margin-top:8px;text-align:left;font-size:12.5px;color:#f6e6d6}summary{cu
    Camera thật hiện nhỏ ở nửa trên cho thấy người chơi thật.
    Điều khiển: giơ N ngón tay rồi vẽ vòng tròn (2/3 vòng là được) → ra chiêu số N, diệt kẻ phá đang mang số N. */
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
-const W = 540, H = 960, LINE = 512, CAM = { x: 8, y: LINE - 24 - 8 - 132, w: 176, h: 132 };
+const W = 540, H = 960, LINE = 512, CAM = { x: 8, y: LINE + 16, w: 176, h: 132 };
 const cv = $('cv'), ctx = cv.getContext('2d');
 let DPR = 1;
 function coGian() { const s = Math.min(innerWidth / W, innerHeight / H); DPR = Math.min(2, (window.devicePixelRatio || 1) * s); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
@@ -97,13 +97,15 @@ const TT = { tuyet: 0, st: 'cho', diem: 0, huong: 5, kyLuc: +localStorage.getIte
 const DOT = { n: 0, hen: 2, trum: false };
 const NGAY = new Date().toISOString().slice(0, 10); TT.tong = +localStorage.getItem('bvch_tong_' + NGAY) || 0; TT.hTong = +localStorage.getItem('bvch_ha_' + NGAY) || 0;
 function gonSo(n) { const a = Math.abs(n), f = (v, u) => (v >= 100 ? Math.floor(v) : Math.floor(v * 10) / 10).toString().replace('.', ',') + u; return a >= 1e9 ? f(n / 1e9, 'B') : a >= 1e6 ? f(n / 1e6, 'M') : a >= 1e3 ? f(n / 1e3, 'K') : String(n); }   /* 1000 = 1K, 1.000.000 = 1M, 1 tỷ = 1B */
+function cacBuoc(g) { if (g._ds) return g._ds; const a = []; g.steps.forEach(st => { if (st.buoc && a[a.length - 1] !== st.buoc) a.push(st.buoc); }); return g._ds = a.filter((b, i) => a.indexOf(b) === i); }
+function conLai() { const g = gia(), s0 = g.steps[G.b]; if (!s0) return 0; let r = 0; for (let k = G.b + 1; k < g.steps.length; k++) r += Math.max(0, g.steps[k].b - g.steps[k].a);
+  const tNow = s0.au && NHAC.on && NHAC.file === s0.au && !NHAC.au.error ? NHAC.au.currentTime : s0.a + G.tBuoc; return r + clamp(s0.b - tNow, 0, s0.b - s0.a); }
 function cong(x) { x = Math.round(x); TT.diem += x; TT.tong += x; try { localStorage.setItem('bvch_tong_' + NGAY, TT.tong); } catch (e) {} }
 function haDich() { TT.giet++; TT.hTong++; try { localStorage.setItem('bvch_ha_' + NGAY, TT.hTong); } catch (e) {} }
 const DICH = [], HIEU = [], CHU = [], TIA = [];
 let BAO = null;
 function bao(t, m, mau, s) { BAO = { t, m: m || '', mau: mau || '#ffe39a', s: s || 3, t0: s || 3 }; }
 function doiBuoc() { DOT.n++; const g = gia(); const cuoi = /xe giá|se giá/i.test(G.buoc);
-  bao(`Đợt ${DOT.n} · ${G.buoc}`, cuoi ? `⚠️ ${g.trum[1]} xuất hiện!` : g.chu, cuoi ? '#ff9a7a' : '#ffe39a', 2.6);
   if (cuoi && !DOT.trum) { DOT.trum = true; sinh(true); } }
 
 /* ---------- các loại kẻ phá ---------- */
@@ -381,8 +383,15 @@ function veVongTien() { let best = null; for (const k in VE) { const B = VE[k]; 
   ctx.save(); ctx.fillStyle = 'rgba(20,6,4,.75)'; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, 21, 0, 7); ctx.stroke();
   ctx.strokeStyle = MAU[n]; ctx.beginPath(); ctx.arc(x, y, 21, -Math.PI / 2, -Math.PI / 2 + tien * Math.PI * 2); ctx.stroke(); ctx.fillStyle = MAU[n]; ctx.font = '900 20px "Be Vietnam Pro",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, x, y + 1); ctx.restore(); }
 function veHUD(t) { const g = gia();
-  const gr = ctx.createLinearGradient(0, 0, 0, 52); gr.addColorStop(0, 'rgba(25,6,3,.92)'); gr.addColorStop(1, 'rgba(25,6,3,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, 52);
-  ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '900 19px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#ffe39a'; ctx.strokeStyle = '#5a1206'; ctx.lineWidth = 4; ctx.strokeText('⚔️ BẢO VỆ CANH HẦU', 10, 22); ctx.fillText('⚔️ BẢO VỆ CANH HẦU', 10, 22);
+  const gr = ctx.createLinearGradient(0, 0, 0, 104); gr.addColorStop(0, 'rgba(25,6,3,.92)'); gr.addColorStop(.7, 'rgba(25,6,3,.6)'); gr.addColorStop(1, 'rgba(25,6,3,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, 104);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '900 17px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#ffe39a'; ctx.strokeStyle = '#5a1206'; ctx.lineWidth = 4; ctx.strokeText('⚔️ BẢO VỆ CANH HẦU', 10, 18); ctx.fillText('⚔️ BẢO VỆ CANH HẦU', 10, 18);
+  // đồng hồ đếm ngược tới lúc xe giá (hết canh hầu = hết thời gian bảo vệ)
+  const con = conLai(), mm = Math.floor(con / 60), ss = Math.floor(con % 60), dh = `⏳ ${mm}:${String(ss).padStart(2, '0')}`; ctx.textAlign = 'right'; ctx.font = '900 19px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = con < 30 ? '#ff9a7a' : '#fff'; ctx.strokeText(dh, W - 10, 18); ctx.fillText(dh, W - 10, 18);
+  // các bước của canh hầu
+  const DS = cacBuoc(g), cur = Math.max(0, DS.indexOf(G.buoc)), x0 = 26, x1 = W - 26, yb = 58, gap = DS.length > 1 ? (x1 - x0) / (DS.length - 1) : 0;
+  ctx.strokeStyle = 'rgba(230,181,82,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, yb); ctx.lineTo(x1, yb); ctx.stroke(); ctx.strokeStyle = '#e6b552'; ctx.beginPath(); ctx.moveTo(x0, yb); ctx.lineTo(x0 + gap * cur, yb); ctx.stroke();
+  DS.forEach((b, i) => { const x = x0 + gap * i, la = i === cur; ctx.beginPath(); ctx.arc(x, yb, la ? 7 + Math.sin(t * 5) : 4.5, 0, 7); ctx.fillStyle = i < cur ? '#e6b552' : la ? '#ffe39a' : 'rgba(40,10,6,.9)'; ctx.fill(); ctx.strokeStyle = '#e6b552'; ctx.lineWidth = 1.5; ctx.stroke(); if (la) { ctx.strokeStyle = 'rgba(255,227,154,.5)'; ctx.beginPath(); ctx.arc(x, yb, 12, 0, 7); ctx.stroke(); }
+    ctx.textAlign = 'center'; ctx.font = la ? '900 11.5px "Be Vietnam Pro",sans-serif' : '700 9.5px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = la ? '#ffe39a' : i < cur ? '#d9b878' : '#c9b9a8'; const ty = i % 2 ? yb + 20 : yb - 17; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(25,6,3,.8)'; const tx = clamp(x, 30, W - 30); ctx.strokeText(b, tx, ty); ctx.fillText(b, tx, ty); });
   // tổng điểm: chỉ 1 con số, trên chiếu góc phải
   ctx.textAlign = 'right'; ctx.font = '900 34px "Be Vietnam Pro",sans-serif'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(60,10,4,.9)'; const tg = gonSo(TT.diem); ctx.strokeText(tg, W - 14, LINE + 44); ctx.fillStyle = '#ffe39a'; ctx.fillText(tg, W - 14, LINE + 44);
   // bát hương: giữa, sát trên hàng chú giải
