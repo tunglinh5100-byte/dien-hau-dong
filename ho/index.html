@@ -113,12 +113,12 @@ function tatNghe() { NGHE = false; try { REC && REC.abort(); } catch (e) {} dong
 function nghiLaiMic() { NGHE_CHU = ''; if (!MIC_ON || !coMau()) return; V.choNghe = true; const ID = V.dem;
   /* gọi lúc bắt đầu đếm: chờ tới giữa số 2 thì thu 3 giây (bao trọn lúc HÔ) */
   setTimeout(() => { if (V.dem !== ID || !['dem', 'ho'].includes(V.pha)) { V.choNghe = false; return; } NGHE_CHU = '🔴 đang thu…';
-    ghiAm(3000).then(({ x, sr, t0 }) => { V.choNghe = false; if (V.dem !== ID) return; const tt = tachTieng(x, sr); TAI.muc = tt ? tt.muc : 0;
+    ghiAm(2700).then(({ x, sr, t0 }) => { V.choNghe = false; if (V.dem !== ID) return; const tt = tachTieng(x, sr); TAI.muc = tt ? tt.muc : 0;
       if (!tt || !tt.x) { NGHE_CHU = tt && tt.muc > .004 ? '(nhỏ quá — hô to hơn)' : '(không thu được tiếng)'; return; }
       const luc = t0 + tt.batDau * 1000; if (V.hoT && luc < V.hoT - 700) { NGHE_CHU = '(sớm quá — đợi chữ HÔ!)'; return; } if (tt.dai > 1.6) { NGHE_CHU = '(câu dài/ồn — bỏ qua)'; return; }
       if (MAU.dinh && tt.dinh < MAU.dinh * .2) { NGHE_CHU = '(xa quá / người khác nói)'; return; }
       const fv = vanGiong(tt.x, sr); V.tiengVua = fv; const kq = nhanSo(fv); if (kq && kq.so != null) { SO_NGHE = kq.so; SO_LUC = performance.now(); NGHE_CHU = SO_CHU[kq.so]; } else NGHE_CHU = '(chưa rõ — hô lại)'; })
-    .catch(e => { V.choNghe = false; NGHE_CHU = '(micro lỗi: ' + String(e && e.name || e).slice(0, 20) + ')'; }); }, 2500); }
+    .catch(e => { V.choNghe = false; NGHE_CHU = '(micro lỗi: ' + String(e && e.name || e).slice(0, 20) + ')'; }); }, 2800); }
 function choMic() { return new Promise(res => { if (!MIC_ON || !SR) { batMic(); res(false); return; } let xong = false; const kt = ok => { if (!xong) { xong = true; res(ok); } }; batMic(); if (!REC) { kt(false); return; } const st = REC.onstart, er = REC.onerror; REC.onstart = e => { st && st(e); kt(true); }; REC.onerror = e => { er && er(e); if (/not-allowed/.test(e.error)) kt(false); }; setTimeout(() => kt(!MIC_LOI), 6000); }); }
 /* ---------- 14/12 13h: BỘ NGHE RIÊNG — iPhone không cho trang web dùng nhận giọng của máy, nên Tường Vy tự "học" giọng người chơi:
    người chơi hô mẫu "không / năm / mười" mỗi từ 2 lần → lưu dấu vân giọng (MFCC). Khi chơi: micro bắt tiếng hô → so khớp (DTW) với mẫu.
@@ -231,7 +231,7 @@ async function batCam(sanStream) { if (CAM.on || !CAM_MUON) { if (!CAM_MUON) tat
   } catch (e) { CAM.tb = '⚠️ Không bật được camera — dùng nút ✊ / 🖐️'; return false; } }
 /* 14/12 17h02: ký hiệu 👌 (ngón cái chạm ngón trỏ, 3 ngón còn lại duỗi) giữ ~0,6s = bấm Bắt đầu */
 function laOK(L) { const w = L[0], d = (a, b) => Math.hypot(L[a].x - L[b].x, L[a].y - L[b].y), co = d(0, 9) || .1; return d(4, 8) < co * .38 && [[12, 10], [16, 14], [20, 18]].every(([a, b]) => d(0, a) > d(0, b) * 1.08); }
-let OK_T = 0;
+let OK_T = 0; const VONG = 1.5;   /* thời gian vòng sau số 1 */
 function canhOK(now) { if (V.pha !== 'san' || !CAM.on || $('man').style.display === 'flex') { OK_T = 0; return 0; } const ok = CAM.ds.some(laOK); if (!ok) { OK_T = 0; return 0; } if (!OK_T) OK_T = now; const p = (now - OK_T) / 600; if (p >= 1) { OK_T = 0; bip(880, .06); batDauLuot(); return 0; } return p; }
 function xoe(L) { const w = L[0], d = i => Math.hypot(L[i].x - w.x, L[i].y - w.y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.1).length; }
 let CAM_HONG = 0, CAM_KHUNG = 0, CAM_TG = 0, CAM_LAST = -1, CAM_DUNG = 0, CAM_DANG_XIN = false;
@@ -319,8 +319,15 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   if (doc) { const hh = Math.max(120, (H - top - day - gap) / 2); vx0 = cxp = pad; vw = cw = W - pad * 2; vh = ch = hh; vy0 = top; cyp = top + hh + gap; }
   else { const ww = (W - pad * 2 - gap * 2) / 2; vw = cw = ww; vh = ch = Math.min(H - top - day, ww * .85); vx0 = pad; cxp = W - pad - ww; vy0 = cyp = top + (H - top - day - vh) / 2; }
   const s = Math.min(vh / 2.55, vw / 3.1), vyX = vx0 + vw * .44, vyY = vy0 + s * 2.12;
-  /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 5) bip(520 + k * 50); } if (V.luot === 0 && e >= 3.45) NGHE = true; if (e >= 3.45 && CAM.on) { const xo = tayXoe(), nm = tayNam(); if (xo || nm) (V.mauTruoc = V.mauTruoc || []).push(xo ? 1 : 0); } if (e >= 3.75) {   /* 14/12 14h31: đếm 5-4-3-2-1, hết số 1 là cả hai cùng ra tay */ V.pha = 'ho'; V.hoT = now; if (V.luot === 1) bip(990, .2);   /* lượt người chơi: không bíp lúc HÔ để khỏi lấn tiếng hô */ NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; noi(SO_CHU[V.soVy][0].toUpperCase() + SO_CHU[V.soVy].slice(1) + '!'); } else V.tayVy = vyRaTay(); V.tayVyHien = false; V.khoa = false; V.vyBen = Math.random() < .5 ? 0 : 1; } }
-  if (V.pha === 'ho') { const e = (now - V.hoT) / 1000; if (!V.khoa) { const coCam = CAM.on && CAM_MUON, xo = tayXoe(), nm = tayNam(); if (!coCam) { V.tayToi = TAY_NUT; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else if (true) { /* 14/12 17h55: CẢ HAI LƯỢT chốt tay đúng lúc vòng chạy hết sau số 1 (tay đưa vào muộn không tính) · 14/12 16h31: lượt Vy hô — chốt tay người chơi NGAY lúc vòng chạy hết (≤0,15s), không cho nghe số rồi mới đổi tay */ if (xo || nm) (V.mauTruoc = V.mauTruoc || []).push(xo ? 1 : 0); if (e >= .2) { const cuoi = (V.mauTruoc || []).slice(-4); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else { V.khoa = true; V.chuaTay = true; } } } else { V.mau = V.mau || []; if (xo || nm) V.mau.push(xo ? 1 : 0); if (e >= .6) { const cuoi = V.mau.slice(-5); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else if (e > 1) { V.khoa = true; V.chuaTay = true; } } } }   /* 14/12 14h50: xem tay suốt 0,6s sau khi ra, lấy trạng thái cuối — Vy vẫn úp tay tới lúc đó nên không ăn gian được */   /* 14/12 14h10: tay người chơi chốt lúc HÔ, sau đó mới lật tay Tường Vy — không ăn gian được */ if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem) V.soToi = SO_NGHE; if (V.chuaTay) { V.chuaTay = false; tatNghe(); V.pha = 'kq'; V.ketQua = 'chuatay'; noi(`Ơ, ${X()} chưa kịp ra tay à? Mình chơi lại lượt này nhé.`, () => setTimeout(vaoLuot, 200)); } else if (!NOI && V.khoa && (V.luot === 0 ? ((e > (V.tiengVua && SO_NGHE == null ? 5 : 3.5) && !V.choNghe) || e > 6.5 || (V.soToi != null && e > 1.2)) : (V.khoaT && now - V.khoaT > 900))) { NGHE = false; chot(); } }   /* người chơi có tới 5,5 giây để máy kịp nghe ra số; nghe được là chốt luôn */
+  /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 5) bip(520 + k * 50); } if (V.luot === 0 && e >= 3.45) NGHE = true; if (e >= 3.45 && CAM.on) { const xo = tayXoe(), nm = tayNam(); if (xo || nm) (V.mauTruoc = V.mauTruoc || []).push(xo ? 1 : 0); } if (e >= 3.75) {   /* 14/12 14h31: đếm 5-4-3-2-1, hết số 1 là cả hai cùng ra tay */ V.pha = 'ho'; V.hoT = now; if (V.luot === 1) bip(990, .2);   /* lượt người chơi: không bíp lúc HÔ để khỏi lấn tiếng hô */ NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; } else V.tayVy = vyRaTay(); V.tayVyHien = false; V.khoa = false; V.mauTruoc = []; V.vyBen = Math.random() < .5 ? 0 : 1; } }
+  /* 14/12 18h05 anh Linh: sau số 1 LUÔN có 1 vòng (VONG giây). Lượt anh: vừa nói số vừa giơ tay; lượt Vy: chỉ giơ tay. HẾT VÒNG mới chốt tay (lấy 0,4s cuối vòng), lật tay Vy, Vy hô số (lượt Vy). */
+  if (V.pha === 'ho') { const e = (now - V.hoT) / 1000, D = VONG;
+    if (!V.khoa) { const coCam = CAM.on && CAM_MUON, xo = tayXoe(), nm = tayNam(); if (coCam && e >= D - .4 && (xo || nm)) V.mauTruoc.push(xo ? 1 : 0);
+      if (e >= D) { const xong = () => { V.khoa = true; V.khoaT = now; V.tayVyHien = true; if (V.luot === 1) noi(SO_CHU[V.soVy][0].toUpperCase() + SO_CHU[V.soVy].slice(1) + '!'); };
+        if (!coCam) { V.tayToi = TAY_NUT; xong(); } else { const cuoi = V.mauTruoc.slice(-4); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; xong(); } else { V.khoa = true; V.chuaTay = true; } } } }
+    if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem) V.soToi = SO_NGHE;
+    if (V.chuaTay) { V.chuaTay = false; tatNghe(); V.pha = 'kq'; V.ketQua = 'chuatay'; noi(`Ơ, ${X()} chưa kịp ra tay à? Mình chơi lại lượt này nhé.`, () => setTimeout(vaoLuot, 200)); }
+    else if (V.khoa && !NOI && (V.luot === 0 ? (V.soToi != null || (!V.choNghe && e > D + (V.tiengVua && SO_NGHE == null ? 2.5 : .4)) || e > D + 4) : now - V.khoaT > 1100)) { NGHE = false; chot(); } }
   const the = (x, y, w, h, sang) => { cx.save(); cx.shadowColor = sang ? 'rgba(255,224,138,' + (.55 + Math.sin(T * 6) * .35) + ')' : 'rgba(0,0,0,.45)'; cx.shadowBlur = sang ? 30 : 18; cx.fillStyle = '#0a2f2d'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); cx.restore(); };
   const vien = (x, y, w, h, sang, toi) => { if (!sang && (luotToi || luotVy)) { cx.fillStyle = 'rgba(0,0,0,.38)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); } cx.lineWidth = sang ? 5 + Math.sin(T * 6) * 1.5 : 1.5; cx.strokeStyle = sang ? '#ffe08a' : 'rgba(242,200,74,.4)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.stroke();
     if (sang) { const chu = toi ? '🎤 LƯỢT HÔ' : '🎤 Tường Vy · LƯỢT HÔ', fz = 15; cx.font = `900 ${fz}px "Be Vietnam Pro",sans-serif`; const bw = cx.measureText(chu).width + 28, bx = x + 10, by = y + 9; cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.roundRect(bx, by, bw, 30, 15); cx.fill(); cx.fillStyle = '#3a2000'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(chu, bx + bw / 2, by + 15); } };
@@ -355,11 +362,11 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
     if (V.pha === 'san') html = `BẮT ĐẦU<small>${V.luot === 0 ? '⬇ ' + (TEN || 'bạn') + ' hô' : '⬆ Tường Vy hô'}</small>${CAM.on ? '<small>hoặc giơ 👌</small>' : ''}`;
     else if (V.pha === 'bao') html = '<small>chuẩn bị…</small>';
     else if (V.pha === 'dem') { const k = Math.floor((now - V.dem) / 750); html = `<b>${5 - Math.min(4, k)}</b>`; }
-    else if (V.pha === 'ho') html = V.luot === 0 ? (V.soToi != null ? `<b>${V.soToi}</b><small>${TEN || 'bạn'} hô</small>` : '<b style="font-size:40px;color:#6fe08a">HÔ!</b>') : `<b>${V.soVy}</b><small>Vy hô</small>`;
+    else if (V.pha === 'ho') html = !V.khoa ? (V.luot === 0 ? '<b style="font-size:26px;color:#6fe08a;line-height:1">NÓI SỐ</b><small style="font-size:13px;color:#6fe08a">+ GIƠ TAY</small>' : '<b style="font-size:28px;color:#6fe08a;line-height:1">GIƠ</b><small style="font-size:14px;color:#6fe08a">TAY!</small>') : V.luot === 0 ? (V.soToi != null ? `<b>${V.soToi}</b><small>${TEN || 'bạn'} hô</small>` : '<b>🎤</b><small>đang nghe…</small>') : `<b>${V.soVy}</b><small>Vy hô</small>`;
     else if (V.pha === 'kq' || V.pha === 'het') html = V.ketQua === 'chuatay' ? '<b>✋?</b><small>chưa ra tay</small>' : V.ketQua === 'chua' ? '<b>?</b>' : `<small>tổng</small><b>${V.tong}</b>${V.ketQua === 'truot' ? '<small>trượt · đổi lượt</small>' : ''}`;
-    /* vòng thời gian: đếm ngược đầy dần → đến HÔ thì xanh, rút dần = thời gian còn lại để hô */ if (V.pha === 'dem' || (V.pha === 'ho' && V.luot === 0)) { const rr = r0 + 9;   /* 14/12 16h56: lượt Vy hô thì vòng dừng ngay lúc hết số 1 */ cx.lineWidth = 8; cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.arc(mx, my, rr, 0, 7); cx.stroke();
+    /* vòng thời gian: đếm ngược đầy dần → đến HÔ thì xanh, rút dần = thời gian còn lại để hô */ if (V.pha === 'dem' || (V.pha === 'ho' && !V.khoa)) { const rr = r0 + 9;   /* 14/12 16h56: lượt Vy hô thì vòng dừng ngay lúc hết số 1 */ cx.lineWidth = 8; cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.arc(mx, my, rr, 0, 7); cx.stroke();
       if (V.pha === 'dem') { const p = Math.min(1, (now - V.dem) / 3750); cx.strokeStyle = '#ffe08a'; cx.beginPath(); cx.arc(mx, my, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); cx.stroke(); }
-      else { const lim = V.luot === 0 ? 3.5 : 1.6, p = Math.max(0, 1 - (now - V.hoT) / 1000 / lim); cx.strokeStyle = p > .35 ? '#6fe08a' : '#ff7b6b'; cx.beginPath(); cx.arc(mx, my, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); cx.stroke(); } cx.lineCap = 'butt'; }
+      else { const p = Math.max(0, 1 - (now - V.hoT) / 1000 / VONG); cx.strokeStyle = p > .35 ? '#6fe08a' : '#ff7b6b'; cx.beginPath(); cx.arc(mx, my, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); cx.stroke(); } cx.lineCap = 'butt'; }
     if ((V.pha === 'kq' || V.pha === 'het') && V.ketQua !== 'chua' && V.ketQua !== 'chuatay') { const so = V.luot === 0 ? V.soToi : V.soVy, t = `${V.luot === 0 ? (TEN || 'Bạn') : 'Vy'} hô ${so}  ·  ${TEN || 'Bạn'} ${V.tayToi ? '🖐 5' : '✊ 0'}  ·  Vy ${V.tayVy ? '🖐 5' : '✊ 0'}`; cx.font = '800 14px "Be Vietnam Pro",sans-serif'; const w = cx.measureText(t).width + 24; cx.fillStyle = 'rgba(3,25,26,.88)'; cx.beginPath(); cx.roundRect(mx - w / 2, my + r0 + 6, w, 28, 14); cx.fill(); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, mx, my + r0 + 20); }
     if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; } b.className = V.pha === 'san' ? 'san' : ''; b.style.display = V.pha ? 'flex' : 'none'; }
   /* chữ THẮNG ở khung bên thắng */ if (V.pha === 'het' && V.thang != null) { const nhay = 1 + Math.sin(T * 8) * .06, bx = V.thang === 0 ? cxp + cw / 2 : vx0 + vw * .8, by = V.thang === 0 ? cyp + ch * .5 : vy0 + 34;
@@ -402,6 +409,7 @@ function dongThe() { if (MO_TRUOC && /bVao|bLai/.test(MO_TRUOC)) { mhMo(); retur
 $('bLuat').onclick = () => moThe(`<div class="k">LUẬT CHƠI</div><h1>✋ Hô Năm Mười</h1><ul>
   <li>Hai người đối diện nhau qua camera, <b>mỗi người chơi 1 tay</b>, chơi theo lượt.</li>
   <li>Sẵn sàng thì bấm <b>BẮT ĐẦU</b> hoặc giơ ký hiệu <b>👌</b> trước camera chừng nửa giây.</li>
+  <li>Đếm 5-4-3-2-1, sau số 1 có <b>một vòng xanh</b>: lượt mình hô thì <b>nói số + giơ tay</b>, lượt Tường Vy hô thì chỉ <b>giơ tay</b>. Hết vòng là chốt tay.</li>
   <li>Người đến lượt <b>hô</b> một số: <b>0, 5 hoặc 10</b>. Cùng lúc cả hai <b>nắm tay</b> (0 ngón) hoặc <b>xoè cả bàn tay</b> (5 ngón).</li>
   <li>Đếm tổng ngón xoè của 2 bàn tay. <b>Đúng</b> số đã hô → người hô <b>thắng</b> ván.</li>
   <li><b>Sai</b> → người hô thua lượt, chuyển sang người kia hô.</li>
@@ -418,7 +426,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>🔄 Xoay hình camera</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 18h00</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 18h15</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu mở từ màn hình chính mà không nghe tiếng: bấm "Nghe thử" một lần, và tắt chế độ im lặng của điện thoại. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
@@ -436,7 +444,7 @@ function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerH
 $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '14/12 · 18h00';
+const PB = '14/12 · 18h15';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
