@@ -1,0 +1,18 @@
+name: Tạo giọng Tường Vy (Hô Năm Mười)
+on:
+  push:
+    paths: ['ho/loi.json', 'ho/tao_tieng.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tieng:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ho/tao_tieng.py
+      - run: |
+          git config user.name "Tuong Vy"; git config user.email tunglinh5100@gmail.com
+          git add ho/tieng
+          git commit -m "Giọng Tường Vy: tạo file tiếng" || exit 0
+          git pull --rebase -q && git push
