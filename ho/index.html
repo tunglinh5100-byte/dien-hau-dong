@@ -65,7 +65,7 @@ const ngauNhien = a => a[Math.floor(Math.random() * a.length)];
 const X = () => XUNG, Xh = () => XUNG[0].toUpperCase() + XUNG.slice(1);
 /* ---------- tiếng bíp đếm ngược ---------- */
 /* 14/12 14h10: reo hò khi thắng — chuỗi càng dài: nhiều nốt hơn, nhanh hơn, cao hơn, đám đông to hơn, thêm trống dồn & huýt sáo */
-function amAC() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {} return AC; } catch (e) { return null; } }
+function amAC() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); return AC; } catch (e) { return null; } }
 function reoHo(chuoi) { const a = amAC(); if (!a) return; const t0 = a.currentTime + .05, c = Math.max(1, chuoi), on = a.createGain(); on.gain.value = .9; on.connect(a.destination); BIP_T = performance.now() + 3500;
   const not = (f, t, d, v = .18, kieu = 'triangle') => { const o = a.createOscillator(), g = a.createGain(); o.type = kieu; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(on); o.start(t); o.stop(t + d + .05); };
   const goc = 523 * Math.pow(2, Math.min(c - 1, 7) / 12), thang = [0, 4, 7, 12, 16, 19, 24], so = Math.min(4 + c * 2, 16), nhip = Math.max(.05, .13 - c * .012);
@@ -129,7 +129,7 @@ function taoTaiAC() { try { if (!TAI.ac) TAI.ac = new (window.AudioContext || wi
 async function moTai(cb, choDay) { /* bật nghe; cb(mẫu, đỉnh) khi bắt được 1 tiếng hô */
   TAI.cb = cb; TAI.choDay = !!choDay; TAI.dang = false; TAI.buf = []; TAI.pre = []; TAI.ton = 0; TAI.on = false;
   const song = TAI.st && TAI.st.getAudioTracks().some(t => t.readyState === 'live');
-  if (!song) { try { TAI.st = await hanGio(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), 8000); } catch (e) { MIC_LOI = 'Chưa cho phép micro — bấm nút số'; return false; }
+  if (!song) { kieuAm('play-and-record'); try { TAI.st = await hanGio(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), 8000); } catch (e) { MIC_LOI = 'Chưa cho phép micro — bấm nút số'; return false; }
     taoTaiAC(); const ac = TAI.ac; try { if (ac.state !== 'running') await hanGio(ac.resume(), 1500); } catch (e) {}
     try { TAI.src && TAI.src.disconnect(); TAI.sp && TAI.sp.disconnect(); } catch (e) {}
     TAI.sr = ac.sampleRate; TAI.src = ac.createMediaStreamSource(TAI.st); TAI.sp = ac.createScriptProcessor(2048, 1, 1); const g0 = ac.createGain(); g0.gain.value = 0; TAI.src.connect(TAI.sp); TAI.sp.connect(g0); g0.connect(ac.destination);
@@ -144,7 +144,9 @@ function khungTai(fr) { let s = 0; for (const v of fr) s += v * v; const r = Mat
   TAI.buf.push(fr); TAI.peak = Math.max(TAI.peak, r); if (r < thr * .55) TAI.im++; else TAI.im = 0;
   if (TAI.im >= 12 || TAI.buf.length > 75) { const dai = TAI.buf.length > 75; TAI.dang = false; TAI.ton = 0; const n = TAI.buf.reduce((a, b) => a + b.length, 0), all = new Float32Array(n); let o = 0; for (const b of TAI.buf) { all.set(b, o); o += b.length; } TAI.buf = [];
     if (dai || n / TAI.sr < .14) { if (dai) NGHE_CHU = '(câu dài/ồn — bỏ qua)'; return; }   /* tiếng dài > 1,5s = người khác nói chuyện → bỏ */ const cb = TAI.cb, bd = TAI.batDauTieng; cb && setTimeout(() => cb(all, TAI.peak, bd), 0); } }
-function dongTai() { TAI.on = false; MIC_CHAY = false; TAI.dang = false; }   /* chỉ tạm ngừng nghe, giữ luồng micro */
+/* 14/12 14h22: giữ micro mở thì mỗi lần Tường Vy nói, iPhone ngắt camera (màn đen) và dần mất tiếng → nghe xong là TRẢ micro ngay, chuyển âm thanh về chế độ phát loa */
+function kieuAm(k) { try { if (navigator.audioSession) navigator.audioSession.type = k; } catch (e) {} }
+function dongTai() { TAI.on = false; MIC_CHAY = false; TAI.dang = false; try { TAI.sp && (TAI.sp.onaudioprocess = null, TAI.sp.disconnect()); } catch (e) {} try { TAI.src && TAI.src.disconnect(); } catch (e) {} try { TAI.st && TAI.st.getTracks().forEach(t => t.stop()); } catch (e) {} TAI.st = TAI.src = TAI.sp = null; kieuAm('playback'); }
 /* màn dạy giọng: mỗi từ hô 2 lần */
 function dayGiong() { return new Promise(async xong => { const TU = [[0, 'KHÔNG'], [5, 'NĂM'], [10, 'MƯỜI']], moi = { w: { 0: [], 5: [], 10: [] }, dinh: 0 }, dinhs = []; let i = 0;
   const ve = (ghi) => { const [k, chu] = TU[Math.min(2, Math.floor(i / 2))]; $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">TƯỜNG VY HỌC GIỌNG ${X().toUpperCase()}</div><h1>🎙️ Dạy giọng</h1><p>Cầm máy như lúc chơi, hô <b>to, rõ, ngắn</b> từng từ khi thấy chữ vàng:</p>
@@ -345,7 +347,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>🔄 Xoay hình camera</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 14h40</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 14h50</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu mở từ màn hình chính mà không nghe tiếng: bấm "Nghe thử" một lần, và tắt chế độ im lặng của điện thoại. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
@@ -362,7 +364,7 @@ function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerH
 $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '14/12 · 14h40';
+const PB = '14/12 · 14h50';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
