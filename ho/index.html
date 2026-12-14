@@ -56,7 +56,7 @@ function moKhoaAm() { try { AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10
 function docMay(c, id) { const v = giongVi(); if (!v) { setTimeout(() => { if (AU_ID === id) docTiep(); }, 300 + c.length * 45); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(c); u.voice = v; u.lang = v.lang; u.rate = 1.08; u.onend = u.onerror = () => { if (AU_ID === id) docTiep(); }; speechSynthesis.speak(u); } catch (e) { setTimeout(() => { if (AU_ID === id) docTiep(); }, 300 + c.length * 45); } }
 function docTiep() { const c = HANG.shift(), id = ++AU_ID; if (!c) { NOI = false; NOI_XONG = performance.now(); GA = null; const f = NOI_CB; NOI_CB = null; f && f(); return; } NOI = true; GA = AU;
   setTimeout(() => { if (AU_ID === id) { try { AU.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} docTiep(); } }, 2500 + c.length * 110);   /* 14/12: iPhone có lúc không báo xong tiếng → tự đi tiếp, không treo */
-  if (GG_LOI >= 2 || (IOS && giongVi())) { docMay(c, id); return; }   /* iPhone: dùng giọng tiếng Việt của máy trước */
+  if (GG_LOI >= 2) { docMay(c, id); return; }   /* 14/12 12h54: giọng máy iPhone bị câm khi gạt im lặng → quay lại giọng Google (thẻ audio vẫn kêu khi im lặng) */
   AU.onended = () => { if (AU_ID === id) { GG_LOI = 0; docTiep(); } }; AU.onerror = () => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } };
   AU.src = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&total=1&idx=0&textlen=' + c.length + '&q=' + encodeURIComponent(c); AU.playbackRate = 1.12;
   AU.play().catch(() => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } }); }
@@ -72,13 +72,19 @@ function docSo(t) { const s = boDau(t), re = /(hai muoi|20|muoi lam|muoi nam|15|
   if (cuoi == null || /hai muoi|20|muoi (lam|nam)|15/.test(cuoi)) return null; return /muoi|10/.test(cuoi) ? 10 : /nam|lam|5/.test(cuoi) ? 5 : 0; }   /* chỉ hô 0 / 5 / 10 */
 function tatMic() { try { if (REC) { REC.onend = null; REC.abort(); } } catch (e) {} REC = null; }
 function batMic() { if (!MIC_ON) { MIC_LOI = 'Micro đang tắt — bấm nút số để hô'; return; } MIC_LOI = ''; if (!SR) { MIC_LOI = 'Trình duyệt này không nghe được giọng — dùng nút số bên dưới'; return; } if (REC) return; REC = new SR(); REC.lang = 'vi-VN'; REC.continuous = true; REC.interimResults = true;
-  REC.onresult = e => { if (NOI || performance.now() - NOI_XONG < 350) return; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; NGHE_CHU = t; const so = docSo(t); if (so != null && NGHE) { SO_NGHE = so; SO_LUC = performance.now(); } } };
+  /* 14/12 12h54: micro bắt cả người ngồi xa → chỉ nhận câu NGẮN (≤ 4 tiếng), số phải nằm ở cuối câu, độ tin cậy đủ; chốt số ĐẦU TIÊN nghe được trong lượt, không cho tiếng sau ghi đè */
+  REC.onresult = e => { if (NOI || performance.now() - NOI_XONG < 350 || !NGHE) return; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i][0], t = (r.transcript || '').trim(), tu = t.split(/\s+/).filter(Boolean); NGHE_CHU = t;
+      if (!t || tu.length > 4) { NGHE_CHU = t ? '(ồn — hô gần máy, ngắn gọn)' : ''; continue; } if (r.confidence > 0 && r.confidence < .35) continue;
+      const so = docSo(tu.slice(-2).join(' ')); if (so != null && SO_NGHE == null) { SO_NGHE = so; SO_LUC = performance.now(); } } };
   REC.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') MIC_LOI = 'Chưa cho phép micro — dùng nút số bên dưới'; };
-  REC.onend = () => { if (REC && MIC_ON && !MIC_LOI.startsWith('Chưa')) try { REC.start(); } catch (e) {} };
+  REC.onend = () => { if (REC && MIC_ON && !MIC_LOI.startsWith('Chưa') && micCan()) try { REC.start(); } catch (e) {} };
   REC.onstart = () => { MIC_CHAY = true; }; const kt = REC.onend; REC.onend = () => { MIC_CHAY = false; kt && kt(); };
   try { REC.start(); } catch (e) {} }
 /* 14/12 11h34: iPhone hay "chết" phiên nghe sau vài câu (nhất là sau khi Tường Vy vừa nói) → mỗi lượt mở lại phiên nghe mới ngay lúc bắt đầu đếm */
 let MIC_CHAY = false, MIC_CAM = 0;
+/* chỉ mở micro trong lượt người chơi hô; ngoài lượt thì tắt (đỡ bắt tiếng xung quanh, và iPhone trả loa ngoài cho giọng Tường Vy) */
+const micCan = () => !V_SANSANG || (V.luot === 0 && ['dem', 'ho'].includes(V.pha));
+function tatNghe() { NGHE = false; try { REC && REC.abort(); } catch (e) {} }
 function nghiLaiMic() { if (!REC || !MIC_ON) return; NGHE_CHU = ''; try { REC.abort(); } catch (e) {} setTimeout(() => { if (REC && !MIC_CHAY) try { REC.start(); } catch (e) {} }, 250); }
 function choMic() { return new Promise(res => { if (!MIC_ON || !SR) { batMic(); res(false); return; } let xong = false; const kt = ok => { if (!xong) { xong = true; res(ok); } }; batMic(); if (!REC) { kt(false); return; } const st = REC.onstart, er = REC.onerror; REC.onstart = e => { st && st(e); kt(true); }; REC.onerror = e => { er && er(e); if (/not-allowed/.test(e.error)) kt(false); }; setTimeout(() => kt(!MIC_LOI), 6000); }); }
 /* ---------- camera + đếm tay xoè / nắm ---------- */
@@ -119,7 +125,7 @@ function vaoLuot() { V.pha = 'san'; V.soToi = null; V.soVy = null; V.ketQua = ''
 $('bBD').onclick = () => { if (V.pha !== 'san') return; moKhoaAm(); batDauLuot(); };
 function batDauLuot() { V.pha = 'bao'; const toi = V.luot === 0; $('so').style.display = toi ? 'flex' : 'none';
   noi(toi ? ngauNhien([`Đến lượt ${X()} hô nhé.`, `Lượt của ${X()} đó. Chuẩn bị hô nha.`, `${Xh()} hô đi, em sẵn sàng rồi.`]) : ngauNhien(['Đến lượt em hô nè.', `Giờ em hô nhé, ${X()} chuẩn bị giơ tay.`, 'Lượt của em. Đừng để em đoán ra nha.']).replace(/ Một, hai, ba thì.*$/, ''), () => { V.pha = 'dem'; V.dem = performance.now(); if (V.luot === 0) nghiLaiMic(); }); }
-function chot() { const toi = V.luot === 0, tx = Math.min(1, V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
+function chot() { tatNghe(); const toi = V.luot === 0, tx = Math.min(1, V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
   if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; MIC_CAM = NGHE_CHU ? 0 : MIC_CAM + 1; if (MIC_CAM >= 2) { MIC_CAM = 0; noi(`Điện thoại này chưa cho em nghe giọng ${X()} trên trang web. ${Xh()} bấm nút số không, năm, mười ở dưới để hô nhé.`, () => setTimeout(vaoLuot, 200)); return; } noi(ngauNhien([`Ơ, em chưa nghe ${X()} hô số nào. Mình làm lại lượt này nhé.`, `${Xh()} hô to lên chút nha, em chưa nghe rõ. Làm lại nè.`]), () => setTimeout(vaoLuot, 200)); return; }
   const an = so === tong; V.pha = 'kq'; V.ketQua = an ? 'an' : 'truot';
   let cau = `Tổng là ${SO_CHU[tong]}. `; if (an) { V.vyMat = toi ? 'buon' : 'vui'; toi ? BXH.thang++ : BXH.thua++; let kyLucMoi = false; if (toi) { CHUOI++; if (CHUOI > KY_LUC) { KY_LUC = CHUOI; kyLucMoi = KY_LUC > 1; localStorage.setItem('ho_kyluc', KY_LUC); } V.noiChuoi = CHUOI >= 2 ? ` ${Xh()} thắng liền ${CHUOI} ván rồi đó.` + (kyLucMoi ? ' Kỷ lục mới luôn!' : '') : ''; } else { V.noiChuoi = CHUOI >= 2 ? ` Chuỗi ${CHUOI} ván thắng của ${X()} dừng lại rồi nha.` : ''; CHUOI = 0; } localStorage.setItem('ho_bxh', JSON.stringify(BXH));
@@ -176,7 +182,7 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   if (doc) { const hh = Math.max(120, (H - top - day - gap) / 2); vx0 = cxp = pad; vw = cw = W - pad * 2; vh = ch = hh; vy0 = top; cyp = top + hh + gap; }
   else { const ww = (W - pad * 2 - gap * 2) / 2; vw = cw = ww; vh = ch = Math.min(H - top - day, ww * .85); vx0 = pad; cxp = W - pad - ww; vy0 = cyp = top + (H - top - day - vh) / 2; }
   const s = Math.min(vh / 2.55, vw / 3.1), vyX = vx0 + vw * .44, vyY = vy0 + s * 2.12;
-  /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 3) bip(560 + k * 60); } if (V.luot === 0 && k >= 0) NGHE = true; if (e >= 2.25) { V.pha = 'ho'; V.hoT = now; bip(990, .25); NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; noi(ngauNhien(['Hô ', '', 'Em hô ']) + SO_CHU[V.soVy] + '!'); } else V.tayVy = vyRaTay(); V.tayVyHien = true; V.vyBen = Math.random() < .5 ? 0 : 1; } }
+  /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 3) bip(560 + k * 60); } if (V.luot === 0 && k >= 1) NGHE = true; if (e >= 2.25) { V.pha = 'ho'; V.hoT = now; bip(990, .25); NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; noi(ngauNhien(['Hô ', '', 'Em hô ']) + SO_CHU[V.soVy] + '!'); } else V.tayVy = vyRaTay(); V.tayVyHien = true; V.vyBen = Math.random() < .5 ? 0 : 1; } }
   if (V.pha === 'ho') { const e = (now - V.hoT) / 1000; if (e < 1.1) V.tayToi = tayXoe(); if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem - 300) V.soToi = SO_NGHE; if (!NOI && (V.luot === 0 ? (e > 5.5 || (V.soToi != null && e > 1.2)) : e > 1.6)) { NGHE = false; chot(); } }   /* người chơi có tới 5,5 giây để máy kịp nghe ra số; nghe được là chốt luôn */
   const the = (x, y, w, h, sang) => { cx.save(); cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = 18; cx.fillStyle = '#0a2f2d'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); cx.restore(); cx.lineWidth = sang ? 3 : 1.5; cx.strokeStyle = sang ? '#ffe08a' : 'rgba(242,200,74,.55)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.stroke(); };
   const chip = (x, y, chu, nen) => { cx.font = `800 13px "Be Vietnam Pro",sans-serif`; const w = cx.measureText(chu).width + 20; cx.fillStyle = nen || 'rgba(3,25,26,.78)'; cx.beginPath(); cx.roundRect(x, y, w, 26, 13); cx.fill(); cx.fillStyle = '#ffe08a'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(chu, x + 10, y + 13); cx.textAlign = 'center'; };
@@ -229,7 +235,7 @@ async function batDau() { bip(440, .05); V.pha = ''; $('bBD').style.display = 'n
   const pCam = CAM_MUON && st && st.getVideoTracks().length ? batCam(st) : Promise.resolve(false); pCam.then(() => capNhatNutTay());
   const [okCam, okMic] = await Promise.all([Promise.race([pCam, new Promise(r => setTimeout(() => r(null), 12000))]), Promise.race([choMic(), new Promise(r => setTimeout(() => r(false), 7000))])]);
   TT.cam = okCam ? '✅ sẵn sàng' : okCam === null ? '⏳ còn tải — chơi được, tay sẽ nhận sau' : '⚠ không dùng được — dùng nút ✊/🖐️'; TT.mic = okMic ? '✅ sẵn sàng' : '⚠ không nghe được — bấm nút số'; ve();
-  V_SANSANG = true; capNhatNutTay(); await new Promise(r => setTimeout(r, 900)); $('man').style.display = 'none';
+  V_SANSANG = true; tatNghe(); capNhatNutTay(); await new Promise(r => setTimeout(r, 900)); $('man').style.display = 'none';
   Object.assign(V, { luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
   noi(`Chào ${X()} ${TEN}! Em là Tường Vy. Mình chơi hô năm mười nhé. ${Xh()} hô trước, sẵn sàng thì bấm Bắt đầu nha!`); vaoLuot(); }
 function moHet(toiThang) { $('so').style.display = 'none'; setTimeout(() => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><h1>${toiThang ? '🏆 Bạn thắng!' : '😄 Tường Vy thắng!'}</h1><p>Tổng: bạn thắng ${BXH.thang} ván · Tường Vy thắng ${BXH.thua} ván</p><button class="nut" id="bLai">Chơi ván mới</button><button class="nut phu" id="bDoi">Đổi tên / mức chơi</button></div>`;
@@ -254,7 +260,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>🔄 Xoay hình camera</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 12h40</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 13h05</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu mở từ màn hình chính mà không nghe tiếng: bấm "Nghe thử" một lần, và tắt chế độ im lặng của điện thoại. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
