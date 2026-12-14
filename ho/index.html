@@ -117,14 +117,18 @@ function nghiLaiMic() { NGHE_CHU = ''; if (!MIC_ON || !coMau()) return; V.choNgh
       if (!tt || !tt.x) { NGHE_CHU = tt && tt.muc > .004 ? '(nhỏ quá — hô to hơn)' : '(không thu được tiếng)'; return; }
       const luc = t0 + tt.batDau * 1000; if (V.hoT && luc < V.hoT - 700) { NGHE_CHU = '(sớm quá — đợi chữ HÔ!)'; return; } if (tt.dai > 1.6) { NGHE_CHU = '(câu dài/ồn — bỏ qua)'; return; }
       if (MAU.dinh && tt.dinh < MAU.dinh * .2) { NGHE_CHU = '(xa quá / người khác nói)'; return; }
-      const kq = nhanSo(vanGiong(tt.x, sr)); if (kq && kq.so != null) { SO_NGHE = kq.so; SO_LUC = performance.now(); NGHE_CHU = SO_CHU[kq.so]; } else NGHE_CHU = '(chưa rõ — hô lại)'; })
+      const fv = vanGiong(tt.x, sr); V.tiengVua = fv; const kq = nhanSo(fv); if (kq && kq.so != null) { SO_NGHE = kq.so; SO_LUC = performance.now(); NGHE_CHU = SO_CHU[kq.so]; } else NGHE_CHU = '(chưa rõ — hô lại)'; })
     .catch(e => { V.choNghe = false; NGHE_CHU = '(micro lỗi: ' + String(e && e.name || e).slice(0, 20) + ')'; }); }, 2500); }
 function choMic() { return new Promise(res => { if (!MIC_ON || !SR) { batMic(); res(false); return; } let xong = false; const kt = ok => { if (!xong) { xong = true; res(ok); } }; batMic(); if (!REC) { kt(false); return; } const st = REC.onstart, er = REC.onerror; REC.onstart = e => { st && st(e); kt(true); }; REC.onerror = e => { er && er(e); if (/not-allowed/.test(e.error)) kt(false); }; setTimeout(() => kt(!MIC_LOI), 6000); }); }
 /* ---------- 14/12 13h: BỘ NGHE RIÊNG — iPhone không cho trang web dùng nhận giọng của máy, nên Tường Vy tự "học" giọng người chơi:
    người chơi hô mẫu "không / năm / mười" mỗi từ 2 lần → lưu dấu vân giọng (MFCC). Khi chơi: micro bắt tiếng hô → so khớp (DTW) với mẫu.
    Chỉ nhận tiếng TO và GẦN như lúc dạy (lọc người ngồi xa). Không cần mạng, không tốn tiền. ---------- */
 const TAI = { st: null, src: null, sp: null, on: false, cb: null, floor: .004, buf: [], dang: false, im: 0, pre: [], peak: 0, muc: 0, sr: 48000 };
-let MAU = (() => { try { return JSON.parse(localStorage.getItem('ho_mau') || 'null'); } catch (e) { return null; } })();
+/* 14/12 17h41: giọng mẫu LƯU THEO TÊN người chơi (ho_mau_<tên>) — mỗi người một bộ, đổi tên là dạy giọng riêng */
+const khoaTen = t => 'ho_mau_' + (t || 'khach').trim().toLowerCase();
+function taiMau(t, chuyen) { try { const m = JSON.parse(localStorage.getItem(khoaTen(t)) || 'null'); if (m || !chuyen) return m; const cu = JSON.parse(localStorage.getItem('ho_mau') || 'null'); if (cu) { localStorage.setItem(khoaTen(t), JSON.stringify(cu)); localStorage.removeItem('ho_mau'); } return cu; } catch (e) { return null; } }
+function luuMau() { try { localStorage.setItem(khoaTen(TEN), JSON.stringify(MAU)); } catch (e) {} }
+let MAU = taiMau(localStorage.getItem('ho_ten') || '', true);
 const coMau = () => !!(MAU && MAU.w && [0, 5, 10].every(k => (MAU.w[k] || []).length));
 function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
   for (let len = 2; len <= n; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
@@ -197,19 +201,19 @@ function kiemTraMic() { const ve = (tt, kq, muc) => { const m = $('man'); m.styl
 /* màn dạy giọng: mỗi từ hô 2 lần */
 function dayGiong() { return new Promise(xong => { const TU = [[0, 'KHÔNG'], [5, 'NĂM'], [10, 'MƯỜI']], moi = { w: { 0: [], 5: [], 10: [] }, dinh: 0 }, dinhs = []; let i = 0, dung = false;
   const ve = (chu, ghi, nut) => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">TƯỜNG VY HỌC GIỌNG ${X().toUpperCase()}</div><h1>🎙️ Dạy giọng</h1><p>Khi chữ chuyển <b style="color:#6fe08a">xanh</b> thì hô to, ngắn:</p>
-    <div id="dgChu" style="font:900 60px 'Be Vietnam Pro',sans-serif;color:#ffe08a;margin:6px 0">${chu}</div><p style="font-size:15px">Lần ${i % 2 + 1}/2 · từ ${Math.min(3, Math.floor(i / 2) + 1)}/3</p><p id="ghi" style="min-height:22px;color:#9fe8dc">${ghi || ''}</p>${nut || ''}<button class="nut phu" id="bBoQua">Bỏ qua — dùng nút số</button></div>`;
+    <div id="dgChu" style="font:900 60px 'Be Vietnam Pro',sans-serif;color:#ffe08a;margin:6px 0">${chu}</div><p style="font-size:15px">Lần ${i % 3 + 1}/3 · từ ${Math.min(3, Math.floor(i / 3) + 1)}/3</p><p id="ghi" style="min-height:22px;color:#9fe8dc">${ghi || ''}</p>${nut || ''}<button class="nut phu" id="bBoQua">Bỏ qua — dùng nút số</button></div>`;
     $('bBoQua').onclick = () => { dung = true; xong(false); }; };
-  const luot = async () => { if (dung) return; const [k, chu] = TU[Math.floor(i / 2)]; ve(chu, 'Chuẩn bị…'); await new Promise(r => setTimeout(r, 700)); if (dung) return;
+  const luot = async () => { if (dung) return; const [k, chu] = TU[Math.floor(i / 3)]; ve(chu, 'Chuẩn bị…'); await new Promise(r => setTimeout(r, 700)); if (dung) return;
     const c = $('dgChu'); if (c) c.style.color = '#6fe08a'; $('ghi').textContent = '🔴 Hô "' + chu + '" ngay!'; bip(880, .06);
     let kq; try { kq = await ghiAm(2200); } catch (e) { ve(chu, '⚠ Không thu được micro (' + (e && e.name || e) + ') — kiểm tra quyền micro', '<button class="nut" id="bLai">Thử lại</button>'); $('bLai').onclick = () => { taoTaiAC(); luot(); }; return; }
     if (dung) return; const tt = tachTieng(kq.x, kq.sr);
     if (!tt || !tt.x) { ve(chu, tt && tt.muc > .004 ? '⚠ Nhỏ quá — hô to hơn nhé' : '⚠ Không nghe thấy tiếng — hô to hơn', '<button class="nut" id="bLai">Thu lại</button>'); $('bLai').onclick = luot; return; }
     const f = vanGiong(tt.x, kq.sr); if (f.length < 8) { ve(chu, '⚠ Ngắn quá — hô lại', '<button class="nut" id="bLai">Thu lại</button>'); $('bLai').onclick = luot; return; }
     moi.w[k].push(f); dinhs.push(tt.dinh); i++;
-    if (i >= 6) { moi.dinh = dinhs.reduce((a, b) => a + b, 0) / dinhs.length; const noi1 = [0, 5, 10].map(q => dtw(moi.w[q][0], moi.w[q][1])); moi.nguong = Math.max(8, noi1.reduce((a, b) => a + b, 0) / 3);
-      MAU = moi; localStorage.setItem('ho_mau', JSON.stringify(MAU)); $('man').innerHTML = `<div class="the"><h1>✅ Xong!</h1><p>Tường Vy đã nhớ giọng ${X()}.</p></div>`; setTimeout(() => xong(true), 900); return; }
+    if (i >= 9) { moi.dinh = dinhs.reduce((a, b) => a + b, 0) / dinhs.length; const noi1 = [0, 5, 10].map(q => (dtw(moi.w[q][0], moi.w[q][1]) + dtw(moi.w[q][1], moi.w[q][2]) + dtw(moi.w[q][0], moi.w[q][2])) / 3); moi.nguong = Math.max(8, noi1.reduce((a, b) => a + b, 0) / 3);
+      MAU = moi; luuMau(); $('man').innerHTML = `<div class="the"><h1>✅ Xong!</h1><p>Tường Vy đã nhớ giọng ${X()} (lưu theo tên ${TEN || 'bạn'}).</p></div>`; setTimeout(() => xong(true), 900); return; }
     setTimeout(luot, 300); };
-  ve('KHÔNG', `Tường Vy cần nghe ${X()} hô <b>KHÔNG · NĂM · MƯỜI</b>, mỗi từ 2 lần.`, '<button class="nut" id="bDay">🎤 Bắt đầu dạy</button>');
+  ve('KHÔNG', `Tường Vy cần nghe ${X()} hô <b>KHÔNG · NĂM · MƯỜI</b>, mỗi từ 3 lần. Giọng sẽ được lưu theo tên <b>${TEN || 'bạn'}</b>.`, '<button class="nut" id="bDay">🎤 Bắt đầu dạy</button>');
   $('bDay').onclick = () => { taoTaiAC(); amAC(); micSong().catch(() => {}); luot(); }; }); }
 
 /* ---------- camera + đếm tay xoè / nắm ---------- */
@@ -251,7 +255,7 @@ function vyDoan() { const toiMax = 1, ls = V.lichSu.slice(-6), dem = Array(toiMa
   let g; if (MUC === 'de' || Math.random() < (MUC === 'kho' ? .25 : .5)) g = Math.floor(Math.random() * (toiMax + 1)); else g = dem.indexOf(Math.max(...dem)); return g; }
 const SO_CHU = { 0: 'không', 5: 'năm', 10: 'mười' };
 /* 14/12 10h42 anh Linh: mỗi lượt có nút BẮT ĐẦU — người chơi sẵn sàng thì bấm → Tường Vy đọc → 3, 2, 1 hiện trong vòng tròn */
-function vaoLuot() { V.pha = 'san'; V.soToi = null; V.soVy = null; V.ketQua = ''; V.vyMat = 'cuoi'; V.leu = false; V.khoc = false; V.thang = null; V.chuaTay = false; V.khoaT = 0; V.khoa = false; V.mau = []; V.mauTruoc = []; SO_NGHE = null; NGHE_CHU = ''; V.tayVyHien = null; $('so').style.display = 'none'; }
+function vaoLuot() { V.pha = 'san'; V.soToi = null; V.soVy = null; V.ketQua = ''; V.vyMat = 'cuoi'; V.leu = false; V.khoc = false; V.thang = null; V.chuaTay = false; V.khoaT = 0; V.khoa = false; V.tiengVua = null; V.mau = []; V.mauTruoc = []; SO_NGHE = null; NGHE_CHU = ''; V.tayVyHien = null; $('so').style.display = 'none'; }
 $('bBD').onclick = () => { if (V.pha !== 'san') return; amAC(); batDauLuot(); };   /* 14/12 16h31: bỏ phát thẻ audio lúc bấm — trên iPhone nó làm camera đen/đứng 2–3 giây */
 function batDauLuot() { V.pha = 'bao'; const toi = V.luot === 0; $('so').style.display = toi ? 'flex' : 'none';
   if (toi) { if (MIC_ON) micSong().catch(() => {}); setTimeout(() => { if (V.pha === 'bao') { V.pha = 'dem'; V.dem = performance.now(); nghiLaiMic(); } }, 400); return; }   /* 14/12 14h50: lượt người chơi — mở micro ngay trong cú bấm, vào đếm luôn */
@@ -266,7 +270,9 @@ function chot() { tatNghe(); const toi = V.luot === 0, tx = Math.min(1, V.tayToi
     noi(cau, () => setTimeout(() => { /* người thắng gọi tiếp */ V.lichSu = V.lichSu.slice(-6); vaoLuot(); }, 900)); return; }
   V.vyMat = toi ? 'cuoi' : 'buon'; cau += toi ? `${Xh()} hô trượt rồi. Đến lượt em hô.` : `Ui, em hô trượt mất rồi. Đến lượt ${X()} hô.`;
   noi(cau, () => setTimeout(() => { V.luot = 1 - V.luot; vaoLuot(); }, 500)); }
-$('so').onclick = e => { const s = e.target.dataset.s; if (s == null || V.luot !== 0 || !['bao', 'dem', 'ho'].includes(V.pha)) return; SO_NGHE = +s; SO_LUC = performance.now(); NGHE_CHU = s; };
+$('so').onclick = e => { const s = e.target.dataset.s; if (s == null || V.luot !== 0 || !['bao', 'dem', 'ho', 'kq'].includes(V.pha)) return; if (V.pha === 'kq') { hocThem(+s); return; } SO_NGHE = +s; SO_LUC = performance.now(); NGHE_CHU = s; hocThem(+s); };
+/* micro nghe trượt / không rõ mà người chơi bấm số → lấy tiếng vừa hô làm thêm mẫu cho số đó (tối đa 6 mẫu/số) */
+function hocThem(so) { const f = V.tiengVua; if (!f || !coMau() || f.length < 8) return; const ds = MAU.w[so]; ds.push(f); if (ds.length > 6) ds.splice(3, 1); V.tiengVua = null; luuMau(); NGHE_CHU = '✓ đã học thêm giọng "' + SO_CHU[so] + '"'; }
 /* ---------- vẽ ---------- */
 const XANH = '#14b8a6', XANH2 = '#0c7a70';
 function veVy(x, y, s, t) { const mat = V.vyMat, noiMieng = NOI ? Math.abs(Math.sin(t * 18)) : 0, chop = (t % 3.7) < .12;
@@ -314,7 +320,7 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   else { const ww = (W - pad * 2 - gap * 2) / 2; vw = cw = ww; vh = ch = Math.min(H - top - day, ww * .85); vx0 = pad; cxp = W - pad - ww; vy0 = cyp = top + (H - top - day - vh) / 2; }
   const s = Math.min(vh / 2.55, vw / 3.1), vyX = vx0 + vw * .44, vyY = vy0 + s * 2.12;
   /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 5) bip(520 + k * 50); } if (V.luot === 0 && e >= 3.45) NGHE = true; if (e >= 3.45 && CAM.on) { const xo = tayXoe(), nm = tayNam(); if (xo || nm) (V.mauTruoc = V.mauTruoc || []).push(xo ? 1 : 0); } if (e >= 3.75) {   /* 14/12 14h31: đếm 5-4-3-2-1, hết số 1 là cả hai cùng ra tay */ V.pha = 'ho'; V.hoT = now; if (V.luot === 1) bip(990, .2);   /* lượt người chơi: không bíp lúc HÔ để khỏi lấn tiếng hô */ NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; noi(SO_CHU[V.soVy][0].toUpperCase() + SO_CHU[V.soVy].slice(1) + '!'); } else V.tayVy = vyRaTay(); V.tayVyHien = false; V.khoa = false; V.vyBen = Math.random() < .5 ? 0 : 1; } }
-  if (V.pha === 'ho') { const e = (now - V.hoT) / 1000; if (!V.khoa) { const coCam = CAM.on && CAM_MUON, xo = tayXoe(), nm = tayNam(); if (!coCam) { V.tayToi = TAY_NUT; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else if (V.luot === 1) { /* 14/12 16h31: lượt Vy hô — chốt tay người chơi NGAY lúc vòng chạy hết (≤0,15s), không cho nghe số rồi mới đổi tay */ if (xo || nm) (V.mauTruoc = V.mauTruoc || []).push(xo ? 1 : 0); if (e >= .15) { const cuoi = (V.mauTruoc || []).slice(-4); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else if (e > .5) { V.khoa = true; V.chuaTay = true; } } } else { V.mau = V.mau || []; if (xo || nm) V.mau.push(xo ? 1 : 0); if (e >= .6) { const cuoi = V.mau.slice(-5); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else if (e > 1) { V.khoa = true; V.chuaTay = true; } } } }   /* 14/12 14h50: xem tay suốt 0,6s sau khi ra, lấy trạng thái cuối — Vy vẫn úp tay tới lúc đó nên không ăn gian được */   /* 14/12 14h10: tay người chơi chốt lúc HÔ, sau đó mới lật tay Tường Vy — không ăn gian được */ if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem) V.soToi = SO_NGHE; if (V.chuaTay) { V.chuaTay = false; tatNghe(); V.pha = 'kq'; V.ketQua = 'chuatay'; noi(`Ơ, ${X()} chưa kịp ra tay à? Mình chơi lại lượt này nhé.`, () => setTimeout(vaoLuot, 200)); } else if (!NOI && V.khoa && (V.luot === 0 ? ((e > 3.5 && !V.choNghe) || e > 6 || (V.soToi != null && e > 1.2)) : (V.khoaT && now - V.khoaT > 900))) { NGHE = false; chot(); } }   /* người chơi có tới 5,5 giây để máy kịp nghe ra số; nghe được là chốt luôn */
+  if (V.pha === 'ho') { const e = (now - V.hoT) / 1000; if (!V.khoa) { const coCam = CAM.on && CAM_MUON, xo = tayXoe(), nm = tayNam(); if (!coCam) { V.tayToi = TAY_NUT; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else if (V.luot === 1) { /* 14/12 16h31: lượt Vy hô — chốt tay người chơi NGAY lúc vòng chạy hết (≤0,15s), không cho nghe số rồi mới đổi tay */ if (xo || nm) (V.mauTruoc = V.mauTruoc || []).push(xo ? 1 : 0); if (e >= .15) { const cuoi = (V.mauTruoc || []).slice(-4); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else if (e > .5) { V.khoa = true; V.chuaTay = true; } } } else { V.mau = V.mau || []; if (xo || nm) V.mau.push(xo ? 1 : 0); if (e >= .6) { const cuoi = V.mau.slice(-5); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; V.khoa = true; V.khoaT = now; V.tayVyHien = true; } else if (e > 1) { V.khoa = true; V.chuaTay = true; } } } }   /* 14/12 14h50: xem tay suốt 0,6s sau khi ra, lấy trạng thái cuối — Vy vẫn úp tay tới lúc đó nên không ăn gian được */   /* 14/12 14h10: tay người chơi chốt lúc HÔ, sau đó mới lật tay Tường Vy — không ăn gian được */ if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem) V.soToi = SO_NGHE; if (V.chuaTay) { V.chuaTay = false; tatNghe(); V.pha = 'kq'; V.ketQua = 'chuatay'; noi(`Ơ, ${X()} chưa kịp ra tay à? Mình chơi lại lượt này nhé.`, () => setTimeout(vaoLuot, 200)); } else if (!NOI && V.khoa && (V.luot === 0 ? ((e > (V.tiengVua && SO_NGHE == null ? 5 : 3.5) && !V.choNghe) || e > 6.5 || (V.soToi != null && e > 1.2)) : (V.khoaT && now - V.khoaT > 900))) { NGHE = false; chot(); } }   /* người chơi có tới 5,5 giây để máy kịp nghe ra số; nghe được là chốt luôn */
   const the = (x, y, w, h, sang) => { cx.save(); cx.shadowColor = sang ? 'rgba(255,224,138,' + (.55 + Math.sin(T * 6) * .35) + ')' : 'rgba(0,0,0,.45)'; cx.shadowBlur = sang ? 30 : 18; cx.fillStyle = '#0a2f2d'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); cx.restore(); };
   const vien = (x, y, w, h, sang, toi) => { if (!sang && (luotToi || luotVy)) { cx.fillStyle = 'rgba(0,0,0,.38)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); } cx.lineWidth = sang ? 5 + Math.sin(T * 6) * 1.5 : 1.5; cx.strokeStyle = sang ? '#ffe08a' : 'rgba(242,200,74,.4)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.stroke();
     if (sang) { const chu = toi ? '🎤 LƯỢT HÔ' : '🎤 Tường Vy · LƯỢT HÔ', fz = 15; cx.font = `900 ${fz}px "Be Vietnam Pro",sans-serif`; const bw = cx.measureText(chu).width + 28, bx = x + 10, by = y + 9; cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.roundRect(bx, by, bw, 30, 15); cx.fill(); cx.fillStyle = '#3a2000'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(chu, bx + bw / 2, by + 15); } };
@@ -364,10 +370,13 @@ requestAnimationFrame(khung);
 function mhMo() { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">TRÒ CHƠI DÂN GIAN</div><h1>✋ Hô Năm Mười</h1><p>Chơi với <b>Tường Vy</b> qua camera và giọng nói · mỗi người <b>1 tay</b>, hô <b>0 · 5 · 10</b>.</p><p style="font-size:12.5px;opacity:.8">Bấm <b>?</b> góc trên để xem luật · <b>⚙️</b> để chỉnh camera, âm thanh, micro.</p><p style="font-size:13px;color:#ffe08a">🏆 Kỷ lục chuỗi thắng: <b>${KY_LUC}</b> ván liên tiếp</p>
   <input id="iTen" maxlength="20" placeholder="Tên của bạn" value="${TEN.replace(/"/g, '')}"><select id="sX"><option value="anh">Tường Vy gọi bạn là: anh</option><option value="chị">Tường Vy gọi bạn là: chị</option><option value="bạn">Tường Vy gọi bạn là: bạn</option><option value="em">Tường Vy gọi bạn là: em</option></select>
   <select id="sM"><option value="de">Mức dễ</option><option value="thuong">Mức thường</option><option value="kho">Mức khó (Tường Vy nhớ thói quen của bạn)</option></select>
+  <p id="ttGiong" style="font-size:13px;margin:6px 0"></p><label id="lDayLai" style="display:none;font-size:13px;align-items:center;gap:6px;justify-content:center"><input type="checkbox" id="cbDayLai" style="width:auto;margin:0"> Dạy lại giọng trước khi chơi</label>
   <button class="nut" id="bVao">🎤📷 Vào chơi (cho phép camera + micro)</button><p style="font-size:12px;opacity:.75">Giơ 1 bàn tay trước camera cho thấy rõ. Nếu micro không nghe được, bấm nút số ở dưới màn hình để hô.</p></div>`;
-  $('sX').value = XUNG; $('sM').value = MUC; $('bVao').onclick = () => { moKhoaAm(); taoTaiAC(); TEN = $('iTen').value.trim(); XUNG = $('sX').value; MUC = $('sM').value; localStorage.setItem('ho_ten', TEN); localStorage.setItem('ho_xung', XUNG); localStorage.setItem('ho_muc', MUC); $('man').style.display = 'none'; batDau(); }; }
+  const ttG = () => { const t = $('iTen').value.trim(), co = !!(taiMau(t) || {}).w; $('ttGiong').innerHTML = !t ? '🎙️ Nhập tên — giọng nói sẽ được lưu theo tên' : co ? `🎙️ Giọng của <b>${t.replace(/</g, '')}</b>: <span style="color:#6fe08a">đã lưu ✓</span>` : `🎙️ Giọng của <b>${t.replace(/</g, '')}</b>: chưa có — sẽ <b>dạy giọng</b> trước khi chơi (~30 giây)`; $('lDayLai').style.display = co ? 'flex' : 'none'; };
+  $('iTen').addEventListener('input', ttG); ttG();
+  $('sX').value = XUNG; $('sM').value = MUC; $('bVao').onclick = () => { moKhoaAm(); taoTaiAC(); TEN = $('iTen').value.trim(); if ($('cbDayLai').checked) { try { localStorage.removeItem(khoaTen(TEN)); } catch (e) {} } XUNG = $('sX').value; MUC = $('sM').value; localStorage.setItem('ho_ten', TEN); localStorage.setItem('ho_xung', XUNG); localStorage.setItem('ho_muc', MUC); $('man').style.display = 'none'; batDau(); }; }
 /* 14/12 11h11 anh Linh: cấp quyền hết (camera, micro, âm thanh) rồi mới hiện nút Bắt đầu */
-async function batDau() { bip(440, .05); napTruoc(); V.pha = ''; $('bBD').style.display = 'none';
+async function batDau() { MAU = taiMau(TEN, true); bip(440, .05); napTruoc(); V.pha = ''; $('bBD').style.display = 'none';
   const dong = (ten, tt) => `<div class="dong"><span>${ten}</span><b style="font-size:13px;color:${tt[0] === '✅' ? '#6fe08a' : tt[0] === '⚠' ? '#ffb0a0' : '#ffe08a'}">${tt}</b></div>`, TT = { cam: '⏳ đang xin…', mic: '⏳ chờ…', am: '✅ đã bật' };
   const ve = () => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">CHUẨN BỊ</div><h1>🔐 Cấp quyền</h1><p>Điện thoại sẽ hỏi quyền — ${X()} bấm <b>Cho phép</b> nhé.</p>${dong('📷 Camera', CAM_MUON ? TT.cam : '— đang tắt')}${dong('🎤 Micro', MIC_ON ? TT.mic : '— đang tắt')}${dong('🔊 Âm thanh', TIENG ? TT.am : '— đang tắt')}</div>`; };
   ve(); let st = null;
@@ -380,7 +389,7 @@ async function batDau() { bip(440, .05); napTruoc(); V.pha = ''; $('bBD').style.
   const pCam = CAM_MUON && st && st.getVideoTracks().length ? batCam(st) : Promise.resolve(false); pCam.then(() => capNhatNutTay());
   const [okCam, okMic] = await Promise.all([Promise.race([pCam, new Promise(r => setTimeout(() => r(null), 12000))]), Promise.resolve(true)]);
   TT.cam = okCam ? '✅ sẵn sàng' : okCam === null ? '⏳ còn tải — chơi được, tay sẽ nhận sau' : '⚠ không dùng được — dùng nút ✊/🖐️'; TT.mic = !MIC_ON ? '— đang tắt' : coMau() ? '✅ đã nhớ giọng' : '⏳ cần dạy giọng'; ve();
-  if (MIC_ON && !coMau()) { await new Promise(r => setTimeout(r, 700)); await dayGiong(); }
+  if (MIC_ON && !coMau()) { await new Promise(r => setTimeout(r, 700)); await dayGiong(); }   /* bước đầu: chưa có giọng của tên này → dạy giọng trước khi chơi */
   V_SANSANG = true; tatNghe(); capNhatNutTay(); await new Promise(r => setTimeout(r, 900)); $('man').style.display = 'none';
   Object.assign(V, { luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
   noi(`Em là Tường Vy. Mình chơi hô năm mười nhé. ${Xh()} hô trước, sẵn sàng thì bấm Bắt đầu nha!`); vaoLuot(); }
@@ -409,7 +418,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>🔄 Xoay hình camera</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 17h15</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 17h50</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu mở từ màn hình chính mà không nghe tiếng: bấm "Nghe thử" một lần, và tắt chế độ im lặng của điện thoại. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
@@ -427,7 +436,7 @@ function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerH
 $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '14/12 · 17h15';
+const PB = '14/12 · 17h50';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
