@@ -225,6 +225,10 @@ async function batCam(sanStream) { if (CAM.on || !CAM_MUON) { if (!CAM_MUON) tat
     try { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } })(), 25000);
     CAM.on = true; CAM.tb = ''; return true;
   } catch (e) { CAM.tb = '⚠️ Không bật được camera — dùng nút ✊ / 🖐️'; return false; } }
+/* 14/12 17h02: ký hiệu 👌 (ngón cái chạm ngón trỏ, 3 ngón còn lại duỗi) giữ ~0,6s = bấm Bắt đầu */
+function laOK(L) { const w = L[0], d = (a, b) => Math.hypot(L[a].x - L[b].x, L[a].y - L[b].y), co = d(0, 9) || .1; return d(4, 8) < co * .38 && [[12, 10], [16, 14], [20, 18]].every(([a, b]) => d(0, a) > d(0, b) * 1.08); }
+let OK_T = 0;
+function canhOK(now) { if (V.pha !== 'san' || !CAM.on || $('man').style.display === 'flex') { OK_T = 0; return 0; } const ok = CAM.ds.some(laOK); if (!ok) { OK_T = 0; return 0; } if (!OK_T) OK_T = now; const p = (now - OK_T) / 600; if (p >= 1) { OK_T = 0; bip(880, .06); batDauLuot(); return 0; } return p; }
 function xoe(L) { const w = L[0], d = i => Math.hypot(L[i].x - w.x, L[i].y - w.y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.1).length; }
 let CAM_HONG = 0, CAM_KHUNG = 0, CAM_TG = 0, CAM_LAST = -1, CAM_DUNG = 0, CAM_DANG_XIN = false;
 function canhCam(n) { const v = $('vid'); if (!CAM.on || CAM_DANG_XIN || n - CAM_TG < 700) return; CAM_TG = n; const tr = v.srcObject && v.srcObject.getVideoTracks()[0];
@@ -341,7 +345,8 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   if (MIC_ON && V.luot === 0 && (V.pha === 'dem' || V.pha === 'ho')) { const vach = false ? ' ' + '▮'.repeat(Math.min(8, Math.round(TAI.muc / Math.max(.01, (MAU.dinh || .1)) * 8))).padEnd(8, '▯') : ''; chip(cxp + 10, cyp + ch - 36, MIC_LOI ? '⚠ micro không nghe được — bấm nút số' : (TAI.ghi ? '🔴' : '🎤') + (NGHE_CHU ? ' “' + NGHE_CHU.slice(-16) + '”' : '')); }
     /* vòng tròn giữa: nút BẮT ĐẦU → 3, 2, 1 → số hô → tổng */ { const r0 = Math.max(46, Math.min(58, W * .14)), mx = doc ? W / 2 : W / 2, my = doc ? cyp - gap / 2 : cyp + ch / 2, b = $('bBD');
     b.style.left = mx + 'px'; b.style.top = my + 'px'; b.style.width = b.style.height = r0 * 2 + 'px'; let html = '';
-    if (V.pha === 'san') html = `BẮT ĐẦU<small>${V.luot === 0 ? '⬇ ' + (TEN || 'bạn') + ' hô' : '⬆ Tường Vy hô'}</small>`;
+    { const pOK = canhOK(now); if (pOK > 0) { cx.lineWidth = 8; cx.lineCap = 'round'; cx.strokeStyle = '#6fe08a'; cx.beginPath(); cx.arc(mx, my, r0 + 9, -Math.PI / 2, -Math.PI / 2 + pOK * Math.PI * 2); cx.stroke(); cx.lineCap = 'butt'; } }
+    if (V.pha === 'san') html = `BẮT ĐẦU<small>${V.luot === 0 ? '⬇ ' + (TEN || 'bạn') + ' hô' : '⬆ Tường Vy hô'}</small>${CAM.on ? '<small>hoặc giơ 👌</small>' : ''}`;
     else if (V.pha === 'bao') html = '<small>chuẩn bị…</small>';
     else if (V.pha === 'dem') { const k = Math.floor((now - V.dem) / 750); html = `<b>${5 - Math.min(4, k)}</b>`; }
     else if (V.pha === 'ho') html = V.luot === 0 ? (V.soToi != null ? `<b>${V.soToi}</b><small>${TEN || 'bạn'} hô</small>` : '<b style="font-size:40px;color:#6fe08a">HÔ!</b>') : `<b>${V.soVy}</b><small>Vy hô</small>`;
@@ -387,6 +392,7 @@ function moThe(html) { MO_TRUOC = $('man').style.display === 'flex' ? $('man').i
 function dongThe() { if (MO_TRUOC && /bVao|bLai/.test(MO_TRUOC)) { mhMo(); return; } $('man').style.display = 'none'; MO_TRUOC = null; }
 $('bLuat').onclick = () => moThe(`<div class="k">LUẬT CHƠI</div><h1>✋ Hô Năm Mười</h1><ul>
   <li>Hai người đối diện nhau qua camera, <b>mỗi người chơi 1 tay</b>, chơi theo lượt.</li>
+  <li>Sẵn sàng thì bấm <b>BẮT ĐẦU</b> hoặc giơ ký hiệu <b>👌</b> trước camera chừng nửa giây.</li>
   <li>Người đến lượt <b>hô</b> một số: <b>0, 5 hoặc 10</b>. Cùng lúc cả hai <b>nắm tay</b> (0 ngón) hoặc <b>xoè cả bàn tay</b> (5 ngón).</li>
   <li>Đếm tổng ngón xoè của 2 bàn tay. <b>Đúng</b> số đã hô → người hô <b>thắng</b> ván.</li>
   <li><b>Sai</b> → người hô thua lượt, chuyển sang người kia hô.</li>
@@ -403,7 +409,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>🔄 Xoay hình camera</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 17h05</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">14/12 · 17h15</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu mở từ màn hình chính mà không nghe tiếng: bấm "Nghe thử" một lần, và tắt chế độ im lặng của điện thoại. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
@@ -421,7 +427,7 @@ function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerH
 $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '14/12 · 17h05';
+const PB = '14/12 · 17h15';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
