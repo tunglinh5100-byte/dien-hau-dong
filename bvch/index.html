@@ -89,12 +89,15 @@ function buocNhac(dt) { const g = gia(), s = g.steps[G.b]; if (!s) return; G.tBu
   let het; if (s.au && NHAC.on && !NHAC.au.error) { const t = NHAC.au.currentTime; het = NHAC.au.ended || t >= s.b - .05 || (NHAC.au.paused && G.tBuoc > (s.b - s.a) + 3); }
   else het = G.tBuoc >= (s.b - s.a);
   if (het) vaoBuoc(G.b + 1); }
-function xeGiaXong() { if (TT.st === 'choi') { TT.chanh++; const bon = 300 + TT.huong * 60; TT.diem += bon; bao(`✨ ${gia().ten} đã xe giá`, `Canh hầu an toàn · +${bon} điểm`, '#9ff2b4', 3.5); DICH.forEach(d => { no(d.x, d.y - 20 * d.s, '#ffe39a', 14); }); DICH.length = 0; am([784, 988, 1318], .14); }
+function xeGiaXong() { if (TT.st === 'choi') { TT.chanh++; const bon = 300 + TT.huong * 60; cong(bon); bao(`✨ ${gia().ten} đã xe giá`, `Canh hầu an toàn · +${bon} điểm`, '#9ff2b4', 3.5); DICH.forEach(d => { no(d.x, d.y - 20 * d.s, '#ffe39a', 14); }); DICH.length = 0; am([784, 988, 1318], .14); }
   batGia(G.i + 1); }
 
 /* ---------- trạng thái chơi ---------- */
 const TT = { tuyet: 0, st: 'cho', diem: 0, huong: 5, kyLuc: +localStorage.getItem('bvch_kyluc') || 0, combo: 0, comboT: 0, linhKhi: 0, thua: 0, chanh: 0, giet: 0, cham: 0, khien: 0, nhanh: 0 };
 const DOT = { n: 0, hen: 2, trum: false };
+const NGAY = new Date().toISOString().slice(0, 10); TT.tong = +localStorage.getItem('bvch_tong_' + NGAY) || 0; TT.hTong = +localStorage.getItem('bvch_ha_' + NGAY) || 0;
+function cong(x) { x = Math.round(x); TT.diem += x; TT.tong += x; try { localStorage.setItem('bvch_tong_' + NGAY, TT.tong); } catch (e) {} }
+function haDich() { TT.giet++; TT.hTong++; try { localStorage.setItem('bvch_ha_' + NGAY, TT.hTong); } catch (e) {} }
 const DICH = [], HIEU = [], CHU = [], TIA = [];
 let BAO = null;
 function bao(t, m, mau, s) { BAO = { t, m: m || '', mau: mau || '#ffe39a', s: s || 3, t0: s || 3 }; }
@@ -137,11 +140,11 @@ function sinh(trum) { const g = gia(), p = doKho(), lv = Math.min(3, TT.chanh);
   const n = trum ? 5 + Math.min(3, lv) : clamp(Math.round(rnd(.6, 1.4) * (1 + p * 1.8 + lv * .25)) + (L.hp > 1 ? 1 : 0) - 1, 1, 4);
   let x, y; const ben = Math.random(); if (trum || ben < .6) { x = rnd(40, W - 40); y = 905; } else if (ben < .8) { x = -30; y = rnd(730, 880); } else { x = W + 30; y = rnd(730, 880); }
   const tx = clamp(rnd(150, 390), 60, W - 60);
-  DICH.push({ loai, L, x, y, tx, ty: LINE, so: chuoiSo(n, trum), v: L.v * (1 + p * .35 + lv * .08) * rnd(.85, 1.15), ph: Math.random() * 6, s: 1, trum: !!trum, ten: trum ? g.trum[1] : '', rung: 0, chet: 0 });
-  if (trum) { bao(`⚠️ ${g.trum[1]}`, 'Vẽ đúng số theo thứ tự để hạ — số ⑤ = xoè cả bàn tay', '#ff9a7a', 3.2); am([196, 147], .35, 'sawtooth', .06); } }
+  DICH.push({ loai, L, x, y, tx, ty: LINE, so: chuoiSo(n, trum), goc: 0, v: L.v * (1 + p * .35 + lv * .08) * rnd(.85, 1.15), ph: Math.random() * 6, s: 1, trum: !!trum, ten: trum ? g.trum[1] : '', rung: 0, chet: 0 });
+  DICH[DICH.length - 1].goc = DICH[DICH.length - 1].so.length; if (trum) { bao(`⚠️ ${g.trum[1]}`, 'Vẽ đúng số theo thứ tự để hạ — số ⑤ = xoè cả bàn tay', '#ff9a7a', 3.2); am([196, 147], .35, 'sawtooth', .06); } }
 function capDich(dt) { if (TT.st !== 'choi') return; const p = doKho();
-  DOT.hen -= dt; const nhip = clamp(3.4 - p * 1.8 - Math.min(3, TT.chanh) * .2, 1.1, 3.6) * (DICH.length > 5 + Math.round(p * 3) ? 1.8 : 1);
-  if (DOT.hen <= 0 && TT.thua <= 0) { DOT.hen = nhip * rnd(.75, 1.25); sinh(false); if (p > .45 && Math.random() < .25) sinh(false); }
+  DOT.hen -= dt; const tran = 10 + Math.round(p * 8) + Math.min(4, TT.chanh), nhip = clamp(1.7 - p * .9 - Math.min(3, TT.chanh) * .1, .55, 1.9) * (DICH.length > tran ? 2.2 : 1);
+  if (DOT.hen <= 0 && TT.thua <= 0) { DOT.hen = nhip * rnd(.75, 1.25); const toan = 1 + (Math.random() < .35 + p * .35 ? 1 : 0) + (p > .5 && Math.random() < .3 ? 1 : 0); for (let i = 0; i < toan; i++) sinh(false); }
   const cham = TT.cham > 0 ? .35 : 1, nhanh = TT.nhanh > 0 ? 1.5 : 1;
   for (let i = DICH.length - 1; i >= 0; i--) { const d = DICH[i]; d.ph += dt * 6; d.rung = Math.max(0, d.rung - dt * 3);
     if (d.chet) { d.chet += dt; if (d.chet > .5) DICH.splice(i, 1); continue; }
@@ -164,10 +167,10 @@ function raChieu(n, nguon) { if (TT.st !== 'choi' || TT.thua > 0) return; const 
   if (dai) { TT.linhKhi = 0; bao('🌟 TỨ PHỦ HÀO QUANG', 'Mọi kẻ phá đều trúng đòn', '#ffffff', 1.8); HIEU.push({ k: 'loe', t: 0 }); }
   let giet = 0;
   for (const d of trung) { TIA.push({ x0: ox, y0: oy, x1: d.x, y1: d.y - 30 * d.s, n: dai ? 5 : n, t: 0 }); d.so.shift(); d.rung = 1; no(d.x, d.y - 30 * d.s, MAU[dai ? 5 : n], 8);
-    if (!d.so.length) { d.chet = .01; giet++; const ds = (d.trum ? 400 : 20) + 10 * (d.L.hp || 1); TT.diem += ds; TT.giet++; TT.linhKhi = Math.min(100, TT.linhKhi + (d.trum ? 40 : 7)); no(d.x, d.y - 20 * d.s, '#ffe39a', d.trum ? 40 : 14); loc(d.x, d.y - 20 * d.s, d.trum ? 14 : 3); chu(d.x, d.y - 70 * d.s, '+' + ds, '#ffe39a');
-      if (d.trum) { bao(`🎉 Hạ ${d.ten}!`, '+400 điểm', '#9ff2b4', 2.6); am([523, 659, 784, 1046, 1318], .2); } } }
-  if (trung.length > 1) { const b = (trung.length - 1) * 15; TT.diem += b; chu(270, 560, `Một chiêu trúng ${trung.length}! +${b}`, MAU[n]); }
-  if (giet) { TT.combo += giet; TT.comboT = 3; if (TT.combo >= 3) { const b = TT.combo * 5; TT.diem += b; chu(400, 250, `Liên hoàn ×${TT.combo}`, '#ffd24a'); } } }
+    if (!d.so.length) { d.chet = .01; giet++; const ds = d.trum ? 600 + 40 * d.goc : 50 + 30 * d.goc; cong(ds); haDich(); TT.linhKhi = Math.min(100, TT.linhKhi + (d.trum ? 40 : 7)); no(d.x, d.y - 20 * d.s, '#ffe39a', d.trum ? 40 : 14); loc(d.x, d.y - 20 * d.s, d.trum ? 14 : 3); chu(d.x, d.y - 70 * d.s, '+' + ds, '#ffe39a');
+      if (d.trum) { bao(`🎉 Hạ ${d.ten}!`, `+${ds} điểm`, '#9ff2b4', 2.6); am([523, 659, 784, 1046, 1318], .2); } } }
+  if (trung.length > 1) { const b = (trung.length - 1) * 15; cong(b); chu(270, 560, `Một chiêu trúng ${trung.length}! +${b}`, MAU[n]); }
+  if (giet) { TT.combo += giet; TT.comboT = 3; if (TT.combo >= 3) { const b = TT.combo * 5; cong(b); chu(400, 250, `Liên hoàn ×${TT.combo}`, '#ffd24a'); } } }
 
 /* ---------- TUYỆT CHIÊU: tay trái nắm đấm + tay phải 1 ngón vẽ vòng ---------- */
 const TUYET_HOI = 20;
@@ -175,7 +178,7 @@ function tuyetChieu() { if (TT.st !== 'choi' || TT.thua > 0) return; if (TT.tuye
   TT.tuyet = TUYET_HOI; bao('⚡ THIÊN LÔI KIẾM TRẬN', 'Kiếm vàng giáng xuống mọi kẻ phá', '#ffe39a', 2.2); HIEU.push({ k: 'loe', t: 0 }); am([392, 523, 659, 784, 1046, 1318], .3, 'triangle', .09);
   let giet = 0; DICH.forEach((d, i) => { if (d.chet) return; HIEU.push({ k: 'kiem', x: d.x, y: d.y - 30 * d.s, t: -i * .04 });
     const bot = d.trum ? 3 : 2; for (let k = 0; k < bot && d.so.length; k++) d.so.shift(); d.rung = 2.5;
-    if (!d.so.length) { d.chet = .01; giet++; const ds = (d.trum ? 400 : 20) + 10 * (d.L.hp || 1); TT.diem += ds; TT.giet++; loc(d.x, d.y - 20 * d.s, d.trum ? 14 : 3); chu(d.x, d.y - 70 * d.s, '+' + ds, '#ffe39a'); if (d.trum) bao(`🎉 Hạ ${d.ten}!`, '+400 điểm', '#9ff2b4', 2.6); } });
+    if (!d.so.length) { d.chet = .01; giet++; const ds = d.trum ? 600 + 40 * d.goc : 50 + 30 * d.goc; cong(ds); haDich(); loc(d.x, d.y - 20 * d.s, d.trum ? 14 : 3); chu(d.x, d.y - 70 * d.s, '+' + ds, '#ffe39a'); if (d.trum) bao(`🎉 Hạ ${d.ten}!`, `+${ds} điểm`, '#9ff2b4', 2.6); } });
   if (giet) { TT.combo += giet; TT.comboT = 3; chu(270, 560, `Kiếm trận hạ ${giet} kẻ phá!`, '#ffe39a', 1.8); } }
 
 /* ---------- hiệu ứng ---------- */
@@ -317,7 +320,9 @@ function veVongTien() { let best = null; for (const k in VE) { const B = VE[k]; 
 function veHUD(t) { const g = gia();
   const gr = ctx.createLinearGradient(0, 0, 0, 52); gr.addColorStop(0, 'rgba(25,6,3,.92)'); gr.addColorStop(1, 'rgba(25,6,3,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, 52);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '900 19px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#ffe39a'; ctx.strokeStyle = '#5a1206'; ctx.lineWidth = 4; ctx.strokeText('⚔️ BẢO VỆ CANH HẦU', 10, 22); ctx.fillText('⚔️ BẢO VỆ CANH HẦU', 10, 22);
-  ctx.textAlign = 'right'; ctx.font = '900 20px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeText(TT.diem, W - 10, 20); ctx.fillText(TT.diem, W - 10, 20); ctx.font = '700 10.5px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#ffd27a'; ctx.fillText('Kỷ lục ' + TT.kyLuc, W - 10, 39);
+  ctx.textAlign = 'right'; ctx.font = '800 9.5px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#ffd27a'; ctx.fillText('TỔNG ĐIỂM HÔM NAY', W - 10, 9);
+  ctx.font = '900 22px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#fff'; const tg = TT.tong.toLocaleString('vi-VN'); ctx.strokeText(tg, W - 10, 27); ctx.fillText(tg, W - 10, 27);
+  ctx.font = '700 10.5px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#ffe39a'; const dv = `Ván này ${TT.diem.toLocaleString('vi-VN')} · Hạ ${TT.hTong} · Kỷ lục ván ${TT.kyLuc.toLocaleString('vi-VN')}`; ctx.strokeText(dv, W - 10, 45); ctx.fillText(dv, W - 10, 45);
   // bảng phải: nén hương, linh khí
   const px = W - 150, py = 58; ctx.fillStyle = 'rgba(25,6,3,.72)'; ctx.beginPath(); ctx.roundRect(px, py, 140, 70, 10); ctx.fill(); ctx.strokeStyle = 'rgba(230,181,82,.6)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.textAlign = 'left'; ctx.font = '800 10px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#ffd27a'; ctx.fillText('NÉN HƯƠNG', px + 8, py + 11);
