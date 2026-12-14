@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Điều khiển · Trẩy Hội Tứ Phủ</title>
+<!-- 14/12/2026: bảng điều khiển game "Trẩy Hội Tứ Phủ" (/tray/) khi game gắn link trong TikTok LIVE Studio (không bấm phím trực tiếp được).
+     Gửi lệnh qua MQTT HiveMQ (miễn phí), nối thẳng WebRTC khi được, dự phòng ntfy.sh — giống /ship/dk/. -->
+<style>
+:root{--bg:#1d0b08;--card:#2c120d;--gold:#f2cf72;--txt:#f6e9d6;--green:#23853f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 12px 48px;max-width:560px;margin:auto;touch-action:manipulation}
+h1{font-size:19px;color:var(--gold);margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+h1 small{font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;background:#444;color:#fff;margin-left:auto}
+h1 small.ok{background:var(--green)}h1 small.xau{background:#9a6a10}
+h2{font-size:14px;color:var(--gold);margin:16px 0 8px;letter-spacing:.3px}
+button{border:0;border-radius:16px;padding:14px 10px;font:800 17px/1.2 inherit;color:#fff;background:#3a1a14;box-shadow:0 3px 0 rgba(0,0,0,.45);width:100%;cursor:pointer}
+button:active,button.an{transform:translateY(3px);box-shadow:none;filter:brightness(1.3)}
+button .vd{display:block;font-size:11.5px;font-weight:500;color:#ffe9a8;margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#tt{background:var(--card);border:1px solid #5a2a1c;border-radius:16px;padding:10px 14px;min-height:74px}
+#tt .a{font-size:13px;color:#d9b98a}#tt .b{font-size:19px;font-weight:800;margin-top:2px}#tt .c{font-size:15px;margin-top:3px}
+#lai{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;margin-top:12px}
+#lai button{height:min(28vh,190px);font-size:46px;border-radius:22px;background:linear-gradient(#4a2219,#2e130d);border:2px solid #7a3f22;touch-action:none}
+#lai button span{display:block;font-size:14px;font-weight:700;color:#ffe9a8;margin-top:4px}
+#lai #bJ{background:linear-gradient(#c0392b,#8e1f16);border-color:#f2cf72}
+.chay{background:linear-gradient(#2f9a4c,#1d6b33)}.do{background:linear-gradient(#c0392b,#8e1f16)}.xanh{background:#1f5f7a}.tim{background:#5a2d6b}.xam{background:#444}.vangn{background:#7a5a14}
+.bat{outline:3px solid #6ee7a0}
+#tl:empty{display:none}
+.hop{background:#2a1a10;border:1px solid #e6b552;border-radius:14px;padding:10px;margin-top:12px}
+.hop .t{font-size:15px;color:#fff3c8;margin-bottom:8px;font-weight:700;line-height:1.4}
+.hop .ab button{text-align:left;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.hop .ab button i{font-style:normal;color:#ffe08a;font-size:13px;white-space:nowrap}
+.hop .ab button.dung{background:#1d6b33}.hop .ab button.sai{background:#6b1d1d;opacity:.8}
+select,input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid #6a3a28;background:#1d0b08;color:#fff;user-select:text;-webkit-user-select:text}
+#st{position:fixed;left:0;right:0;bottom:0;background:rgba(10,4,3,.92);color:var(--gold);font-size:13px;text-align:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.ghi{font-size:12.5px;opacity:.75;line-height:1.55;margin-top:16px}
+.ghi code{background:#3a1a14;padding:1px 5px;border-radius:5px}
+details.cq{margin-top:16px;background:var(--card);border:1px solid #5a2a1c;border-radius:16px;padding:10px 12px}
+details.cq summary::-webkit-details-marker{display:none}
+details.cq summary{font-weight:800;color:var(--gold);font-size:15px;cursor:pointer;list-style:none}
+.cq .hang{border-top:1px solid #3d1c14;padding:10px 0}
+.cq .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:15px}.cq .t span{color:#ffe9a8;font-weight:600;font-size:12px}
+.cq .g{font-size:12.5px;opacity:.75;margin:3px 0 6px;line-height:1.4}
+.cq input{width:100%;font:inherit;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid #6a3a28;background:#1d0b08;color:#fff;user-select:text;-webkit-user-select:text}
+.cq .so{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;font-size:13.5px;margin-top:8px}
+.cq .ck{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin-top:10px}.cq .ck input{width:24px;height:24px}
+#cqTB{font-size:13px;color:var(--gold);margin-top:8px;text-align:center}
+</style></head><body>
+<h1>⛩️ Điều khiển · Trẩy Hội Tứ Phủ <small id="ket">đang nối…</small></h1>
+<div id="tt"><div class="a">Trạng thái game</div><div class="b" id="ttB">Đang tìm game…</div><div class="c" id="ttC">Mở game trong live trước, bảng này sẽ tự thấy.</div></div>
+
+<div id="lai">
+  <button id="bL" data-h="L">◀<span>Giữ để lùi</span></button>
+  <button id="bJ" data-h="J">⤒<span>NHẢY (giữ lâu nhảy cao)</span></button>
+  <button id="bR" data-h="R">▶<span>Giữ để chạy</span></button>
+</div>
+<div class="g2" style="margin-top:10px">
+  <button class="vangn" id="bS" data-h="S">⚡ Giữ: chạy nhanh</button>
+  <button class="xam" id="bTuChay" data-k="chay:1">🏃 Tự chạy: TẮT<span class="vd">bật thì nhân vật tự chạy, chỉ cần bấm Nhảy</span></button>
+</div>
+
+<div id="tl"></div>
+
+<h2>🎭 Giá hầu (mỗi giá một bối cảnh)</h2>
+<div class="g3">
+  <button class="xam" data-k="truoc">◀ Giá trước</button>
+  <button class="chay" data-k="choi">↺ Chơi lại</button>
+  <button class="xam" data-k="sau">Giá sau ▶</button>
+</div>
+<div style="margin-top:10px"><select id="chonGia"></select></div>
+<button class="tim" id="bTuSang" data-k="tu:0" style="margin-top:10px">⏭ Tự sang giá sau mỗi lượt: BẬT<span class="vd">tắt thì hết lượt chơi lại đúng giá đó</span></button>
+<button class="xanh" data-k="tl:hoi" style="margin-top:10px">❓ Mở 1 câu đố vui đền phủ ngay</button>
+
+<h2>👤 Tên người chơi (hiện trên đầu nhân vật)</h2>
+<div class="g2" style="grid-template-columns:1fr 110px"><input type="text" id="ten" maxlength="16" placeholder="Ví dụ: Quỳnh"><button class="chay" id="bTen">Đặt</button></div>
+
+<h2>🎁 Thử quà (admin bấm thay khán giả)</h2>
+<div class="g3">
+  <button style="background:#1d6b33" data-k="q:heal">🪷 Cứu<span class="vd">+1 tim, khiên, quét bẫy</span></button>
+  <button style="background:#8a4a1a" data-k="q:rose">🏮 Mưa đèn</button>
+  <button style="background:#1f5f7a" data-k="q:gio">🌪️ Gió ngược</button>
+  <button style="background:#7a2a20" data-k="q:da">🪨 1 đá lăn</button>
+  <button style="background:#6b2a8a" data-k="q:big">🎁 Quà lớn<span class="vd">đảo phím / 3 đá</span></button>
+  <button style="background:#8e1f16" data-k="q:tim">❤️ Đủ tim</button>
+</div>
+
+<h2>🔊 Âm thanh</h2>
+<div class="g2">
+  <button class="xanh" data-k="nhac" id="bNhac">🎵 Nhạc văn<span class="vd">bật / tắt</span></button>
+  <button class="xanh" data-k="tieng" id="bTieng">🔇 Toàn bộ tiếng<span class="vd">tắt / bật</span></button>
+</div>
+
+<details class="cq" id="cq"><summary>🎁 Cài quà → hiệu ứng (bấm để mở)</summary>
+<div class="g" style="margin-top:8px">Ghi <b>đúng tên quà như TikTok gửi về</b> (tiếng Anh, ví dụ <code>Rose</code>, <code>Finger Heart</code>), nhiều tên cách nhau dấu phẩy. Bấm <b>Lưu</b> là game trong live đổi ngay.</div>
+<div class="hang"><div class="t">🪷 Quà cứu người chơi<span>~5 xu</span></div><div class="g">+1 tim (tối đa 3), bật Khiên Bình An, quét sạch bẫy đang có</div><input id="c_heal"></div>
+<div class="hang"><div class="t">🏮 Quà thả mưa đèn lửa<span>~1 xu</span></div><div class="g">3 đèn lửa rơi trước mặt, có vạch cảnh báo đỏ 0,9 giây</div><input id="c_rose"></div>
+<div class="hang"><div class="t">🌪️ Quà gió ngược<span>~1 xu</span></div><div class="g">Gió thổi lùi người chơi 4 giây</div><input id="c_gio"></div>
+<div class="so"><span>Quà từ bao nhiêu xu trở lên = Quà lớn (đảo phím 5s hoặc 3 đá lăn). Quà nhỏ hơn không có tên ở trên = đá lăn</span><input id="c_big" type="number"></div>
+<div class="so"><span>Bao nhiêu tim thì nổ 1 bẫy (đá lăn hoặc mưa đèn)</span><input id="c_tim" type="number"></div>
+<div class="ck"><span>Nhận thả tim</span><input id="c_timOn" type="checkbox"></div>
+<div class="ck"><span>Khán giả gõ "gió"/"bão" tạo gió ngược (8 giây mới nhận 1 lần)</span><input id="c_gioCmt" type="checkbox"></div>
+<button class="chay" id="cqLuu" style="margin-top:14px">💾 Lưu cài quà vào game</button>
+<div id="cqTB"></div>
+</details>
+
+<div class="ghi">
+<b>Cách dùng:</b> mở game <code>/tray/</code> trong LIVE Studio (nguồn Liên kết, khung dọc), mở trang này trên điện thoại. Giữ ◀ ▶ để đi, bấm/giữ Nhảy để nhảy (giữ lâu nhảy cao hơn), giữ ⚡ để chạy nhanh.<br>
+<b>Tự chạy:</b> bật lên thì nhân vật tự chạy về phía trước, người live chỉ cần bấm Nhảy — dễ chơi hơn trên điện thoại. Giữ ◀ vẫn lùi lại được.<br>
+<b>Mỗi lượt:</b> chạm Cờ Ngũ Sắc ở Cổng Tam Quan là thắng (+500). Hết 3 tim là thua. Sau 7 giây game tự sang giá kế tiếp (đổi cảnh, đổi màn, đổi nhạc văn).<br>
+<b>Ô "?":</b> nhảy đội đầu hoặc đáp lên là mở. Ô vàng là câu đố vui đền phủ: game dừng để trả lời, khán giả gõ A/B/C/D để vote (mỗi người 1 phiếu). Người live bấm đáp án ở đây, hoặc bấm "Chốt theo số đông". Hết 25 giây tự chốt theo số đông. Đúng +150. Ô xanh là Khiên Bình An.<br>
+<b>Khán giả:</b> tặng quà theo bảng Cài quà. Thả đủ tim → bẫy. Gõ "gió"/"bão" → gió ngược. Tên người tặng hiện trên bẫy.<br>
+Trên máy tính cũng dùng phím được: ← → đi, ↑/Space nhảy, Shift chạy nhanh, 1–4 chọn đáp án, V chốt số đông, [ ] đổi giá, R chơi lại, N nhạc, M tiếng.<br>
+Kênh: <code id="kenh"></code>
+</div>
+<div id="st">Sẵn sàng</div>
+<script src="../../ship/mqtt.min.js"></script>
+<script>
+const GIA = ['Quan Lớn Đệ Nhất','Quan Lớn Đệ Nhị Giám Sát','Quan Lớn Đệ Tam Thoải Phủ','Quan Lớn Đệ Tứ Khâm Sai','Quan Lớn Đệ Ngũ Tuần Tranh','Chầu Đệ Nhất Thượng Thiên','Chầu Đệ Nhị Thượng Ngàn','Chầu Đệ Tam Thoải Phủ','Chầu Đệ Tứ Khâm Sai','Chầu Năm Suối Lân','Chầu Lục Cung Nương','Chầu Bát Nàn Đông Nhung','Chầu Mười Đồng Mỏ','Chầu Bé Bắc Lệ','Ông Hoàng Cả','Ông Hoàng Bơ Thoải Phủ','Ông Hoàng Bảy Bảo Hà','Ông Hoàng Chín Cờn Môn','Ông Hoàng Mười Nghệ An','Ông Hoàng Báo Đông Cuông','Cô Đôi Thượng Ngàn','Cô Bơ Thoải Cung','Cô Năm Suối Lân','Cô Sáu Sơn Trang','Cô Tám Đồi Chè','Cô Chín Sòng Sơn','Cô Bé Thượng Ngàn','Cậu Đôi','Cậu Bé Đồi Ngang','Mẫu Đệ Nhất Thượng Thiên','Mẫu Đệ Nhị Thượng Ngàn','Mẫu Đệ Tam Thoải Phủ','Chúa Nguyệt Hồ','Chúa Thác Bờ','Chúa Năm Phương','Chúa Lê Mại'];
+const Q = new URLSearchParams(location.search), KENH = Q.get('dk') || 'linhxo-8t3m-trayhoi', MQ = Q.get('mq') || 'wss://broker.hivemq.com:8884/mqtt';
+const T_LENH = 'dtho/' + KENH + '/lenh', T_TT = 'dtho/' + KENH + '/tt', T_CFG = 'dtho/' + KENH + '/cfg', T_CFGH = 'dtho/' + KENH + '/cfgh', T_RTC = 'dtho/' + KENH + '/rtc/';
+const $ = id => document.getElementById(id), stEl = $('st'); $('kenh').textContent = KENH;
+$('chonGia').innerHTML = '<option value="">— Nhảy tới giá… —</option>' + GIA.map((t, i) => `<option value="${i}">${i + 1}. ${t}</option>`).join('');
+const TEN = { choi: 'Chơi lại', sau: 'Giá sau', truoc: 'Giá trước', 'tl:hoi': 'Mở câu đố', 'tl:dong': 'Chốt theo số đông', 'tl:mo': 'Mở đáp án', 'tl:x': 'Đóng câu đố', 'tu:1': 'Bật tự sang giá', 'tu:0': 'Tắt tự sang giá',
+  'chay:1': 'Bật tự chạy', 'chay:0': 'Tắt tự chạy', nhac: 'Nhạc văn', tieng: 'Toàn bộ tiếng', 'q:heal': 'Quà cứu', 'q:rose': 'Mưa đèn', 'q:gio': 'Gió ngược', 'q:da': 'Đá lăn', 'q:big': 'Quà lớn', 'q:tim': 'Đủ tim' };
+let cl = null, tt = null, ttLuc = 0, dem = 0;
+try { cl = mqtt.connect(MQ, { clientId: 'tray-dk-' + Math.random().toString(36).slice(2, 8), reconnectPeriod: 2000, connectTimeout: 8000, keepalive: 30 });
+  cl.on('connect', () => { cl.subscribe([T_TT, T_CFGH]); veKet(); setTimeout(noiThang, 600); }); cl.on('close', veKet); cl.on('offline', veKet); cl.on('error', () => {});
+  cl.on('message', (t, b) => { try { if (RTC.id && t === T_RTC + 'answer/' + RTC.id) { nhanAnswer(JSON.parse(String(b))); return; } if (t === T_CFGH) { napCfg(JSON.parse(String(b))); return; } tt = JSON.parse(String(b)); ttLuc = Date.now() - (tt.at || 0) > 20000 ? 0 : Date.now(); ve(); } catch (e) {} });
+} catch (e) {}
+const RTC = { pc: null, dc: null, id: '', mo: false, thu: 0 };
+async function noiThang() { if (!window.RTCPeerConnection || !cl || !cl.connected || (RTC.dc && RTC.dc.readyState === 'open') || RTC.mo) return; RTC.mo = true;
+  try { if (RTC.pc) try { RTC.pc.close(); } catch (e) {}
+    RTC.id = Math.random().toString(36).slice(2, 10); cl.subscribe(T_RTC + 'answer/' + RTC.id);
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); RTC.pc = pc;
+    const dc = pc.createDataChannel('lenh', { ordered: false, maxRetransmits: 0 }); RTC.dc = dc; dc.onopen = veKet; dc.onclose = () => { veKet(); setTimeout(noiThang, 3000); };
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
+    cl.publish(T_RTC + 'offer', JSON.stringify({ id: RTC.id, sdp: pc.localDescription.sdp }), { qos: 1 });
+    setTimeout(() => { if (!(RTC.dc && RTC.dc.readyState === 'open') && ++RTC.thu < 6) { RTC.mo = false; noiThang(); } }, 9000);
+  } catch (e) {} RTC.mo = false; }
+async function nhanAnswer(a) { try { if (RTC.pc && a.sdp && RTC.pc.signalingState === 'have-local-offer') await RTC.pc.setRemoteDescription({ type: 'answer', sdp: a.sdp }); } catch (e) {} }
+const thang = () => RTC.dc && RTC.dc.readyState === 'open';
+function gui(k, nhanh) {   // nhanh = lệnh giữ nút (đi/nhảy): chỉ đi MQTT/WebRTC, không qua ntfy
+  const id = Date.now().toString(36) + (dem++).toString(36), m = k + '|' + id; let ok = false;
+  if (thang()) { try { RTC.dc.send(m); ok = true; } catch (e) {} }
+  if (cl && cl.connected) { try { cl.publish(T_LENH, m, { qos: 0 }); ok = true; } catch (e) {} }
+  if (nhanh) return;
+  if (navigator.vibrate) navigator.vibrate(15);
+  if (!ok) stEl.textContent = 'Đang gửi qua đường dự phòng: ' + (TEN[k] || k) + '…';
+  fetch('https://ntfy.sh/' + KENH, { method: 'POST', body: m }).then(r => { if (!ok) stEl.textContent = r.ok ? '✓ Đã gửi (dự phòng): ' + (TEN[k] || k) : 'Lỗi gửi, bấm lại'; }).catch(() => { if (!ok) stEl.textContent = 'Không gửi được, kiểm tra mạng rồi bấm lại'; });
+  if (ok) stEl.textContent = '✓ ' + (TEN[k] || k) + ' · ' + new Date().toLocaleTimeString('vi-VN');
+}
+// nút GIỮ (đi trái/phải, nhảy, chạy nhanh): gửi "bấm" ngay rồi nhắc lại mỗi 200ms, thả tay gửi "nhả". Game tự nhả nếu 0,65 giây không nghe nhắc lại.
+const GIU = {};
+function giuBat(k, b) { if (GIU[k]) return; b && b.classList.add('an'); gui('g:' + k + '1', true); GIU[k] = setInterval(() => gui('g:' + k + '1', true), 200); if (navigator.vibrate) navigator.vibrate(10); }
+function giuTha(k, b) { if (!GIU[k]) return; clearInterval(GIU[k]); delete GIU[k]; b && b.classList.remove('an'); gui('g:' + k + '0', true); gui('g:' + k + '0', true); }
+document.querySelectorAll('[data-h]').forEach(b => { const k = b.dataset.h;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} giuBat(k, b); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => giuTha(k, b))); b.addEventListener('contextmenu', e => e.preventDefault()); });
+addEventListener('blur', () => Object.keys(GIU).forEach(k => giuTha(k, document.querySelector(`[data-h="${k}"]`))));
+function gan(root) { root.querySelectorAll('[data-k]').forEach(b => { if (b._g) return; b._g = 1;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('an'); gui(b.dataset.k); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => b.classList.remove('an'))); }); }
+gan(document);
+$('chonGia').addEventListener('change', e => { if (e.target.value !== '') { gui('gia:' + e.target.value); e.target.value = ''; } });
+$('bTen').addEventListener('click', () => { const v = $('ten').value.trim(); if (v) { gui('ten:' + v); localStorage.setItem('tray_dk_ten', v); } });
+$('ten').value = localStorage.getItem('tray_dk_ten') || '';
+// phím trên máy tính
+const PHIM = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'J', KeyW: 'J', Space: 'J', ShiftLeft: 'S', ShiftRight: 'S' };
+addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const h = PHIM[e.code];
+  if (h) { e.preventDefault(); if (!e.repeat) giuBat(h, document.querySelector(`[data-h="${h}"]`)); return; } if (e.repeat) return;
+  const m = { Digit1: 'tl:0', Digit2: 'tl:1', Digit3: 'tl:2', Digit4: 'tl:3', KeyV: 'tl:dong', KeyE: 'tl:mo', KeyQ: 'tl:x', BracketLeft: 'truoc', BracketRight: 'sau', KeyR: 'choi', KeyN: 'nhac', KeyM: 'tieng' }[e.code]; if (m) gui(m); });
+addEventListener('keyup', e => { const h = PHIM[e.code]; if (h) giuTha(h, document.querySelector(`[data-h="${h}"]`)); });
+// cài quà
+let dangSua = false, luuLuc = 0; ['input', 'focusin'].forEach(ev => $('cq').addEventListener(ev, () => { dangSua = true; }));
+function napCfg(c) { if (dangSua) return; ['heal', 'rose', 'gio'].forEach(k => $('c_' + k).value = c[k] || ''); ['big', 'tim'].forEach(k => $('c_' + k).value = c[k] ?? ''); ['timOn', 'gioCmt'].forEach(k => $('c_' + k).checked = !!c[k]);
+  $('cqTB').textContent = Date.now() - luuLuc < 6000 ? '✓ Game trong live đã nhận cài đặt mới' : 'Đang hiện cài đặt của game trong live.'; }
+$('cqLuu').addEventListener('click', () => { if (!cl || !cl.connected) { $('cqTB').textContent = 'Chưa nối được game, thử lại sau vài giây.'; return; }
+  const j = { at: Date.now() }; ['heal', 'rose', 'gio'].forEach(k => j[k] = $('c_' + k).value.trim()); ['big', 'tim'].forEach(k => j[k] = +$('c_' + k).value || undefined); ['timOn', 'gioCmt'].forEach(k => j[k] = $('c_' + k).checked);
+  cl.publish(T_CFG, JSON.stringify(j), { qos: 1 }); dangSua = false; luuLuc = Date.now(); $('cqTB').textContent = '✓ Đã gửi, game trong live đổi ngay (' + new Date().toLocaleTimeString('vi-VN') + ')'; });
+// hiện trạng thái
+const TRANG = { play: '🟢 Đang chơi', win: '🏁 Về đích!', lose: '💔 Hết tim' };
+let tlCu = '';
+function veTL(s) { let h = '';
+  if (s.tl) { const t = s.tl, tong = t.v.reduce((a, b) => a + b, 0);
+    h = `<div class="hop"><div class="t">❓ ${t.q}${t.xong ? '' : ` <span style="color:#fca5a5">(${t.con}s)</span>`}</div><div class="ab" style="display:grid;gap:8px">` +
+      t.o.map((o, i) => `<button class="${t.xong ? (i === t.d ? 'dung' : 'sai') : ''}" data-k="tl:${i}"><span>${'ABCD'[i]}. ${o}</span><i>${t.v[i]} vote${tong ? ' · ' + Math.round(t.v[i] * 100 / tong) + '%' : ''}</i></button>`).join('') + `</div>` +
+      (t.xong ? `<button class="xam" style="margin-top:10px" data-k="tl:x">✕ Đóng câu đố, chơi tiếp</button>` : `<div class="g3" style="margin-top:10px"><button class="chay" data-k="tl:dong">✔ Chốt số đông</button><button class="vangn" data-k="tl:mo">💡 Mở đáp án</button><button class="xam" data-k="tl:x">✕ Bỏ qua</button></div>`) + `</div>`; }
+  else if (s.s !== 'play') h = `<div class="hop"><div class="t">${s.s === 'win' ? '🏁 Về đích giá ' + s.ten : '💔 Hết tim ở giá ' + s.ten} · ${s.tu ? 'sang giá sau' : 'chơi lại'} sau ${s.kt}s</div><div class="g2"><button class="chay" data-k="sau">⏭ Sang giá sau ngay</button><button class="xam" data-k="choi">↺ Chơi lại giá này</button></div></div>`;
+  if (h !== tlCu) { tlCu = h; $('tl').innerHTML = h; gan($('tl')); } }
+function ve() { if (!tt) return; const s = tt;
+  $('ttB').textContent = `${TRANG[s.s] || s.s} · Giá ${s.gia + 1}/36`;
+  $('ttC').textContent = `🎭 ${s.ten} · ${'❤️'.repeat(Math.max(0, s.h)) || '0 tim'} · ${Number(s.sc).toLocaleString('vi-VN')} điểm · ${s.pct}% đường · 🎵 ${s.nhac ? s.bai : 'tắt'}`;
+  const bt = $('bTuChay'); bt.dataset.k = s.chay ? 'chay:0' : 'chay:1'; bt.firstChild.textContent = s.chay ? '🏃 Tự chạy: BẬT' : '🏃 Tự chạy: TẮT'; bt.classList.toggle('bat', !!s.chay);
+  const bs = $('bTuSang'); bs.dataset.k = s.tu ? 'tu:0' : 'tu:1'; bs.firstChild.textContent = s.tu ? '⏭ Tự sang giá sau mỗi lượt: BẬT' : '⏭ Tự sang giá sau mỗi lượt: TẮT';
+  $('bNhac').firstChild.textContent = s.nhac ? '🎵 Nhạc văn: BẬT' : '🎵 Nhạc văn: TẮT'; $('bTieng').firstChild.textContent = s.mute ? '🔇 Tiếng: ĐANG TẮT' : '🔊 Tiếng: ĐANG BẬT';
+  if (!$('ten').value && s.nc) $('ten').placeholder = 'Đang là: ' + s.nc;
+  veTL(s); veKet(); }
+function veKet() { const k = $('ket'), moi = Date.now() - ttLuc < 7000;
+  if (cl && cl.connected && moi) { k.textContent = thang() ? '⚡ nối thẳng' : 'đã nối game'; k.className = 'ok'; }
+  else if (cl && cl.connected) { k.textContent = 'chưa thấy game'; k.className = 'xau'; if (ttLuc) $('ttC').textContent = 'Mất tín hiệu game hơn 7 giây: game trong live còn mở không?'; }
+  else { k.textContent = 'mất mạng · dùng dự phòng'; k.className = ''; } }
+setInterval(veKet, 1500);
+</script>
+</body></html>
