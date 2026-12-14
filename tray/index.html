@@ -62,9 +62,9 @@ const GIA_RAW = [
  ['cobe', 'Cô Bé Thượng Ngàn', 'Hàng Cô', 'Nhạc Phủ', 'nhac', 'ngay', 'hoa', 'nui', ['hoa', 'tre', 'nhasan'], ['co'], '#1F9E6E', '#FDE047', { cv: 'Cô Bé Thượng Ngàn' }],
  ['cau2', 'Cậu Đôi', 'Hàng Cậu', 'Địa Phủ', 'dia', 'ngay', 'la', 'dong', ['da', 'dinh', 'lua'], ['dieu'], '#D9481E', '#FDE68A', { v: 41 }],
  ['caube', 'Cậu Bé Đồi Ngang', 'Hàng Cậu', 'Địa Phủ', 'dia', 'chieu', 'vang', 'doi', ['da', 'lua', 'da'], ['dieu'], '#EA6A12', '#FEF08A', { cv: 'Cậu Bé' }],
- ['m1', 'Mẫu Đệ Nhất Thượng Thiên', 'Tam Tòa Thánh Mẫu', 'Thiên Phủ', 'thien', 'ngay', 'vang', 'may', ['den_may', 'hoa'], ['mayngu', 'cauvong'], '#C8102E', '#F2C94C', { v: 0, cv: 'Tam Tòa Thánh Mẫu' }],
- ['m2', 'Mẫu Đệ Nhị Thượng Ngàn', 'Tam Tòa Thánh Mẫu', 'Nhạc Phủ', 'nhac', 'ngay', 'la', 'nui', ['den', 'thac', 'thong'], [], '#1E8A3C', '#F2C94C', { v: 1, cv: 'Tam Tòa Thánh Mẫu' }],
- ['m3', 'Mẫu Đệ Tam Thoải Phủ', 'Tam Tòa Thánh Mẫu', 'Thoải Phủ', 'thoai', 'sang', 'suong', 'bien', ['den_song', 'sen', 'thuyen'], [], '#FFFFFF', '#2C86C9', { v: 2, cv: 'Tam Tòa Thánh Mẫu' }],
+ ['m1', 'Mẫu Đệ Nhất Thượng Thiên', 'Tam Tòa Thánh Mẫu', 'Thiên Phủ', 'thien', 'ngay', 'vang', 'may', ['den_may', 'hoa'], ['mayngu', 'cauvong'], '#C8102E', '#F2C94C', { cv: 'Tam Tòa Thánh Mẫu' }],
+ ['m2', 'Mẫu Đệ Nhị Thượng Ngàn', 'Tam Tòa Thánh Mẫu', 'Nhạc Phủ', 'nhac', 'ngay', 'la', 'nui', ['den', 'thac', 'thong'], [], '#1E8A3C', '#F2C94C', { cv: 'Tam Tòa Thánh Mẫu' }],
+ ['m3', 'Mẫu Đệ Tam Thoải Phủ', 'Tam Tòa Thánh Mẫu', 'Thoải Phủ', 'thoai', 'sang', 'suong', 'bien', ['den_song', 'sen', 'thuyen'], [], '#FFFFFF', '#2C86C9', { cv: 'Tam Tòa Thánh Mẫu' }],
  ['cnh', 'Chúa Nguyệt Hồ', 'Hàng Chúa', 'Thoải Phủ', 'thoai', 'dem', 'dom', 'ho', ['den_song', 'sen', 'cau'], ['trang'], '#E8C86A', '#7A3E12', { cv: 'Chúa Nguyệt Hồ' }],
  ['ctb', 'Chúa Thác Bờ', 'Hàng Chúa', 'Thoải Phủ', 'thoai', 'ngay', 'suong', 'nuida', ['thac', 'thuyen', 'nhasan'], [], '#24407A', '#F2C94C', { cv: 'Chúa Thác Bờ' }],
  ['cnp', 'Chúa Năm Phương', 'Hàng Chúa', 'Nhạc Phủ', 'nhac', 'hoang', 'la', 'nui', ['nhasan', 'thong', 'den'], [], '#2E7D4F', '#F7D774', { ds: 'np' }],
@@ -152,19 +152,29 @@ const sfx = {
 };
 
 /* ================= NHẠC VĂN THEO GIÁ ================= */
+/* 14/12 17h anh Tú: nhạc văn nghe bị cắt ghép, lộn xộn → sửa:
+   - 2 máy phát xen kẽ: bài sau được tải sẵn từ trước, bài trước hết là bài sau vào ngay (không còn khoảng lặng giữa các bước)
+   - chơi lại cùng giá thì nhạc hát tiếp, không quay về Thỉnh; chỉ đổi giá mới phát lại từ đầu bài của giá đó
+   - 3 giá Tam Tòa chỉ phát bài Thỉnh Tam Tòa đầy đủ (bỏ đoạn thỉnh ngắn bị nghe 2 lần) */
 const NHAC = {
-  el: new Audio(), ds: [], i: 0, on: localStorage.getItem('tray_nhac') !== '0', cho: false, ten: '',
-  phat(gia) { this.ds = dsNhac(gia); this.i = 0; this.mo(); },
-  mo() { const b = this.ds[this.i]; if (!b) return; this.ten = b.ten; this.el.src = b.src; this.el.volume = 0.9; this.el.muted = MUTE; if (this.on) this.el.play().then(() => { this.cho = false; }).catch(() => { this.cho = true; }); },
-  tiep() { if (!this.ds.length) return; this.i = (this.i + 1) % this.ds.length; this.mo(); },
-  bat(v) { this.on = v; localStorage.setItem('tray_nhac', v ? '1' : '0'); if (v) this.el.play().catch(() => { this.cho = true; }); else this.el.pause(); },
-  goLai() { if (this.on && (this.cho || this.el.paused) && this.el.src) this.el.play().then(() => { this.cho = false; }).catch(() => {}); }
+  el: [new Audio(), new Audio()], cur: 0, ds: [], i: 0, giaId: '', on: localStorage.getItem('tray_nhac') !== '0', cho: false, ten: '', vol: 0.9,
+  get a() { return this.el[this.cur]; }, get b() { return this.el[1 - this.cur]; },
+  phat(gia) { if (gia.id === this.giaId && this.ds.length) { this.goLai(); return; }   // cùng giá: hát tiếp
+    this.giaId = gia.id; this.ds = dsNhac(gia); this.i = 0; this.b.removeAttribute('src'); this.b.load(); this.mo(this.a, true); },
+  mo(el, choi) { const t = this.ds[this.i]; if (!t) return; this.ten = t.ten; el.src = t.src; el.volume = this.vol; el.muted = MUTE; el.load();
+    if (choi && this.on) el.play().then(() => { this.cho = false; }).catch(() => { this.cho = true; }); this.napSau(); },
+  napSau() { const j = (this.i + 1) % this.ds.length, t = this.ds[j]; if (!t || this.ds.length < 2) return; const b = this.b; if (b.dataset.src !== t.src) { b.dataset.src = t.src; b.src = t.src; b.preload = 'auto'; b.volume = this.vol; b.muted = MUTE; b.load(); } },
+  tiep() { if (!this.ds.length) return; this.i = (this.i + 1) % this.ds.length; const t = this.ds[this.i];
+    if (this.ds.length > 1 && this.b.dataset.src === t.src) { this.cur = 1 - this.cur; const a = this.a; a.currentTime = 0; a.volume = this.vol; a.muted = MUTE; this.ten = t.ten; if (this.on) a.play().catch(() => { this.cho = true; }); this.b.dataset.src = ''; this.napSau(); }
+    else { if (this.ds.length === 1) { this.a.currentTime = 0; if (this.on) this.a.play().catch(() => {}); } else this.mo(this.a, true); } },
+  bat(v) { this.on = v; localStorage.setItem('tray_nhac', v ? '1' : '0'); if (v) this.a.play().catch(() => { this.cho = true; }); else this.el.forEach(e => e.pause()); },
+  goLai() { const a = this.a; if (this.on && (this.cho || a.paused) && a.src) a.play().then(() => { this.cho = false; }).catch(() => {}); }
 };
-NHAC.el.preload = 'auto';
-NHAC.el.addEventListener('ended', () => NHAC.tiep());
-NHAC.el.addEventListener('error', () => setTimeout(() => NHAC.tiep(), 800));
+NHAC.el.forEach((e, k) => { e.preload = 'auto';
+  e.addEventListener('ended', () => { if (k === NHAC.cur) NHAC.tiep(); });
+  e.addEventListener('error', () => { if (k === NHAC.cur && e.getAttribute('src')) setTimeout(() => NHAC.tiep(), 600); }); });
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { sfx.unlock(); NHAC.goLai(); }));
-function datTieng(m) { MUTE = m; NHAC.el.muted = m; }
+function datTieng(m) { MUTE = m; NHAC.el.forEach(e => { e.muted = m; }); }
 
 /* ================= KHUNG & THẾ GIỚI ================= */
 const GROUND_Y = 468, S = 1.85, VIEW_Y0 = 330, VIEW_Y1 = 1440, VW = W / S, WTOP = GROUND_Y + 80 - (VIEW_Y1 - VIEW_Y0) / S;
