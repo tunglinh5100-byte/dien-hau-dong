@@ -382,13 +382,15 @@ const laQH = gi => gi != null && /^(Quan|Ông Hoàng)/.test(GIA[gi].ten);   /* 1
 /* 14/12 Quỳnh: mô tuýp chung hàng nữ (Chúa, Chầu, Cô) theo kịch bản các giá */
 const laNu = gi => gi != null && /^(Chúa|Chầu|Cô)/.test(GIA[gi].ten);
 const TRAO_LOC = ['Chầu Mười Đồng Mỏ', 'Cô Bơ Thoải Cung', 'Cô Chín Sòng Sơn'];      /* phát lộc trao tay, không tung */
-const UONG_THANG = ['Chầu Mười Đồng Mỏ', 'Chầu Bé Bắc Lệ'];                          /* uống không che quạt */
+const UONG_THANG = [];  /* 14/12 11:34 Quỳnh: tất cả hàng nữ ngồi xếp bằng, dùng quạt che miệng, uống 3 lần */
+const TUNG_TIEN = /^Chúa|Chầu Đệ Nhị|Chầu Lục|Chầu Bé|Cô Sáu|Cô Đôi|Cô Bé/, TUNG_QUA = /Chầu Đệ Nhị|Chầu Lục|Chầu Bé|Cô Đôi|Cô Sáu|Cô Bé/;  /* 14/12 Quỳnh: ai tung tiền, ai tung quả hoa */
+const coBuocTung = (gi, re) => GIA[gi].b.some(x => re.test(x[0].toLowerCase()));
 function nhomNu(t, gi) { const ten = GIA[gi].ten;
   if (ten === 'Chầu Mười Đồng Mỏ' && /dâng nhang/.test(t)) return 'f_vai';
   if (/vái hương|bái hương|tấu hương/.test(t)) return 'f_vai'; if (/dâng nhang|bài sai|bái sai/.test(t)) return 'f_nhang'; if (/khai quang/.test(t)) return 'f_khai';
   if (/mồi/.test(t)) return 'f_moi'; if (/chèo/.test(t)) return ten === 'Cô Bơ Thoải Cung' ? 'f_cheo2' : 'f_cheo1'; if (/quạt/.test(t)) return 'f_quat2';
-  if (/cờ/.test(t)) return 'f_co'; if (/kiếm/.test(t)) return 'f_kiemco'; if (/tung tiền/.test(t)) return 'f_tungtien'; if (/tung lộc|tung quả|tung hoa/.test(t)) return 'f_tungqua';
-  if (/ban lộc/.test(t)) return 'f_banloc'; if (/phát lộc/.test(t)) return TRAO_LOC.includes(ten) ? 'f_traoloc' : 'f_tungtien';
+  if (/cờ/.test(t)) return 'f_co'; if (/kiếm/.test(t)) return 'f_kiemco'; if (/tung tiền/.test(t)) return coBuocTung(gi, /tung lộc|tung quả|tung hoa/) || !TUNG_QUA.test(ten) ? 'f_tungtien' : 'f_tungall'; if (/tung lộc|tung quả|tung hoa/.test(t)) return coBuocTung(gi, /tung tiền/) || !TUNG_TIEN.test(ten) ? 'f_tungqua' : 'f_tungall'; if (0) return 'f_tungqua';
+  if (/ban lộc/.test(t)) return 'f_banloc'; if (/phát lộc/.test(t)) return TRAO_LOC.includes(ten) ? 'f_traoloc' : TUNG_QUA.test(ten) && !coBuocTung(gi, /tung lộc|tung quả|tung hoa/) ? 'f_tungall' : 'f_tungtien';
   if (/tửu|rượu|trà|nước|nghe văn/.test(t)) return UONG_THANG.includes(ten) ? 'f_uong2' : 'f_uong'; if (/se giá|xe giá/.test(t)) return 'f_se'; return null; }
 function nhomBuoc(ten, gi, bi) { const l = loaiBuoc(ten), t = ten.toLowerCase();
   if (laNu(gi)) { const f = nhomNu(t, gi); if (f) return f; }
@@ -486,11 +488,11 @@ const NOI_DUNG = {
     ll: [q3('Ai dâng chén cà phê lên?', 'Tay khăn', 'Cung văn', 'Con nhang'), q3('Ai châm thuốc khi Thánh cầm điếu thuốc?', 'Tay hương', 'Tay khăn', 'Thanh đồng tự châm')] }),
 
   /* ---------- 14/12: hàng nữ (Chúa, Chầu, Cô) — theo kịch bản các giá của Quỳnh ---------- */
-  f_vai: (na, u, d, gi) => { const v = vaiNu(gi), co = /^Cô/.test(GIA[gi].ten);
+  f_vai: (na, u, d, gi) => { const v = vaiNu(gi), co = true; /* 14/12 Quỳnh: tất cả hàng nữ đều nhận 3 nén hương từ tay hương, chứng hương rồi vái 3 vái */
     return { y: `${v} vái hương: Thánh đứng dậy, chắp tay vái 3 vái hướng về Công đồng, thể hiện sự thành kính, cung kính.`,
-    l: ['Từ từ đứng dậy, giữ tư thế trang nghiêm, đứng giữa chiếu, lưng quay về camera, mặt hướng về Công đồng.', co ? 'Nhận 3 nén hương và quạt từ tay hương bằng hai tay, nâng hương đặt lên quạt để trước ngực.' : 'Chắp tay trước ngực.', 'Cúi người vái lần lượt 3 vái, mỗi vái nhịp nhàng, chậm rãi.', co ? 'Vái xong đứng thẳng, lùi về phía bên phải.' : 'Vái xong đứng thẳng, giữ dáng trang nghiêm.'],
-    d: ['Đứng dậy giữa chiếu.', co ? 'Đưa tay nhận hương và quạt từ tay hương.' : 'Chắp tay trước ngực.', 'Cúi người vái 3 vái, chậm rãi.'],
-    k: [q3('Khi vái hương, Thánh vái mấy vái?', '3 vái', '5 vái', '1 vái'), q3('Hàng Cô nhận gì từ tay hương khi vái hương?', 'Ba nén hương và chiếc quạt', 'Bó đuốc', 'Chén rượu')],
+    l: ['Từ từ đứng dậy, giữ tư thế trang nghiêm, đứng giữa chiếu, lưng quay về camera, mặt hướng về Công đồng.', co ? 'Nhận 3 nén hương từ tay hương bằng hai tay, chứng hương, nâng hương trước ngực (hàng Cô nhận kèm quạt, đặt hương lên quạt).' : 'Chắp tay trước ngực.', 'Cúi người vái lần lượt 3 vái, mỗi vái nhịp nhàng, chậm rãi.', 'Vái xong đứng thẳng, lùi về phía bên phải.'],
+    d: ['Đứng dậy giữa chiếu.', 'Đưa tay nhận 3 nén hương từ tay hương, chứng hương.', 'Cúi người vái 3 vái, chậm rãi.'],
+    k: [q3('Khi vái hương, Thánh vái mấy vái?', '3 vái', '5 vái', '1 vái'), q3('Khi vái hương, Thánh nhận gì từ tay hương?', 'Ba nén hương (chứng hương rồi vái 3 vái)', 'Bó đuốc', 'Chén rượu')],
     ll: [q3('Vái hương thực hiện ở tư thế nào?', 'Đứng giữa chiếu, lưng quay về camera, mặt hướng Công đồng', 'Ngồi xếp bằng trên sập', 'Quỳ quay mặt xuống con nhang'), q3('Hàng Cô đặt 3 nén hương ở đâu khi vái?', 'Đặt lên quạt để trước ngực', 'Cắm lên búi tóc', 'Kẹp vào thắt lưng')] }; },
   f_nhang: (na, u, d, gi) => ({ y: `Dâng nhang (bài sai): Thánh đi xuyến, tay cầm quạt có kẹp 3 nén hương vẽ những vòng tròn trước mặt — dâng hương kính cáo Công đồng.`,
     l: ['Bước chân đi xuyến từ trái sang phải, chân nọ nối tiếp chân kia, di chuyển theo hình vòng cung, thân xoay nhẹ theo hướng đi.', 'Tay phải cầm quạt, trên quạt kẹp 3 nén hương (hàng Cô giữ nguyên 3 nén từ lúc vái hương), đưa ra phía trước; tay trái chống eo nhẹ.', 'Cổ tay xoay mềm mại, quạt vẽ những vòng tròn liên tiếp, lúc nâng lên, lúc hạ xuống theo nhịp văn, lặp lại 2–3 lần.', 'Lưng luôn quay về camera. ' + phongNu(gi)],
@@ -498,7 +500,7 @@ const NOI_DUNG = {
     k: [q3('Khi dâng nhang, trên quạt kẹp mấy nén hương?', '3 nén hương', '1 nén hương', '9 nén hương'), q3('Bước chân khi dâng nhang gọi là gì?', 'Đi xuyến', 'Đi đều bước', 'Nhảy lò cò')],
     ll: [q3('Khi dâng nhang, quạt được múa thế nào?', 'Vẽ những vòng tròn liên tiếp trước mặt, lúc nâng lúc hạ theo nhịp văn', 'Phe phẩy quạt mát', 'Gập quạt cầm im'), q3('Đi xuyến là đi thế nào?', 'Từ trái sang phải, chân nọ nối chân kia theo hình vòng cung', 'Tiến thẳng về ban thờ', 'Đứng yên tại chỗ')] }),
   f_khai: (na, u, d, gi) => ({ y: 'Khai quang: dùng bó đuốc khai quang chứng đàn, chứng sớ, chứng mã, khai quang đàn tràng.',
-    l: ['Tiếp tục đi xuyến từ trái sang phải, thân xoay nhẹ theo hướng di chuyển.', 'Một tay cầm đuốc đưa lên, hạ xuống, di chuyển theo các hướng trước mặt, hai bên và xung quanh.', /Chầu Bé/.test(GIA[gi].ten) ? 'Tay còn lại cầm quạt, xoay cổ tay đưa quạt lên xuống phối hợp với tay cầm đuốc.' : 'Tay còn lại chống nhẹ lên hông, liên tục xoay cổ tay.', 'Đứng chếch 3/4 so với camera, không quay cả người xuống phía camera. Giơ đuốc xa người kẻo bỏng. ' + phongNu(gi)],
+    l: ['Tiếp tục đi xuyến từ trái sang phải, thân xoay nhẹ theo hướng di chuyển.', 'Một tay cầm đuốc đưa lên, hạ xuống, di chuyển theo các hướng trước mặt, hai bên và xung quanh.', 'Tay còn lại chống nhẹ lên hông, liên tục xoay cổ tay.', 'Đứng chếch 3/4 so với camera, không quay cả người xuống phía camera. Giơ đuốc xa người kẻo bỏng. ' + phongNu(gi)],
     d: ['Đứng giữa chiếu.', 'Nhận đuốc từ tay hương.', 'Đi xuyến từ trái sang phải.', 'Tay cầm đuốc đưa lên cao rồi hạ xuống (3 lần), tay kia chống hông.'],
     k: [q3('Khai quang dùng vật gì?', 'Bó đuốc', 'Chiếc quạt', 'Mái chèo'), q3('Khai quang để làm gì?', 'Khai quang chứng đàn, chứng sớ, chứng mã, khai quang đàn tràng', 'Mời Thánh giáng bóng ngự đồng', 'Phát lộc cho bách gia')],
     ll: [q3('Khi múa khai quang, Thánh đứng thế nào so với camera?', 'Chếch 3/4, không quay cả người xuống phía camera', 'Quay mặt thẳng vào camera', 'Nằm xuống chiếu'), q3('Khi một tay cầm đuốc, tay còn lại làm gì?', 'Chống nhẹ lên hông, xoay cổ tay', 'Cầm thêm một bó đuốc', 'Che mặt')] }),
@@ -542,6 +544,11 @@ const NOI_DUNG = {
     d: ['Đưa tay nhận giỏ lộc (quả, hoa) từ tay hương.', 'Vung tay tung quả, tung hoa ra phía trước (5 lần).'],
     k: [q3('Tung lộc gồm những gì?', 'Quả và hoa (sau khi tung hết tiền)', 'Chén rượu', 'Bó đuốc')],
     ll: [q3('Khi tung lộc, tay còn lại cầm gì?', 'Cầm quạt múa theo nhịp văn', 'Cầm kiếm', 'Chống xuống chiếu'), q3('Khi tung lộc, lưng Thánh hướng về đâu?', 'Luôn quay về camera, chỉ nghiêng nhẹ khi tung', 'Quay hẳn xuống con nhang', 'Nằm ngửa')] }),
+  f_tungall: (na, u, d, gi) => ({ y: 'Phát lộc: Thánh tung tiền mưa rồi tung quả, tung hoa ban cho con nhang, đệ tử. "Một miếng lộc Thánh bằng một gánh lộc trần".',
+    l: ['Đưa mồi lại cho tay hương rồi đi xuyến từ trái sang phải.', 'Tung tiền trước: tay cầm tiền đưa lên thật cao rồi tung, tiền rơi xuống phía con nhang, phía trước và hai bên.', 'Tung hết tiền thì tung quả rồi tung hoa, nâng nhẹ lên cao rồi rải về phía trước, sang hai bên.', 'Tay còn lại múa theo nhịp văn; lưng vẫn quay về camera, chỉ hơi nghiêng người khi tung. ' + phongNu(gi)],
+    d: ['Đi xuyến từ trái sang phải.', 'Tay cầm tiền đưa lên thật cao rồi tung (4 lần).', 'Nhận giỏ lộc (quả, hoa) từ tay hương.', 'Vung tay tung quả, tung hoa (5 lần).'],
+    k: [q3('Thứ tự phát lộc của giá này?', 'Tung tiền trước, rồi tung quả, tung hoa', 'Tung hoa trước rồi mới tung tiền', 'Chỉ trao tay, không tung'), q3('Lộc Thánh có ý nghĩa gì?', 'Một miếng lộc Thánh bằng một gánh lộc trần', 'Chỉ để trang trí', 'Phải trả lại đền')],
+    ll: [q3('Trước khi tung tiền, Thánh đưa mồi cho ai?', 'Tay hương', 'Con nhang', 'Cung văn'), q3('Khi tung lộc, lưng Thánh hướng về đâu?', 'Luôn quay về camera, chỉ nghiêng nhẹ khi tung', 'Quay hẳn xuống con nhang', 'Nằm ngửa')] }),
   f_traoloc: (na, u, d, gi) => ({ y: 'Phát lộc (trao tay): Thánh ngồi trao lộc cho tay hương đi phát cho con nhang — không tung.',
     l: ['Vẫn ngồi, lưng quay về camera.', GIA[gi].ten === 'Cô Chín Sòng Sơn' ? 'Cầm bao lì xì đỏ (và các món lộc chanh, khế, ô mai) từ khay.' : 'Cầm một xấp tiền từ khay.', 'Xoay nửa người sang bên (không quay hẳn người lại), đưa lộc cho tay hương; tay hương hai tay đón lấy rồi đi phát cho con nhang.', 'Không tung, không ném — chỉ trao tay. Trao xong xoay lại, ngồi nghe văn.'],
     d: ['Ngồi giữa chiếu.', 'Cầm lộc từ khay (tay đưa xuống tầm bụng phía trước).', 'Xoay nửa người, đưa lộc cho tay hương.'],
@@ -552,17 +559,21 @@ const NOI_DUNG = {
     d: ['Ngồi trên thảm hầu.', 'Cầm lộc (tay đưa xuống tầm bụng phía trước).', 'Đưa lộc cho người lên xin lộc.'],
     k: [q3('Ban lộc diễn ra thế nào?', 'Con nhang lần lượt lên tấu trình, xin lộc, Thánh ban lộc từng người', 'Thánh tung tiền khắp chiếu', 'Con nhang tự lấy lộc')],
     ll: [q3('Khi con nhang tấu trình, Thánh làm gì?', 'Chăm chú lắng nghe, gật đầu hoặc đưa tay ra hiệu', 'Đứng dậy múa', 'Quay đi chỗ khác')] }),
-  f_uong: (na, u, d, gi) => ({ y: `Ngự ${u === 'ruou' ? 'tửu' : 'trà'} nghe văn: Thánh ngồi quỳ chân, dùng quạt che miệng, khoan thai uống 3 lần rồi ngồi nghe văn.`,
-    l: ['Ngồi quỳ chân, lưng quay về camera, mặt hướng công đồng, dáng thẳng, duyên dáng.', 'Tay trái cầm quạt, tay phải cầm chén ' + (u === 'ruou' ? 'rượu' : 'nước') + ' (nhận từ hầu dâng, chứng hương).', 'Nâng chén ngang tầm công đồng như mời, đưa quạt lên che ngang miệng rồi khoan thai uống một ngụm nhỏ sau quạt.', 'Uống xong đưa chén vòng từ mặt trước ra mặt sau quạt thành một vòng tròn, rồi che quạt uống lần hai, lần ba như vậy.', 'Uống xong lần ba, hạ chén, tay trái vẫn cầm quạt, ngồi lắc lư rất nhẹ theo nhịp, đầu gật khẽ nghe văn.'],
-    d: ['Ngồi quỳ chân giữa chiếu.', 'Cầm hương chứng chén hầu dâng đưa.', 'Nâng chén ngang tầm công đồng như mời.', 'Mỗi lượt: quạt tay trái che ngang miệng → đưa chén lên uống. Làm đủ 3 lượt.'],
+  f_uong: (na, u, d, gi) => ({ y: `Ngự ${u === 'ruou' ? 'tửu' : 'trà'} nghe văn: Thánh ngồi xếp bằng, dùng quạt che miệng, khoan thai uống 3 lần rồi ngồi nghe văn.`,
+    l: ['Ngồi khoanh chân (xếp bằng), lưng quay về camera, mặt hướng công đồng, dáng thẳng, duyên dáng.', 'Tay trái cầm quạt, tay phải cầm chén ' + (u === 'ruou' ? 'rượu' : 'nước') + ' (nhận từ hầu dâng, chứng hương).', 'Nâng chén ngang tầm công đồng như mời, đưa quạt lên che ngang miệng rồi khoan thai uống một ngụm nhỏ sau quạt.', 'Uống xong đưa chén vòng từ mặt trước ra mặt sau quạt thành một vòng tròn, rồi che quạt uống lần hai, lần ba như vậy.', (GIA[gi].ten === 'Chầu Mười Đồng Mỏ' ? 'Chầu Mười uống dứt khoát, mỗi lượt hầu dâng rót thêm. ' : '') + 'Uống xong lần ba, hạ chén, tay trái vẫn cầm quạt, ngồi lắc lư rất nhẹ theo nhịp, đầu gật khẽ nghe văn.'],
+    d: ['Ngồi xếp bằng giữa chiếu.', 'Cầm hương chứng chén hầu dâng đưa.', 'Nâng chén ngang tầm công đồng như mời.', 'Mỗi lượt: quạt tay trái che ngang miệng → đưa chén lên uống. Làm đủ 3 lượt.'],
     k: [q3('Khi ngự tửu, hàng Chúa, Chầu, Cô che miệng bằng gì?', 'Chiếc quạt cầm tay trái', 'Khăn phủ diện', 'Bàn tay phải'), q3('Uống xong mỗi lượt, chén được đưa thế nào?', 'Vòng từ mặt trước ra mặt sau quạt thành một vòng tròn', 'Úp chén xuống chiếu', 'Đưa chén cho con nhang')],
-    ll: [q3('Thánh nữ uống mấy lần?', '3 lần', '1 lần', '7 lần'), q3('Khi ngự tửu, Thánh nữ ngồi thế nào?', 'Ngồi quỳ chân, dáng thẳng, duyên dáng', 'Đứng giữa chiếu', 'Nằm nghiêng')] }),
+    ll: [q3('Thánh nữ uống mấy lần?', '3 lần', '1 lần', '7 lần'), q3('Khi ngự tửu, Thánh nữ ngồi thế nào?', 'Ngồi khoanh chân (xếp bằng), dáng thẳng, duyên dáng', 'Đứng giữa chiếu', 'Nằm nghiêng')] }),
   f_uong2: (na, u, d, gi) => ({ y: 'Ngự tửu nghe văn: Thánh ngồi khoan thai, nâng chén như mời rồi uống 3 lần.',
     l: ['Ngồi ' + (GIA[gi].ten === 'Chầu Bé Bắc Lệ' ? 'khoanh chân ngay ngắn trên thảm hầu' : 'quỳ chân') + ', lưng quay về camera, mặt hướng công đồng.', 'Nhận chén từ hầu dâng, chứng hương.', 'Nâng chén ngang tầm công đồng như mời, rồi uống ' + (GIA[gi].ten === 'Chầu Mười Đồng Mỏ' ? 'một ngụm dứt khoát' : 'từ từ') + '; rót thêm rồi lặp lại đủ 3 lần.', 'Uống xong hạ chén, ngồi khoan thai nghe văn, đầu gật khẽ theo nhịp.'],
     d: ['Ngồi giữa chiếu.', 'Cầm hương chứng chén hầu dâng đưa.', 'Mỗi lượt: nâng chén như mời → đưa chén lên uống. Làm đủ 3 lượt.'],
     k: [q3('Trước khi uống, Thánh nâng chén thế nào?', 'Ngang tầm công đồng như mời', 'Giơ cao quá đầu', 'Đặt xuống chiếu')],
     ll: [q3('Ngự tửu lặp lại mấy lần?', '3 lần', '1 lần', '5 lần'), q3('Chén rượu được lấy thế nào?', 'Nhận từ hầu dâng, chứng hương', 'Tự lấy trên ban thờ', 'Con nhang mang lên')] }),
-  f_se: (na, u, d, gi) => ({ y: 'Se giá (xe giá): Thánh hồi cung, kết thúc giá hầu.',
+  f_se: (na, u, d, gi) => /^Cô/.test(GIA[gi].ten) ? ({ y: 'Xe giá: Thánh Cô hồi cung, kết thúc giá hầu.',
+    l: ['Ngồi nghe văn rồi xe giá, không đứng dậy, không đổi chỗ ngồi.', 'Cầm khăn đỏ trơn trùm lên đầu, trùm kín đầu và mặt, khăn rủ xuống hai vai.', 'Hàng Cô có thể xe giá bằng quạt: hai tay đưa lên trước trán, một tay cầm quạt giơ che trước mặt, tay kia chạm nhẹ vào quạt (hoặc đưa hai tay ra trước, ngửa lòng bàn tay như các giá khác).', 'Phong thái nhẹ nhàng, duyên dáng, khoan thai, không nhanh.'],
+    d: ['Ngồi giữa chiếu.', 'Hai tay đưa khăn đỏ trùm lên đầu.', 'Hai tay đưa lên trước trán, một tay cầm quạt che trước mặt, tay kia chạm nhẹ vào quạt.'],
+    k: [q3('Xe giá là gì?', 'Thánh hồi cung, kết thúc giá hầu', 'Bắt đầu giá hầu', 'Bước phát lộc')],
+    ll: [q3('Hàng Cô có thể xe giá với quạt thế nào?', 'Hai tay trước trán, một tay cầm quạt che mặt, tay kia chạm nhẹ vào quạt', 'Ném quạt cho tay hương', 'Phe phẩy quạt'), q3('Khi xe giá, khăn đỏ được trùm thế nào?', 'Trùm kín đầu và mặt, rủ xuống hai vai', 'Quàng ở cổ', 'Buộc ngang lưng')] }) : ({ y: 'Se giá (xe giá): Thánh hồi cung, kết thúc giá hầu.',
     l: ['Ngồi nghe văn rồi se giá, không đứng dậy, không đổi chỗ ngồi.', 'Cầm khăn đỏ trơn trùm lên đầu, trùm kín đầu và mặt, khăn rủ xuống hai vai.', 'Ngồi yên dưới khăn một nhịp, rồi đưa hai tay ra trước, bên ngoài khăn, mở lòng bàn tay hướng lên.', 'Phong thái trang nghiêm, khoan thai, nhẹ nhàng, duyên dáng, không nhanh.'],
     d: ['Ngồi giữa chiếu.', 'Hai tay đưa khăn đỏ trùm lên đầu.', 'Đưa hai tay ra trước, ngoài khăn, mở lòng bàn tay hướng lên.'],
     k: [q3('Se giá là gì?', 'Thánh hồi cung, kết thúc giá hầu', 'Bắt đầu giá hầu', 'Bước phát lộc')],
@@ -575,10 +586,10 @@ const NOI_DUNG = {
 function baiHoc(gi, bi) { const ten = GIA[gi].b[bi][0], l = loaiBuoc(ten), nh = nhomBuoc(ten, gi, bi), f = NOI_DUNG[nh] || NOI_DUNG.mua; return f(laNam(gi), doUong(gi, ten), DO[l] || 'đạo cụ', gi); }
 function viecBuoc(gi, bi) { const ten = GIA[gi].b[bi][0], nh = nhomBuoc(ten, gi, bi), na = laNam(gi);
   return { thinh: ['ngoi', na ? 'hieu_trai' : 'hieu_phai', 'tungkhan'], m_kiem: ['dung', 'nhan', 'kiem_len', 'vongkiem', 'quadau', 'thukiem'], m_kiem2: ['dung', 'nhan', 'songkiem', 'vongkiem', 'thukiem2'], m_dao: ['dung', 'nhan', 'ngangdao', 'caodao', 'thudao'], m_cheo: ['dung', 'nhan', 'cheo_p', 'cheo_t'], m_heo: ['dung', 'nhan', 'heo'], m_co: ['dung', 'nhan', 'vongco', 'thuco'], m_tho: ['dung', 'nhan', 'viet', 'dilai'], ngheyen: ['ngoi', 'yen', 'quaydau'], cafe: ['ngoi', 'chung', 'uong'],
-    f_vai: /^Cô/.test(GIA[gi].ten) ? ['dung', 'nhan', 'vai3d'] : ['dung', 'vai3d'], f_nhang: ['dung', 'nhan', 'xuyen', 'quatvong'], f_khai: ['dung', 'nhan', 'xuyen', 'duoc'], f_moi: ['nhan', 'xuyen', 'mua'],
+    f_vai: ['dung', 'nhan', 'vai3d'], f_nhang: ['dung', 'nhan', 'xuyen', 'quatvong'], f_khai: ['dung', 'nhan', 'xuyen', 'duoc'], f_moi: ['nhan', 'xuyen', 'mua'],
     f_cheo1: ['dung', 'nhan', 'cheo_p', 'cheo_t'], f_cheo2: ['dung', 'nhan', 'cheo_p', 'cheo_t'], f_quat2: ['dung', 'nhan', 'quatluot', 'quatcao'], f_co: ['dung', 'nhan', 'vongco', 'thuco'],
-    f_kiemco: ['dung', 'nhan', 'kiemco', 'vongkiem'], f_tungtien: ['xuyen', 'tungcao'], f_tungqua: ['nhan', 'loc'], f_traoloc: ['ngoi', 'camloc', 'trao'], f_banloc: ['ngoi', 'camloc', 'trao'],
-    f_uong: ['ngoi', 'chung', 'moi', 'quatche', 'uong', 'quatche', 'uong', 'quatche', 'uong'], f_uong2: ['ngoi', 'chung', 'moi', 'uong', 'moi', 'uong', 'moi', 'uong'], f_se: ['ngoi', 'trumkhan', 'motay'], thayao: ['ngoi', 'chung', 'giang'], huong: na ? ['dung', 'nhan', 'tien', 'vai5', 'lui'] : ['nhan', 'vai3'], khai: ['dung', 'nhan', 'xinphep', 'phai_cao', 'quay_phai', 'trai_cao', 'quay_trai'],
+    f_kiemco: ['dung', 'nhan', 'kiemco', 'vongkiem'], f_tungtien: ['xuyen', 'tungcao'], f_tungqua: ['nhan', 'loc'], f_tungall: ['xuyen', 'tungcao', 'nhan', 'loc'], f_traoloc: ['ngoi', 'camloc', 'trao'], f_banloc: ['ngoi', 'camloc', 'trao'],
+    f_uong: ['ngoi', 'chung', 'moi', 'quatche', 'uong', 'quatche', 'uong', 'quatche', 'uong'], f_uong2: ['ngoi', 'chung', 'moi', 'uong', 'moi', 'uong', 'moi', 'uong'], f_se: /^Cô/.test(GIA[gi].ten) ? ['ngoi', 'trumkhan', 'quatmat'] : ['ngoi', 'trumkhan', 'motay'], thayao: ['ngoi', 'chung', 'giang'], huong: na ? ['dung', 'nhan', 'tien', 'vai5', 'lui'] : ['nhan', 'vai3'], khai: ['dung', 'nhan', 'xinphep', 'phai_cao', 'quay_phai', 'trai_cao', 'quay_trai'],
     nghe: ['ngoi', 'chung', 'moi', 'uong', 'chung', 'moi', 'uong', 'chung', 'moi', 'uong'], loc: ['ngoi', 'radau', 'camloc', 'rut', 'trao'], tung: ['nhan', 'loc'], mua: ['nhan', 'mua'], xe: ['ngoi', 'data', 'xegia'] }[nh] || ['nhan', 'mua']; }
 /* hầu dâng nào phối hợp: 0 = tay hương (bên trái màn hình), 1 = tay khăn (bên phải) */
 const benViec = (nh, gi) => ['huong', 'khai'].includes(nh) || /^m_|^f_/.test(nh) ? 0 : laQH(gi) && GIA[gi].ten !== 'Ông Hoàng Bảy' && ['nghe', 'loc'].includes(nh) ? 0 : 1;   /* Quan/Hoàng: tay hương dâng rượu, nhận lộc; Ông Bảy: tay khăn dâng cà phê, nhận lộc */
@@ -653,6 +664,7 @@ const KT = {
   duoc: { ten: 'Tay cầm đuốc đưa lên cao rồi hạ xuống (3 lần), tay kia chống hông', dem: 3, buoc: (s, st) => { const cao = s.D[16].y < s.mui.y - .1 * s.sw; if (cao && !st.cao) { st.cao = true; st.n = (st.n || 0) + 1; } if (s.D[16].y > s.vai.y + .2 * s.sw) st.cao = false; return st.n || 0; } },
   tungcao: { ten: 'Tay cầm tiền đưa lên thật cao rồi tung (4 lần)', dem: 4, buoc: (s, st) => { const cao = [15, 16].some(i => s.D[i].y < s.mui.y - .2 * s.sw); if (cao && !st.cao) { st.cao = true; st.n = (st.n || 0) + 1; } if ([15, 16].every(i => s.D[i].y > s.vai.y)) st.cao = false; return st.n || 0; } },
   quatche: { ten: 'Tay trái đưa quạt lên che ngang miệng', can: .6, ok: s => kc(s.D[15], s.mui) < .8 * s.sw },
+  quatmat: { ten: 'Hai tay đưa lên trước trán, một tay cầm quạt che mặt, tay kia chạm nhẹ vào quạt', can: 1, ok: s => [15, 16].every(i => kc(s.D[i], s.mui) < 1 * s.sw && s.D[i].y < s.vai.y) && kc(s.D[15], s.D[16]) < .8 * s.sw },
   trumkhan: { ten: 'Hai tay đưa khăn đỏ trùm lên đầu', can: .6, ok: s => s.D[15].y < s.mui.y && s.D[16].y < s.mui.y },
   motay: { ten: 'Đưa hai tay ra trước, ngoài khăn, mở lòng bàn tay hướng lên', can: 1.2, ok: s => [15, 16].every(i => s.D[i].y > s.vai.y - .2 * s.sw && s.D[i].y < s.vai.y + 1 * s.sw) && kc(s.D[15], s.D[16]) > .3 * s.sw && kc(s.D[15], s.D[16]) < 1.6 * s.sw },
   quatluot: { ten: 'Quạt ngang tầm mặt, lướt chậm sang phải rồi sang trái', dem: 2, buoc: (s, st) => { const m = md(s.D[15], s.D[16]), d = (m.x - s.vai.x) / s.sw; if (m.y > s.vai.y + .3 * s.sw) return (st.a || 0) + (st.b || 0); if (d > .4) st.a = 1; if (d < -.4) st.b = 1; return (st.a || 0) + (st.b || 0); } },
@@ -664,7 +676,7 @@ const KT = {
 /* ---------- thực hành: lần lượt từng việc, hầu dâng vào đúng lúc ---------- */
 let TH = null;
 function thucHanh(gi, bi, thi) { return new Promise(res => { const ten = GIA[gi].b[bi][0], nh = nhomBuoc(ten, gi, bi), PROP = { m_kiem: 'kiem', m_kiem2: 'kiem2', m_dao: 'dao', m_cheo: 'cheo', m_heo: 'heo2', m_co: 'co1', m_tho: 'tho',
-    f_vai: 'huong', f_nhang: 'quat', f_khai: 'khai', f_moi: 'moi', f_cheo1: 'cheo', f_cheo2: 'cheo', f_quat2: 'quat', f_co: 'co1', f_kiemco: 'kiem', f_tungqua: 'loc' }; TH = { gi, bi, l: PROP[nh] || loaiBuoc(ten), nh, uong: nh === 'cafe' ? 'cafe' : doUong(gi, ten), thi, ds: viecBuoc(gi, bi), i: -1, kq: [], res, han: thi ? 18 : 25, ben: benViec(nh, gi) }; sangViec(); }); }
+    f_vai: 'huong', f_nhang: 'quat', f_khai: 'khai', f_moi: 'moi', f_cheo1: 'cheo', f_cheo2: 'cheo', f_quat2: 'quat', f_co: 'co1', f_kiemco: 'kiem', f_tungqua: 'loc', f_tungall: 'loc' }; TH = { gi, bi, l: PROP[nh] || loaiBuoc(ten), nh, uong: nh === 'cafe' ? 'cafe' : doUong(gi, ten), thi, ds: viecBuoc(gi, bi), i: -1, kq: [], res, han: thi ? 18 : 25, ben: benViec(nh, gi) }; sangViec(); }); }
 function sangViec() { TH.i++; TH.giu = 0; TH.st = {}; TH.t0 = performance.now(); TH.san = false; TH.tienDo = 0; const k = TH.ds[TH.i], h = HD[TH.ben];
   if (!k) { const xong = TH, r = tinhDiem(xong.kq); HD.forEach(x => { if (x.choNhan) { x.daNhan = true; } }); TH = null; veViec(); setTimeout(() => xong.res(r), 900); return; }
   const dangCho = h.choNhan && h.tt !== 've' && h.tt !== 'ngoi';
@@ -732,6 +744,7 @@ function dangViec(k, t, ben) { const p = dangCho(t), c = 2 / 3, s = (i, x, y) =>
     case 'duoc': { const a = Math.sin(t * 3); tay(1, .16, .24 - a * .06, .14, .14 - a * .22); tay(0, -.14, .44, -.07, .55); break; }
     case 'tungcao': { const a = Math.sin(t * 3); tay(1, .16, .24 - a * .06, .14, .12 - a * .26); tay(0, -.14, .44, -.07, .55); break; }
     case 'quatche': ngoi(); tay(0, -.08, .3, -.02, .2); tay(1, .13, .42, .06, .5); break;
+    case 'quatmat': ngoi(); tay(0, -.08, .3, -.02, .19); tay(1, .08, .3, .03, .19); break;
     case 'trumkhan': ngoi(); tay(0, -.1, .2, -.05, .08); tay(1, .1, .2, .05, .08); break;
     case 'motay': ngoi(); tay(0, -.12, .38, -.08, .4); tay(1, .12, .38, .08, .4); break;
     case 'quatluot': { const a = Math.sin(t * 1.6) * .12; tay(0, -.1 + a, .3, -.05 + a, .24); tay(1, .1 + a, .3, .05 + a, .24); break; }
