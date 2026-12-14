@@ -53,6 +53,7 @@ const giongVi = () => { try { return speechSynthesis.getVoices().find(v => /^vi/
 function moKhoaAm() { try { AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => {}); } catch (e) {} try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} bip(440, .03); }
 function docMay(c, id) { const v = giongVi(); if (!v) { setTimeout(() => { if (AU_ID === id) docTiep(); }, 300 + c.length * 45); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(c); u.voice = v; u.lang = v.lang; u.rate = 1.08; u.onend = u.onerror = () => { if (AU_ID === id) docTiep(); }; speechSynthesis.speak(u); } catch (e) { setTimeout(() => { if (AU_ID === id) docTiep(); }, 300 + c.length * 45); } }
 function docTiep() { const c = HANG.shift(), id = ++AU_ID; if (!c) { NOI = false; NOI_XONG = performance.now(); GA = null; const f = NOI_CB; NOI_CB = null; f && f(); return; } NOI = true; GA = AU;
+  setTimeout(() => { if (AU_ID === id) { try { AU.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} docTiep(); } }, 2500 + c.length * 110);   /* 14/12: iPhone có lúc không báo xong tiếng → tự đi tiếp, không treo */
   if (GG_LOI >= 2) { docMay(c, id); return; }
   AU.onended = () => { if (AU_ID === id) { GG_LOI = 0; docTiep(); } }; AU.onerror = () => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } };
   AU.src = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&total=1&idx=0&textlen=' + c.length + '&q=' + encodeURIComponent(c); AU.playbackRate = 1.12;
@@ -73,27 +74,30 @@ function batMic() { if (!MIC_ON) { MIC_LOI = 'Micro đang tắt — bấm nút s
   REC.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') MIC_LOI = 'Chưa cho phép micro — dùng nút số bên dưới'; };
   REC.onend = () => { if (REC && MIC_ON && !MIC_LOI.startsWith('Chưa')) try { REC.start(); } catch (e) {} };
   try { REC.start(); } catch (e) {} }
+function choMic() { return new Promise(res => { if (!MIC_ON || !SR) { batMic(); res(false); return; } let xong = false; const kt = ok => { if (!xong) { xong = true; res(ok); } }; batMic(); if (!REC) { kt(false); return; } const st = REC.onstart, er = REC.onerror; REC.onstart = e => { st && st(e); kt(true); }; REC.onerror = e => { er && er(e); if (/not-allowed/.test(e.error)) kt(false); }; setTimeout(() => kt(!MIC_LOI), 6000); }); }
 /* ---------- camera + đếm tay xoè / nắm ---------- */
 const CAM = { on: false, hl: null, tH: 0, seen: 0, ds: [], xoay: Q.has('xoay') ? +Q.get('xoay') % 360 : +localStorage.getItem('ho_xoay') || 0, guong: localStorage.getItem('ho_guong') !== '0', tb: '' };
 const DCV = document.createElement('canvas'), DX = DCV.getContext('2d');
 function nguon(v) { if (!CAM.xoay) return v; const vw = v.videoWidth, vh = v.videoHeight, s = Math.min(1, 640 / Math.max(vw, vh)), nam = CAM.xoay % 180 !== 0, w = Math.round((nam ? vh : vw) * s), h = Math.round((nam ? vw : vh) * s);
   if (DCV.width !== w || DCV.height !== h) { DCV.width = w; DCV.height = h; } DX.setTransform(1, 0, 0, 1, w / 2, h / 2); DX.rotate(CAM.xoay * Math.PI / 180); DX.drawImage(v, -vw * s / 2, -vh * s / 2, vw * s, vh * s); return DCV; }
-async function batCam() { if (CAM.on || !CAM_MUON) { if (!CAM_MUON) tatCam(); return; } CAM.tb = '⏳ Đang mở camera…';
-  try { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
+const hanGio = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('quá lâu')), ms))]);
+async function batCam(sanStream) { if (CAM.on || !CAM_MUON) { if (!CAM_MUON) tatCam(); return; } CAM.tb = '⏳ Đang mở camera…';
+  try { const s = sanStream || await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); const v = $('vid'); v.srcObject = s; try { await v.play(); } catch (e) {} CAM.tb = '⏳ Đang tải bộ nhận diện tay…';
+    await hanGio((async () => { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
     const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
-    try { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); }
-    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); const v = $('vid'); v.srcObject = s; await v.play(); CAM.on = true; CAM.tb = '';
-  } catch (e) { CAM.tb = '⚠️ Không bật được camera: ' + ((e && e.message) || e).toString().slice(0, 60); } }
+    try { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } })(), 25000);
+    CAM.on = true; CAM.tb = ''; return true;
+  } catch (e) { CAM.tb = '⚠️ Không bật được camera — dùng nút ✊ / 🖐️'; return false; } }
 function xoe(L) { const w = L[0], d = i => Math.hypot(L[i].x - w.x, L[i].y - w.y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.1).length; }
 function nhanTay(n) { const v = $('vid'); if (!CAM.on || !CAM.hl || v.readyState < 2 || n - CAM.tH < 40) return; CAM.tH = n;
   try { const kq = CAM.hl.detectForVideo(nguon(v), n); CAM.ds = (kq.landmarks || []).map(L => L.map(p => ({ x: CAM.guong ? 1 - p.x : p.x, y: p.y }))); if (CAM.ds.length) CAM.seen = n; } catch (e) {} }
 const tayXoe = () => CAM.on ? Math.min(1, CAM.ds.filter(L => xoe(L) >= 3).length) : TAY_NUT, tayNam = () => CAM.on ? Math.min(1, CAM.ds.filter(L => xoe(L) <= 1).length) : 1 - TAY_NUT;
 function tatCam() { const v = $('vid'); try { (v.srcObject && v.srcObject.getTracks() || []).forEach(t => t.stop()); } catch (e) {} v.srcObject = null; CAM.on = false; CAM.ds = []; CAM.tb = '📷 Camera đang tắt — dùng nút ✊ / 🖐️'; }
-let CAM_MUON = localStorage.getItem('ho_cam') !== '0';
-function capNhatNutTay() { $('tayNut').style.display = CAM_MUON ? 'none' : 'flex'; $('tayNut').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.t === TAY_NUT)); }
+let CAM_MUON = localStorage.getItem('ho_cam') !== '0', V_SANSANG = false;
+function capNhatNutTay() { $('tayNut').style.display = CAM_MUON && (CAM.on || !V_SANSANG) ? 'none' : 'flex'; $('tayNut').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.t === TAY_NUT)); }
 $('tayNut').onclick = e => { const t = e.target.closest('button'); if (!t) return; TAY_NUT = +t.dataset.t; capNhatNutTay(); };
 /* ---------- ván đấu ---------- */
-const V = { tay: [2, 2], luot: 0, pha: 'cho', dem: 0, hoT: 0, soToi: null, soVy: null, tayToi: 0, tayVy: 0, lichSu: [], ketQua: '', van: 0, vyMat: 'cuoi', anT: 0 };
+const V = { tay: [2, 2], luot: 0, pha: '', dem: 0, hoT: 0, soToi: null, soVy: null, tayToi: 0, tayVy: 0, lichSu: [], ketQua: '', van: 0, vyMat: 'cuoi', anT: 0 };
 /* Tường Vy đoán số tay xoè của người chơi theo thói quen (mức Khó nhớ nhiều hơn) */
 function vyRaTay() { return Math.random() < .5 ? 0 : 1; }
 function vyDoan() { const toiMax = 1, ls = V.lichSu.slice(-6), dem = Array(toiMax + 1).fill(1); ls.forEach(x => { if (x <= toiMax) dem[x] += MUC === 'kho' ? 3 : 1; });
@@ -188,7 +192,19 @@ function mhMo() { $('man').style.display = 'flex'; $('man').innerHTML = `<div cl
   <select id="sM"><option value="de">Mức dễ</option><option value="thuong">Mức thường</option><option value="kho">Mức khó (Tường Vy nhớ thói quen của bạn)</option></select>
   <button class="nut" id="bVao">🎤📷 Vào chơi (cho phép camera + micro)</button><p style="font-size:12px;opacity:.75">Giơ 1 bàn tay trước camera cho thấy rõ. Nếu micro không nghe được, bấm nút số ở dưới màn hình để hô.</p></div>`;
   $('sX').value = XUNG; $('sM').value = MUC; $('bVao').onclick = () => { moKhoaAm(); TEN = $('iTen').value.trim(); XUNG = $('sX').value; MUC = $('sM').value; localStorage.setItem('ho_ten', TEN); localStorage.setItem('ho_xung', XUNG); localStorage.setItem('ho_muc', MUC); $('man').style.display = 'none'; batDau(); }; }
-async function batDau() { bip(440, .05); batCam(); batMic(); Object.assign(V, { luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
+/* 14/12 11h11 anh Linh: cấp quyền hết (camera, micro, âm thanh) rồi mới hiện nút Bắt đầu */
+async function batDau() { bip(440, .05); V.pha = ''; $('bBD').style.display = 'none';
+  const dong = (ten, tt) => `<div class="dong"><span>${ten}</span><b style="font-size:13px;color:${tt[0] === '✅' ? '#6fe08a' : tt[0] === '⚠' ? '#ffb0a0' : '#ffe08a'}">${tt}</b></div>`, TT = { cam: '⏳ đang xin…', mic: '⏳ chờ…', am: '✅ đã bật' };
+  const ve = () => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">CHUẨN BỊ</div><h1>🔐 Cấp quyền</h1><p>Điện thoại sẽ hỏi quyền — ${X()} bấm <b>Cho phép</b> nhé.</p>${dong('📷 Camera', CAM_MUON ? TT.cam : '— đang tắt')}${dong('🎤 Micro', MIC_ON ? TT.mic : '— đang tắt')}${dong('🔊 Âm thanh', TIENG ? TT.am : '— đang tắt')}</div>`; };
+  ve(); let st = null;
+  if (CAM_MUON || MIC_ON) { try { st = await hanGio(navigator.mediaDevices.getUserMedia({ video: CAM_MUON ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } : false, audio: MIC_ON }), 30000); } catch (e) { st = null; } }
+  if (st) st.getAudioTracks().forEach(t => t.stop());
+  if (CAM_MUON) { TT.cam = st && st.getVideoTracks().length ? '⏳ đang tải nhận diện tay…' : '⚠ không mở được — dùng nút ✊/🖐️'; ve(); }
+  TT.mic = '⏳ đang bật…'; ve();
+  const [okCam, okMic] = await Promise.all([CAM_MUON && st && st.getVideoTracks().length ? batCam(new MediaStream(st.getVideoTracks())) : Promise.resolve(false), choMic()]);
+  TT.cam = okCam ? '✅ sẵn sàng' : '⚠ không dùng được — dùng nút ✊/🖐️'; TT.mic = okMic ? '✅ sẵn sàng' : '⚠ không nghe được — bấm nút số'; ve();
+  V_SANSANG = true; capNhatNutTay(); await new Promise(r => setTimeout(r, 900)); $('man').style.display = 'none';
+  Object.assign(V, { luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
   noi(`Chào ${X()} ${TEN}! Em là Tường Vy. Mình chơi hô năm mười nhé. ${Xh()} hô trước, sẵn sàng thì bấm Bắt đầu nha!`); vaoLuot(); }
 function moHet(toiThang) { $('so').style.display = 'none'; setTimeout(() => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><h1>${toiThang ? '🏆 Bạn thắng!' : '😄 Tường Vy thắng!'}</h1><p>Tổng: bạn thắng ${BXH.thang} ván · Tường Vy thắng ${BXH.thua} ván</p><button class="nut" id="bLai">Chơi ván mới</button><button class="nut phu" id="bDoi">Đổi tên / mức chơi</button></div>`;
   $('bLai').onclick = () => { $('man').style.display = 'none'; Object.assign(V, { tay: [2, 2], luot: 0, lichSu: [] }); noi(ngauNhien([`Ván mới nè. ${Xh()} hô trước nhé.`, `Chơi tiếp nào ${X()} ơi. ${Xh()} hô trước.`]), () => setTimeout(vaoLuot, 300)); }; $('bDoi').onclick = mhMo; }, 600); }
@@ -218,7 +234,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
 function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerHTML = veCaiDat() + '<button class="nut" id="bDong">Đóng</button>'; $('bDong').onclick = dongThe; ganCaiDat(); };
   $('cTieng').onclick = () => { TIENG = !TIENG; localStorage.setItem('ho_tieng', TIENG ? '1' : '0'); if (TIENG) moKhoaAm(); lai(); };
   $('cMic').onclick = () => { MIC_ON = !MIC_ON; localStorage.setItem('ho_mic', MIC_ON ? '1' : '0'); MIC_ON ? batMic() : (tatMic(), MIC_LOI = 'Micro đang tắt — bấm nút số để hô'); lai(); };
-  $('cCam').onclick = () => { CAM_MUON = !CAM_MUON; localStorage.setItem('ho_cam', CAM_MUON ? '1' : '0'); CAM_MUON ? batCam() : tatCam(); capNhatNutTay(); lai(); };
+  $('cCam').onclick = () => { CAM_MUON = !CAM_MUON; localStorage.setItem('ho_cam', CAM_MUON ? '1' : '0'); CAM_MUON ? batCam().then(capNhatNutTay) : tatCam(); capNhatNutTay(); lai(); };
   $('cXoay').onclick = () => { CAM.xoay = (CAM.xoay + 90) % 360; localStorage.setItem('ho_xoay', CAM.xoay); lai(); };
   $('cGuong').onclick = () => { CAM.guong = !CAM.guong; localStorage.setItem('ho_guong', CAM.guong ? '1' : '0'); lai(); };
   $('cMuc').onclick = () => { MUC = { de: 'thuong', thuong: 'kho', kho: 'de' }[MUC]; localStorage.setItem('ho_muc', MUC); lai(); };
