@@ -51,7 +51,7 @@ GIAS.forEach(g => { const cl = new Set(g.steps.map(x => x.clip));
   if (g.id === 'chualm') g.ck = 1;
   if (/^(quantam|quanngu|ongbo|chuatb)$/.test(g.id)) g.dich = g.dich.concat(['caMap', 'thuyenQuan']); });
 GIAS.sort((a, b) => (THU_TU.indexOf(a.id) + 1 || 99) - (THU_TU.indexOf(b.id) + 1 || 99));
-const W = 540, H = 960, LINE = 600, DH = 512, SK = .82, SCROP = 175, SY0 = LINE - (DH - SCROP) * SK, CAM = { x: 12, y: 166, w: 202, h: 422 };   /* chiếu từ y 600; cảnh điện thu đều .82 (giữ trọn sập hầu), cột phải sát mép màn; camera dọc bên trái */
+const W = 540, H = 960, LINE = 520, DH = 512, SK = .82, SCROP = 175, SY0 = LINE - (DH - SCROP) * SK, CAM = { x: 12, y: 180, w: 202, h: 328 };   /* 15/12: tránh vùng TikTok che — chiếu nâng lên 520, camera ngắn lại */   /* chiếu từ y 600; cảnh điện thu đều .82 (giữ trọn sập hầu), cột phải sát mép màn; camera dọc bên trái */
 const scX0 = () => { const c = gia().cal; return W - SK * (c[3] * W / 768 + 50); }, scX = x => scX0() + SK * x, scY = y => SY0 + SK * (y - SCROP);
 const cv = $('cv'), ctx = cv.getContext('2d');
 let DPR = 1;
@@ -182,7 +182,7 @@ function sinh(trum) { if (HIEP.nghi) { if (trum) DOT.choTrum = true; return; } c
   const troi = !trum && Math.random() < .16;   /* hồn ma chui đột ngột từ dưới chiếu lên */
   const nuoc = !trum && NEN_DUOI[NEN.i].includes('songnuoc') && Math.random() < .6;
   const leo = !trum && !troi && Math.random() < .28;   /* 14/12 20:18 anh Linh: thêm giặc thả dây từ trên xuống — đi dọc 2 cột hai bên, không che ban thờ */
-  const cal = g.cal, kc = W / 768; let x = leo ? (Math.random() < .5 ? scX(cal[3] * kc + rnd(22, 30)) : Math.max(CAM.x + CAM.w + 12, scX(cal[2] * kc - rnd(22, 30))))   /* giặc số 1 chỉ leo dây dọc 2 cột điện, không đi qua ban/sập hầu */ : rnd(24, W - 24), y = leo ? 172 + rnd(0, 24) : H + rnd(10, 40); if (troi) { for (let k = 0; k < 8; k++) { x = rnd(30, W - 30); y = rnd(HERO_Y0 + 10, H - 70); if (Math.hypot(x - HERO.x, y - HERO.y) > 110) break; } }
+  const cal = g.cal, kc = W / 768; let x = leo ? (Math.random() < .5 ? scX(cal[3] * kc + rnd(22, 30)) : Math.max(CAM.x + CAM.w + 12, scX(cal[2] * kc - rnd(22, 30))))   /* giặc số 1 chỉ leo dây dọc 2 cột điện, không đi qua ban/sập hầu */ : rnd(24, W - 24), y = leo ? 182 + rnd(0, 20) : H + rnd(10, 40); if (troi) { for (let k = 0; k < 8; k++) { x = rnd(30, W - 30); y = rnd(HERO_Y0 + 10, H - 70); if (Math.hypot(x - HERO.x, y - HERO.y) > 110) break; } }
   const loai2 = troi ? (g.id.startsWith('quan') ? 'maQuan' : g.id.startsWith('chua') ? 'maRung' : 'maTroi') : nuoc ? pick(['caMap', 'thuyQuai', 'thuyenQuan', 'song']) : leo ? pick(['giac', 'cuop', 'gianTe']) : loai;
   const song = MA.filter(m => m.hp > 0 && (!leo || m.y === MA_Y)), m0 = song.length ? song.reduce((a, b) => Math.abs(b.x - x) + rnd(0, 120) < Math.abs(a.x - x) ? b : a) : MA[0], tx = m0.x, ty = m0.y + 6;
   DICH.push({ leo, day: y, x0: x, buoc: leo ? 0 : 1, troi: troi ? 0 : null, loai: loai2, L: LOAI[loai2] || L, x, y, tx: leo ? x : tx, ty: leo ? MA_Y - 40 : ty, txMa: tx, tyMa: ty, ma: m0.i, so: Array(trum ? n + 1 : Math.max(n, (LOAI[loai2] || {}).hp > 1 ? Math.min(3, LOAI[loai2].hp) : 0)).fill(5), goc: 0, v: L.v * .85 * (1 + p * .35 + lv * .08) * rnd(.85, 1.15), ph: Math.random() * 6, s: 1, trum: !!trum, ten: trum ? g.trum[1] : '', rung: 0, chet: 0 });
@@ -226,7 +226,7 @@ function raChieu(n, nguon) { if (TT.st !== 'choi' || TT.thua > 0) return; const 
 
 /* ---------- NHÂN VẬT: hiệp khách đời xưa — tay trái dắt đi, tay phải ra võ ---------- */
 const HERO = { x: W / 2, y: 760, tx: W / 2, ty: 760, s: 1, huong: 1, dong: 0, dongT: 9, buoc: 0, dang: 0 };
-const HERO_Y0 = Math.max(CAM.y + CAM.h, MA_Y2) + 40, HERO_Y1 = H - 50;
+const HERO_Y0 = Math.max(CAM.y + CAM.h, MA_Y2) + 40, HERO_Y1 = H - 100;   /* không xuống vùng nút bình luận/quà của TikTok */
 function capHero(dt) { const dx = HERO.tx - HERO.x, dy = HERO.ty - HERO.y, l = Math.hypot(dx, dy), MAX = 340;   /* chạy bộ: có tăng tốc, hãm lại, không lướt như bay */
   const tv = l > 3 ? Math.min(MAX, l * 5) : 0, tvx = l > 3 ? dx / l * tv : 0, tvy = l > 3 ? dy / l * tv : 0, a = Math.min(1, dt * 9);
   HERO.vx = (HERO.vx || 0) + (tvx - (HERO.vx || 0)) * a; HERO.vy = (HERO.vy || 0) + (tvy - (HERO.vy || 0)) * a;
@@ -547,7 +547,7 @@ function veHangMa(t) { MA.forEach((m, i) => { ctx.save(); m.rung = Math.max(0, m
   const nh = Math.max(0, Math.sin(t * 4.2 + i * .9)), lac = Math.sin(t * 2.1 + i * 1.3) * .07; ctx.translate(m.x + Math.sin(t * 50) * 4 * m.rung, m.y - nh * 6); ctx.rotate(lac); ctx.scale(MA_K * (1 + nh * .04), MA_K * (1 - nh * .04)); veMa(m.c, m.y2); ctx.restore(); }); }
 function veHUD(t) { const g = gia();
   // thông tin canh hầu: dưới vùng tiêu đề TikTok (y 100–150)
-  const y0 = 104; ctx.fillStyle = 'rgba(25,6,3,.72)'; ctx.beginPath(); ctx.roundRect(8, y0, W - 16, 50, 12); ctx.fill(); ctx.strokeStyle = 'rgba(230,181,82,.5)'; ctx.lineWidth = 1; ctx.stroke();
+  const y0 = 124; ctx.fillStyle = 'rgba(25,6,3,.72)'; ctx.beginPath(); ctx.roundRect(8, y0, W - 16, 50, 12); ctx.fill(); ctx.strokeStyle = 'rgba(230,181,82,.5)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '800 13px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#ffe39a'; ctx.font = '900 13.5px "Be Vietnam Pro",sans-serif'; ctx.fillText('⚔️ BẢO VỆ CANH HẦU', 18, y0 + 14); const tw = ctx.measureText('⚔️ BẢO VỆ CANH HẦU').width; ctx.font = '700 12px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#f6e6d6'; ctx.fillText(` · Ải ${G.i + 1} · ${g.ten} · ${G.buoc || ''}`, 18 + tw, y0 + 14);
   const con = conLai(), mm = Math.floor(con / 60), ss = Math.floor(con % 60), dh = `⏳ ${mm}:${String(ss).padStart(2, '0')}`; ctx.textAlign = 'right'; ctx.font = '900 16px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = con < 30 ? '#ff9a7a' : '#fff'; ctx.fillText(dh, W - 18, y0 + 14);
   const DS = cacBuoc(g), cur = Math.max(0, DS.indexOf(G.buoc)), x0 = 22, x1 = W - 22, yb = y0 + 36, gap = DS.length > 1 ? (x1 - x0) / (DS.length - 1) : 0;
