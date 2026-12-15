@@ -64,6 +64,28 @@ jobs:
             -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} \
             | tail -n 80; test ${PIPESTATUS[0]} -eq 0
+      - name: Chứng chỉ Apple Distribution + hồ sơ App Store
+        if: ${{ inputs.upload }}
+        env:
+          DK: "${{ secrets.DIST_KEY_PEM_B64 }}"
+          ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}"
+          ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}"
+        run: |
+          S=$RUNNER_TEMP/sign; mkdir -p $S
+          echo "$DK" | base64 --decode > $S/key.pem
+          python3 -m venv $RUNNER_TEMP/v && $RUNNER_TEMP/v/bin/pip -q install pyjwt cryptography
+          ASC_P8_PATH=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8 DIST_KEY_PATH=$S/key.pem OUT=$S BUNDLE=$BUNDLE $RUNNER_TEMP/v/bin/python asc_sign.py
+          /usr/bin/openssl x509 -inform DER -in $S/dist.cer -out $S/dist.pem
+          /usr/bin/openssl pkcs12 -export -inkey $S/key.pem -in $S/dist.pem -out $S/dist.p12 -passout pass:ci
+          KC=$RUNNER_TEMP/ci.keychain-db
+          security create-keychain -p ci $KC && security set-keychain-settings -lut 3600 $KC && security unlock-keychain -p ci $KC
+          security import $S/dist.p12 -k $KC -P ci -T /usr/bin/codesign -T /usr/bin/security -T /usr/bin/xcodebuild
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci $KC >/dev/null
+          security list-keychains -d user -s $KC $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning $KC
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"; U=$(security cms -D -i $S/profile.mobileprovision | plutil -extract UUID raw -); cp $S/profile.mobileprovision "$d/$U.mobileprovision"; done
+          rm -f $S/key.pem $S/dist.p12
       - name: Ký bản phát hành + đẩy lên TestFlight
         if: ${{ inputs.upload }}
         working-directory: fly/app/ios/App
@@ -75,4 +97,6 @@ jobs:
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
       - name: Xóa khóa
         if: always()
-        run: rm -rf ~/.appstoreconnect
+        run: |
+          rm -rf ~/.appstoreconnect $RUNNER_TEMP/sign
+          security delete-keychain $RUNNER_TEMP/ci.keychain-db 2>/dev/null || true
