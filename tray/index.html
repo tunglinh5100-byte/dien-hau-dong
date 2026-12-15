@@ -504,7 +504,7 @@ function capNhat(dt) {
   if (st.dao > 0) [L, Rr] = [Rr, L];
   const maxV = (keys.shift || giu.S || TAY.k.S) ? 340 : 250, acc = p.ground ? 1900 : 1250, fr = p.ground ? 1700 : 350;
   const tayLai = TAY.on && TAY.lm && !(keys.left || keys.right || giu.L || giu.R);
-  if (tayLai) { let tv = TAY.ax * 340; if (st.dao > 0) tv = -tv; const d = tv - p.vx, a2 = (p.ground ? 2800 : 2200) * dt; p.vx += Math.max(-a2, Math.min(a2, d)); if (Math.abs(tv) > 5) p.f = Math.sign(tv); }   // tay lái kiểu con rối: tốc độ bám theo độ lệch tay
+  if (tayLai) { let tv = TAY.ax * 340; if (st.dao > 0) tv = -tv; const d = tv - p.vx, nguoc = Math.sign(tv) !== Math.sign(p.vx) || Math.abs(tv) < Math.abs(p.vx), a2 = (p.ground ? (nguoc ? 5200 : 2800) : (nguoc ? 3600 : 2200)) * dt; /* đảo chiều/dừng: hãm gấp */ p.vx += Math.max(-a2, Math.min(a2, d)); if (Math.abs(tv) > 5) p.f = Math.sign(tv); }   // tay lái kiểu con rối: tốc độ bám theo độ lệch tay
   else if (L && !Rr) { p.vx = Math.max(-maxV, p.vx - acc * dt); p.f = -1; } else if (Rr && !L) { p.vx = Math.min(maxV, p.vx + acc * dt); p.f = 1; } else { if (Math.abs(p.vx) <= fr * dt) p.vx = 0; else p.vx -= Math.sign(p.vx) * fr * dt; }
   const gio = st.gio > 0 ? -155 : 0;
   p.coyote = p.ground ? 0.12 : Math.max(0, p.coyote - dt);
@@ -834,7 +834,7 @@ TAY.lx = LocEuro(1.4, 6); TAY.ly = LocEuro(1.4, 6); TAY.ax = 0; TAY.cx = null; T
 function tayKQ(lm) {
   const now = performance.now(); TAY.nKQ = (TAY.nKQ || 0) + 1;
   if (!lm) { TAY.lm = null; if (now - TAY.seen > 300) { TAY.k = { L: false, R: false, S: false, J: false }; TAY.ax = 0; TAY.sm = null; TAY.du = null; TAY.ngang = false; TAY.giu = { n: -1, tu: 0 }; TAY.cu = ''; }
-    if (now - TAY.seen > 1500) { TAY.cx = null; TAY.lx.xoa(); TAY.ly.xoa(); TAY.yTr = []; } return; }
+    if (now - TAY.seen > 1500) { TAY.cx = null; TAY.lx.xoa(); TAY.ly.xoa(); TAY.yTr = []; TAY.xTr = []; TAY.D = 0; } return; }
   TAY.lm = lm; TAY.seen = now;
   const { so } = docTay(lm);   // đếm ngón (dùng cho câu đố)
   const hoi = TL && !TL.xong, ket = st && st.s !== 'play';
@@ -846,19 +846,34 @@ function tayKQ(lm) {
   const ids = [0, 5, 9, 13, 17]; let mx = 0, my = 0; for (const i of ids) { mx += lm[i].x; my += lm[i].y; } mx /= 5; my /= 5;
   TAY.co = TAY.co ? TAY.co + (Math.max(0.04, kc(lm[0], lm[9])) - TAY.co) * 0.15 : Math.max(0.04, kc(lm[0], lm[9])); const co = TAY.co; if (TAY.guong) mx = 1 - mx;   // cỡ bàn tay làm mượt riêng
   const x = TAY.lx.lam(mx, now), y = TAY.ly.lam(my, now);
-  if (TAY.cx === null) { TAY.cx = x; TAY.co = Math.max(0.04, kc(lm[0], lm[9])); }   // chỗ đặt tay đầu tiên = điểm giữa
-  // ngang: lệch tính theo cỡ bàn tay → tay xa/gần camera như nhau. Vùng chết 0,35 bàn tay, chạy hết tốc ở 1,6 bàn tay
-  const lech = (x - TAY.cx) / co, DZ = 0.45, FULL = 1.7;
-  let ax = Math.abs(lech) <= DZ ? 0 : Math.sign(lech) * Math.min(1, (Math.abs(lech) - DZ) / (FULL - DZ));
-  if (Math.abs(lech) > FULL * 2.4) TAY.cx += (x - TAY.cx - Math.sign(lech) * FULL * 2.4 * co) * 0.3;   // tay trôi quá xa: kéo điểm giữa theo (không phải đưa tay về)
-  TAY.ax = ax;
-  // nhảy: tốc độ đi lên của bàn tay (cỡ bàn tay/giây), đo trên 3 lần nhận gần nhất
-  TAY.yTr.push([now, my]); while (TAY.yTr.length > 4) TAY.yTr.shift();
-  let vUp = 0; if (TAY.yTr.length >= 3) { const [t0, y0] = TAY.yTr[0], [t1, y1] = TAY.yTr[TAY.yTr.length - 1]; vUp = (y0 - y1) / co / Math.max(0.016, (t1 - t0) / 1000); }
-  const J = TAY.k.J && now < TAY.nhayHet;
-  if (!J && vUp > 4.2 && now - TAY.nhayLuc > 260) { keys.jp = true; TAY.nhayLuc = now; TAY.nhayHet = now + Math.min(320, 120 + (vUp - 4.2) * 40); }   // hất càng mạnh giữ nút nhảy càng lâu → nhảy cao hơn
+  /* 15/12 chiều anh Tú: bỏ "điểm giữa cố định" (đổi chiều phải kéo qua chỗ đặt tay đầu tiên mới nhận) → bắt theo CHIỀU CHUYỂN ĐỘNG thật của tay:
+     tay đang dịch sang phải = chạy tới, vừa đảo chiều sang trái = lùi ngay, tay đứng yên ~0,2 giây = dừng. Tay càng quơ nhanh nhân vật càng nhanh.
+     Muốn chạy mãi không phải quơ liên tục: đưa tay ra sát MÉP khung camera và giữ đó (vùng mép trái/phải 18%) = cứ chạy theo hướng đó. */
+  const dtK = Math.min(0.1, Math.max(0.008, (now - (TAY.tTr || now)) / 1000)); TAY.tTr = now;
+  TAY.xTr = TAY.xTr || []; TAY.xTr.push([now, x]); while (TAY.xTr.length > 2 && now - TAY.xTr[0][0] > 110) TAY.xTr.shift();
+  let vx = 0; if (TAY.xTr.length >= 3) { let st0 = 0, sx = 0, stt = 0, stx = 0; const N = TAY.xTr.length, t00 = TAY.xTr[0][0];   // tốc độ = độ dốc hồi quy trên ~0,1 giây (ít nhiễu hơn lấy 2 điểm)
+    for (const [tt, xx] of TAY.xTr) { const u = (tt - t00) / 1000; st0 += u; sx += xx; stt += u * u; stx += u * xx; } const dn = N * stt - st0 * st0; if (dn > 1e-6) vx = (N * stx - st0 * sx) / dn / co; }   // bàn tay/giây
+  TAY.vxQua = Math.abs(vx) > 1.0 ? (Math.sign(vx) === Math.sign(TAY.vxQua || 0) ? TAY.vxQua + Math.sign(vx) : Math.sign(vx)) : 0;   // đếm số lần nhận liên tiếp vượt ngưỡng cùng chiều
+  const V_ON = 1.0, V_DAO = 0.8, V_FULL = 3.2, DUNG_MS = 150, BIEN = 0.18;
+  const oMep = mx > 1 - BIEN ? 1 : mx < BIEN ? -1 : 0;
+  TAY.D = TAY.D || 0; TAY.muc = TAY.muc || 0; TAY.dong = TAY.dong || 0;
+  const batDauDi = Math.abs(TAY.vxQua) >= 2 || Math.abs(vx) > 2.2, daoChieu = TAY.D && Math.sign(vx) === -TAY.D && Math.abs(vx) > V_DAO;
+  if ((batDauDi || daoChieu) && !(oMep && Math.sign(vx) === -oMep && Math.abs(vx) < 1.8)) {   // ở mép: rung nhẹ về phía trong không tính
+    const D = Math.sign(vx), m = Math.max(0.55, Math.min(1, Math.abs(vx) / V_FULL));
+    TAY.muc = D === TAY.D && now - TAY.dong < DUNG_MS ? Math.max(m, TAY.muc * 0.92) : m; TAY.D = D; TAY.dong = now; TAY.bien = false;
+  } else if (now - TAY.dong > DUNG_MS) {
+    if (oMep) { TAY.D = oMep; TAY.muc = 1; TAY.bien = true; } else { TAY.D = 0; TAY.bien = false; }
+  }
+  const dich = TAY.D * TAY.muc;
+  if (dich && Math.sign(dich) !== Math.sign(TAY.ax)) TAY.ax = dich * 0.7;   // đảo chiều: đổi ngay, không trườn qua 0
+  TAY.ax += (dich - TAY.ax) * Math.min(1, dtK * 22); if (!dich && Math.abs(TAY.ax) < 0.06) TAY.ax = 0;
+  const ax = TAY.ax; TAY.vx = vx;
+  // nhảy: hất tay lên (tốc độ đi lên ≥ 2,6 bàn tay/giây trong ~0,1 giây gần nhất). Quơ ngang chéo lên cũng nhảy được.
+  TAY.yTr.push([now, my]); while (TAY.yTr.length > 2 && now - TAY.yTr[0][0] > 110) TAY.yTr.shift();
+  let vUp = 0; if (TAY.yTr.length >= 2) { const [t0, y0] = TAY.yTr[0], [t1, y1] = TAY.yTr[TAY.yTr.length - 1]; if (t1 - t0 > 25) vUp = (y0 - y1) / co / ((t1 - t0) / 1000); }
+  if (vUp > 2.6 && vUp > Math.abs(vx) * 0.7 && now - TAY.nhayLuc > 280 && !(now < TAY.nhayHet)) { keys.jp = true; TAY.nhayLuc = now; TAY.nhayHet = now + Math.min(320, 130 + (vUp - 2.6) * 45); }   // hất càng mạnh nhảy càng cao
   TAY.k = { L: ax < 0, R: ax > 0, S: Math.abs(ax) > 0.85, J: now < TAY.nhayHet };
-  TAY.cu = TAY.xa ? '⚠️ Đưa tay lại gần camera' : TAY.k.J ? '🖐️ Nhảy!' : ax === 0 ? '✋ Đứng (tay ở giữa)' : (ax > 0 ? '▶ Chạy ' : '◀ Lùi ') + Math.round(Math.abs(ax) * 100) + '%';
+  TAY.cu = TAY.xa ? '⚠️ Đưa tay lại gần camera' : TAY.k.J ? '🖐️ Nhảy!' : ax === 0 ? '✋ Đứng (tay yên)' : (ax > 0 ? '▶ Chạy ' : '◀ Lùi ') + (TAY.bien ? '(giữ ở mép)' : Math.round(Math.abs(ax) * 100) + '%');
 }
 const NOI_TAY = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 function veTay(now) { if (!TAY.on && !TAY.mo) return;
@@ -869,8 +884,9 @@ function veTay(now) { if (!TAY.on && !TAY.mo) return;
   if (thay) { const P = (TAY.sm || TAY.lm).map(p => [bx + (TAY.guong ? 1 - p.x : p.x) * bw, by + p.y * bh]); g.strokeStyle = '#F2C94C'; g.lineWidth = 3; g.beginPath(); for (const [a, b] of NOI_TAY) { g.moveTo(P[a][0], P[a][1]); g.lineTo(P[b][0], P[b][1]); } g.stroke();
     g.fillStyle = '#fff'; for (const q of P) { g.beginPath(); g.arc(q[0], q[1], 4, 0, 7); g.fill(); } g.fillStyle = '#ef4444'; g.beginPath(); g.arc(P[8][0], P[8][1], 8, 0, 7); g.fill();
     if (TAY.giu.n > 0 && TAY.giu.tu) { const k = Math.min(1, (now - TAY.giu.tu) / 1000); g.strokeStyle = '#34d399'; g.lineWidth = 8; g.beginPath(); g.arc(bx + bw / 2, by + bh / 2, 46, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); g.stroke(); } }
-  if (thay && TAY.cx !== null && TAY.lm) { const co = Math.max(0.04, kc(TAY.lm[0], TAY.lm[9])), gx = bx + TAY.cx * bw;
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(gx - 0.35 * co * bw, by, 0.7 * co * bw, bh); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(gx, by); g.lineTo(gx, by + bh); g.stroke(); g.setLineDash([]);
+  if (thay) { const ew = bw * 0.18;   // vùng mép: giữ tay ở đây = chạy liên tục
+    g.fillStyle = TAY.bien && TAY.D < 0 ? 'rgba(251,191,36,.35)' : 'rgba(255,255,255,.10)'; g.fillRect(bx, by, ew, bh); g.fillStyle = TAY.bien && TAY.D > 0 ? 'rgba(52,211,153,.35)' : 'rgba(255,255,255,.10)'; g.fillRect(bx + bw - ew, by, ew, bh);
+    chu('◀◀', bx + ew / 2, by + 30, 18, 'rgba(255,255,255,.7)', 900, 'center', false); chu('▶▶', bx + bw - ew / 2, by + 30, 18, 'rgba(255,255,255,.7)', 900, 'center', false);
     g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(bx + 10, by + bh - 18, bw - 20, 10); g.fillStyle = TAY.ax >= 0 ? '#34d399' : '#fbbf24'; const w2 = (bw - 20) / 2 * TAY.ax; g.fillRect(bx + bw / 2 + Math.min(0, w2), by + bh - 18, Math.abs(w2), 10); }
   chu(thay ? TAY.cu : (TAY.tt || 'Giơ tay trước camera'), bx + bw / 2, by + bh + 36, 24, thay ? '#FFE08A' : '#fecaca', 800, 'center', false);
   if (now - (TAY.fpsLuc || 0) > 1000) { TAY.fps = (TAY.nKQ || 0) - (TAY.nKQcu || 0); TAY.nKQcu = TAY.nKQ || 0; TAY.fpsLuc = now; }
