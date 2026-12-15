@@ -188,7 +188,7 @@ function tachTieng(x, sr) { /* tìm đoạn có tiếng nói to nhất → { x: 
   let best = null, cur = null, im = 0; for (let i = 0; i < n; i++) { if (r[i] > thr) { if (!cur) cur = { a: i, b: i, pk: 0 }; cur.b = i; cur.pk = Math.max(cur.pk, r[i]); im = 0; } else if (cur && ++im > 10) { if (!best || cur.pk > best.pk) best = cur; cur = null; im = 0; } }
   if (cur && (!best || cur.pk > best.pk)) best = cur; if (!best || best.b - best.a < 6) return { x: null, dinh: dinhAll, muc: dinhAll }; const a = Math.max(0, best.a - 3), b = Math.min(n, best.b + 4);
   /* 15/12 22h47: "KHÔNG" mở đầu bằng "kh" (tiếng xát, nhiều lần cắt qua 0) — "năm"/"mười" mở đầu bằng âm mũi (êm) → dấu hiệu riêng để nhận "không" */
-  let xat = 0; for (let i = Math.max(0, best.a - 10); i <= Math.min(n - 1, best.a + 3); i++) { if (r[i] < Math.max(.003, nen * 2.2)) continue; let z = 0; for (let j = i * F + 1; j < (i + 1) * F; j++) if ((x[j] >= 0) !== (x[j - 1] >= 0)) z++; const zps = z / .02; if (zps > 2200) xat++; }
+  let xat = 0; for (let i = Math.max(0, best.a - 15); i <= Math.min(n - 1, best.a + 4); i++) { if (r[i] < Math.max(.0015, nen * 1.6)) continue; let z = 0; for (let j = i * F + 1; j < (i + 1) * F; j++) if ((x[j] >= 0) !== (x[j - 1] >= 0)) z++; const zps = z / .02; if (zps > 1900) xat++; }
   return { x: x.slice(a * F, b * F), dinh: best.pk, batDau: best.a * .02, dai: (best.b - best.a) * .02, muc: dinhAll, xat }; }
 function chonSo(kq, tt) { /* gộp nhận giọng mẫu + dấu hiệu "kh" → số cuối cùng (hoặc null) */
   const coKh = tt && tt.xat >= 2; if (!kq) return coKh ? 0 : null;
@@ -199,10 +199,10 @@ function chonSo(kq, tt) { /* gộp nhận giọng mẫu + dấu hiệu "kh" → 
 /* kiểm tra micro: vạch mức tiếng + thử hô 1 số xem Tường Vy nghe ra gì */
 function kiemTraMic() { const ve = (tt, kq, muc) => { const m = $('man'); m.style.display = 'flex'; m.innerHTML = `<div class="the"><div class="k">KIỂM TRA</div><h1>🎤 Micro</h1><p>Bấm <b>Thu thử</b> rồi hô <b>không / năm / mười</b>:</p>
     <div style="height:16px;border-radius:8px;background:#042020;overflow:hidden;margin:10px 0"><div style="height:100%;width:${Math.min(100, (muc || 0) * 700)}%;background:#6fe08a"></div></div><p style="min-height:22px">${tt}</p>
-    <div style="font:900 40px 'Be Vietnam Pro',sans-serif;color:#ffe08a;min-height:50px">${kq || ''}</div><p style="font-size:12px;opacity:.75">${coMau() ? 'Đã có giọng mẫu.' : 'Chưa dạy giọng — vào Cài đặt → Dạy giọng.'}</p><button class="nut" id="bThu">🔴 Thu thử 2 giây</button><button class="nut phu" id="bDongKt">Xong</button></div>`;
+    <div style="font:900 40px 'Be Vietnam Pro',sans-serif;color:#ffe08a;min-height:50px">${kq || ''}</div><p style="font-size:11px;opacity:.6">${V.chanDoan || ''}</p><p style="font-size:12px;opacity:.75">${coMau() ? 'Đã có giọng mẫu.' : 'Chưa dạy giọng — vào Cài đặt → Dạy giọng.'}</p><button class="nut" id="bThu">🔴 Thu thử 2 giây</button><button class="nut phu" id="bDongKt">Xong</button></div>`;
     $('bDongKt').onclick = () => { $('man').style.display = 'none'; }; $('bThu').onclick = thu; };
   const thu = async () => { taoTaiAC(); ve('🔴 Đang thu… hô đi!', '', 0); try { const { x, sr } = await ghiAm(2000), tt = tachTieng(x, sr); if (!tt) { ve('⚠ Không có tiếng', '', 0); return; }
-      const r0 = tt.x && coMau() ? nhanSo(vanGiong(tt.x, sr)) : null, r = r0 ? { so: chonSo(r0, tt) } : null; ve(tt.x ? '✅ Micro nghe được (mức ' + Math.round(tt.dinh * 1000) + ')' : '⚠ Nhỏ quá (mức ' + Math.round(tt.muc * 1000) + ')', r ? (r.so != null ? '✓ ' + SO_CHU[r.so].toUpperCase() : '? chưa rõ') : (tt.x ? '🔊 có tiếng' : ''), tt.dinh || tt.muc); }
+      const r0 = tt.x && coMau() ? nhanSo(vanGiong(tt.x, sr)) : null, r = r0 ? { so: chonSo(r0, tt) } : null; V.chanDoan = r0 ? `kh:${tt.xat} · K ${(r0.b0 || 0).toFixed(1)} · gần nhất ${(r0.d1 || 0).toFixed(1)} · ngưỡng ${((MAU.nguong || 12) * 2.8).toFixed(1)}` : `kh:${tt.xat}`; ve(tt.x ? '✅ Micro nghe được (mức ' + Math.round(tt.dinh * 1000) + ')' : '⚠ Nhỏ quá (mức ' + Math.round(tt.muc * 1000) + ')', r ? (r.so != null ? '✓ ' + SO_CHU[r.so].toUpperCase() : '? chưa rõ') : (tt.x ? '🔊 có tiếng' : ''), tt.dinh || tt.muc); }
     catch (e) { ve('⚠ Micro lỗi: ' + (e && e.name || e) + ' — Cài đặt iPhone › Safari › Micrô › Cho phép', '', 0); } };
   ve('', '', 0); }
 /* màn dạy giọng: mỗi từ hô 2 lần */
@@ -433,7 +433,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>🔄 Xoay hình camera</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">15/12 · 23h00</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">15/12 · 23h15</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu mở từ màn hình chính mà không nghe tiếng: bấm "Nghe thử" một lần, và tắt chế độ im lặng của điện thoại. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
@@ -451,7 +451,7 @@ function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerH
 $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '15/12 · 23h00';
+const PB = '15/12 · 23h15';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
