@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bảo Vệ Canh Hầu · Chọn giá</title>
+<style>
+html,body{margin:0;background:#1a0705;color:#fff1d6;font-family:-apple-system,"Segoe UI",sans-serif}
+.w{max-width:520px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom) + 16px)}
+h1{font-size:19px;color:#ffe39a;margin:6px 0 2px}.nho{font-size:12.5px;color:#d9c3a3;line-height:1.45}
+.dang{background:rgba(60,12,8,.85);border:1px solid #c99a45;border-radius:14px;padding:10px 12px;margin:10px 0;position:sticky;top:6px;z-index:2}
+.dang b{color:#ffe39a;font-size:17px}#tt{font-size:12px;color:#9fe0a8}
+.hang{display:flex;gap:8px;margin:8px 0}.hang button{flex:1}
+button{border:0;border-radius:12px;padding:12px 10px;font:800 15px -apple-system,"Segoe UI",sans-serif;cursor:pointer;color:#3a0c07;background:linear-gradient(#f2cf72,#c99a45)}
+.ds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ds button{background:rgba(90,20,12,.9);color:#ffe39a;border:1.5px solid #c99a45;text-align:left;font-size:14px;line-height:1.25}
+.ds button.on{background:linear-gradient(#f2cf72,#c99a45);color:#3a0c07}
+.ds button i{font-style:normal;font-size:11px;opacity:.75;display:block}
+</style></head><body><div class="w">
+<h1>⚔️ Bảo Vệ Canh Hầu · Chọn giá</h1>
+<div class="nho">Bấm vào giá nào thì game trên máy live chuyển ngay sang giá đó, bắt đầu từ văn thỉnh.</div>
+<div class="dang"><div id="tt">⏳ Đang kết nối với game…</div><b id="ten">—</b><div class="nho" id="phu"></div>
+<div class="hang"><button id="truoc">⏮ Giá trước</button><button id="sau">Giá tiếp ⏭</button></div></div>
+<div class="ds" id="ds"></div>
+</div>
+<script src="../../ship/mqtt.min.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), KENH = Q.get('dk') || 'linhxo-bvch-thu-7q2k', T_LENH = 'dtho/' + KENH + '/lenh', T_TT = 'dtho/' + KENH + '/tt', $ = id => document.getElementById(id);
+const MAC_DINH = [['tamtoa','Tam Tòa Thánh Mẫu'],['chualm','Chúa Lê Mại'],['chuanh','Chúa Nguyệt Hồ'],['chuatb','Chúa Thác Bờ'],['chuanp','Chúa Năm Phương'],['quannhat','Quan Lớn Đệ Nhất'],['quannhi','Quan Lớn Đệ Nhị'],['quantam','Quan Lớn Đệ Tam'],['quantu','Quan Lớn Đệ Tứ'],['quanngu','Quan Lớn Đệ Ngũ'],['chaudn','Chầu Đệ Nhị'],['chaulu','Chầu Lục Cung Nương'],['chaumuoi','Chầu Mười Đồng Mỏ'],['chaube','Chầu Bé Bắc Lệ'],['ongbo','Quan Hoàng Bơ'],['ongbay','Ông Hoàng Bảy'],['ongmuoi','Ông Hoàng Mười'],['codoi2','Cô Đôi Thượng Ngàn'],['cosau','Cô Sáu Sơn Trang'],['cochin','Cô Chín Sòng Sơn'],['cobe2','Cô Bé Thượng Ngàn'],['caube','Cậu Bé']];
+let DS = MAC_DINH, cur = '', cl = null;
+function ve() { $('ds').innerHTML = DS.map(([id, ten], i) => `<button data-id="${id}" class="${id === cur ? 'on' : ''}"><i>Ải ${i + 1}</i>${ten}</button>`).join(''); $('ds').querySelectorAll('button').forEach(b => b.onclick = () => gui('gia:' + b.dataset.id)); }
+function gui(m) { const s = m + '|' + Math.random().toString(36).slice(2, 9); let ok = false; try { if (cl && cl.connected) { cl.publish(T_LENH, s, { qos: 1 }); ok = true; } } catch (e) {}
+  if (!ok) fetch('https://ntfy.sh/' + KENH, { method: 'POST', body: s }).catch(() => {}); $('tt').textContent = '📨 Đã gửi lệnh…'; }
+$('truoc').onclick = () => gui('truoc'); $('sau').onclick = () => gui('sau'); ve();
+try { cl = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { clientId: 'bvch-dk-' + Math.random().toString(36).slice(2, 8), reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30, clean: true });
+  cl.on('connect', () => { cl.subscribe(T_TT, { qos: 0 }); $('tt').textContent = '✅ Đã nối máy chủ — chờ game…'; });
+  cl.on('message', (t, b) => { try { const o = JSON.parse(String(b)), moi = Date.now() - (o.at || 0) < 15000; if (o.ds && o.ds.length) DS = o.ds; cur = o.gia; ve();
+    $('ten').textContent = `Ải ${o.i + 1} · ${o.ten}`; $('phu').textContent = `${o.buoc || ''} · còn ${Math.floor(o.con / 60)}:${String(o.con % 60).padStart(2, '0')} · ${o.ma} mã · điểm ${o.diem}`; $('tt').textContent = moi ? (o.st === 'choi' ? '🟢 Game đang chạy trên máy live' : '🟡 Game đang ở màn bắt đầu') : '⚪ Chưa thấy game mở (tin cũ)'; } catch (e) {} });
+} catch (e) { $('tt').textContent = '⚠️ Không nối được máy chủ, lệnh sẽ gửi qua đường dự phòng'; }
+</script></body></html>
