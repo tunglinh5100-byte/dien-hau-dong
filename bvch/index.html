@@ -76,7 +76,7 @@ function capHiep(dt) { if (TT.st !== 'choi') return; HIEP.t += dt;
 const CV_W = 360, CV_H = 640, CV_FX = 178, CV_FY = 585;
 const GLC = document.createElement('canvas'); GLC.width = CV_W; GLC.height = CV_H;
 let gl = null, glTex = null;
-try { gl = GLC.getContext('webgl', { premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: true, antialias: false });
+function khoiGL() { gl = null; try { gl = GLC.getContext('webgl', { premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: true, antialias: false });
   const vs = 'attribute vec2 p;varying vec2 u;void main(){u=vec2((p.x+1.)/2.,(1.-p.y)/2.);gl_Position=vec4(p,0,1);}';
   const fs = 'precision mediump float;varying vec2 u;uniform sampler2D t;uniform float ck;void main(){vec3 c=texture2D(t,vec2(u.x,u.y*.5)).rgb;float a=texture2D(t,vec2(u.x,.5+u.y*.5)).r;a=smoothstep(.1,.9,a);if(ck>.5){float gx=c.g-max(c.r,c.b);a*=1.-smoothstep(.12,.3,gx)*step(.4,c.g);}gl_FragColor=vec4(c*a,a);}';
   const sh = (ty, s) => { const o = gl.createShader(ty); gl.shaderSource(o, s); gl.compileShader(o); return o; };
@@ -84,13 +84,24 @@ try { gl = GLC.getContext('webgl', { premultipliedAlpha: true, alpha: true, pres
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
   glTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, glTex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.viewport(0, 0, CV_W, CV_H); gl.clearColor(0, 0, 0, 0);
-} catch (e) { gl = null; }
+  gl.viewport(0, 0, CV_W, CV_H); gl.clearColor(0, 0, 0, 0); if (gl.isContextLost()) gl = null;
+} catch (e) { gl = null; } }
+khoiGL();
+/* 15/12: cô đồng biến mất — máy live mất WebGL (GPU reset/không hỗ trợ) thì không vẽ được cô. Giờ: mất WebGL thì tự dựng lại, trong lúc chờ vẽ bằng canvas 2D */
+GLC.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; }); GLC.addEventListener('webglcontextrestored', () => { khoiGL(); });
+const FBC = document.createElement('canvas'); FBC.width = CV_W; FBC.height = CV_H; const FBM = document.createElement('canvas'); FBM.width = CV_W; FBM.height = CV_H;
+document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><filter id="l2a"><feColorMatrix type="luminanceToAlpha"/></filter></svg>');
+function veCo2D(v) { const vw = v.videoWidth, vh = v.videoHeight / 2, m = FBM.getContext('2d'), c = FBC.getContext('2d');
+  m.clearRect(0, 0, CV_W, CV_H); m.filter = 'url(#l2a)'; m.drawImage(v, 0, vh, vw, vh, 0, 0, CV_W, CV_H); m.filter = 'none';
+  c.globalCompositeOperation = 'copy'; c.drawImage(v, 0, 0, vw, vh, 0, 0, CV_W, CV_H); c.globalCompositeOperation = 'destination-in'; c.drawImage(FBM, 0, 0); c.globalCompositeOperation = 'source-over'; }
 const VID = {}; let vCur = null, vCo = false;
 function layVideo(src) { let v = VID[src]; if (!v) { v = VID[src] = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.setAttribute('webkit-playsinline', ''); v.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;opacity:.01;pointer-events:none;z-index:-1'; document.body.appendChild(v); v.src = '../' + src; } return v; }   /* 15/12 anh Linh: iPhone không hiện cô đồng → video phải nằm trong trang mới chạy */
 function datClip(src, lap, rate) { const v = layVideo(src); v.loop = lap; v.playbackRate = rate || 1; if (vCur && vCur !== v) { try { vCur.pause(); } catch (e) {} } vCur = v; try { v.currentTime = 0; } catch (e) {} const p = v.play(); if (p && p.catch) p.catch(() => {}); }
 function capNhatClip() { const v = vCur; if (v && v.paused && !v.ended && performance.now() - (v._thu || 0) > 800) { v._thu = performance.now(); const p = v.play(); if (p && p.catch) p.catch(() => {}); }   /* iPhone hay tự dừng video khi đang mở camera → phát lại */
-  if (!gl || !v || v.readyState < 2 || !v.videoWidth) return; try { gl.bindTexture(gl.TEXTURE_2D, glTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(window.__ckLoc, gia().ck ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); vCo = true; } catch (e) {} }
+  if (v && !v.paused && !v.ended) { const now = performance.now(); if (v.currentTime !== v._tc) { v._tc = v.currentTime; v._tt = now; } else if (now - (v._tt || now) > 4000 && now - (v._nap || 0) > 6000) { v._nap = now; v._tt = now; try { const t = v.currentTime; v.load(); v.currentTime = t; v.play().catch(() => {}); } catch (e) {} } }   /* clip đứng hình quá 4 giây thì tải lại */
+  if (!v || v.readyState < 2 || !v.videoWidth) return;
+  if (!gl || gl.isContextLost()) { try { veCo2D(v); vCo = 2; } catch (e) {} if (!gl && performance.now() - (GLC._thu || 0) > 5000) { GLC._thu = performance.now(); khoiGL(); } return; }
+  try { gl.bindTexture(gl.TEXTURE_2D, glTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(window.__ckLoc, gia().ck ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); vCo = true; } catch (e) {} }
 
 /* ---------- nhạc văn theo từng bước của giá ---------- */
 const NHAC = { au: new Audio(), on: localStorage.getItem('bvch_nhac') !== '0', file: null, t0: 0 }; NHAC.au.preload = 'auto';
@@ -103,7 +114,9 @@ function vaoBuoc(k) { const g = gia(), s = g.steps[k]; if (!s) return xeGiaXong(
     if (!lien) { try { NHAC.au.currentTime = s.a || 0; } catch (e) {} } if (NHAC.on) { const p = NHAC.au.play(); if (p && p.catch) p.catch(() => {}); } }
   const nx = g.steps[k + 1]; if (nx && nx.src) layVideo(nx.src);
   if (s.buoc !== G.buoc) { G.buoc = s.buoc; if (TT.st === 'choi') doiBuoc(); } }
-function batGia(i) { TT.mang = MANG_GIA; G.i = (i + GIAS.length) % GIAS.length; G.buoc = ''; G.tg = 0; G.tong = tongGia(gia()); G.xong = 0; DOT.n = 0; DOT.trum = false; NHAC.file = null; try { NHAC.au.pause(); } catch (e) {} vaoBuoc(0);
+function donVideo() { const g = gia(), giu = new Set(g.steps.map(x => x.src)); const g2 = GIAS[(G.i + 1) % GIAS.length]; if (g2.steps[0]) giu.add(g2.steps[0].src);
+  for (const k in VID) if (!giu.has(k) && VID[k] !== vCur) { const v = VID[k]; try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (e) {} delete VID[k]; } }   /* 15/12: chỉ giữ clip của giá đang hầu, tránh dồn hơn 180 video làm máy live đuối, cô biến mất */
+function batGia(i) { TT.mang = MANG_GIA; G.i = (i + GIAS.length) % GIAS.length; G.buoc = ''; G.tg = 0; G.tong = tongGia(gia()); G.xong = 0; DOT.n = 0; DOT.trum = false; NHAC.file = null; try { NHAC.au.pause(); } catch (e) {} vaoBuoc(0); donVideo();
   const g = gia(); anh('../nen/dien-' + g.nen + '.jpg?v=1'); anh('../nen/dien-' + GIAS[(G.i + 1) % GIAS.length].nen + '.jpg?v=1');
   bao(`⚔️ Ải ${G.i + 1}/${GIAS.length} · ${g.ten}`, g.chu + ' — ' + g.y, '#ffe39a', 4.2); localStorage.setItem('bvch_gia', g.id); }
 function buocNhac(dt) { const g = gia(), s = g.steps[G.b]; if (!s) return; G.tBuoc += dt; G.tg += dt;
@@ -393,7 +406,7 @@ function veNen() { const g = gia(), im = anh('../nen/dien-' + g.nen + '.jpg?v=1'
   ctx.fillStyle = 'rgba(20,6,4,.25)'; ctx.fillRect(0, y0, W, hh); }
 function veCo(t, ctx) { const g = gia(), s = g.steps[G.b]; if (!s || !vCo) return; const cal = g.cal, k = W / 768, sapW = (cal[3] - cal[2]) * k, x = (cal[2] + cal[3]) / 2 * k, y = (cal[1] + (cal[0] - cal[1]) * .55) * k - G.nenOff;
   const kk = sapW * .00172 * (g.sc || 1), tf = g.tf[s.clip] || [.75, 40, 160];
-  ctx.save(); ctx.translate(x, y); ctx.scale(kk, kk); ctx.translate(-CV_FX, -CV_FY); ctx.translate(tf[1], tf[2]); ctx.scale(tf[0], tf[0]); ctx.drawImage(GLC, 0, 0, CV_W, CV_H); ctx.restore(); }
+  ctx.save(); ctx.translate(x, y); ctx.scale(kk, kk); ctx.translate(-CV_FX, -CV_FY); ctx.translate(tf[1], tf[2]); ctx.scale(tf[0], tf[0]); ctx.drawImage(vCo === 2 ? FBC : GLC, 0, 0, CV_W, CV_H); ctx.restore(); }
 function veNguoi(d, L, t) { const s = d.s, w = 17 * s, h = 46 * s, bc = Math.sin(d.ph) * 4 * s; ctx.save(); ctx.translate(d.x, d.y);
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, w * 1.1, w * .35, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = '#1a1414'; ctx.lineWidth = 4.5 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-3 * s, -h * .42); ctx.lineTo(-5 * s + bc, -1); ctx.moveTo(3 * s, -h * .42); ctx.lineTo(5 * s - bc, -1); ctx.stroke();
