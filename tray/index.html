@@ -756,7 +756,7 @@ addEventListener('keydown', e => { const c = e.code;
   if (TL && !TL.xong) { const m = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[c]; if (m != null) chonDA(m); }
   if (c === 'KeyE') moDapAn(); if (c === 'KeyQ') dongCauHoi(); if (c === 'KeyV') chotSoDong();
   if (c === 'BracketLeft') batDau(giaIdx - 1); if (c === 'BracketRight') batDau(giaIdx + 1);
-  if (c === 'KeyR') batDau(giaIdx); if (c === 'KeyT') { TAY.on ? tayTat() : tayMo(); } if (c === 'KeyN') NHAC.bat(!NHAC.on); if (c === 'KeyM') datTieng(!MUTE); });
+  if (c === 'KeyR') batDau(giaIdx); if (c === 'KeyT') { TAY.on ? tayTat() : tayMo(); } if (c === 'KeyY') xoayCam(); if (c === 'KeyN') NHAC.bat(!NHAC.on); if (c === 'KeyM') datTieng(!MUTE); });
 addEventListener('keyup', e => { const c = e.code; if (c === 'ArrowLeft' || c === 'KeyA') keys.left = false; if (c === 'ArrowRight' || c === 'KeyD') keys.right = false; if (c === 'ArrowUp' || c === 'KeyW' || c === 'Space') keys.jump = false; if (c === 'ShiftLeft' || c === 'ShiftRight') keys.shift = false; });
 
 
@@ -768,7 +768,10 @@ addEventListener('keyup', e => { const c = e.code; if (c === 'ArrowLeft' || c ==
      🖐️ xòe cả bàn tay = nhảy (xòe lâu nhảy cao)
      Câu đố: giơ 1/2/3/4 ngón giữ ~1 giây = chọn A/B/C/D (như /xa). Màn kết quả: xòe tay ~1 giây = sang giá ngay.
    Bật/tắt: nút 📷 trên điện thoại, phím T, hoặc nút trên /tray/dk/. */
-const TAY = { on: false, mo: false, v: null, hl: null, hands: null, kieu: '', lm: null, seen: 0, tH: 0, bH: false, cu: '', k: { L: false, R: false, S: false, J: false }, giu: { n: -1, tu: 0 }, guong: localStorage.getItem('tray_tay_guong') !== '0', tt: '' };
+const TAY = { on: false, mo: false, v: null, hl: null, hands: null, kieu: '', lm: null, seen: 0, tH: 0, bH: false, cu: '', k: { L: false, R: false, S: false, J: false }, giu: { n: -1, tu: 0 }, guong: localStorage.getItem('tray_tay_guong') !== '0', xoay: +(localStorage.getItem('tray_tay_xoay') || 0), tt: '' };
+/* 15/12 anh Linh: cho xoay camera (camera/điện thoại đặt nghiêng, dọc, lộn ngược). Xoay 0° → 90° → 180° → 270°: chạm vào khung camera nhỏ, phím Y, hoặc nút trên /tray/dk/. */
+function xoayCam() { TAY.xoay = (TAY.xoay + 90) % 360; localStorage.setItem('tray_tay_xoay', TAY.xoay); TAY.xTr = []; TAY.yTr = []; TAY.lx.xoa(); TAY.ly.xoa(); TAY.sm = null; TAY.D = 0; bao('🔄 Đã xoay camera ' + TAY.xoay + '°', '#3a3a3a'); }
+function xoayLm(lm) { const r = TAY.xoay; if (!r) return lm; return lm.map(p => r === 90 ? { x: 1 - p.y, y: p.x, z: p.z } : r === 180 ? { x: 1 - p.x, y: 1 - p.y, z: p.z } : { x: p.y, y: 1 - p.x, z: p.z }); }
 const MO_HINH_TAY = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 function napJs(src) { return new Promise((ok, loi) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = loi; document.head.appendChild(x); }); }
 async function tayMoi() { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href); const fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
@@ -835,7 +838,7 @@ function tayKQ(lm) {
   const now = performance.now(); TAY.nKQ = (TAY.nKQ || 0) + 1;
   if (!lm) { TAY.lm = null; if (now - TAY.seen > 300) { TAY.k = { L: false, R: false, S: false, J: false }; TAY.ax = 0; TAY.sm = null; TAY.du = null; TAY.ngang = false; TAY.giu = { n: -1, tu: 0 }; TAY.cu = ''; }
     if (now - TAY.seen > 1500) { TAY.cx = null; TAY.lx.xoa(); TAY.ly.xoa(); TAY.yTr = []; TAY.xTr = []; TAY.D = 0; } return; }
-  TAY.lm = lm; TAY.seen = now;
+  lm = xoayLm(lm);   TAY.lm = lm; TAY.seen = now;
   const { so } = docTay(lm);   // đếm ngón (dùng cho câu đố)
   const hoi = TL && !TL.xong, ket = st && st.s !== 'play';
   if (hoi || ket) { TAY.k = { L: false, R: false, S: false, J: false }; TAY.ax = 0; const n = hoi ? so : (so >= 4 ? 5 : -1);
@@ -879,7 +882,7 @@ const NOI_TAY = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8],
 function veTay(now) { if (!TAY.on && !TAY.mo) return;
   const bw = 300, bh = 225, bx = W - bw - 24, by = VIEW_Y1 + 110, v = TAY.v;   // khung camera nhỏ, góc phải dưới
   g.fillStyle = 'rgba(10,6,4,.8)'; rr(bx - 6, by - 6, bw + 12, bh + 56, 18); g.fill();
-  if (v && v.readyState >= 2) { g.save(); rr(bx, by, bw, bh, 14); g.clip(); if (TAY.guong) { g.translate(bx + bw, by); g.scale(-1, 1); } else g.translate(bx, by); g.drawImage(v, 0, 0, bw, bh); g.restore(); }
+  if (v && v.readyState >= 2) { g.save(); rr(bx, by, bw, bh, 14); g.clip(); g.translate(bx + bw / 2, by + bh / 2); if (TAY.guong) g.scale(-1, 1); g.rotate(TAY.xoay * Math.PI / 180); const dung = TAY.xoay % 180; g.drawImage(v, -(dung ? bh : bw) / 2, -(dung ? bw : bh) / 2, dung ? bh : bw, dung ? bw : bh); g.restore(); }
   const thay = TAY.lm && now - TAY.seen < 500;
   if (thay) { const P = (TAY.sm || TAY.lm).map(p => [bx + (TAY.guong ? 1 - p.x : p.x) * bw, by + p.y * bh]); g.strokeStyle = '#F2C94C'; g.lineWidth = 3; g.beginPath(); for (const [a, b] of NOI_TAY) { g.moveTo(P[a][0], P[a][1]); g.lineTo(P[b][0], P[b][1]); } g.stroke();
     g.fillStyle = '#fff'; for (const q of P) { g.beginPath(); g.arc(q[0], q[1], 4, 0, 7); g.fill(); } g.fillStyle = '#ef4444'; g.beginPath(); g.arc(P[8][0], P[8][1], 8, 0, 7); g.fill();
@@ -890,7 +893,7 @@ function veTay(now) { if (!TAY.on && !TAY.mo) return;
     g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(bx + 10, by + bh - 18, bw - 20, 10); g.fillStyle = TAY.ax >= 0 ? '#34d399' : '#fbbf24'; const w2 = (bw - 20) / 2 * TAY.ax; g.fillRect(bx + bw / 2 + Math.min(0, w2), by + bh - 18, Math.abs(w2), 10); }
   chu(thay ? TAY.cu : (TAY.tt || 'Giơ tay trước camera'), bx + bw / 2, by + bh + 36, 24, thay ? '#FFE08A' : '#fecaca', 800, 'center', false);
   if (now - (TAY.fpsLuc || 0) > 1000) { TAY.fps = (TAY.nKQ || 0) - (TAY.nKQcu || 0); TAY.nKQcu = TAY.nKQ || 0; TAY.fpsLuc = now; }
-  chu(`${TAY.kieu === 'moi' ? 'bộ mới' : 'bộ cũ'} · ${TAY.fps || 0} lần/giây`, bx + 10, by + 22, 15, 'rgba(255,255,255,.75)', 700, 'left');
+  chu('🔄 ' + TAY.xoay + '°', bx + bw - 10, by + 22, 17, 'rgba(255,255,255,.75)', 700, 'right'); chu(`${TAY.fps || 0} lần/giây`, bx + 10, by + 22, 15, 'rgba(255,255,255,.75)', 700, 'left');
 }
 
 /* ================= 4 NÚT CẢM ỨNG (mở game trên điện thoại) =================
@@ -913,6 +916,7 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType 
   const [x, y] = toaDo(e);
   if (TL && !TL.xong) { const i = oRect.findIndex(([ox, oy, ow, oh]) => x >= ox && x <= ox + ow && y >= oy && y <= oy + oh); if (i >= 0) chonDA(i); return; }
   if (TL && TL.xong) { dongCauHoi(); return; }
+  if ((TAY.on || TAY.mo) && x > W - 324 - 6 && y > VIEW_Y1 + 104 && y < VIEW_Y1 + 110 + 225 + 50) { xoayCam(); return; }
   if (nutPCHien() && trongNutPC(x, y)) { TAY.on ? tayTat() : tayMo(); return; }
   if (st.s !== 'play') { batDau(CFG.tuSang ? giaIdx + 1 : giaIdx); return; }
   const n = CAM_UNG && nutTai(x, y); if (!n) return; if (n.k === 'cam') { TAY.on ? tayTat() : tayMo(); return; } if (TAY.on) return;
@@ -951,7 +955,7 @@ const DK = (() => {
     else if (/^tl:[0-3]$/.test(m)) chonDA(+m[3]); else if (m === 'tl:dong') chotSoDong(); else if (m === 'tl:mo') moDapAn(); else if (m === 'tl:x') dongCauHoi(); else if (m === 'tl:hoi') { if (!TL && st.s === 'play') moCauHoi(); }
     else if (m === 'tu:1' || m === 'tu:0') { CFG.tuSang = m === 'tu:1'; luuCfg(); }
     else if (m === 'chay:1' || m === 'chay:0') { CFG.tuChay = m === 'chay:1'; luuCfg(); }
-    else if (m === 'tay') { TAY.on ? tayTat() : tayMo(); } else if (m === 'tay:giua') { TAY.cx = null; bao('🖐️ Đã đặt lại điểm giữa: chỗ tay đang để sẽ là đứng yên', '#3a3a3a'); } else if (m === 'tay:guong') { TAY.guong = !TAY.guong; localStorage.setItem('tray_tay_guong', TAY.guong ? '1' : '0'); }
+    else if (m === 'tay') { TAY.on ? tayTat() : tayMo(); } else if (m === 'tay:giua') { TAY.cx = null; bao('🖐️ Đã đặt lại điểm giữa: chỗ tay đang để sẽ là đứng yên', '#3a3a3a'); } else if (m === 'tay:xoay') { xoayCam(); } else if (m === 'tay:guong') { TAY.guong = !TAY.guong; localStorage.setItem('tray_tay_guong', TAY.guong ? '1' : '0'); }
     else if (m === 'nhac') NHAC.bat(!NHAC.on); else if (m === 'tieng') datTieng(!MUTE);
     else if (m.startsWith('ten:')) { CFG.ten = m.slice(4).trim().slice(0, 16) || 'Người chơi'; luuCfg(); }
     else if (m === 'tong:0') { tong = 0; localStorage.setItem('tray_tong', 0); }
