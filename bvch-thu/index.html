@@ -159,7 +159,7 @@ const MAU = ['', '#ffd24a', '#5fe0ff', '#ff7a3a', '#c79bff', '#ffffff'];
 const TEN_CHIEU = ['', 'Nhất Kiếm Đoạn Không', 'Song Quyền Phá Sơn', 'Toàn Phong Cước', 'Phi Tiêu Liên Hoàn', 'Bài Sơn Chưởng'];
 const TEN_NGAN = ['', 'Nhất Kiếm', 'Song Quyền', 'Toàn Phong', 'Phi Tiêu', 'Bài Sơn'];
 const TAM = [0, 200, 170, 150, 300, 250];
-const SO_CHEM = [5], laSo = n => n === 5, CHUONG_CD = 0;   /* 15/12 15h41 anh Linh: chỉ cần giơ số 5 (xoè bàn tay), chơi dễ — 5 đánh trúng mọi giặc trên màn, không phải hồi chiêu */   /* 15/12 anh Linh: thêm số 5 = chưởng (hất tay, hồi 6 giây); giặc vẫn chỉ mang số 1, 2 */   /* 14/12 18:52 anh Linh: chỉ dùng số 1, 2 cho đỡ mỏi */   /* tầm đánh quanh nhân vật (px) */
+const SO_CHEM = [1, 2], laSo = n => n === 1 || n === 2 || n === 5, CHUONG_CD = 3;   /* 15/12 16h11 anh Linh: vẫn đủ số 1 (cung lên cột), 2 (chém gần), 5 (chưởng quét gần, rộng hơn) — phải dắt nhân vật lại gần; giặc mang số 1/2; chưởng hồi 3 giây, không nháy màn */
 const TAY_ICON = ['', '☝️', '✌️', '🤟', '🖖', '🖐️'];
 const LOAI = {
   giac: { ve: 'nguoi', ao: '#3b4150', vien: '#b22a22', mu: 'non', vk: 'giao', v: 38, hp: 1 },
@@ -198,7 +198,7 @@ function sinh(trum) { if (HIEP.nghi) { if (trum) DOT.choTrum = true; return; } c
   const cal = g.cal, kc = W / 768; let x = leo ? (Math.random() < .5 ? scX(cal[3] * kc + rnd(22, 30)) : Math.max(CAM.x + CAM.w + 12, scX(cal[2] * kc - rnd(22, 30))))   /* giặc số 1 chỉ leo dây dọc 2 cột điện, không đi qua ban/sập hầu */ : rnd(24, W - 24), y = leo ? 182 + rnd(0, 20) : H + rnd(10, 40); if (troi) { for (let k = 0; k < 8; k++) { x = rnd(30, W - 30); y = rnd(HERO_Y0 + 10, H - 70); if (Math.hypot(x - HERO.x, y - HERO.y) > 110) break; } }
   const loai2 = troi ? (g.id.startsWith('quan') ? 'maQuan' : g.id.startsWith('chua') ? 'maRung' : 'maTroi') : nuoc ? pick(['caMap', 'thuyQuai', 'thuyenQuan', 'song']) : leo ? pick(['giac', 'cuop', 'gianTe']) : loai;
   const song = MA.filter(m => m.hp > 0 && (!leo || m.y === MA_Y)), m0 = song.length ? song.reduce((a, b) => Math.abs(b.x - x) + rnd(0, 120) < Math.abs(a.x - x) ? b : a) : MA[0], tx = m0.x, ty = m0.y + 6;
-  DICH.push({ leo, day: y, x0: x, buoc: leo ? 0 : 1, troi: troi ? 0 : null, loai: loai2, L: LOAI[loai2] || L, x, y, tx: leo ? x : tx, ty: leo ? MA_Y - 40 : ty, txMa: tx, tyMa: ty, ma: m0.i, so: Array(trum ? n + 1 : Math.max(n, (LOAI[loai2] || {}).hp > 1 ? Math.min(3, LOAI[loai2].hp) : 0)).fill(5), goc: 0, v: L.v * .85 * (1 + p * .35 + lv * .08) * rnd(.85, 1.15), ph: Math.random() * 6, s: 1, trum: !!trum, ten: trum ? g.trum[1] : '', rung: 0, chet: 0 });
+  DICH.push({ leo, day: y, x0: x, buoc: leo ? 0 : 1, troi: troi ? 0 : null, loai: loai2, L: LOAI[loai2] || L, x, y, tx: leo ? x : tx, ty: leo ? MA_Y - 40 : ty, txMa: tx, tyMa: ty, ma: m0.i, so: Array(trum ? n + 1 : Math.max(n, (LOAI[loai2] || {}).hp > 1 ? Math.min(3, LOAI[loai2].hp) : 0)).fill(leo ? 1 : 2), goc: 0, v: L.v * .85 * (1 + p * .35 + lv * .08) * rnd(.85, 1.15), ph: Math.random() * 6, s: 1, trum: !!trum, ten: trum ? g.trum[1] : '', rung: 0, chet: 0 });
   DICH[DICH.length - 1].goc = DICH[DICH.length - 1].so.length; if (trum) { bao(`⚠️ ${g.trum[1]}`, 'Phải chém đúng thứ tự các số trên đầu trùm, từ số sáng nhất', '#ff9a7a', 3.2); am([196, 147], .35, 'sawtooth', .06); } }
 function capDich(dt) { if (TT.st !== 'choi') return; const p = doKho();
   DOT.hen -= dt; const tran = Math.round((16 + p * 12 + Math.min(6, TT.chanh * 2)) * .7), nhip = clamp(1.05 - p * .55 - Math.min(3, TT.chanh) * .06, .38, 1.2) / .7 * (DICH.length > tran ? 2.2 : 1);
@@ -209,7 +209,7 @@ function capDich(dt) { if (TT.st !== 'choi') return; const p = doKho();
     if (d.troi != null && d.troi < 1) { d.troi = Math.min(1, d.troi + dt / .9); d.s = .7 + .45 * clamp((d.y - LINE) / (H - 60 - LINE), 0, 1); continue; }
     const dx = d.tx - d.x, dy = d.ty - d.y, l = Math.hypot(dx, dy) || 1, sp = d.v * cham * nhanh * dt * (d.rung > 0 ? .2 : 1);
     d.x += dx / l * sp; d.y += dy / l * sp; d.s = (.7 + .45 * clamp((d.y - LINE) / (H - 60 - LINE), 0, 1)) * (d.L.to || 1); if (MA[d.ma].hp <= 0) { const song = MA.filter(m => m.hp > 0); if (song.length) { const m = song.reduce((a, b) => Math.abs(b.x - d.x) < Math.abs(a.x - d.x) ? b : a); d.ma = m.i; d.tx = m.x; d.ty = m.y + 6; } }
-    if (d.leo) d.s = .78; if (Math.hypot(d.tx - d.x, d.ty - d.y) < 8) { if (!d.buoc) { d.buoc = 1; d.tx = d.txMa; d.ty = d.tyMa; d.so = d.so.map(() => 5); continue; } DICH.splice(i, 1); trungDon(d); } } }
+    if (d.leo) d.s = .78; if (Math.hypot(d.tx - d.x, d.ty - d.y) < 8) { if (!d.buoc) { d.buoc = 1; d.tx = d.txMa; d.ty = d.tyMa; d.so = d.so.map(() => 2); continue; } DICH.splice(i, 1); trungDon(d); } } }
 function trungDon(d) { const m = MA[d.ma]; if (TT.khien > 0) { TT.khien--; no(d.x, d.y - 20, '#9fe0ff', 18); chu(d.x - 30, d.y - 40, '🛡️ Khiên đỡ', '#9fe0ff'); am([660, 880], .12); return; }
   const mat = 1; m.hp = 0; m.rung = 1; m.chay = .01; if (d.trum) { const ke = MA.filter(o => o.hp > 0).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0]; if (ke) { ke.hp = 0; ke.chay = .01; } } TT.huong = maCon(); TT.combo = 0; TT.rungMan = .4; no(m.x, m.y - 30, '#ff5a3a', 22); chu(m.x, m.y - 90, 'Mã bị đốt!', '#ff8a6a'); am([140, 110], .3, 'square', .07);
   if (TT.huong <= 0) thua(); }
@@ -218,21 +218,21 @@ function thua() { TT.thua = 5.5; TT.mang = Math.max(0, TT.mang - 1); setTimeout(
 
 /* ---------- ra chiêu ---------- */
 const treo = d => d.leo && !d.buoc;   /* giặc còn đang thả dây trên cao: chỉ bắn cung mới trúng */
-function coTrongTam(n) { if (n === 5) return DICH.some(d => !d.chet); return DICH.some(d => !d.chet && (n === 1 ? treo(d) : !treo(d) && Math.hypot(d.x - HERO.x, d.y - HERO.y) <= TAM[2])); }
+function coTrongTam(n) { if (n === 5) return (TT.chuongT || 0) <= performance.now() / 1000 && DICH.some(d => !d.chet && !treo(d) && Math.hypot(d.x - HERO.x, d.y - HERO.y) <= TAM[5]); return DICH.some(d => !d.chet && (n === 1 ? treo(d) : !treo(d) && Math.hypot(d.x - HERO.x, d.y - HERO.y) <= TAM[2])); }
 function raChieu(n, nguon) { if (TT.st !== 'choi' || TT.thua > 0) return; const hx = HERO.x, hy = HERO.y - 40 * HERO.s;
   if (!laSo(n)) return; const dai = false, tam = dai ? 2000 : TAM[n];
   if (n === 5 && CHUONG_CD) { const con = (TT.chuongT || 0) - performance.now() / 1000; if (con > 0) { chu(HERO.x, HERO.y - 110 * HERO.s, `✋ Chưởng hồi lực: ${Math.ceil(con)}s`, '#cfe8ff', .9); return; } }
   const khop = DICH.filter(d => !d.chet), dat = khop.filter(d => !treo(d) && Math.hypot(d.x - HERO.x, d.y - HERO.y) <= TAM[2]), cao = khop.filter(treo);
-  if (n === 5) { dat.length = 0; dat.push(...khop); HIEU.push({ k: 'loe', t: 0 }); }   /* số 5: trúng hết giặc trên màn, cả trên cao lẫn dưới đất */   /* số 5: chưởng quét rộng 250px */
+  if (n === 5) { const ch = khop.filter(d => !treo(d) && Math.hypot(d.x - HERO.x, d.y - HERO.y) <= TAM[5]); dat.length = 0; dat.push(...ch); if (ch.length) { TT.chuongT = performance.now() / 1000 + CHUONG_CD; chu(HERO.x, HERO.y - 120 * HERO.s, '✋ Chưởng Phong', '#cfe8ff', 1); } }   /* số 5: quét giặc dưới chiếu trong 250px quanh nhân vật — không loé trắng cả màn (bị nháy) */
   const cung = n === 1;   /* 14/12 20:26 anh Linh: số 1 = bắn cung lên trên, số 2 = chém kiếm dưới đất */
   const trung = n === 5 ? dat : cung ? cao : dat; HERO.dong = cung ? 6 : n === 5 ? 3 : 1; HERO.dongT = 0; if (trung[0]) HERO.huong = trung[0].x < HERO.x ? -1 : 1;
   am(n === 5 ? [523, 659, 784, 1046] : [[0, 660, 784, 880, 988][n], [0, 990, 1175, 1320, 1480][n]], .16, 'triangle', .08);
   HIEU.push({ k: 'vong', x: hx, y: hy, n, t: 0, tam });
-  if (!trung.length) { if (n !== 5) chu(HERO.x, HERO.y - 110 * HERO.s, cung ? 'Trên cao không có giặc' : khop.some(d => !treo(d)) ? 'Xa quá — dắt nhân vật lại gần!' : 'Giặc trên cao — giơ số 5!', '#ddd', 1.1); TT.combo = 0; return; }
+  if (!trung.length) { if (n !== 5) chu(HERO.x, HERO.y - 110 * HERO.s, cung ? 'Trên cao không có giặc' : khop.some(d => !treo(d)) ? 'Xa quá — dắt nhân vật lại gần!' : 'Giặc trên cao — giơ số 1 để bắn cung!', '#ddd', 1.1); TT.combo = 0; return; }
   if (dai) { TT.linhKhi = 0; bao('🌟 BÀI SƠN CHƯỞNG', 'Chưởng lực quét cả chiếu', '#ffffff', 1.8); HIEU.push({ k: 'loe', t: 0 }); }
   let giet = 0;
   trung.forEach((d, i) => { TIA.push({ x0: hx, y0: hy - (cung ? 40 : 0), x1: d.x, y1: d.y - 30 * d.s, n: 1, ten: cung, vk: cung ? '' : gia().vk, t: -i * (cung ? .06 : n === 4 ? .05 : .015) }); d.so.shift(); d.rung = 1; no(d.x, d.y - 30 * d.s, MAU[dai || n === 5 ? 5 : n], 8);
-    if (!d.so.length) { d.chet = .01; giet++; const to = d.L.to || 1, ds = d.trum ? Math.round((600 + 40 * d.goc) * to) : Math.round((50 + 30 * d.goc) * to * to); cong(ds); haDich(); if (d.L.cho) setTimeout(() => { for (let k = 0; k < d.L.cho; k++) { sinh(false); const q = DICH[DICH.length - 1]; if (q && !q.leo) { q.x = d.x + rnd(-30, 30); q.y = d.y; q.troi = null; q.loai = 'giac'; q.L = LOAI.giac; q.so = [5]; q.goc = 1; } } chu(d.x, d.y - 40, 'Quân nhảy khỏi thuyền!', '#ffb08a'); }, 250); TT.linhKhi = Math.min(100, TT.linhKhi + (d.trum ? 40 : 7)); no(d.x, d.y - 20 * d.s, '#ffe39a', d.trum ? 40 : 14); loc(d.x, d.y - 20 * d.s, d.trum ? 14 : 3); chu(d.x, d.y - 70 * d.s, '+' + ds, '#ffe39a');
+    if (!d.so.length) { d.chet = .01; giet++; const to = d.L.to || 1, ds = d.trum ? Math.round((600 + 40 * d.goc) * to) : Math.round((50 + 30 * d.goc) * to * to); cong(ds); haDich(); if (d.L.cho) setTimeout(() => { for (let k = 0; k < d.L.cho; k++) { sinh(false); const q = DICH[DICH.length - 1]; if (q && !q.leo) { q.x = d.x + rnd(-30, 30); q.y = d.y; q.troi = null; q.loai = 'giac'; q.L = LOAI.giac; q.so = [2]; q.goc = 1; } } chu(d.x, d.y - 40, 'Quân nhảy khỏi thuyền!', '#ffb08a'); }, 250); TT.linhKhi = Math.min(100, TT.linhKhi + (d.trum ? 40 : 7)); no(d.x, d.y - 20 * d.s, '#ffe39a', d.trum ? 40 : 14); loc(d.x, d.y - 20 * d.s, d.trum ? 14 : 3); chu(d.x, d.y - 70 * d.s, '+' + ds, '#ffe39a');
       if (d.trum) { bao(`🎉 Hạ ${d.ten}!`, `+${ds} điểm`, '#9ff2b4', 2.6); am([523, 659, 784, 1046, 1318], .2); } } });
   if (trung.length > 1) { const b = (trung.length - 1) * 15; cong(b); }
   if (giet) { TT.combo += giet; TT.comboT = 3; if (TT.combo >= 3) cong(TT.combo * 5); } }
@@ -611,7 +611,7 @@ function manDau() { const gc = Q.get('gia') || 'tamtoa';
   <p style="text-align:left;margin-top:10px"><b>Bắt đầu từ giá:</b></p><select id="chonGia">${GIAS.map(g => `<option value="${g.id}"${g.id === gc ? ' selected' : ''}>${g.ten} — ${g.chu}</option>`).join('')}</select>
   <button class="nut n1" id="b1">📷 Bật camera & chơi</button><button class="nut n2" id="b2">Chơi thử bằng phím (không camera)</button>
   <details><summary>🎁 Quà tặng của người xem (qua TikFinity)</summary><div class="bang">${QUA.map(q => `<span>${q.ten}</span><span>${q.lam}</span>`).join('')}</div><p style="font-size:12px">Chỉ quà tặng mới tác động vào game — bình luận, thả tim không điều khiển gì.</p></details>
-  <details><summary>⌨️ Phím tắt</summary><p>Mũi tên: đi · 5: ra võ · N: sang giá tiếp · M: bật/tắt nhạc</p></details></div>`;
+  <details><summary>⌨️ Phím tắt</summary><p>Mũi tên: đi · 1: bắn cung · 2: chém · 5: chưởng · N: sang giá tiếp · M: bật/tắt nhạc</p></details></div>`;
   const vao = cam => { amCtx(); const id = $('chonGia').value; $('man').style.display = 'none'; $('nut').style.display = 'flex'; maHoiPhuc(); TT.st = 'choi'; TT.diem = 0; TT.huong = maCon(); batGia(Math.max(0, GIAS.findIndex(g => g.id === id))); if (cam) batCam(); };
   $('bCai').onclick = () => $('nut').classList.toggle('mo'); $('b1').onclick = () => vao(true); $('b2').onclick = () => vao(false); }
 manDau(); { const id = Q.get('gia') || 'tamtoa'; G.i = Math.max(0, GIAS.findIndex(g => g.id === id)); G.tong = tongGia(gia()); vaoBuoc(0); NHAC.au.pause(); }
