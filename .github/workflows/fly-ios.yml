@@ -1,0 +1,78 @@
+# Build "Ew Thing Moe Sang" (/fly) thành app iOS và đẩy lên TestFlight
+# Chạy tay: Actions → fly-ios → Run workflow. Cần 3 secret: ASC_KEY_P8_B64, ASC_KEY_ID, ASC_ISSUER_ID
+name: fly-ios
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Đẩy lên TestFlight (bỏ tick = chỉ build thử)"
+        type: boolean
+        default: true
+concurrency: { group: fly-ios, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults: { run: { working-directory: fly/app } }
+    env:
+      TEAM: YM7AWA97QQ
+      BUNDLE: vn.adela.ewthing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Cài Capacitor + font
+        run: npm install --no-audit --no-fund
+      - name: Gom web (game, model tay, font) vào www/
+        run: ./build_www.sh
+      - name: Tạo project iOS
+        run: npx cap add ios --packagemanager SPM && npx cap sync ios
+      - name: Cấu hình app (quyền camera, dọc, icon, màn chờ)
+        run: |
+          P=ios/App/App/Info.plist; PB=/usr/libexec/PlistBuddy
+          $PB -c "Delete :NSCameraUsageDescription" $P 2>/dev/null || true
+          $PB -c "Add :NSCameraUsageDescription string 'The camera watches your hand so you can pull the puppet strings. Video is processed only on your iPhone and is never recorded or sent anywhere.'" $P
+          $PB -c "Delete :ITSAppUsesNonExemptEncryption" $P 2>/dev/null || true
+          $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          $PB -c "Delete :UISupportedInterfaceOrientations" $P 2>/dev/null || true
+          $PB -c "Add :UISupportedInterfaceOrientations array" $P
+          $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $P
+          $PB -c "Delete :UISupportedInterfaceOrientations~ipad" $P 2>/dev/null || true
+          $PB -c "Delete :UIRequiresFullScreen" $P 2>/dev/null || true
+          $PB -c "Add :UIRequiresFullScreen bool true" $P
+          $PB -c "Delete :UIStatusBarHidden" $P 2>/dev/null || true
+          $PB -c "Add :UIStatusBarHidden bool true" $P
+          $PB -c "Delete :UIViewControllerBasedStatusBarAppearance" $P 2>/dev/null || true
+          $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $P
+          $PB -c "Set :CFBundleDisplayName 'Ew Thing'" $P 2>/dev/null || $PB -c "Add :CFBundleDisplayName string 'Ew Thing'" $P
+          for f in ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png; do cp ../store/icon-1024.png "$f"; done
+          for f in ios/App/App/Assets.xcassets/Splash.imageset/*.png; do cp splash.png "$f"; done
+          plutil -p $P
+      - name: Khóa API App Store Connect
+        env: { K: "${{ secrets.ASC_KEY_P8_B64 }}" }
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$K" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+      - name: Build (archive) + ký tự động
+        working-directory: fly/app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive archive \
+            CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=$TEAM PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE \
+            MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} TARGETED_DEVICE_FAMILY=1 \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} \
+            | tail -n 80; test ${PIPESTATUS[0]} -eq 0
+      - name: Ký bản phát hành + đẩy lên TestFlight
+        if: ${{ inputs.upload }}
+        working-directory: fly/app/ios/App
+        run: |
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive \
+            -exportOptionsPlist ../../ExportOptions.plist -exportPath $RUNNER_TEMP/out \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+      - name: Xóa khóa
+        if: always()
+        run: rm -rf ~/.appstoreconnect
