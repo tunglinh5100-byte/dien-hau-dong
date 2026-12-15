@@ -26,7 +26,7 @@ jobs:
       - name: Gom web (game, model tay, font) vào www/
         run: ./build_www.sh
       - name: Tạo project iOS
-        run: npx cap add ios --packagemanager SPM && npx cap sync ios
+        run: npx cap add ios && ls ios/App
       - name: Cấu hình app (quyền camera, dọc, icon, màn chờ)
         run: |
           P=ios/App/App/Info.plist; PB=/usr/libexec/PlistBuddy
@@ -56,7 +56,7 @@ jobs:
       - name: Build (archive) + ký tự động
         working-directory: fly/app/ios/App
         run: |
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
             -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive archive \
             CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=$TEAM PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE \
             MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} TARGETED_DEVICE_FAMILY=1 \
