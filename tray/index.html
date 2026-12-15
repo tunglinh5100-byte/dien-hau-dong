@@ -884,6 +884,12 @@ function veTay(now) { if (!TAY.on && !TAY.mo) return;
 let CAM_UNG = Q.get('nut') === '1' || (Q.get('nut') !== '0' && matchMedia('(pointer: coarse)').matches);
 const NUT = [{ k: 'left', x: 150, y: 1690, r: 100, t: '◀' }, { k: 'right', x: 380, y: 1690, r: 100, t: '▶' }, { k: 'shift', x: 705, y: 1730, r: 82, t: '⚡' }, { k: 'jump', x: 920, y: 1650, r: 116, t: '⤒' }, { k: 'cam', x: 545, y: 1560, r: 56, t: '📷' }];
 const ngon = new Map();   // pointerId → nút đang giữ
+/* 15/12 anh Tú không thấy chế độ tay trên máy tính: thêm nút "📷 Chơi bằng tay" cho máy tính.
+   Hiện 30 giây đầu và mỗi khi rê chuột (ẩn lại sau 5 giây để màn live sạch). Mở thẳng bằng ?tay=1. */
+const NUT_PC = { x: 400, y: 1500, w: 540, h: 104 }; let chuotLuc = performance.now() + 25000;
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') chuotLuc = performance.now(); });
+function nutPCHien() { return !CAM_UNG && performance.now() - chuotLuc < 5000; }
+function trongNutPC(x, y) { return Math.abs(x - NUT_PC.x) < NUT_PC.w / 2 && Math.abs(y - NUT_PC.y) < NUT_PC.h / 2; }
 function toaDo(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
 function nutTai(x, y) { return NUT.find(n => Math.hypot(x - n.x, y - n.y) < n.r + 26); }
 function capNhatNut() { const on = new Set(ngon.values()); for (const n of NUT) { const v = on.has(n.k); if (n.k === 'jump' && v && !keys.jump) keys.jp = true; keys[n.k] = v; } }
@@ -891,6 +897,7 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType 
   const [x, y] = toaDo(e);
   if (TL && !TL.xong) { const i = oRect.findIndex(([ox, oy, ow, oh]) => x >= ox && x <= ox + ow && y >= oy && y <= oy + oh); if (i >= 0) chonDA(i); return; }
   if (TL && TL.xong) { dongCauHoi(); return; }
+  if (nutPCHien() && trongNutPC(x, y)) { TAY.on ? tayTat() : tayMo(); return; }
   if (st.s !== 'play') { batDau(CFG.tuSang ? giaIdx + 1 : giaIdx); return; }
   const n = CAM_UNG && nutTai(x, y); if (!n) return; if (n.k === 'cam') { TAY.on ? tayTat() : tayMo(); return; } if (TAY.on) return;
   try { cv.setPointerCapture(e.pointerId); } catch (x2) {} ngon.set(e.pointerId, n.k); capNhatNut(); if (navigator.vibrate) navigator.vibrate(8); });
@@ -898,10 +905,14 @@ cv.addEventListener('pointermove', e => { if (!ngon.has(e.pointerId)) return; co
   if (n && n.k !== cu && (cu === 'left' || cu === 'right') && (n.k === 'left' || n.k === 'right')) { ngon.set(e.pointerId, n.k); capNhatNut(); } });   // trượt ngón giữa ◀ ▶
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => cv.addEventListener(ev, e => { if (ngon.delete(e.pointerId)) capNhatNut(); }));
 cv.addEventListener('contextmenu', e => e.preventDefault());
-function veNut() { if (!CAM_UNG) return; const on = new Set(ngon.values());
+function veNutPC() { if (!nutPCHien()) return; const b = NUT_PC, a = Math.min(1, (5000 - (performance.now() - chuotLuc)) / 800);
+  g.save(); g.globalAlpha = Math.max(0, a); g.fillStyle = TAY.on ? 'rgba(35,133,63,.88)' : 'rgba(120,20,20,.88)'; g.beginPath(); g.roundRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 52); g.fill();
+  g.strokeStyle = '#f2c94c'; g.lineWidth = 5; g.stroke(); chu(TAY.on ? '📷 Tắt chơi bằng tay (T)' : '📷 Chơi bằng tay (phím T)', b.x, b.y + 15, 42, '#fff', 900, 'center', false); g.restore(); }
+function veNut() { veNutPC(); if (!CAM_UNG) return; const on = new Set(ngon.values());
   for (const n of NUT) { if (TAY.on && n.k !== 'cam') continue; if (n.k === 'cam') { g.fillStyle = TAY.on ? 'rgba(35,133,63,.75)' : 'rgba(20,10,8,.5)'; g.beginPath(); g.arc(n.x, n.y, n.r, 0, 7); g.fill(); g.strokeStyle = 'rgba(242,201,76,.85)'; g.lineWidth = 4; g.stroke(); chu('📷', n.x, n.y + 18, 48, '#fff', 400, 'center', false); continue; } const bam = on.has(n.k); g.fillStyle = bam ? 'rgba(242,201,76,.55)' : (n.k === 'jump' ? 'rgba(166,28,28,.55)' : 'rgba(20,10,8,.45)');
     g.beginPath(); g.arc(n.x, n.y, n.r, 0, 7); g.fill(); g.strokeStyle = bam ? '#fff' : 'rgba(242,201,76,.85)'; g.lineWidth = 5; g.stroke();
     chu(n.t, n.x, n.y + n.r * 0.32, n.r * 0.9, '#fff', 900, 'center', false); }
+  chu(TAY.on ? 'tắt tay' : 'tay', 545, 1650, 26, 'rgba(255,240,200,.9)', 800, 'center');
   if (TAY.on) return;
   chu('lùi', 150, 1822, 24, 'rgba(255,240,200,.8)', 800, 'center'); chu('chạy', 380, 1822, 24, 'rgba(255,240,200,.8)', 800, 'center');
   chu('nhanh', 705, 1844, 22, 'rgba(255,240,200,.8)', 800, 'center'); chu('NHẢY', 920, 1800, 26, 'rgba(255,240,200,.9)', 900, 'center'); }
@@ -967,6 +978,7 @@ if (Q.get('thu') === '1') { const bx = $('thu'); bx.style.display = 'flex';
    ['❓ Mở câu hỏi', () => { if (!TL) moCauHoi(); }], ['⏭ Giá sau', () => batDau(giaIdx + 1)], ['🏁 Về đích ngay', () => { st.p.x = LV.FLAG - 60; }], ['💔 Thua ngay', () => { st.h = 1; dau(true); }]]
    .forEach(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; bx.appendChild(b); }); }
 
+if (Q.get('tay') === '1') setTimeout(() => tayMo(), 600);   // mở thẳng chế độ tay
 window.TRAY = { GIA, batDau, keys, tayKQ, TAYo: TAY, tayMo, get oR() { return oRect[2]; }, get TL() { return TL; }, get st() { return st; }, get LV() { return LV; }, chonDA, moCauHoi, quaXem, DK };
 const giaQ = Q.get('gia'); batDau(giaQ != null ? +giaQ - 1 : giaIdx);
 requestAnimationFrame(loop);
