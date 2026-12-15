@@ -115,6 +115,18 @@
           { p: 'en/rituals/chua-de-nhi-nguyet-ho/index.html', l: 'en' },
           { p: 'zh/rituals/chua-de-nhi-nguyet-ho/index.html', l: 'zh' }
         ]
+      },
+      {
+        id: 'QvMoWq8Y77A',
+        dur: 'PT57S',
+        uploadDate: '2026-12-14T01:09:10Z',
+        title: { vi: 'Bộ Khăn Áo Tứ Phủ Đạo Mẫu – Sắc Màu Di Sản UNESCO Việt Nam', en: 'Four Palaces Ceremonial Robes (Khăn Áo Tứ Phủ) – Vietnam\'s UNESCO Đạo Mẫu Heritage', zh: '越南四府道母礼仪华服（Khăn Áo Tứ Phủ）– 联合国非遗色彩美学' },
+        desc: { vi: 'Video ngắn giới thiệu bộ khăn áo Tứ phủ với bốn sắc màu Thiên (đỏ), Nhạc (xanh), Thoải (trắng), Địa (vàng) trong nghệ thuật Hầu đồng UNESCO 2016.', en: 'Short cultural highlight of the embroidered Four Palaces ceremonial robes (Red, Green, White, Yellow) in Vietnam\'s UNESCO-inscribed Hầu Đồng ritual.', zh: '展示越南2016年联合国非遗候同仪式中天、岳、水、地四府刺绣礼服色彩美学的文化短视频。' },
+        pages: [
+          { p: 'vi/di-san/khan-ao-hau-dong-va-bon-mau-tu-phu/index.html', l: 'vi' },
+          { p: 'en/heritage/hau-dong-traditional-costumes-four-palaces-colors/index.html', l: 'en' },
+          { p: 'zh/heritage/hau-dong-traditional-costumes-four-palaces-colors/index.html', l: 'zh' }
+        ]
       }
   ];
 
