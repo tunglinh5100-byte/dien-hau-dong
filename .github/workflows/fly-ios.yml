@@ -11,7 +11,7 @@ on:
 concurrency: { group: fly-ios, cancel-in-progress: false }
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     defaults: { run: { working-directory: fly/app } }
     env:
@@ -19,6 +19,10 @@ jobs:
       BUNDLE: vn.adela.ewthing
     steps:
       - uses: actions/checkout@v4
+      - name: Chọn Xcode mới nhất (cần iOS 26 SDK)
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1); echo "Xcode: $X"
+          [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Cài Capacitor + font
