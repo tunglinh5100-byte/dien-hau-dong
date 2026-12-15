@@ -53,19 +53,7 @@ jobs:
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           echo "$K" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
-      - name: Build (archive) + ký tự động
-        working-directory: fly/app/ios/App
-        run: |
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
-            -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive archive \
-            CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=$TEAM PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE \
-            MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} TARGETED_DEVICE_FAMILY=1 \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
-            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }} \
-            | tail -n 80; test ${PIPESTATUS[0]} -eq 0
       - name: Chứng chỉ Apple Distribution + hồ sơ App Store
-        if: ${{ inputs.upload }}
         env:
           DK: "${{ secrets.DIST_KEY_PEM_B64 }}"
           ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}"
@@ -86,13 +74,28 @@ jobs:
           for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
             mkdir -p "$d"; U=$(security cms -D -i $S/profile.mobileprovision | plutil -extract UUID raw -); cp $S/profile.mobileprovision "$d/$U.mobileprovision"; done
           rm -f $S/key.pem $S/dist.p12
+      - name: Gắn chữ ký phát hành cho target App
+        working-directory: fly/app/ios/App
+        env: { BN: "${{ github.run_number }}" }
+        run: |
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("App.xcodeproj"); t=p.targets.find{|x| x.name=="App"}
+            t.build_configurations.each{|c| s=c.build_settings
+              s["CODE_SIGN_STYLE"]="Manual"; s["DEVELOPMENT_TEAM"]=ENV["TEAM"]; s["CODE_SIGN_IDENTITY"]="Apple Distribution"
+              s["CODE_SIGN_IDENTITY[sdk=iphoneos*]"]="Apple Distribution"; s["PROVISIONING_PROFILE_SPECIFIER"]="EwThing AppStore"
+              s["PRODUCT_BUNDLE_IDENTIFIER"]=ENV["BUNDLE"]; s["TARGETED_DEVICE_FAMILY"]="1"; s["MARKETING_VERSION"]="1.0"; s["CURRENT_PROJECT_VERSION"]=ENV["BN"] }
+            p.save'
+      - name: Build (archive)
+        working-directory: fly/app/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive archive \
+            | tail -n 80; test ${PIPESTATUS[0]} -eq 0
       - name: Ký bản phát hành + đẩy lên TestFlight
         if: ${{ inputs.upload }}
         working-directory: fly/app/ios/App
         run: |
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive \
             -exportOptionsPlist ../../ExportOptions.plist -exportPath $RUNNER_TEMP/out \
-            -allowProvisioningUpdates \
             -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
       - name: Xóa khóa
