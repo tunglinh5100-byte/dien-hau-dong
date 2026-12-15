@@ -46,7 +46,7 @@ const cv = $('cv'), cx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1, CAM = 0, G0 = 0, GH = 0, GY = 0, NEN = null;
 let OFX = 0; const KHUNG = Q.get('khung') === 'doc';
 function doCo() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; if (KHUNG) { W = Math.min(innerWidth, Math.round(H * 9 / 16)); OFX = Math.round((innerWidth - W) / 2); Object.assign(document.body.style, { width: W + 'px', marginLeft: OFX + 'px', transform: 'translateZ(0)', position: 'relative', overflow: 'hidden' }); document.documentElement.style.background = '#000'; } cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  CAM = KIEU ? 0 : Math.round(H * (H / W > 1.7 ? .27 : .34));   /* 15/12: camera thấp, chỉ chừa chút trên đầu */ G0 = CAM + Math.round(H * .034); GH = H - G0; GY = H - GH * .13; veNen(); }
+  CAM = KIEU ? 0 : Math.round(H * (H / W > 1.7 ? .3 : .36));   /* 15/12: camera thấp, chỉ chừa chút trên đầu */ G0 = CAM + Math.round(H * .034); GH = H - G0; GY = H - GH * .13; veNen(); }
 addEventListener('resize', doCo);
 
 /* ---------- âm thanh ---------- */
@@ -333,6 +333,7 @@ async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; am(); $('
       const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .6, minHandPresenceConfidence: .55, minTrackingConfidence: .5 });
       try { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false }); const v = $('vid'); v.srcObject = s; await v.play();
+    try { const tr = s.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; if (cap.zoom && cap.zoom.min < (tr.getSettings().zoom || 1)) await tr.applyConstraints({ advanced: [{ zoom: cap.zoom.min }] }); } catch (e) {}   /* 15/12: thu nhỏ hết cỡ cho góc rộng */
     TAY.on = true; $('dao').style.display = 'block'; $('xoay').style.display = 'block'; $('tt').style.display = 'none';
   } catch (e) { TAY.loi = (e && e.message) || String(e); $('tt').textContent = '⚠️ Không bật được camera: ' + TAY.loi.slice(0, 60); }
   TAY.mo = false; }
@@ -340,7 +341,7 @@ $('xoay').onclick = () => { TAY.xoay = (TAY.xoay + 90) % 360; localStorage.setIt
 if (KIEU) { $('nutTay').style.display = 'block'; $('nutTay').style.opacity = TAY.hien ? 1 : .45; } $('nutTay').onclick = () => { TAY.hien = !TAY.hien; localStorage.setItem('roi_hientay', TAY.hien ? '1' : '0'); $('nutTay').style.opacity = TAY.hien ? 1 : .45; };
 $('loa').textContent = NHAC.on ? '🔊' : '🔇'; $('loa').onclick = () => { NHAC.on = !NHAC.on; localStorage.setItem('roi_nhac', NHAC.on ? '1' : '0'); $('loa').textContent = NHAC.on ? '🔊' : '🔇'; if (NHAC.on) { if (VANM) nhacBatVan(); else { nhacBat(); if (st !== 'choi') nhacNho(); } } else { nhacTat(); if (BV.au) BV.au.pause(); } };
 $('dao').onclick = () => { TAY.guong = !TAY.guong; localStorage.setItem('roi_guong2', TAY.guong ? '1' : '0'); };
-function khungCam() { const v = $('vid'), nam = TAY.xoay % 180 !== 0, vw = (nam ? v.videoHeight : v.videoWidth) || 4, vh = (nam ? v.videoWidth : v.videoHeight) || 3, s = Math.max(W / vw, CAM / vh); return { s, dw: vw * s, dh: vh * s, ox: (W - vw * s) / 2, oy: (CAM - vh * s) * .55 }; }
+function khungCam() { const v = $('vid'), nam = TAY.xoay % 180 !== 0, vw = (nam ? v.videoHeight : v.videoWidth) || 4, vh = (nam ? v.videoWidth : v.videoHeight) || 3, s = Math.max(W / vw, CAM / vh); return { s, dw: vw * s, dh: vh * s, ox: (W - vw * s) / 2, oy: (CAM - vh * s) * .72 }; }   /* lệch xuống: thấy rõ bàn tay đang chơi */
 function xoayDiem(p) { const r = TAY.xoay; return r === 90 ? { x: 1 - p.y, y: p.x } : r === 180 ? { x: 1 - p.x, y: 1 - p.y } : r === 270 ? { x: p.y, y: 1 - p.x } : p; }
 const DC = document.createElement('canvas'), DX = DC.getContext('2d', { willReadFrequently: false }); let MUOT = [];
 function nguonNhan(v) {   // xoay khung hình cho tay ĐỨNG THẲNG trước khi đưa vào bộ nhận → bắt chuẩn hơn nhiều khi webcam lắp ngược/nằm nghiêng
@@ -358,13 +359,13 @@ let CAL = null; const CANH_T = { gom: [], ok: 0, xong: false }; let hetLuc = 0;
 function diemTay() { if (!TAY.on || !TAY.goc || !TAY.goc.length || performance.now() - TAY.seen > 400) return null; let x = 0, y = 0; for (const L of TAY.goc) { x += (L[0].x + L[9].x * 2) / 3; y += (L[0].y + L[9].y * 2) / 3; } return { x: x / TAY.goc.length, y: y / TAY.goc.length }; }
 function laOKL(L) { const d = (a, b) => Math.hypot(L[a].x - L[b].x, L[a].y - L[b].y), s = d(0, 9); return s > .02 && d(4, 8) < s * .32 && d(0, 12) > d(0, 10) * 1.08 && d(0, 16) > d(0, 14) * 1.05 && d(0, 20) > d(0, 18); }   // 👌 chạm ngón cái + ngón trỏ, 3 ngón kia duỗi
 function laOK() { return !!okBen(); }
-function okBen() { if (!TAY.on || !TAY.goc || performance.now() - TAY.seen > 400) return null; for (const L of TAY.goc) if (laOKL(L)) { const x = (L[0].x + L[9].x * 2) / 3, y = (L[0].y + L[9].y * 2) / 3; return { ben: x < .5 ? 'trai' : 'phai', x, y }; } return null; }   /* ảnh đã lật gương: nửa trái màn = tay trái người chơi */
+function okBen() { if (!TAY.on || !TAY.goc || performance.now() - TAY.seen > 400) return null; for (const L of TAY.goc) if (laOKL(L)) { const { x, y } = diemBan(L); return { ben: x < .5 ? 'trai' : 'phai', x, y }; } return null; }   /* ảnh đã lật gương: nửa trái màn = tay trái người chơi */
 /* 15/12 anh Linh: mọi thao tác bằng tay — giữ 👌 đủ 3 giây mới chuyển; chỗ giữ tay cũng dùng làm tâm điều khiển */
 const GIU = { t: 0, ben: null, gom: [] };
 function giuOK(dt) { const o = okBen(); if (!o) { GIU.t = Math.max(0, GIU.t - dt * 1.5); if (!GIU.t) { GIU.ben = null; GIU.gom = []; } return null; }
   if (GIU.ben && o.ben !== GIU.ben) { GIU.t = 0; GIU.gom = []; } GIU.ben = o.ben; GIU.t += dt; GIU.gom.push(o); if (GIU.gom.length > 90) GIU.gom.shift();
   if (GIU.t >= 3) { const g = GIU.gom, r = { ben: o.ben, x: g.reduce((a, q) => a + q.x, 0) / g.length, y: g.reduce((a, q) => a + q.y, 0) / g.length }; GIU.t = 0; GIU.gom = []; GIU.ben = null; tone(880, .08); tone(1320, .14, 'sine', .05, .08); return r; } return null; }
-function datCAL(r) { CAL = { x: .5 + (r.x - .5) * .5, y: Math.min(.8, Math.max(.25, r.y)) }; MOC.y = CAL.y; }
+function datCAL(r) { CAL = { x: .5 + (r.x - .5) * .5, y: Math.min(.6, Math.max(.3, r.y)) }; MOC.y = CAL.y; }   /* tâm không quá thấp: luôn còn chỗ hạ tay xuống chạy đất */
 function veGiu() { const w = Math.min(100, GIU.t / 3 * 100) + '%'; if ($('gT')) $('gT').style.width = GIU.ben === 'trai' ? w : '0'; if ($('gP')) $('gP').style.width = GIU.ben === 'phai' ? w : '0'; if ($('gH')) $('gH').style.width = GIU.ben ? w : '0'; }
 function manXin() { st = 'cho'; datMan(true); $('man').innerHTML = `<div class="the" style="max-width:360px;width:100%"><h1 style="font-size:30px">Ew Thing Moe Sang</h1><p id="xinM">📷 Đang xin quyền camera…</p><button class="nut n1" id="xinLai" style="display:none">Thử lại</button></div>`;
   $('xinLai').onclick = moCam; moCam(); }
@@ -387,14 +388,16 @@ function canhChay(n, dt) { const p = diemTay();
       $('canhT').textContent = '✅ Đã căn tay'; $('canhM').innerHTML = 'Nhích tay quanh chỗ này để điều khiển.<br><b>Làm 👌 (chạm ngón cái + ngón trỏ) để vào game</b>'; $('canhVao').style.display = 'block'; } }
   else if (laOK()) { CANH_T.ok += dt; if (CANH_T.ok > .4) vaoGame(); } else CANH_T.ok = 0; }
 function vaoGame() { if (st !== 'canh') return; if (!localStorage.getItem('fly_dahoc')) { localStorage.setItem('fly_dahoc', '1'); batHoc(); } else batDau(); }
-function dieuKhien(n) { if (!TAY.on || !TAY.goc || !TAY.goc.length || n - TAY.seen > 400) return false; let x = 0, y = 0; for (const L of TAY.goc) { x += (L[0].x + L[9].x * 2) / 3; y += (L[0].y + L[9].y * 2) / 3; } x /= TAY.goc.length; y /= TAY.goc.length;
+const diemBan = L => ({ x: (L[5].x + L[9].x + L[13].x + L[17].x) / 4, y: (L[5].y + L[9].y + L[13].y + L[17].y) / 4 });   /* 15/12 18h38: bám khớp gốc ngón, cổ tay lọt khỏi khung vẫn ổn */
+function dieuKhien(n) { if (!TAY.on || !TAY.goc || !TAY.goc.length || n - TAY.seen > 400) return false; TAY.thay = n; let x = 0, y = 0; for (const L of TAY.goc) { const q = diemBan(L); x += q.x; y += q.y; } x /= TAY.goc.length; y /= TAY.goc.length;
   if ((st === 'canh' || st === 'chon' || st === 'cho') && !CAL) { R.th = 0; return true; }
   if (CAL) {} else if (MOC.y === null) { if (!MOC.tu) MOC.tu = n; MOC.gom.push(y); if (n - MOC.tu > 900) { MOC.y = Math.min(.85, MOC.gom.reduce((a, b) => a + b, 0) / MOC.gom.length + .03); BANG.push({ t: '✅ Đã lấy mốc tay · nâng tay để bay', mau: '#9ff0b8', s: 1.6 }); } R.th = 0; }
   else { if (y > MOC.y) MOC.y += (y - MOC.y) * .15; const cao = st === 'hoc' && $('hoc').offsetHeight ? Math.max(GH * .1, GY - ($('hoc').offsetTop + $('hoc').offsetHeight) - hR() - 8) : GY - G0 - hR() - H * .015, d = (MOC.y - .04 - y) / .28; R.th = Math.max(0, Math.min(1, d)) * cao; }   // hạ tay về mốc → chạy dưới đất
   const vx_ = TAY.px == null ? 0 : (x - TAY.px) / Math.max(.016, (n - TAY.pt) / 1000), vy_ = TAY.py == null ? 0 : (y - TAY.py) / Math.max(.016, (n - TAY.pt) / 1000); if (n !== TAY.pt) { TAY.px = x; TAY.py = y; TAY.pt = n; }
   const du = .06, xd = x + Math.max(-.08, Math.min(.08, vx_ * du));   /* đoán trước 60ms theo hướng tay đang đi → đỡ cảm giác trễ */
   if (CAL) { const cao = st === 'hoc' && $('hoc').offsetHeight ? Math.max(GH * .1, GY - ($('hoc').offsetTop + $('hoc').offsetHeight) - hR() - 8) : GY - G0 - hR() - H * .015, yd = y + Math.max(-.08, Math.min(.08, vy_ * du));
-    R.th = Math.max(0, Math.min(1, (CAL.y + .1 - yd) / .26)) * cao; R.tx = .1 + Math.max(0, Math.min(1, (xd - CAL.x + .24) / .48)) * .75; return true; }   /* tay ở tâm → bay ~40% chiều cao; hạ 10% khung → chạy đất; nâng 16% → đỉnh; ngang ±24% → hết màn */
+    if (st === 'choi') CAL.y = Math.min(.6, Math.max(.3, CAL.y + (y - CAL.y) * Math.min(1, (n - (TAY.pt0 || n)) / 12000))); TAY.pt0 = n;   /* tâm trôi chậm theo chỗ tay hay để (~12 giây) → đỡ mỏi, đỡ lệch */
+    R.th = Math.max(0, Math.min(1, (CAL.y + .12 - yd) / .32)) * cao; R.tx = .1 + Math.max(0, Math.min(1, (xd - CAL.x + .26) / .52)) * .75; return true; }   /* tay ở tâm → bay ~40% chiều cao; hạ 10% khung → chạy đất; nâng 16% → đỉnh; ngang ±24% → hết màn */
   if (MOC.y !== null) { const cao = st === 'hoc' && $('hoc').offsetHeight ? Math.max(GH * .1, GY - ($('hoc').offsetTop + $('hoc').offsetHeight) - hR() - 8) : GY - G0 - hR() - H * .015, yd = y + Math.max(-.08, Math.min(.08, vy_ * du)); R.th = Math.max(0, Math.min(1, (MOC.y - .04 - yd) / .28)) * cao; }
   R.tx = Math.max(.1, Math.min(.85, .1 + (xd - .15) / .7 * .75)); return true; }
 
@@ -410,7 +413,7 @@ function chuong(luc) { if ((st !== 'choi' && st !== 'hoc') || T - dayLuc < .45) 
 let keo = null; cv.addEventListener('pointerdown', e => { am(); if (TAY.on) return; keo = e; if (st === 'choi' && !TAY.on && e.clientX - OFX > W * .82 && e.clientY > H - 110) { keo = null; chuong(.7); } }); addEventListener('pointermove', e => { if (keo) keo = e; }); addEventListener('pointerup', () => keo = null);
 const PH = {}; addEventListener('keydown', e => { PH[e.key] = 1; if ((e.key === ' ' || e.key === 'Enter') && st !== 'choi') batDau(); else if ((e.key === ' ' || e.key === 'f' || e.key === 'F') && st === 'choi' && !e.repeat) chuong(.7); }); addEventListener('keyup', e => PH[e.key] = 0);
 function dieuKhienTay(dt) { if (keo) { R.tx = Math.max(.1, Math.min(.85, (keo.clientX - OFX) / W)); R.th = Math.max(0, Math.min(GY - G0 - hR() - H * .015, GY - keo.clientY - hR() * .4)); return; }
-  const cao = GY - G0 - hR() - H * .015; if (TAY.on && !PH.ArrowUp) R.th = Math.max(0, R.th - dt * cao * .9); if (PH.ArrowLeft) R.tx = Math.max(.1, R.tx - dt * .8); if (PH.ArrowRight) R.tx = Math.min(.85, R.tx + dt * .8); if (PH.ArrowUp) R.th = Math.min(cao, R.th + dt * cao * 1.6); else if (PH.ArrowDown) R.th = Math.max(0, R.th - dt * cao * 1.6); }
+  const cao = GY - G0 - hR() - H * .015; if (TAY.on && !PH.ArrowUp && performance.now() - (TAY.thay || 0) > 700) R.th = Math.max(0, R.th - dt * cao * .45); if (PH.ArrowLeft) R.tx = Math.max(.1, R.tx - dt * .8); if (PH.ArrowRight) R.tx = Math.min(.85, R.tx + dt * .8); if (PH.ArrowUp) R.th = Math.min(cao, R.th + dt * cao * 1.6); else if (PH.ArrowDown) R.th = Math.max(0, R.th - dt * cao * 1.6); }
 
 /* ---------- TikTok qua TikFinity (nếu có): quà → tim / nam châm ---------- */
 /* QUÀ TẶNG TIKTOK (qua TikFinity, ws://localhost:21213) — 15h47 anh Linh
