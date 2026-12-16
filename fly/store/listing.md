@@ -16,7 +16,7 @@ App ID 6847449784 · Bundle vn.adela.ewthing · Team ADELA BUILDING JOINT STOCK 
 - Free · bỏ China mainland
 
 ## Version 1.0
-- Screenshots 6.9": fly/store/screenshot-1_fly, 2_blast, 3_boss, 4_record
+- Screenshots 6.9": fly/store/screenshot-1_fly, 2_blast, 3_night, 4_flood
 - Promotional Text: Raise your hand and the puppet flies! Steer with real hand movements in front of your camera, dodge crows and buffalo, grab letters and beat your high score.
 - Keywords: puppet,hand,camera,gesture,fly,flying,arcade,runner,motion,control,family,party,casual,fun,offline
 - Support URL: https://tunglinh5100-byte.github.io/dien-hau-dong/fly/support.html
