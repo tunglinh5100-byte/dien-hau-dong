@@ -1,0 +1,112 @@
+# Build "Hô Năm Mười" (/ho) thành app iOS và đẩy lên TestFlight
+# Chạy tay: Actions → ho-ios → Run workflow. Cần 3 secret: ASC_KEY_P8_B64, ASC_KEY_ID, ASC_ISSUER_ID
+name: ho-ios
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Đẩy lên TestFlight (bỏ tick = chỉ build thử)"
+        type: boolean
+        default: true
+concurrency: { group: ho-ios, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults: { run: { working-directory: ho/app } }
+    env:
+      TEAM: YM7AWA97QQ
+      BUNDLE: vn.adela.honammuoi
+      PROFILE_NAME: HoNamMuoi AppStore
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chọn Xcode mới nhất (cần iOS 26 SDK)
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1); echo "Xcode: $X"
+          [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Cài Capacitor + font
+        run: npm install --no-audit --no-fund
+      - name: Gom web (game, model tay, font) vào www/
+        run: ./build_www.sh
+      - name: Tạo project iOS
+        run: npx cap add ios && ls ios/App
+      - name: Cấu hình app (quyền camera, dọc, icon, màn chờ)
+        run: |
+          P=ios/App/App/Info.plist; PB=/usr/libexec/PlistBuddy
+          $PB -c "Delete :NSCameraUsageDescription" $P 2>/dev/null || true
+          $PB -c "Add :NSCameraUsageDescription string 'Camera nhìn bàn tay bạn để đếm số tay giơ (xoè = 5, nắm = 0). Hình chỉ xử lý trên máy, không ghi lại, không gửi đi.'" $P
+          $PB -c "Delete :NSMicrophoneUsageDescription" $P 2>/dev/null || true
+          $PB -c "Add :NSMicrophoneUsageDescription string 'Micro nghe bạn hô không / năm / mười. Tiếng chỉ xử lý trên máy, không gửi đi.'" $P
+          $PB -c "Delete :ITSAppUsesNonExemptEncryption" $P 2>/dev/null || true
+          $PB -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          $PB -c "Delete :UISupportedInterfaceOrientations" $P 2>/dev/null || true
+          $PB -c "Add :UISupportedInterfaceOrientations array" $P
+          $PB -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" $P
+          $PB -c "Delete :UISupportedInterfaceOrientations~ipad" $P 2>/dev/null || true
+          $PB -c "Delete :UIRequiresFullScreen" $P 2>/dev/null || true
+          $PB -c "Add :UIRequiresFullScreen bool true" $P
+          $PB -c "Delete :UIStatusBarHidden" $P 2>/dev/null || true
+          $PB -c "Add :UIStatusBarHidden bool true" $P
+          $PB -c "Delete :UIViewControllerBasedStatusBarAppearance" $P 2>/dev/null || true
+          $PB -c "Add :UIViewControllerBasedStatusBarAppearance bool false" $P
+          $PB -c "Set :CFBundleDisplayName 'Hô 5 10'" $P 2>/dev/null || $PB -c "Add :CFBundleDisplayName string 'Hô 5 10'" $P
+          for f in ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png; do cp ../store/icon-1024.png "$f"; done
+          for f in ios/App/App/Assets.xcassets/Splash.imageset/*.png; do cp splash.png "$f"; done
+          plutil -p $P
+      - name: Khóa API App Store Connect
+        env: { K: "${{ secrets.ASC_KEY_P8_B64 }}" }
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$K" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+      - name: Chứng chỉ Apple Distribution + hồ sơ App Store
+        env:
+          DK: "${{ secrets.DIST_KEY_PEM_B64 }}"
+          ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}"
+          ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}"
+        run: |
+          S=$RUNNER_TEMP/sign; mkdir -p $S
+          echo "$DK" | base64 --decode > $S/key.pem
+          python3 -m venv $RUNNER_TEMP/v && $RUNNER_TEMP/v/bin/pip -q install pyjwt cryptography
+          ASC_P8_PATH=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8 DIST_KEY_PATH=$S/key.pem OUT=$S BUNDLE=$BUNDLE PROFILE_NAME="$PROFILE_NAME" BUNDLE_NAME="Ho Nam Muoi" $RUNNER_TEMP/v/bin/python asc_sign.py
+          /usr/bin/openssl x509 -inform DER -in $S/dist.cer -out $S/dist.pem
+          /usr/bin/openssl pkcs12 -export -inkey $S/key.pem -in $S/dist.pem -out $S/dist.p12 -passout pass:ci
+          KC=$RUNNER_TEMP/ci.keychain-db
+          security create-keychain -p ci $KC && security set-keychain-settings -lut 3600 $KC && security unlock-keychain -p ci $KC
+          security import $S/dist.p12 -k $KC -P ci -T /usr/bin/codesign -T /usr/bin/security -T /usr/bin/xcodebuild
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci $KC >/dev/null
+          security list-keychains -d user -s $KC $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning $KC
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"; U=$(security cms -D -i $S/profile.mobileprovision | plutil -extract UUID raw -); cp $S/profile.mobileprovision "$d/$U.mobileprovision"; done
+          rm -f $S/key.pem $S/dist.p12
+      - name: Gắn chữ ký phát hành cho target App
+        working-directory: ho/app/ios/App
+        env: { BN: "${{ github.run_number }}" }
+        run: |
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("App.xcodeproj"); t=p.targets.find{|x| x.name=="App"}
+            t.build_configurations.each{|c| s=c.build_settings
+              s["CODE_SIGN_STYLE"]="Manual"; s["DEVELOPMENT_TEAM"]=ENV["TEAM"]; s["CODE_SIGN_IDENTITY"]="Apple Distribution"
+              s["CODE_SIGN_IDENTITY[sdk=iphoneos*]"]="Apple Distribution"; s["PROVISIONING_PROFILE_SPECIFIER"]=ENV["PROFILE_NAME"]
+              s["PRODUCT_BUNDLE_IDENTIFIER"]=ENV["BUNDLE"]; s["TARGETED_DEVICE_FAMILY"]="1"; s["MARKETING_VERSION"]="1.0"; s["IPHONEOS_DEPLOYMENT_TARGET"]="15.0"; s["CURRENT_PROJECT_VERSION"]=ENV["BN"] }
+            p.save'
+      - name: Build (archive)
+        working-directory: ho/app/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination generic/platform=iOS -archivePath $RUNNER_TEMP/App.xcarchive archive \
+            | tail -n 80; test ${PIPESTATUS[0]} -eq 0
+      - name: Ký bản phát hành + đẩy lên TestFlight
+        if: ${{ inputs.upload }}
+        working-directory: ho/app/ios/App
+        run: |
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive \
+            -exportOptionsPlist ../../ExportOptions.plist -exportPath $RUNNER_TEMP/out \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+      - name: Xóa khóa
+        if: always()
+        run: |
+          rm -rf ~/.appstoreconnect $RUNNER_TEMP/sign
+          security delete-keychain $RUNNER_TEMP/ci.keychain-db 2>/dev/null || true

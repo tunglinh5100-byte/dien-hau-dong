@@ -12,7 +12,7 @@ KID, ISS = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID']
 P8 = open(os.environ['ASC_P8_PATH']).read()
 BUNDLE = os.environ.get('BUNDLE', 'vn.adela.ewthing')
 OUT = os.environ.get('OUT', '.')
-PROFILE_NAME = 'EwThing AppStore'
+PROFILE_NAME = os.environ.get('PROFILE_NAME', 'EwThing AppStore')
 KEY = serialization.load_pem_private_key(open(os.environ['DIST_KEY_PATH'], 'rb').read(), None)
 MY_PUB = KEY.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
 
@@ -58,7 +58,9 @@ open(os.path.join(OUT, 'dist.cer'), 'wb').write(base64.b64decode(cert['attribute
 b = api('/v1/bundleIds?filter[identifier]=' + BUNDLE)['data']
 b = [x for x in b if x['attributes']['identifier'] == BUNDLE]
 if not b:
-    print('Không thấy bundle ID', BUNDLE); sys.exit(1)
+    b = [api('/v1/bundleIds', 'POST', {'data': {'type': 'bundleIds', 'attributes': {
+        'identifier': BUNDLE, 'name': os.environ.get('BUNDLE_NAME', BUNDLE.replace('.', ' ')), 'platform': 'IOS'}}})['data']]
+    print('Đã tạo bundle ID', BUNDLE)
 bid = b[0]['id']
 
 # 3) hồ sơ App Store (tạo lại nếu thiếu, hết hạn hoặc không chứa chứng chỉ này)
