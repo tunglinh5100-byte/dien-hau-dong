@@ -31,7 +31,7 @@ CODE = [
 # ---------- 2. chữ hiển thị / lời Tường Vy ----------
 TXT = [
   ('Hô Năm Mười · chơi với Tường Vy', 'Ho Five Ten · play with Tuong Vy'),
-  ('title="Cài đặt"', 'title="Settings"'), ('title="Luật chơi"', 'title="Rules"'),
+  ('title="Cài đặt"', 'title="Settings"'), ('title="Tiếng Việt">🇻🇳', 'title="Tiếng Việt">🇻🇳'), ('title="Luật chơi"', 'title="Rules"'),
   ('✊ Nắm</button>', '✊ Fist</button>'), ('🖐️ Xoè</button>', '🖐️ Open</button>'),
   ('Micro đang tắt — bấm nút số để hô', 'Microphone is off — tap a number button to call'),
   ('Trình duyệt này không nghe được giọng — dùng nút số bên dưới', 'Voice input is not available — use the number buttons below'),
