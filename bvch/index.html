@@ -454,8 +454,8 @@ function veCam(t) { const c = CAM, v = $('vid'); ctx.save(); ctx.fillStyle = '#1
   ctx.beginPath(); ctx.roundRect(c.x, c.y, c.w, c.h, 10); ctx.clip();
   if (TAY.on && v.readyState >= 2) { const src = nguonNhan(v), sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, sc = Math.max(c.w / sw, c.h / sh), dw = sw * sc, dh = sh * sc, ox = c.x + (c.w - dw) / 2, oy = c.y + (c.h - dh) / 2;
     ctx.save(); if (TAY.guong) { ctx.translate(c.x * 2 + c.w, 0); ctx.scale(-1, 1); } if (LAMDEP.on) {   /* 18/12 anh Linh: filter trắng trẻo, xinh xẻo — chỉ đổi hình hiển thị, nhận diện tay vẫn dùng hình gốc */
-      ctx.filter = 'url(#lamdep) saturate(1.05)'; ctx.drawImage(src, ox, oy, dw, dh);   /* 18/12 10h44: sáng da kiểu gamma — làm sáng mặt mà không cháy trần/nền sáng */
-      ctx.globalAlpha = .6; ctx.globalCompositeOperation = 'lighten'; ctx.filter = 'url(#lamdep) blur(3px)'; ctx.drawImage(src, ox, oy, dw, dh); ctx.globalCompositeOperation = 'source-over';   /* mịn da: lấp vết thâm, nốt tối */
+      ctx.filter = 'url(#lamdep) contrast(1.06) saturate(1.06)'; ctx.drawImage(src, ox, oy, dw, dh);   /* 18/12 10h44: sáng da kiểu gamma — làm sáng mặt mà không cháy trần/nền sáng */
+      ctx.globalAlpha = .42; ctx.globalCompositeOperation = 'lighten'; ctx.filter = 'url(#lamdep) contrast(1.06) blur(1.6px)';   /* 10h48: bớt mờ */ ctx.drawImage(src, ox, oy, dw, dh); ctx.globalCompositeOperation = 'source-over';   /* mịn da: lấp vết thâm, nốt tối */
       ctx.filter = 'none'; ctx.globalAlpha = .06; ctx.fillStyle = '#ffb8cc'; ctx.fillRect(ox, oy, dw, dh); ctx.globalAlpha = 1;   /* hồng hào */
     } else ctx.drawImage(src, ox, oy, dw, dh); ctx.restore();
     const P = p => ({ x: ox + p.x * dw, y: oy + p.y * dh }); TAY.P = P; TAY.vung = { x0: (c.x - ox) / dw, x1: (c.x + c.w - ox) / dw, y0: (c.y - oy) / dh, y1: (c.y + c.h - oy) / dh };   /* phần hình camera đang hiện trong khung */
