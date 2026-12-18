@@ -127,6 +127,18 @@
           { p: 'en/heritage/hau-dong-traditional-costumes-four-palaces-colors/index.html', l: 'en' },
           { p: 'zh/heritage/hau-dong-traditional-costumes-four-palaces-colors/index.html', l: 'zh' }
         ]
+      },
+      {
+        id: '76WTdlssM_Q',
+        dur: 'PT57S',
+        uploadDate: '2026-12-15T01:15:50Z',
+        title: { vi: 'Mỗi Giá Hầu Là Một Câu Chuyện Lòng Biết Ơn – Di Sản Đạo Mẫu UNESCO', en: 'Every Hầu Đồng Ritual Tells a Story of Gratitude – Vietnam UNESCO Đạo Mẫu', zh: '每一场候同都是感恩的故事 – 越南联合国非遗道母文化' },
+        desc: { vi: 'Video ngắn giới thiệu tinh thần uống nước nhớ nguồn và nét đẹp diễn xướng Hầu đồng trong Tín ngưỡng Thờ Mẫu Tứ phủ (UNESCO 2016).', en: 'Short cultural highlight celebrating gratitude, ancestral memory, and the living art of Hầu Đồng in Vietnam\'s UNESCO-inscribed Đạo Mẫu heritage.', zh: '展示越南2016年联合国非遗道母候同仪式的感恩精神与文化之美的短视频。' },
+        pages: [
+          { p: 'vi/di-san/den-bao-ha-lao-cai-va-den-song-son-thanh-hoa-den-phu-hanh-huong/index.html', l: 'vi' },
+          { p: 'en/heritage/bao-ha-and-song-son-temples-sacred-pilgrimage-landmarks-vietnam/index.html', l: 'en' },
+          { p: 'zh/heritage/bao-ha-and-song-son-temples-sacred-pilgrimage-landmarks-vietnam/index.html', l: 'zh' }
+        ]
       }
   ];
 
