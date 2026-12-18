@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ho Five Ten · play with Tuong Vy</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#082a2a;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
+#vid{position:fixed;left:0;top:0;width:160px;height:120px;opacity:.01;pointer-events:none;z-index:-1}
+#man{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;z-index:9;background:rgba(2,20,20,.55)}
+.the{background:linear-gradient(#0f4a46,#062a28);border:2px solid #f2c84a;border-radius:20px;padding:18px;max-width:430px;width:100%;max-height:92vh;overflow:auto;text-align:center;box-shadow:0 12px 40px #000}
+.the h1{margin:4px 0 8px;font:900 26px "Be Vietnam Pro",sans-serif;color:#ffe08a}.the p{margin:6px 0;line-height:1.5;font-size:14px;color:#e4fbf6}.the .k{font-size:11px;letter-spacing:.15em;color:#f2c84a;font-weight:900}
+.the ul{text-align:left;font-size:13.5px;line-height:1.55;padding-left:20px;color:#e4fbf6;margin:6px 0}
+.the input,.the select{padding:9px 11px;border-radius:10px;border:1px solid #f2c84a;background:#042020;color:#fff;font:700 15px "Be Vietnam Pro",sans-serif;width:100%;box-sizing:border-box;margin:4px 0}
+.nut{display:block;width:100%;margin-top:9px;padding:13px;border:0;border-radius:12px;background:linear-gradient(#ffe08a,#e8b13a);color:#3a2000;font:900 16px "Be Vietnam Pro",sans-serif;cursor:pointer}.nut.phu{background:rgba(255,255,255,.1);color:#ffe9b8;border:1px solid #f2c84a}
+#so{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:none;gap:6px;z-index:6}#so button{width:84px;height:48px;border-radius:12px;border:1.5px solid #f2c84a;background:rgba(4,32,32,.85);color:#ffe08a;font:900 18px "Be Vietnam Pro",sans-serif;cursor:pointer}
+.nc{position:fixed;top:calc(env(safe-area-inset-top) + 8px);width:40px;height:40px;border-radius:50%;border:1.5px solid #f2c84a;background:rgba(4,32,32,.8);color:#fff;font-size:16px;z-index:12;cursor:pointer}#bCaiDat{right:10px;font-size:19px}#bLuat{right:58px;font:900 20px 'Be Vietnam Pro',sans-serif;color:#ffe08a}
+#bBD{position:fixed;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #f2c84a;background:radial-gradient(#145a54,#062a28);color:#ffe08a;font:900 18px 'Be Vietnam Pro',sans-serif;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:6;box-shadow:0 0 24px rgba(242,200,74,.35);padding:0;line-height:1.1;cursor:pointer}#bBD.san{background:radial-gradient(#ffe08a,#e8b13a);color:#3a2000;animation:nhip 1.2s ease-in-out infinite}#bBD small{font-size:11px;font-weight:800;opacity:.85;margin-top:3px}#bBD b{font-size:46px}@keyframes nhip{50%{box-shadow:0 0 34px rgba(242,200,74,.9)}}
+#tayNut{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 64px);display:none;gap:8px;z-index:6}#tayNut button{padding:10px 16px;border-radius:12px;border:1.5px solid #f2c84a;background:rgba(4,32,32,.85);color:#fff;font:900 16px 'Be Vietnam Pro',sans-serif}#tayNut button.on{background:#e8b13a;color:#3a2000}
+.dong{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(242,200,74,.25);text-align:left;font-size:14.5px;font-weight:800}.dong button{min-width:92px;padding:8px 10px;border-radius:10px;border:1.5px solid #f2c84a;background:#042020;color:#ffe08a;font:900 14px 'Be Vietnam Pro',sans-serif}.dong button.tat{color:#aaa;border-color:#666}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="vid" playsinline muted autoplay></video>
+<button class="nc" id="bCaiDat" title="Settings">⚙️</button><button class="nc" id="bLuat" title="Rules">?</button>
+<div id="so"><button data-s="0">0</button><button data-s="5">5</button><button data-s="10">10</button></div><div id="tayNut"><button data-t="0">✊ Fist</button><button data-t="1">🖐️ Open</button></div>
+<button id="bBD"></button>
+<div id="man"></div>
+<script type="module">
+/* HÔ NĂM MƯỜI · anh Linh 13/12 8h56: Tường Vy đóng vai một người chơi, nói chuyện bằng giọng, người chơi chơi với Tường Vy qua camera + giọng nói.
+   Luật (anh Linh 9h15, sửa 14/12: chơi 1 tay, chỉ hô 0/5/10, có chuỗi thắng): 2 người đối diện qua camera, chơi theo lượt. Người đến lượt HÔ một số 0/5/10/15/20, cùng lúc cả hai cụp hoặc xoè cả 5 ngón mỗi bàn tay.
+   Tổng ngón xoè của 4 bàn tay đúng bằng số hô → người hô THẮNG ván. Sai → người hô thua lượt, chuyển sang người kia hô.
+   Camera (MediaPipe Hand) đếm tay xoè/nắm của người chơi. Micro (nhận giọng tiếng Việt của trình duyệt) nghe số người chơi hô. Tường Vy nói bằng giọng tiếng Việt Google. */
+const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, SAT = 0; const doSat = document.createElement('div'); doSat.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(doSat);
+function doCo() { SAT = doSat.offsetHeight || 0; DPR = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; } addEventListener('resize', doCo); doCo();
+const DOC = W > H * 1.05 ? 0 : 1;
+let TEN = localStorage.getItem('ho_ten') || '', XUNG = 'you', MUC = localStorage.getItem('ho_muc') || 'thuong', TIENG = localStorage.getItem('ho_tieng') !== '0';
+let CHUOI = 0, KY_LUC = +localStorage.getItem('ho_kyluc') || 0, MIC_ON = localStorage.getItem('ho_mic') !== '0', TAY_NUT = 0;
+const BXH = (() => { try { return JSON.parse(localStorage.getItem('ho_bxh') || '{"thang":0,"thua":0}'); } catch (e) { return { thang: 0, thua: 0 }; } })();
+/* ---------- giọng nói của Tường Vy ---------- */
+let GA = null, HANG = [], NOI = false, NOI_XONG = 0;
+const catCau = t => String(t).split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean).flatMap(x => x.length <= 180 ? [x] : x.match(/.{1,180}(\s|$)/g));   /* 14/12: mỗi câu là 1 đoạn tiếng riêng, lời cố định → máy dùng lại tiếng đã tải, ít phải gọi Google */
+function noi(t, cb) { HANG = []; AU_ID++; try { AU.pause(); } catch (e) {} try { NGUON && NGUON.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} GA = null; NOI_CB = cb || null; if (!TIENG) { CHU = t; setTimeout(() => { const f = NOI_CB; NOI_CB = null; f && f(); }, 400 + t.length * 45); return; } CHU = t; HANG = catCau(t); docTiep(); }
+let NOI_CB = null, CHU = '', CHU_T = 0;
+/* 14/12: lưu về màn hình chính trên iPhone thì mỗi new Audio() đều bị chặn — dùng MỘT thẻ audio, mở khoá ở lần chạm đầu; Google lỗi thì đọc bằng giọng tiếng Việt có sẵn trong máy */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const AU = new Audio(); AU.preload = 'auto'; AU.setAttribute('playsinline', ''); let AU_ID = 0, GG_LOI = 0;
+const giongVi = () => { try { return speechSynthesis.getVoices().find(v => /^en-US/i.test(v.lang) && /Samantha|Ava|Allison|Susan|Karen|Moira|Tessa/i.test(v.name)) || speechSynthesis.getVoices().find(v => /^en-US/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/i.test(v.lang)) || null; } catch (e) { return null; } };
+function moKhoaAm() { try { AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => {}); } catch (e) {} try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} bip(440, .03); }
+function docMay(c, id) { const v = giongVi(); if (!v) { setTimeout(() => { if (AU_ID === id) docTiep(); }, 300 + c.length * 45); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(c); u.voice = v; u.lang = v.lang; u.rate = 1.08; u.onend = u.onerror = () => { if (AU_ID === id) docTiep(); }; speechSynthesis.speak(u); } catch (e) { setTimeout(() => { if (AU_ID === id) docTiep(); }, 300 + c.length * 45); } }
+/* 14/12 14h40: giọng Tường Vy là file mp3 có sẵn trong ho/tieng/ (GitHub Actions tạo từ ho/loi.json) → phát bằng Web Audio, không gọi Google lúc chơi; câu nào chưa có file mới gọi Google */
+let MUC_LUC = {}; const BUF = {}; Promise.resolve({}).then(j => { MUC_LUC = j; }).catch(() => {});
+function layTieng(ma) { if (!BUF[ma]) BUF[ma] = fetch('tieng/' + ma + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, loi) => amAC().decodeAudioData(b, ok, loi))).catch(e => { delete BUF[ma]; throw e; }); return BUF[ma]; }
+function napTruoc() { const khac = ['anh', 'chị', 'bạn', 'em'].filter(x => x !== XUNG); for (const [t, ma] of Object.entries(MUC_LUC)) { const tu = t.toLowerCase().replace(/[!?.,]/g, '').split(' '); if (XUNG !== 'em' && khac.some(x => x !== 'em' && tu.includes(x))) continue; if (/liền ([5-9]|1\d) |Chuỗi ([5-9]|1\d) /.test(t)) continue; layTieng(ma).catch(() => {}); } }   /* chỉ nạp sẵn câu của cách xưng đang dùng */
+let NGUON = null;
+function docTiep() { const c0 = HANG[0], ma = c0 && MUC_LUC[c0.trim()];
+  if (ma && amAC()) { HANG.shift(); const id = ++AU_ID; NOI = true; const a = amAC(); try { if (a.state !== 'running') a.resume(); } catch (e) {}
+    let xg = false; const xong = () => { if (!xg && AU_ID === id) { xg = true; docTiep(); } }, cho = setTimeout(xong, 2500 + c0.length * 110);
+    layTieng(ma).then(buf => { if (AU_ID !== id) return; clearTimeout(cho); try { NGUON && NGUON.stop(); } catch (e) {} const n = a.createBufferSource(), g = a.createGain(); g.gain.value = 1.6; n.buffer = buf; n.playbackRate.value = 1.1; n.connect(g); g.connect(a.destination); n.onended = xong; NGUON = n; n.start(); setTimeout(xong, buf.duration / 1.1 * 1000 + 600); }).catch(() => { if (AU_ID === id) { clearTimeout(cho); HANG.unshift(c0); MUC_LUC[c0.trim()] = undefined; docTiepGG(); } });
+    return; }
+  docTiepGG(); }
+function docTiepGG() { const c = HANG.shift(), id = ++AU_ID; if (!c) { NOI = false; NOI_XONG = performance.now(); GA = null; const f = NOI_CB; NOI_CB = null; f && f(); return; } NOI = true; GA = AU;
+  setTimeout(() => { if (AU_ID === id) { try { AU.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} docTiep(); } }, 2500 + c.length * 110);   /* 14/12: iPhone có lúc không báo xong tiếng → tự đi tiếp, không treo */
+  { docMay(c, id); return; }   /* 14/12 12h54: giọng máy iPhone bị câm khi gạt im lặng → quay lại giọng Google (thẻ audio vẫn kêu khi im lặng) */
+  AU.onended = () => { if (AU_ID === id) { GG_LOI = 0; docTiep(); } }; AU.onerror = () => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } };
+  AU.src = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&total=1&idx=0&textlen=' + c.length + '&q=' + encodeURIComponent(c); AU.playbackRate = 1.12;
+  AU.play().catch(() => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } }); }
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+const ngauNhien = a => a[Math.floor(Math.random() * a.length)];
+const X = () => 'you', Xh = () => 'You';
+/* ---------- tiếng bíp đếm ngược ---------- */
+/* 14/12 14h10: reo hò khi thắng — chuỗi càng dài: nhiều nốt hơn, nhanh hơn, cao hơn, đám đông to hơn, thêm trống dồn & huýt sáo */
+function amAC() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); return AC; } catch (e) { return null; } }
+function reoHo(chuoi) { const a = amAC(); if (!a) return; const t0 = a.currentTime + .05, c = Math.max(1, chuoi), on = a.createGain(); on.gain.value = .9; on.connect(a.destination); BIP_T = performance.now() + 3500;
+  const not = (f, t, d, v = .18, kieu = 'triangle') => { const o = a.createOscillator(), g = a.createGain(); o.type = kieu; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(on); o.start(t); o.stop(t + d + .05); };
+  const goc = 523 * Math.pow(2, Math.min(c - 1, 7) / 12), thang = [0, 4, 7, 12, 16, 19, 24], so = Math.min(4 + c * 2, 16), nhip = Math.max(.05, .13 - c * .012);
+  for (let i = 0; i < so; i++) { const f = goc * Math.pow(2, thang[i % thang.length] / 12) * (i >= thang.length ? 2 : 1); not(f, t0 + i * nhip, .25, .16); if (c >= 2) not(f * 1.5, t0 + i * nhip, .18, .06, 'square'); }
+  const cuoi = t0 + so * nhip; not(goc * 2, cuoi, .9, .2); not(goc * 2.5, cuoi, .9, .14); not(goc * 3, cuoi, .9, .12);
+  /* đám đông: tiếng ồn lọc dải, to dần theo chuỗi */ const dai = 1.4 + Math.min(c, 8) * .35, n = a.createBuffer(1, a.sampleRate * dai, a.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (.6 + .4 * Math.sin(i / a.sampleRate * 23 + Math.sin(i / a.sampleRate * 3) * 4));
+  const ns = a.createBufferSource(), bp = a.createBiquadFilter(), gn = a.createGain(); ns.buffer = n; bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = .7; gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(Math.min(.5, .16 + c * .05), t0 + .25); gn.gain.setValueAtTime(Math.min(.5, .16 + c * .05), t0 + dai - .5); gn.gain.linearRampToValueAtTime(0, t0 + dai); ns.connect(bp); bp.connect(gn); gn.connect(on); ns.start(t0); ns.stop(t0 + dai);
+  /* vỗ tay */ for (let i = 0; i < 10 + c * 6; i++) { const tt = t0 + Math.random() * (dai - .3), b = a.createBuffer(1, a.sampleRate * .03, a.sampleRate), bd = b.getChannelData(0); for (let j = 0; j < bd.length; j++) bd[j] = (Math.random() * 2 - 1) * Math.exp(-j / (a.sampleRate * .006)); const sN = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain(); sN.buffer = b; hp.type = 'highpass'; hp.frequency.value = 900; g.gain.value = .35; sN.connect(hp); hp.connect(g); g.connect(on); sN.start(tt); }
+  /* huýt sáo "huuu" từ chuỗi 2 */ for (let i = 0; i < Math.min(c - 1, 5); i++) { const tt = t0 + .2 + i * .3, o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(1400 + Math.random() * 500, tt); o.frequency.exponentialRampToValueAtTime(2600 + Math.random() * 600, tt + .35); g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.07, tt + .05); g.gain.linearRampToValueAtTime(0, tt + .4); o.connect(g); g.connect(on); o.start(tt); o.stop(tt + .45); }
+  /* trống dồn từ chuỗi 3 */ if (c >= 3) for (let i = 0; i < 6 + c * 2; i++) { const tt = t0 + i * Math.max(.045, .1 - c * .008), o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, tt); o.frequency.exponentialRampToValueAtTime(55, tt + .12); g.gain.setValueAtTime(.4, tt); g.gain.exponentialRampToValueAtTime(.001, tt + .15); o.connect(g); g.connect(on); o.start(tt); o.stop(tt + .2); } }
+function buon() { const a = amAC(); if (!a) return; const t0 = a.currentTime + .05; BIP_T = performance.now() + 2000; [392, 370, 349, 330].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0 + i * .32); if (i === 3) o.frequency.linearRampToValueAtTime(f * .94, t0 + i * .32 + .7); g.gain.setValueAtTime(0, t0 + i * .32); g.gain.linearRampToValueAtTime(.08, t0 + i * .32 + .03); g.gain.linearRampToValueAtTime(0, t0 + i * .32 + (i === 3 ? .8 : .3)); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200; o.connect(lp); lp.connect(g); g.connect(a.destination); o.start(t0 + i * .32); o.stop(t0 + i * .32 + .9); }); }
+let PHAO = []; function phaoGiay(c) { const n = 30 + Math.min(c, 10) * 25, mau = ['#ffe08a', '#6fe08a', '#ff8fb0', '#7fd7ff', '#fff', '#ffb347']; for (let i = 0; i < n; i++) PHAO.push({ x: Math.random(), y: -Math.random() * .3, vx: (Math.random() - .5) * .25, vy: .15 + Math.random() * .35, r: Math.random() * 6, w: 4 + Math.random() * 5, c: mau[i % mau.length], t: 0 }); }
+let AC = null, BIP_T = 0; function bip(f = 660, d = .12) { BIP_T = performance.now() + d * 1000; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.25, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + .02); } catch (e) {} }
+/* ---------- nghe người chơi hô (nhận giọng tiếng Việt) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let REC = null, NGHE = false, NGHE_CHU = '', SO_NGHE = null, SO_LUC = 0, MIC_LOI = '';
+const boDau = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').toLowerCase();
+function docSo(t) { const s = boDau(t), re = /(hai muoi|20|muoi lam|muoi nam|15|muoi|10|nam|lam|5|khong|0)/g; let m, cuoi = null; while ((m = re.exec(s))) cuoi = m[1];
+  if (cuoi == null || /hai muoi|20|muoi (lam|nam)|15/.test(cuoi)) return null; return /muoi|10/.test(cuoi) ? 10 : /nam|lam|5/.test(cuoi) ? 5 : 0; }   /* chỉ hô 0 / 5 / 10 */
+function tatMic() { try { if (REC) { REC.onend = null; REC.abort(); } } catch (e) {} REC = null; }
+function batMic() { if (!MIC_ON) { MIC_LOI = 'Microphone is off — tap a number button to call'; return; } MIC_LOI = ''; if (!SR) { MIC_LOI = 'Voice input is not available — use the number buttons below'; return; } if (REC) return; REC = new SR(); REC.lang = 'en-US'; REC.continuous = true; REC.interimResults = true;
+  /* 14/12 12h54: micro bắt cả người ngồi xa → chỉ nhận câu NGẮN (≤ 4 tiếng), số phải nằm ở cuối câu, độ tin cậy đủ; chốt số ĐẦU TIÊN nghe được trong lượt, không cho tiếng sau ghi đè */
+  REC.onresult = e => { if (NOI || performance.now() - NOI_XONG < 350 || !NGHE) return; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i][0], t = (r.transcript || '').trim(), tu = t.split(/\s+/).filter(Boolean); NGHE_CHU = t;
+      if (!t || tu.length > 4) { NGHE_CHU = t ? '(noisy — call close to the phone, short)' : ''; continue; } if (r.confidence > 0 && r.confidence < .35) continue;
+      const so = docSo(tu.slice(-2).join(' ')); if (so != null && SO_NGHE == null) { SO_NGHE = so; SO_LUC = performance.now(); } } };
+  REC.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') MIC_LOI = 'Microphone not allowed — use the number buttons below'; };
+  REC.onend = () => { if (REC && MIC_ON && !MIC_LOI.startsWith('Microphone not allowed') && micCan()) try { REC.start(); } catch (e) {} };
+  REC.onstart = () => { MIC_CHAY = true; }; const kt = REC.onend; REC.onend = () => { MIC_CHAY = false; kt && kt(); };
+  try { REC.start(); } catch (e) {} }
+/* 14/12 11h34: iPhone hay "chết" phiên nghe sau vài câu (nhất là sau khi Tường Vy vừa nói) → mỗi lượt mở lại phiên nghe mới ngay lúc bắt đầu đếm */
+let MIC_CHAY = false, MIC_CAM = 0;
+/* chỉ mở micro trong lượt người chơi hô; ngoài lượt thì tắt (đỡ bắt tiếng xung quanh, và iPhone trả loa ngoài cho giọng Tường Vy) */
+const micCan = () => !V_SANSANG || (V.luot === 0 && ['dem', 'ho'].includes(V.pha));
+function tatNghe() { NGHE = false; try { REC && REC.abort(); } catch (e) {} dongTai(); }
+function nghiLaiMic() { NGHE_CHU = ''; if (!MIC_ON || !coMau()) return; V.choNghe = true; const ID = V.dem;
+  /* gọi lúc bắt đầu đếm: chờ tới giữa số 2 thì thu 3 giây (bao trọn lúc HÔ) */
+  setTimeout(() => { if (V.dem !== ID || !['dem', 'ho'].includes(V.pha)) { V.choNghe = false; return; } NGHE_CHU = '🔴 listening…';
+    ghiAm(2700).then(({ x, sr, t0 }) => { V.choNghe = false; if (V.dem !== ID) return; const tt = tachTieng(x, sr); TAI.muc = tt ? tt.muc : 0;
+      if (!tt || !tt.x) { NGHE_CHU = tt && tt.muc > .004 ? '(too quiet — call louder)' : '(no sound recorded)'; return; }
+      const luc = t0 + tt.batDau * 1000; if (V.hoT && luc < V.hoT - 700) { NGHE_CHU = '(too early — wait for CALL!)'; return; } if (tt.dai > 2.2) { NGHE_CHU = '(too long / noisy — skipped)'; return; }
+      if (MAU.dinh && tt.dinh < MAU.dinh * .2) { NGHE_CHU = '(too far / someone else talking)'; return; }
+      const fv = vanGiong(tt.x, sr); V.tiengVua = fv; V.toiVua = tt.toi; const kq = nhanSo(fv), so = chonSo(kq, tt); if (so != null) { SO_NGHE = so; SO_LUC = performance.now(); NGHE_CHU = SO_CHU[so]; if (so === 0 && (!kq || kq.so !== 0)) { hocThem(0); NGHE_CHU = SO_CHU[0]; } } else NGHE_CHU = '(not clear — call again)'; })
+    .catch(e => { V.choNghe = false; NGHE_CHU = '(mic error: ' + String(e && e.name || e).slice(0, 20) + ')'; }); }, 2800); }
+function choMic() { return new Promise(res => { if (!MIC_ON || !SR) { batMic(); res(false); return; } let xong = false; const kt = ok => { if (!xong) { xong = true; res(ok); } }; batMic(); if (!REC) { kt(false); return; } const st = REC.onstart, er = REC.onerror; REC.onstart = e => { st && st(e); kt(true); }; REC.onerror = e => { er && er(e); if (/not-allowed/.test(e.error)) kt(false); }; setTimeout(() => kt(!MIC_LOI), 6000); }); }
+/* ---------- 14/12 13h: BỘ NGHE RIÊNG — iPhone không cho trang web dùng nhận giọng của máy, nên Tường Vy tự "học" giọng người chơi:
+   người chơi hô mẫu "không / năm / mười" mỗi từ 2 lần → lưu dấu vân giọng (MFCC). Khi chơi: micro bắt tiếng hô → so khớp (DTW) với mẫu.
+   Chỉ nhận tiếng TO và GẦN như lúc dạy (lọc người ngồi xa). Không cần mạng, không tốn tiền. ---------- */
+const TAI = { st: null, src: null, sp: null, on: false, cb: null, floor: .004, buf: [], dang: false, im: 0, pre: [], peak: 0, muc: 0, sr: 48000 };
+/* 14/12 17h41: giọng mẫu LƯU THEO TÊN người chơi (ho_mau_<tên>) — mỗi người một bộ, đổi tên là dạy giọng riêng */
+const khoaTen = t => 'ho_en_mau_' + (t || 'khach').trim().toLowerCase();
+function taiMau(t, chuyen) { try { const m = JSON.parse(localStorage.getItem(khoaTen(t)) || 'null'); if (m || !chuyen) return m; const cu = JSON.parse(localStorage.getItem('ho_en_mau') || 'null'); if (cu) { localStorage.setItem(khoaTen(t), JSON.stringify(cu)); localStorage.removeItem('ho_en_mau'); } return cu; } catch (e) { return null; } }
+function luuMau() { try { localStorage.setItem(khoaTen(TEN), JSON.stringify(MAU)); } catch (e) {} }
+let MAU = taiMau(localStorage.getItem('ho_ten') || '', true);
+const coMau = () => !!(MAU && MAU.w && [0, 5, 10].every(k => (MAU.w[k] || []).length));
+function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j], vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci, vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
+const MEL = (() => { const N = 512, sr = 16000, nb = 26, m = f => 2595 * Math.log10(1 + f / 700), im = x => 700 * (10 ** (x / 2595) - 1), lo = m(80), hi = m(7600), pts = []; for (let i = 0; i < nb + 2; i++) pts.push(Math.floor((N + 1) * im(lo + (hi - lo) * i / (nb + 1)) / sr));
+  return Array.from({ length: nb }, (_, b) => { const w = new Float32Array(N / 2 + 1); for (let k = pts[b]; k < pts[b + 1]; k++) w[k] = (k - pts[b]) / Math.max(1, pts[b + 1] - pts[b]); for (let k = pts[b + 1]; k < pts[b + 2]; k++) w[k] = (pts[b + 2] - k) / Math.max(1, pts[b + 2] - pts[b + 1]); return w; }); })();
+function vanGiong(x, sr) { /* x: Float32Array mẫu tiếng → mảng khung MFCC (12 hệ số, đã trừ trung bình) */
+  const k = sr / 16000, n = Math.floor(x.length / k), y = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0, a = Math.floor(i * k), b = Math.max(a + 1, Math.floor((i + 1) * k)); for (let j = a; j < b; j++) s += x[j]; y[i] = s / (b - a); }
+  for (let i = n - 1; i > 0; i--) y[i] -= .97 * y[i - 1];
+  const out = []; for (let st = 0; st + 400 <= n; st += 160) { const re = new Float32Array(512), im = new Float32Array(512); for (let i = 0; i < 400; i++) re[i] = y[st + i] * (.54 - .46 * Math.cos(2 * Math.PI * i / 399)); fft(re, im);
+    const p = new Float32Array(257); for (let i = 0; i <= 256; i++) p[i] = re[i] * re[i] + im[i] * im[i]; const e = MEL.map(w => { let s = 1e-10; for (let i = 0; i <= 256; i++) s += w[i] * p[i]; return Math.log(s); });
+    const c = []; for (let q = 1; q <= 12; q++) { let s = 0; for (let b = 0; b < 26; b++) s += e[b] * Math.cos(Math.PI * q * (b + .5) / 26); c.push(s); } out.push(c); }
+  if (out.length) { const m = Array(12).fill(0); out.forEach(c => c.forEach((v, i) => m[i] += v / out.length)); out.forEach(c => c.forEach((v, i) => c[i] = +(v - m[i]).toFixed(3))); } return out; }
+function dtw(a, b) { const n = a.length, m = b.length; if (!n || !m) return 1e9; let prev = new Float64Array(m + 1).fill(Infinity), cur = new Float64Array(m + 1); prev[0] = 0;
+  for (let i = 1; i <= n; i++) { cur.fill(Infinity); for (let j = 1; j <= m; j++) { let d = 0; for (let q = 0; q < 12; q++) { const t = a[i - 1][q] - b[j - 1][q]; d += t * t; } d = Math.sqrt(d); cur[j] = d + Math.min(prev[j], cur[j - 1], prev[j - 1]); } [prev, cur] = [cur, prev]; } return prev[m] / (n + m); }
+function nhanSo(f) { /* → { so, tin } hoặc null */ if (!coMau() || !f.length) return null; const best = {}; for (const k of [0, 5, 10]) best[k] = Math.min(...MAU.w[k].map(t => dtw(f, t)));
+  const xs = [0, 5, 10].sort((a, b) => best[a] - best[b]), d1 = best[xs[0]], d2 = best[xs[1]], nguong = (MAU.nguong || 12) * 2.8;
+  if (d1 > nguong || d1 > d2 * .92) return { so: null, tin: 0, d1, d2, b0: best[0] }; return { so: xs[0], tin: Math.round(100 * Math.min(1, (d2 - d1) / d2 * 3)), d1, d2, b0: best[0] }; }
+/* 14/12 13h49: iPhone — AudioContext phải tạo/bật trong lúc bấm nút (cử chỉ người dùng), và giữ MỘT luồng micro cả phiên (mở lại nhiều lần iPhone hay trả tiếng câm) */
+function taoTaiAC() { try { if (!TAI.ac) TAI.ac = new (window.AudioContext || window.webkitAudioContext)(); if (TAI.ac.state !== 'running') TAI.ac.resume(); } catch (e) {} }
+async function moTai(cb, choDay) { /* bật nghe; cb(mẫu, đỉnh) khi bắt được 1 tiếng hô */
+  TAI.cb = cb; TAI.choDay = !!choDay; TAI.dang = false; TAI.buf = []; TAI.pre = []; TAI.ton = 0; TAI.on = false;
+  const song = TAI.st && TAI.st.getAudioTracks().some(t => t.readyState === 'live');
+  if (song && !TAI.sp) { taoTaiAC(); dungDoThi(); }
+  if (!song) { try { TAI.st = await hanGio(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), 8000); } catch (e) { MIC_LOI = 'Microphone blocked — allow it in Settings; use the number buttons for now'; return false; }
+    taoTaiAC(); const ac = TAI.ac; try { if (ac.state !== 'running') await hanGio(ac.resume(), 1500); } catch (e) {}
+    try { TAI.src && TAI.src.disconnect(); TAI.sp && TAI.sp.disconnect(); } catch (e) {}
+    TAI.sr = ac.sampleRate; TAI.src = ac.createMediaStreamSource(TAI.st); TAI.sp = ac.createScriptProcessor(2048, 1, 1); const g0 = ac.createGain(); g0.gain.value = 0; TAI.src.connect(TAI.sp); TAI.sp.connect(g0); g0.connect(ac.destination);
+    ganXuLy(); }
+  else { taoTaiAC(); try { if (TAI.ac.state !== 'running') await hanGio(TAI.ac.resume(), 1500); } catch (e) {} }
+  TAI.on = true; MIC_CHAY = true; MIC_LOI = ''; TAI.bat = performance.now(); TAI.maxMuc = 0; return true; }
+function dungDoThi() { const ac = TAI.ac; try { TAI.src && TAI.src.disconnect(); TAI.sp && TAI.sp.disconnect(); } catch (e) {} TAI.sr = ac.sampleRate; TAI.src = ac.createMediaStreamSource(TAI.st); TAI.sp = ac.createScriptProcessor(2048, 1, 1); const g0 = ac.createGain(); g0.gain.value = 0; TAI.src.connect(TAI.sp); TAI.sp.connect(g0); g0.connect(ac.destination); ganXuLy(); }
+function ganXuLy() { const F = Math.round(TAI.sr * .02), kh = new Float32Array(F); let n = 0;
+  TAI.sp.onaudioprocess = ev => { TAI.tg = performance.now(); if (!TAI.on) return; const x = ev.inputBuffer.getChannelData(0); let i = 0; while (i < x.length) { const lay = Math.min(F - n, x.length - i); kh.set(x.subarray(i, i + lay), n); n += lay; i += lay; if (n === F) { khungTai(kh.slice()); n = 0; } } }; }
+function khungTai(fr) { let s = 0; for (const v of fr) s += v * v; const r = Math.sqrt(s / fr.length); TAI.muc = r; TAI.maxMuc = Math.max(TAI.maxMuc || 0, r);
+  if (performance.now() < BIP_T && !TAI.dang) return;   /* bỏ qua tiếng bíp đếm ngược */
+  const gate = TAI.choDay ? 0 : (MAU && MAU.dinh ? MAU.dinh * .18 : 0), thr = Math.max(.008, TAI.floor * 3, gate);
+  if (!TAI.dang) { TAI.floor = TAI.floor * .97 + Math.min(r, .05) * .03; TAI.pre.push(fr); if (TAI.pre.length > 6) TAI.pre.shift();
+    if (r > thr) { TAI.ton++; if (TAI.ton >= 2) { TAI.dang = true; TAI.batDauTieng = performance.now() - 40; TAI.buf = TAI.pre.slice(); TAI.peak = r; TAI.im = 0; } } else TAI.ton = 0; return; }
+  TAI.buf.push(fr); TAI.peak = Math.max(TAI.peak, r); if (r < thr * .55) TAI.im++; else TAI.im = 0;
+  if (TAI.im >= 12 || TAI.buf.length > 75) { const dai = TAI.buf.length > 75; TAI.dang = false; TAI.ton = 0; const n = TAI.buf.reduce((a, b) => a + b.length, 0), all = new Float32Array(n); let o = 0; for (const b of TAI.buf) { all.set(b, o); o += b.length; } TAI.buf = [];
+    if (dai || n / TAI.sr < .14) { if (dai) NGHE_CHU = '(too long / noisy — skipped)'; return; }   /* tiếng dài > 1,5s = người khác nói chuyện → bỏ */ const cb = TAI.cb, bd = TAI.batDauTieng; cb && setTimeout(() => cb(all, TAI.peak, bd), 0); } }
+/* 14/12 14h22: giữ micro mở thì mỗi lần Tường Vy nói, iPhone ngắt camera (màn đen) và dần mất tiếng → nghe xong là TRẢ micro ngay, chuyển âm thanh về chế độ phát loa */
+function kieuAm(k) { try { if (navigator.audioSession) navigator.audioSession.type = k; } catch (e) {} }
+function dongTai() { TAI.on = false; MIC_CHAY = false; TAI.dang = false; }   /* giữ luồng micro chung với camera; chỉ ngừng nghe */
+/* ---------- 14/12 15h32: NGHE KIỂU THU ÂM — iPhone không đưa tiếng micro trực tiếp vào bộ xử lý (vạch không nhảy) → thu đoạn ngắn bằng MediaRecorder
+   rồi giải mã, cắt ra tiếng hô, so với giọng mẫu. Cách này iPhone hỗ trợ ổn định. ---------- */
+async function micSong() { if (TAI.st && TAI.st.getAudioTracks().some(t => t.readyState === 'live')) return TAI.st;
+  TAI.st = await hanGio(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), 8000); return TAI.st; }
+const KIEU_GHI = (() => { try { return ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/aac'].find(k => window.MediaRecorder && MediaRecorder.isTypeSupported(k)) || ''; } catch (e) { return ''; } })();
+function ghiAm(ms) { return new Promise(async (ok, loi) => { try { const st = await micSong(), mr = new MediaRecorder(st, KIEU_GHI ? { mimeType: KIEU_GHI } : undefined), ds = [], t0 = performance.now(); TAI.ghi = true;
+    mr.ondataavailable = e => { if (e.data && e.data.size) ds.push(e.data); };
+    mr.onstop = async () => { TAI.ghi = false; try { const b = new Blob(ds, { type: mr.mimeType || KIEU_GHI }), ab = await b.arrayBuffer(), a = amAC(), buf = await new Promise((y, n) => a.decodeAudioData(ab, y, n)); ok({ x: buf.getChannelData(0), sr: buf.sampleRate, t0 }); } catch (e) { loi(e); } };
+    mr.start(); setTimeout(() => { try { mr.stop(); } catch (e) {} }, ms); } catch (e) { TAI.ghi = false; loi(e); } }); }
+function tachTieng(x, sr) { /* tìm đoạn có tiếng nói to nhất → { x: đoạn, dinh, batDau(giây), muc } */ const F = Math.round(sr * .02), n = Math.floor(x.length / F); if (n < 5) return null; const r = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = i * F; j < (i + 1) * F; j++) s += x[j] * x[j]; r[i] = Math.sqrt(s / F); }
+  const sx = Array.from(r).sort((a, b) => a - b), nen = sx[Math.floor(n * .2)], dinhAll = sx[n - 1], thr = Math.max(.006, nen * 3, dinhAll * .18);
+  let best = null, cur = null, im = 0; for (let i = 0; i < n; i++) { if (r[i] > thr) { if (!cur) cur = { a: i, b: i, pk: 0 }; cur.b = i; cur.pk = Math.max(cur.pk, r[i]); im = 0; } else if (cur && ++im > 10) { if (!best || cur.pk > best.pk) best = cur; cur = null; im = 0; } }
+  if (cur && (!best || cur.pk > best.pk)) best = cur; if (!best || best.b - best.a < 6) return { x: null, dinh: dinhAll, muc: dinhAll }; const a = Math.max(0, best.a - 3), b = Math.min(n, best.b + 4);
+  /* 15/12 22h47: "KHÔNG" mở đầu bằng "kh" (tiếng xát, nhiều lần cắt qua 0) — "năm"/"mười" mở đầu bằng âm mũi (êm) → dấu hiệu riêng để nhận "không" */
+  let xat = 0; for (let i = Math.max(0, best.a - 15); i <= Math.min(n - 1, best.a + 4); i++) { if (r[i] < Math.max(.0015, nen * 1.6)) continue; let z = 0; for (let j = i * F + 1; j < (i + 1) * F; j++) if ((x[j] >= 0) !== (x[j - 1] >= 0)) z++; const zps = z / .02; if (zps > 1900) xat++; }
+  let toi = null; try { toi = toiAm(x.slice(Math.max(0, best.a - 20) * F, Math.min(n, best.b + 20) * F), sr); } catch (e) {}
+  return { x: x.slice(a * F, b * F), dinh: best.pk, batDau: best.a * .02, dai: (best.b - best.a) * .02, muc: dinhAll, xat, toi }; }
+/* 16/12: "độ TỐI" của nguyên âm — "KHÔNG" (ô + ng) dồn gần hết năng lượng xuống dưới 1 kHz; "năm" (ă), "mười" (ươi) sáng hơn. Đo ở đoạn hữu thanh giữa từ, đã trừ tiếng ồn nền. */
+function toiAm(x, sr) { const st = Math.max(1, Math.round(sr / 16000)), r = sr / st, N = Math.floor(x.length / st), y = new Float32Array(N); for (let i = 0; i < N; i++) { let s = 0; for (let j = 0; j < st; j++) s += x[i * st + j]; y[i] = s / st; }
+  const W = Math.round(r * .04), H = Math.round(r * .02), L = 1 << Math.ceil(Math.log2(W)), lo = Math.round(r / 400), hi = Math.min(W - 2, Math.round(r / 70)), K = [], fr = [];
+  for (let k = 1; k < L / 2; k++) { const f = k * r / L; if (f >= 200 && f <= 4000) K.push([k, f < 1000]); }
+  for (let a = 0; a + W <= N; a += H) { const s = new Float32Array(W); let m = 0; for (let j = 0; j < W; j++) m += y[a + j]; m /= W; let e = 0; for (let j = 0; j < W; j++) { s[j] = (y[a + j] - m) * (.5 - .5 * Math.cos(2 * Math.PI * j / (W - 1))); e += s[j] * s[j]; }
+    const re = new Float64Array(L), im = new Float64Array(L); for (let j = 0; j < W; j++) re[j] = s[j]; fft(re, im); fr.push({ s, e, p: K.map(([k]) => re[k] * re[k] + im[k] * im[k]) }); }
+  if (fr.length < 5) return null; const es = fr.map(f => f.e).sort((a, b) => a - b), pk = es[es.length - 1], qn = es[Math.floor(es.length * .2)], nen = K.map(() => 0); let nn = 0;
+  for (const f of fr) if (f.e <= qn) { f.p.forEach((v, i) => nen[i] += v); nn++; } if (nn) nen.forEach((v, i) => nen[i] = v / nn);
+  const ra = []; for (const f of fr) { if (f.e < pk * .05) continue; let a0 = f.e, bv = 0; for (let k = lo; k <= hi; k++) { let c = 0; for (let j = 0; j + k < W; j++) c += f.s[j] * f.s[j + k]; if (c > bv) bv = c; } if (bv / (a0 + 1e-12) < .35) continue;
+    let t = 0, d = 0; K.forEach(([, duoi], i) => { const v = Math.sqrt(Math.max(0, f.p[i] - nen[i] * 1.5)); t += v; if (duoi) d += v; }); ra.push(d / (t + 1e-12)); }
+  if (ra.length < 3) return null; const g = ra.slice(Math.floor(ra.length * .2), Math.max(Math.floor(ra.length * .2) + 1, Math.ceil(ra.length * .7))); return g.reduce((p, q) => p + q, 0) / g.length; }
+/* ngưỡng "tối": có mẫu tối của từng từ thì lấy giữa "không" và từ sáng hơn gần nhất; chưa có thì .78. Hô to quá (giọng vỡ, sáng lên) → hạ ngưỡng */
+function nguongToi(tt) { const tb = k => { const a = MAU && MAU.toi && MAU.toi[k] || []; return a.length ? a.reduce((p, q) => p + q, 0) / a.length : null; }; const k0 = tb(0), k5 = tb(5), k10 = tb(10);
+  let t = k0 != null && (k5 != null || k10 != null) && k0 > Math.max(k5 || 0, k10 || 0) + .03 ? (k0 + Math.max(k5 || 0, k10 || 0)) / 2 : .78; if (tt && MAU && MAU.dinh && tt.dinh > MAU.dinh * 1.8) t -= .04; return Math.min(.84, Math.max(.7, t)); }
+function chonSo(kq, tt) { /* gộp nhận giọng mẫu + dấu hiệu "kh" + độ tối nguyên âm → số cuối cùng (hoặc null) */
+  const coKh = false, dt = -1;   /* tiếng Anh: không dùng dấu hiệu 'kh' / độ tối của chữ KHÔNG */
+  if (dt > .04) return 0; if (dt > 0 && !(kq && kq.so != null && kq.so !== 0 && kq.tin >= 50)) return 0;
+  if (!kq) return coKh && dt > -.02 ? 0 : null;
+  if (kq.so === 0) return 0; if (kq.so != null && !coKh) return kq.so;
+  if (coKh && (kq.so == null || (kq.b0 != null && kq.b0 < kq.d1 * 1.25))) return 0;   /* có "kh" mà giọng mẫu lưỡng lự / gần "không" → không */
+  return kq.so; }
+
+/* kiểm tra micro: vạch mức tiếng + thử hô 1 số xem Tường Vy nghe ra gì */
+function kiemTraMic() { const ve = (tt, kq, muc) => { const m = $('man'); m.style.display = 'flex'; m.innerHTML = `<div class="the"><div class="k">TEST</div><h1>🎤 Microphone</h1><p>Tap <b>Record</b> then call <b>zero / five / ten</b>:</p>
+    <div style="height:16px;border-radius:8px;background:#042020;overflow:hidden;margin:10px 0"><div style="height:100%;width:${Math.min(100, (muc || 0) * 700)}%;background:#6fe08a"></div></div><p style="min-height:22px">${tt}</p>
+    <div style="font:900 40px 'Be Vietnam Pro',sans-serif;color:#ffe08a;min-height:50px">${kq || ''}</div><p style="font-size:12px;opacity:.75">${coMau() ? 'Your voice is learned.' : 'Voice not taught yet — go to Settings → Teach my voice.'}</p><button class="nut" id="bThu">🔴 Record 2 seconds</button><button class="nut phu" id="bDongKt">Done</button></div>`;
+    $('bDongKt').onclick = () => { $('man').style.display = 'none'; }; $('bThu').onclick = thu; };
+  const thu = async () => { taoTaiAC(); ve('🔴 Recording… call now!', '', 0); try { const { x, sr } = await ghiAm(2000), tt = tachTieng(x, sr); if (!tt) { ve('⚠ No sound', '', 0); return; }
+      const r0 = tt.x && coMau() ? nhanSo(vanGiong(tt.x, sr)) : null, r = tt.x ? { so: chonSo(r0, tt) } : null; if (r && r.so != null) { V.tiengVua = tt.x && coMau() ? vanGiong(tt.x, sr) : null; V.toiVua = tt.toi; } V.chanDoan = (tt.toi != null ? `tối ${tt.toi.toFixed(2)}/${nguongToi(tt).toFixed(2)} · ` : 'tối ? · ') + (r0 ? `kh:${tt.xat} · K ${(r0.b0 || 0).toFixed(1)} · gần nhất ${(r0.d1 || 0).toFixed(1)} · ngưỡng ${((MAU.nguong || 12) * 2.8).toFixed(1)}` : `kh:${tt.xat}`); ve(tt.x ? '✅ Microphone OK (level ' + Math.round(tt.dinh * 1000) + ')' : '⚠ Too quiet (level ' + Math.round(tt.muc * 1000) + ')', r ? (r.so != null ? '✓ ' + SO_CHU[r.so].toUpperCase() : '? not clear') : (tt.x ? '🔊 sound detected' : ''), tt.dinh || tt.muc); }
+    catch (e) { ve('⚠ Microphone error: ' + (e && e.name || e) + ' — allow the microphone in iPhone Settings', '', 0); } };
+  ve('', '', 0); }
+/* màn dạy giọng: mỗi từ hô 2 lần */
+function dayGiong() { return new Promise(xong => { const TU = [[0, 'ZERO'], [5, 'FIVE'], [10, 'TEN']], moi = { w: { 0: [], 5: [], 10: [] }, toi: { 0: [], 5: [], 10: [] }, dinh: 0 }, dinhs = []; let i = 0, dung = false;
+  const ve = (chu, ghi, nut) => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">TUONG VY LEARNS YOUR VOICE</div><h1>🎙️ Teach my voice</h1><p>When the word turns <b style="color:#6fe08a">green</b>, say it loud and short:</p>
+    <div id="dgChu" style="font:900 60px 'Be Vietnam Pro',sans-serif;color:#ffe08a;margin:6px 0">${chu}</div><p style="font-size:15px">Try ${i % 3 + 1}/3 · word ${Math.min(3, Math.floor(i / 3) + 1)}/3</p><p id="ghi" style="min-height:22px;color:#9fe8dc">${ghi || ''}</p>${nut || ''}<button class="nut phu" id="bBoQua">Skip — use number buttons</button></div>`;
+    $('bBoQua').onclick = () => { dung = true; xong(false); }; };
+  const luot = async () => { if (dung) return; const [k, chu] = TU[Math.floor(i / 3)]; ve(chu, 'Get ready…'); await new Promise(r => setTimeout(r, 700)); if (dung) return;
+    const c = $('dgChu'); if (c) c.style.color = '#6fe08a'; $('ghi').textContent = '🔴 Say "' + chu + '" now!'; bip(880, .06);
+    let kq; try { kq = await ghiAm(2200); } catch (e) { ve(chu, '⚠ Could not use the microphone (' + (e && e.name || e) + ') — check microphone permission', '<button class="nut" id="bLai">Try again</button>'); $('bLai').onclick = () => { taoTaiAC(); luot(); }; return; }
+    if (dung) return; const tt = tachTieng(kq.x, kq.sr);
+    if (!tt || !tt.x) { ve(chu, tt && tt.muc > .004 ? '⚠ Too quiet — say it louder' : '⚠ Nothing heard — say it louder', '<button class="nut" id="bLai">Record again</button>'); $('bLai').onclick = luot; return; }
+    const f = vanGiong(tt.x, kq.sr); if (f.length < 8) { ve(chu, '⚠ Too short — say it again', '<button class="nut" id="bLai">Record again</button>'); $('bLai').onclick = luot; return; }
+    moi.w[k].push(f); if (tt.toi != null) moi.toi[k].push(tt.toi); dinhs.push(tt.dinh); i++;
+    if (i >= 9) { moi.dinh = dinhs.reduce((a, b) => a + b, 0) / dinhs.length; const noi1 = [0, 5, 10].map(q => (dtw(moi.w[q][0], moi.w[q][1]) + dtw(moi.w[q][1], moi.w[q][2]) + dtw(moi.w[q][0], moi.w[q][2])) / 3); moi.nguong = Math.max(8, noi1.reduce((a, b) => a + b, 0) / 3);
+      MAU = moi; luuMau(); $('man').innerHTML = `<div class="the"><h1>✅ Done!</h1><p>Tuong Vy has learned your voice (saved for ${TEN || 'you'}).</p></div>`; setTimeout(() => xong(true), 900); return; }
+    setTimeout(luot, 300); };
+  ve('ZERO', `Tuong Vy needs to hear you say <b>ZERO · FIVE · TEN</b>, 3 times each. Your voice is saved for <b>${TEN || 'you'}</b>.`, '<button class="nut" id="bDay">🎤 Start teaching</button>');
+  $('bDay').onclick = () => { taoTaiAC(); amAC(); micSong().catch(() => {}); luot(); }; }); }
+
+/* ---------- camera + đếm tay xoè / nắm ---------- */
+const CAM = { on: false, hl: null, tH: 0, seen: 0, ds: [], xoay: Q.has('xoay') ? +Q.get('xoay') % 360 : +localStorage.getItem('ho_xoay') || 0, guong: localStorage.getItem('ho_guong') !== '0', tb: '' };
+const DCV = document.createElement('canvas'), DX = DCV.getContext('2d');
+function nguon(v) { if (!CAM.xoay) return v; const vw = v.videoWidth, vh = v.videoHeight, s = Math.min(1, 640 / Math.max(vw, vh)), nam = CAM.xoay % 180 !== 0, w = Math.round((nam ? vh : vw) * s), h = Math.round((nam ? vw : vh) * s);
+  if (DCV.width !== w || DCV.height !== h) { DCV.width = w; DCV.height = h; } DX.setTransform(1, 0, 0, 1, w / 2, h / 2); DX.rotate(CAM.xoay * Math.PI / 180); DX.drawImage(v, -vw * s / 2, -vh * s / 2, vw * s, vh * s); return DCV; }
+const hanGio = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('quá lâu')), ms))]);
+async function batCam(sanStream) { if (CAM.on || !CAM_MUON) { if (!CAM_MUON) tatCam(); return; } CAM.tb = '⏳ Opening camera…';
+  try { const s = sanStream || await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); const v = $('vid'); v.srcObject = s; try { await hanGio(v.play(), 3000); } catch (e) {} CAM.tb = '⏳ Loading hand tracking…';   /* iPhone có lúc play() không bao giờ trả lời → không chờ quá 3 giây */
+    await hanGio((async () => { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
+    const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
+    try { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { CAM.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } })(), 25000);
+    CAM.on = true; CAM.tb = ''; return true;
+  } catch (e) { CAM.tb = '⚠️ Camera unavailable — use the ✊ / 🖐️ buttons'; return false; } }
+/* 14/12 17h02: ký hiệu 👌 (ngón cái chạm ngón trỏ, 3 ngón còn lại duỗi) giữ ~0,6s = bấm Bắt đầu */
+function laOK(L) { const w = L[0], d = (a, b) => Math.hypot(L[a].x - L[b].x, L[a].y - L[b].y), co = d(0, 9) || .1; return d(4, 8) < co * .38 && [[12, 10], [16, 14], [20, 18]].every(([a, b]) => d(0, a) > d(0, b) * 1.08); }
+let OK_T = 0; const VONG = 1.5;   /* thời gian vòng sau số 1 */
+function canhOK(now) { if (V.pha !== 'san' || !CAM.on || $('man').style.display === 'flex') { OK_T = 0; return 0; } const ok = CAM.ds.some(laOK); if (!ok) { OK_T = 0; return 0; } if (!OK_T) OK_T = now; const p = (now - OK_T) / 600; if (p >= 1) { OK_T = 0; bip(880, .06); batDauLuot(); return 0; } return p; }
+function xoe(L) { const w = L[0], d = i => Math.hypot(L[i].x - w.x, L[i].y - w.y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.1).length; }
+let CAM_HONG = 0, CAM_KHUNG = 0, CAM_TG = 0, CAM_LAST = -1, CAM_DUNG = 0, CAM_DANG_XIN = false;
+function canhCam(n) { const v = $('vid'); if (!CAM.on || CAM_DANG_XIN || n - CAM_TG < 700) return; CAM_TG = n; const tr = v.srcObject && v.srcObject.getVideoTracks()[0];
+  if (v.paused) { v.play().catch(() => {}); }
+  const hong = !tr || tr.readyState === 'ended' || tr.muted || v.readyState < 2; CAM_HONG = hong ? CAM_HONG + 1 : 0;   /* hình đen/câm > 3 giây → xin lại camera */
+  if (!tr || tr.readyState === 'ended' || CAM_HONG >= 5) { CAM_HONG = 0; CAM_DUNG = 0; CAM_DANG_XIN = true; try { v.srcObject && v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(s2 => { v.srcObject = s2; return v.play(); }).catch(() => {}).finally(() => { CAM_DANG_XIN = false; }); } }
+function nhanTay(n) { canhCam(n); const v = $('vid'); if (!CAM.on || !CAM.hl || v.readyState < 2 || n - CAM.tH < 60) return; CAM.tH = n;
+  try { const kq = CAM.hl.detectForVideo(nguon(v), n); CAM.ds = (kq.landmarks || []).map(L => L.map(p => ({ x: CAM.guong ? 1 - p.x : p.x, y: p.y }))); if (CAM.ds.length) CAM.seen = n; } catch (e) {} }
+const tayXoe = () => CAM.on ? Math.min(1, CAM.ds.filter(L => xoe(L) >= 3).length) : TAY_NUT, tayNam = () => CAM.on ? Math.min(1, CAM.ds.filter(L => xoe(L) <= 1).length) : 1 - TAY_NUT;
+function tatCam() { const v = $('vid'); try { (v.srcObject && v.srcObject.getTracks() || []).forEach(t => t.stop()); } catch (e) {} v.srcObject = null; CAM.on = false; CAM.ds = []; CAM.tb = '📷 Camera is off — use the ✊ / 🖐️ buttons'; }
+let CAM_MUON = localStorage.getItem('ho_cam') !== '0', V_SANSANG = false;
+function capNhatNutTay() { $('tayNut').style.display = CAM_MUON && (CAM.on || !V_SANSANG) ? 'none' : 'flex'; $('tayNut').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.t === TAY_NUT)); }
+$('tayNut').onclick = e => { const t = e.target.closest('button'); if (!t) return; TAY_NUT = +t.dataset.t; capNhatNutTay(); };
+/* ---------- ván đấu ---------- */
+const V = { tay: [2, 2], luot: 0, pha: '', dem: 0, hoT: 0, soToi: null, soVy: null, tayToi: 0, tayVy: 0, lichSu: [], ketQua: '', van: 0, vyMat: 'cuoi', anT: 0 };
+/* Tường Vy đoán số tay xoè của người chơi theo thói quen (mức Khó nhớ nhiều hơn) */
+function vyRaTay() { return Math.random() < .5 ? 0 : 1; }
+function vyDoan() { const toiMax = 1, ls = V.lichSu.slice(-6), dem = Array(toiMax + 1).fill(1); ls.forEach(x => { if (x <= toiMax) dem[x] += MUC === 'kho' ? 3 : 1; });
+  let g; if (MUC === 'de' || Math.random() < (MUC === 'kho' ? .25 : .5)) g = Math.floor(Math.random() * (toiMax + 1)); else g = dem.indexOf(Math.max(...dem)); return g; }
+const SO_CHU = { 0: 'zero', 5: 'five', 10: 'ten' };
+/* 14/12 10h42 anh Linh: mỗi lượt có nút BẮT ĐẦU — người chơi sẵn sàng thì bấm → Tường Vy đọc → 3, 2, 1 hiện trong vòng tròn */
+function vaoLuot() { V.pha = 'san'; V.soToi = null; V.soVy = null; V.ketQua = ''; V.vyMat = 'cuoi'; V.leu = false; V.khoc = false; V.thang = null; V.chuaTay = false; V.khoaT = 0; V.khoa = false; V.tiengVua = null; V.mau = []; V.mauTruoc = []; SO_NGHE = null; NGHE_CHU = ''; V.tayVyHien = null; $('so').style.display = 'none'; }
+$('bBD').onclick = () => { if (V.pha !== 'san') return; amAC(); batDauLuot(); };   /* 14/12 16h31: bỏ phát thẻ audio lúc bấm — trên iPhone nó làm camera đen/đứng 2–3 giây */
+function batDauLuot() { V.pha = 'bao'; const toi = V.luot === 0; $('so').style.display = toi ? 'flex' : 'none';
+  if (toi) { if (MIC_ON) micSong().catch(() => {}); setTimeout(() => { if (V.pha === 'bao') { V.pha = 'dem'; V.dem = performance.now(); nghiLaiMic(); } }, 400); return; }   /* 14/12 14h50: lượt người chơi — mở micro ngay trong cú bấm, vào đếm luôn */
+  noi('My turn to call!', () => { V.pha = 'dem'; V.dem = performance.now(); }); }
+function chot() { tatNghe(); const toi = V.luot === 0, tx = Math.min(1, V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
+  if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; MIC_CAM = NGHE_CHU ? 0 : MIC_CAM + 1; if (MIC_CAM >= 2) { MIC_CAM = 0; noi(`This phone won't let me hear you yet. Tap the zero, five or ten button below to call.`, () => setTimeout(vaoLuot, 200)); return; } noi(ngauNhien([`Oops, I didn't hear a number. Let's redo this round.`, `Call a bit louder, I couldn't hear you. Again!`]), () => setTimeout(vaoLuot, 200)); return; }
+  const an = so === tong; V.pha = 'kq'; V.ketQua = an ? 'an' : 'truot';
+  let cau = `The total is ${SO_CHU[tong]}. `; if (an) { V.vyMat = toi ? 'buon' : 'vui'; toi ? BXH.thang++ : BXH.thua++; let kyLucMoi = false; if (toi) { CHUOI++; if (CHUOI > KY_LUC) { KY_LUC = CHUOI; kyLucMoi = KY_LUC > 1; localStorage.setItem('ho_kyluc', KY_LUC); } V.noiChuoi = CHUOI >= 2 ? ` That's ${CHUOI} wins in a row!` + (kyLucMoi ? ' A new record!' : '') : ''; } else { V.noiChuoi = CHUOI >= 2 ? ` Your ${CHUOI}-win streak is over.` : ''; CHUOI = 0; } localStorage.setItem('ho_bxh', JSON.stringify(BXH));
+    V.thang = toi ? 0 : 1; V.leu = !toi; V.khoc = toi; V.hetT = performance.now(); toi ? (reoHo(CHUOI), phaoGiay(CHUOI)) : buon();
+    cau += toi ? `Aww, you got me.` : `Nyah nyah! I win!`;
+    cau += (V.noiChuoi || '') + ' ' + (toi ? `You won, so you call again.` : 'I won, so I call again.'); V.pha = 'het';
+    noi(cau, () => setTimeout(() => { /* người thắng gọi tiếp */ V.lichSu = V.lichSu.slice(-6); vaoLuot(); }, 900)); return; }
+  V.vyMat = toi ? 'cuoi' : 'buon'; cau += toi ? `You missed. My turn to call.` : `Oh no, I missed. Your turn to call.`;
+  noi(cau, () => setTimeout(() => { V.luot = 1 - V.luot; vaoLuot(); }, 500)); }
+$('so').onclick = e => { const s = e.target.dataset.s; if (s == null || V.luot !== 0 || !['bao', 'dem', 'ho', 'kq'].includes(V.pha)) return; if (V.pha === 'kq') { hocThem(+s); return; } SO_NGHE = +s; SO_LUC = performance.now(); NGHE_CHU = s; hocThem(+s); };
+/* micro nghe trượt / không rõ mà người chơi bấm số → lấy tiếng vừa hô làm thêm mẫu cho số đó (tối đa 6 mẫu/số) */
+function hocThem(so) { const f = V.tiengVua; if (!f || !coMau() || f.length < 8) return; const ds = MAU.w[so]; ds.push(f); if (ds.length > 6) ds.splice(3, 1); if (V.toiVua != null) { MAU.toi = MAU.toi || { 0: [], 5: [], 10: [] }; const tq = MAU.toi[so] = MAU.toi[so] || []; tq.push(V.toiVua); if (tq.length > 8) tq.shift(); V.toiVua = null; } V.tiengVua = null; luuMau(); NGHE_CHU = '✓ learned your "' + SO_CHU[so] + '"'; }
+/* ---------- vẽ ---------- */
+const XANH = '#14b8a6', XANH2 = '#0c7a70';
+function veVy(x, y, s, t) { const mat = V.vyMat, noiMieng = NOI ? Math.abs(Math.sin(t * 18)) : 0, chop = (t % 3.7) < .12;
+  cx.save(); cx.translate(x, y);
+  /* tóc dài sau lưng */ cx.fillStyle = '#1a0f0c'; cx.beginPath(); cx.ellipse(0, -s * 1.1, s * .62, s * .95, 0, 0, 7); cx.fill();
+  /* áo dài xanh ngọc */ const g = cx.createLinearGradient(0, -s * .5, 0, s * 1.2); g.addColorStop(0, XANH); g.addColorStop(1, XANH2); cx.fillStyle = g; cx.beginPath(); cx.moveTo(-s * .55, -s * .45); cx.quadraticCurveTo(-s * .75, s * .4, -s * .9, s * 1.3); cx.lineTo(s * .9, s * 1.3); cx.quadraticCurveTo(s * .75, s * .4, s * .55, -s * .45); cx.quadraticCurveTo(0, -s * .62, -s * .55, -s * .45); cx.fill();
+  cx.strokeStyle = '#ffe08a'; cx.lineWidth = s * .03; cx.beginPath(); cx.moveTo(-s * .12, -s * .55); cx.quadraticCurveTo(0, -s * .38, s * .12, -s * .55); cx.stroke(); cx.fillStyle = 'rgba(255,224,138,.85)'; cx.font = `800 ${s * .13}px "Be Vietnam Pro",sans-serif`; cx.textAlign = 'center'; cx.fillText('ADELA', 0, s * .05);
+  /* cổ, mặt */ cx.fillStyle = '#f0c8a0'; cx.fillRect(-s * .1, -s * .7, s * .2, s * .2); cx.beginPath(); cx.ellipse(0, -s * 1, s * .38, s * .44, 0, 0, 7); cx.fill();
+  cx.fillStyle = '#1a0f0c'; cx.beginPath(); cx.ellipse(0, -s * 1.22, s * .42, s * .3, 0, Math.PI * 1.02, Math.PI * 1.98); cx.fill(); cx.beginPath(); cx.moveTo(-s * .4, -s * 1.15); cx.quadraticCurveTo(-s * .1, -s * 1.3, s * .05, -s * 1.12); cx.quadraticCurveTo(s * .25, -s * 1.3, s * .42, -s * 1.12); cx.lineTo(s * .4, -s * 1.3); cx.lineTo(-s * .4, -s * 1.3); cx.fill();
+  cx.fillStyle = '#2a1410'; for (const sx of [-1, 1]) { if (chop) cx.fillRect(sx * s * .14 - s * .06, -s * 1.03, s * .12, s * .02); else { cx.beginPath(); cx.ellipse(sx * s * .14, -s * 1.02, s * .05, mat === 'vui' ? s * .035 : s * .06, 0, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(sx * s * .14 + s * .015, -s * 1.04, s * .015, 0, 7); cx.fill(); cx.fillStyle = '#2a1410'; } }
+  cx.fillStyle = 'rgba(240,120,120,.35)'; for (const sx of [-1, 1]) { cx.beginPath(); cx.ellipse(sx * s * .24, -s * .9, s * .07, s * .04, 0, 0, 7); cx.fill(); }
+  cx.fillStyle = '#b83a3a'; cx.beginPath(); if (noiMieng > .05) cx.ellipse(0, -s * .8, s * .08, s * .03 + noiMieng * s * .05, 0, 0, 7); else if (mat === 'buon') { cx.strokeStyle = '#b83a3a'; cx.lineWidth = s * .03; cx.arc(0, -s * .74, s * .09, Math.PI * 1.15, Math.PI * 1.85); cx.stroke(); } else cx.arc(0, -s * .83, s * .1, .2, Math.PI - .2); cx.fill();
+  if (V.leu && V.pha === 'het') { cx.fillStyle = '#e8607a'; cx.beginPath(); cx.ellipse(0, -s * .74, s * .06, s * .07 + Math.abs(Math.sin(t * 10)) * s * .02, 0, 0, 7); cx.fill(); }
+  cx.restore(); }
+function veTayVy(x, y, s, xoeTay) { const r = s * .42, vien = '#8a5536', da = '#f3cba5', bong = '#e2ad86';
+  cx.save(); cx.translate(x, y); cx.lineJoin = 'round'; cx.lineWidth = Math.max(2, r * .07); cx.strokeStyle = vien;
+  /* ống tay áo + cổ tay */ const g = cx.createLinearGradient(0, 0, 0, r * 2.2); g.addColorStop(0, XANH); g.addColorStop(1, XANH2); cx.fillStyle = g; cx.beginPath(); cx.roundRect(-r * .55, r * .25, r * 1.1, r * 2.2, r * .2); cx.fill();
+  cx.fillStyle = '#ffe08a'; cx.fillRect(-r * .6, r * .2, r * 1.2, r * .2);
+  const ngon = (dx, dy, goc, dai, rong) => { cx.save(); cx.translate(dx, dy); cx.rotate(goc); cx.beginPath(); cx.roundRect(-rong / 2, -dai, rong, dai + rong * .4, rong / 2); cx.fillStyle = da; cx.fill(); cx.stroke(); cx.strokeStyle = 'rgba(138,85,54,.45)'; cx.lineWidth = Math.max(1, r * .035); for (const k of [.38, .68]) { cx.beginPath(); cx.moveTo(-rong * .3, -dai * k); cx.lineTo(rong * .3, -dai * k); cx.stroke(); } cx.fillStyle = '#fbe3d0'; cx.beginPath(); cx.ellipse(0, -dai + rong * .45, rong * .28, rong * .3, 0, 0, 7); cx.fill(); cx.restore(); };
+  if (xoeTay) { /* bàn tay xoè: 4 ngón toả ra + ngón cái chĩa ngang */
+    const dai = [r * 1.05, r * 1.2, r * 1.12, r * .88], goc = [-.34, -.11, .12, .36], xs = [-r * .42, -r * .14, r * .14, r * .4];
+    for (let i = 0; i < 4; i++) ngon(xs[i], -r * .55, goc[i], dai[i], r * .27);
+    ngon(-r * .55, -r * .05, -1.05, r * .7, r * .3);
+    cx.fillStyle = da; cx.beginPath(); cx.roundRect(-r * .6, -r * .65, r * 1.2, r * 1.05, r * .35); cx.fill(); cx.stroke();
+    cx.strokeStyle = 'rgba(138,85,54,.35)'; cx.beginPath(); cx.moveTo(-r * .3, -r * .1); cx.quadraticCurveTo(0, r * .1, r * .35, -r * .25); cx.stroke(); }
+  else { /* nắm đấm: 4 đốt ngón gập + ngón cái vắt ngang */
+    cx.fillStyle = da; cx.beginPath(); cx.roundRect(-r * .62, -r * .85, r * 1.24, r * 1.25, r * .38); cx.fill(); cx.stroke();
+    for (let i = 0; i < 4; i++) { cx.fillStyle = i % 2 ? da : bong; cx.beginPath(); cx.roundRect(-r * .6 + i * r * .3, -r * .95, r * .3, r * .52, r * .14); cx.fillStyle = da; cx.fill(); cx.stroke(); }
+    cx.beginPath(); cx.roundRect(-r * .62, -r * .4, r * .95, r * .3, r * .15); cx.fillStyle = bong; cx.fill(); cx.stroke(); }
+  cx.restore(); }
+function veTayVyCu(x, y, s, xoeTay, conTay, t, ben) { cx.save(); cx.translate(x, y); if (!conTay) { cx.globalAlpha = .25; } const r = s * .2;
+  cx.fillStyle = XANH; cx.fillRect(-r * .7, 0, r * 1.4, s * .6); cx.fillStyle = '#ffe08a'; cx.fillRect(-r * .75, -r * .1, r * 1.5, r * .25);
+  cx.fillStyle = '#f0c8a0'; if (xoeTay) { cx.beginPath(); cx.ellipse(0, -r * .7, r * .85, r * .8, 0, 0, 7); cx.fill(); for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * .32; cx.save(); cx.translate(Math.cos(a) * r * .55, -r * .7 + Math.sin(a) * r * .55); cx.rotate(a + Math.PI / 2); cx.beginPath(); cx.roundRect(-r * .17, -r * 1.25, r * .34, r * 1.2, r * .17); cx.fill(); cx.restore(); }
+    cx.save(); cx.translate(ben * r * .7, -r * .55); cx.rotate(ben * .9); cx.beginPath(); cx.roundRect(-r * .17, -r * .95, r * .34, r * .9, r * .17); cx.fill(); cx.restore(); }
+  else { cx.beginPath(); cx.roundRect(-r * .85, -r * 1.5, r * 1.7, r * 1.5, r * .45); cx.fill(); cx.strokeStyle = 'rgba(150,90,60,.6)'; cx.lineWidth = 1.5; for (let i = 1; i < 4; i++) { cx.beginPath(); cx.moveTo(-r * .85 + i * r * .425, -r * 1.5); cx.lineTo(-r * .85 + i * r * .425, -r * 1.05); cx.stroke(); } }
+  cx.restore(); }
+let truoc = performance.now(), T = 0;
+function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (now - truoc) / 1000); truoc = now; T += dt; nhanTay(now);
+  const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b3b38'); g.addColorStop(1, '#03191a'); cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  /* 14/12 12h23: bố cục 2 thẻ đối đầu — thẻ Tường Vy trên, thẻ camera dưới (ngang: trái/phải), vòng tròn ở giữa 2 thẻ */
+  const doc = W < H * 1.05, pad = 12, top = SAT + 58, soHien = $('so').style.display === 'flex', tayHien = $('tayNut').style.display === 'flex';
+  const day = 16 + 58 + (tayHien ? 56 : 0) + 14, gap = 40;   /* luôn chừa chỗ hàng nút số → bố cục không nhảy */
+  let vx0, vy0, vw, vh, cxp, cyp, cw, ch;
+  if (doc) { const hh = Math.max(120, (H - top - day - gap) / 2); vx0 = cxp = pad; vw = cw = W - pad * 2; vh = ch = hh; vy0 = top; cyp = top + hh + gap; }
+  else { const ww = (W - pad * 2 - gap * 2) / 2; vw = cw = ww; vh = ch = Math.min(H - top - day, ww * .85); vx0 = pad; cxp = W - pad - ww; vy0 = cyp = top + (H - top - day - vh) / 2; }
+  const s = Math.min(vh / 2.55, vw / 3.1), vyX = vx0 + vw * .44, vyY = vy0 + s * 2.12;
+  /* đếm ngược + HÔ */ if (V.pha === 'dem') { const e = (now - V.dem) / 1000, k = Math.floor(e / .75); if (k !== V.k) { V.k = k; if (k < 5) bip(520 + k * 50); } if (V.luot === 0 && e >= 3.45) NGHE = true; if (e >= 3.45 && CAM.on) { const xo = tayXoe(), nm = tayNam(); if (xo || nm) (V.mauTruoc = V.mauTruoc || []).push(xo ? 1 : 0); } if (e >= 3.75) {   /* 14/12 14h31: đếm 5-4-3-2-1, hết số 1 là cả hai cùng ra tay */ V.pha = 'ho'; V.hoT = now; if (V.luot === 1) bip(990, .2);   /* lượt người chơi: không bíp lúc HÔ để khỏi lấn tiếng hô */ NGHE = true; if (V.luot === 1) { V.tayVy = vyRaTay(); V.soVy = (V.tayVy + vyDoan()) * 5; } else V.tayVy = vyRaTay(); V.tayVyHien = false; V.khoa = false; V.mauTruoc = []; V.vyBen = Math.random() < .5 ? 0 : 1; } }
+  /* 14/12 18h05 anh Linh: sau số 1 LUÔN có 1 vòng (VONG giây). Lượt anh: vừa nói số vừa giơ tay; lượt Vy: chỉ giơ tay. HẾT VÒNG mới chốt tay (lấy 0,4s cuối vòng), lật tay Vy, Vy hô số (lượt Vy). */
+  if (V.pha === 'ho') { const e = (now - V.hoT) / 1000, D = VONG;
+    if (!V.khoa) { const coCam = CAM.on && CAM_MUON, xo = tayXoe(), nm = tayNam(); if (coCam && e >= D - .4 && (xo || nm)) V.mauTruoc.push(xo ? 1 : 0);
+      if (e >= D) { const xong = () => { V.khoa = true; V.khoaT = now; V.tayVyHien = true; if (V.luot === 1) noi(SO_CHU[V.soVy][0].toUpperCase() + SO_CHU[V.soVy].slice(1) + '!'); };
+        if (!coCam) { V.tayToi = TAY_NUT; xong(); } else { const cuoi = V.mauTruoc.slice(-4); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; xong(); } else { V.khoa = true; V.chuaTay = true; } } } }
+    if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem) V.soToi = SO_NGHE;
+    if (V.chuaTay) { V.chuaTay = false; tatNghe(); V.pha = 'kq'; V.ketQua = 'chuatay'; noi(`Hey, you didn't show your hand! Let's play this round again.`, () => setTimeout(vaoLuot, 200)); }
+    else if (V.khoa && !NOI && (V.luot === 0 ? (V.soToi != null || (!V.choNghe && e > D + (V.tiengVua && SO_NGHE == null ? 2.5 : .4)) || e > D + 4) : now - V.khoaT > 1100)) { NGHE = false; chot(); } }
+  const the = (x, y, w, h, sang) => { cx.save(); cx.shadowColor = sang ? 'rgba(255,224,138,' + (.55 + Math.sin(T * 6) * .35) + ')' : 'rgba(0,0,0,.45)'; cx.shadowBlur = sang ? 30 : 18; cx.fillStyle = '#0a2f2d'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); cx.restore(); };
+  const vien = (x, y, w, h, sang, toi) => { if (!sang && (luotToi || luotVy)) { cx.fillStyle = 'rgba(0,0,0,.38)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); } cx.lineWidth = sang ? 5 + Math.sin(T * 6) * 1.5 : 1.5; cx.strokeStyle = sang ? '#ffe08a' : 'rgba(242,200,74,.4)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.stroke();
+    if (sang) { const chu = toi ? '🎤 YOUR CALL' : '🎤 Tuong Vy · CALLING', fz = 15; cx.font = `900 ${fz}px "Be Vietnam Pro",sans-serif`; const bw = cx.measureText(chu).width + 28, bx = x + 10, by = y + 9; cx.fillStyle = '#ffe08a'; cx.beginPath(); cx.roundRect(bx, by, bw, 30, 15); cx.fill(); cx.fillStyle = '#3a2000'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(chu, bx + bw / 2, by + 15); } };
+  const chip = (x, y, chu, nen) => { cx.font = `800 13px "Be Vietnam Pro",sans-serif`; const w = cx.measureText(chu).width + 20; cx.fillStyle = nen || 'rgba(3,25,26,.78)'; cx.beginPath(); cx.roundRect(x, y, w, 26, 13); cx.fill(); cx.fillStyle = '#ffe08a'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(chu, x + 10, y + 13); cx.textAlign = 'center'; };
+  const luotVy = V.luot === 1 && V.pha && !['het', 'kq'].includes(V.pha), luotToi = V.luot === 0 && V.pha && !['het', 'kq'].includes(V.pha);
+  /* thẻ Tường Vy */ const gv = cx.createLinearGradient(0, vy0, 0, vy0 + vh); gv.addColorStop(0, '#14524c'); gv.addColorStop(1, '#0a2f2d'); the(vx0, vy0, vw, vh, luotVy);
+  cx.save(); cx.beginPath(); cx.roundRect(vx0, vy0, vw, vh, 20); cx.clip(); cx.fillStyle = gv; cx.fillRect(vx0, vy0, vw, vh);
+  cx.fillStyle = 'rgba(255,224,138,.06)'; cx.beginPath(); cx.arc(vyX, vyY - s * .9, s * 1.6, 0, 7); cx.fill();
+  veVy(vyX, vyY, s, T); const hien = V.tayVyHien, lac = V.pha === 'dem' ? Math.sin(T * 12) * s * .06 : 0;
+  if (V.leu && V.pha === 'het') {
+    cx.font = `900 ${Math.max(20, s * .26)}px "Be Vietnam Pro",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 5; cx.strokeStyle = '#0b3b38'; const lx = vx0 + vw * .83, ly = vy0 + vh * .55 + Math.sin(T * 6) * 4; cx.strokeText('Nyah!', lx, ly); cx.fillStyle = '#ffb0d0'; cx.fillText('Nyah!', lx, ly); cx.fillText('😜', lx, ly + s * .34); }
+  if (!hien && !['het', 'kq'].includes(V.pha)) { cx.save(); cx.globalAlpha = .45; veTayVy(vyX + s * 1.15, vyY - s * .25 + lac, s * .85, false); cx.restore(); cx.font = `900 ${Math.max(22, s * .3)}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#ffe08a'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('?', vyX + s * 1.15, vyY - s * .62 + lac); }   /* tay Vy úp kín tới lúc ra tay */
+  else veTayVy(vyX + s * 1.15, vyY - s * .25 + lac, s * .85, hien ? V.tayVy === 1 : false);
+  if (V.khoc && V.pha === 'het') { const tg = (performance.now() - V.hetT) / 1000; for (const sx of [-1, 1]) { cx.save(); cx.translate(vyX + sx * s * .2, vyY - s * .92 + Math.sin(T * 16 + sx) * 3); cx.rotate(-sx * .5); veTayVy(0, 0, s * .45, false); cx.restore(); }
+    cx.fillStyle = 'rgba(120,200,255,.9)'; for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const p = ((tg * 1.6 + i / 4) % 1), gx = vyX + sx * s * .3 + sx * p * s * .35, gy = vyY - s * 1 + p * s * .8; cx.beginPath(); cx.ellipse(gx, gy, s * .035, s * .055, 0, 0, 7); cx.fill(); }
+    cx.font = `900 ${Math.max(20, s * .26)}px "Be Vietnam Pro",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 5; cx.strokeStyle = '#0b3b38'; const lx = vx0 + vw * .83, ly = vy0 + vh * .5 + Math.sin(T * 9) * 3; cx.strokeText('Aww', lx, ly); cx.fillStyle = '#9fd8ff'; cx.fillText('Aww', lx, ly); cx.fillText('😭', lx, ly + s * .34); }
+  cx.restore(); if (!luotVy) chip(vx0 + 10, vy0 + 10, 'Tuong Vy'); vien(vx0, vy0, vw, vh, luotVy, false);
+  /* thẻ người chơi (camera) */ const v = $('vid'); the(cxp, cyp, cw, ch, luotToi); cx.save(); cx.beginPath(); cx.roundRect(cxp, cyp, cw, ch, 20); cx.clip(); cx.fillStyle = '#021414'; cx.fillRect(cxp, cyp, cw, ch);
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  if (CAM.on && v.readyState >= 2) { const src = CAM.xoay ? DCV : v, sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, k = Math.max(cw / sw, ch / sh), dw = sw * k, dh = sh * k, ox = cxp + (cw - dw) / 2, oy = cyp + (ch - dh) / 2;
+    if (CAM.guong) { cx.translate(ox + dw, oy); cx.scale(-1, 1); cx.drawImage(src, 0, 0, dw, dh); cx.setTransform(DPR, 0, 0, DPR, 0, 0); } else cx.drawImage(src, ox, oy, dw, dh);
+    for (const L of CAM.ds) { const n = xoe(L), p = L[9], px = ox + p.x * dw, py = oy + p.y * dh; cx.fillStyle = n >= 3 ? 'rgba(20,184,166,.85)' : n <= 1 ? 'rgba(232,80,60,.85)' : 'rgba(200,200,200,.7)'; cx.beginPath(); cx.arc(px, py, Math.min(cw, ch) * .09, 0, 7); cx.fill(); cx.font = `${Math.min(cw, ch) * .1}px sans-serif`; cx.fillText(n >= 3 ? '🖐️' : n <= 1 ? '✊' : '?', px, py); } }
+  else { cx.fillStyle = '#9fe8dc'; cx.font = '700 15px "Be Vietnam Pro",sans-serif'; cx.fillText(CAM.tb || (CAM_MUON ? '📷 Opening camera…' : '📷 Camera off — use ✊ / 🖐️'), cxp + cw / 2, cyp + ch / 2); }
+  cx.restore();
+  const fs2 = 14; if (!luotToi) chip(cxp + 10, cyp + 10, `${TEN || 'You'}  ${tayXoe() ? '🖐️' : tayNam() ? '✊' : ''}`); vien(cxp, cyp, cw, ch, luotToi, true); if (luotToi) chip(cxp + 10, cyp + 46, tayXoe() ? '🖐️ open' : tayNam() ? '✊ fist' : '…');
+  /* chuỗi thắng ngay trên thẻ người chơi */ { const cd = `🔥 Streak ${CHUOI}`, kl = `🏆 Best ${KY_LUC}`, nh = V.pha === 'het' && V.thang === 0 ? 1 + Math.max(0, 1 - (performance.now() - V.hetT) / 600) * .5 : 1; cx.save(); cx.translate(cxp + cw - 14, cyp + ch - 22); cx.scale(nh, nh); cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.font = `900 ${CHUOI >= 2 ? 26 : 20}px "Be Vietnam Pro",sans-serif`; cx.lineWidth = 5; cx.strokeStyle = 'rgba(0,0,0,.7)'; cx.strokeText(cd, 0, -18); cx.fillStyle = CHUOI >= 3 ? '#ff9f43' : '#ffe08a'; cx.fillText(cd, 0, -18); cx.font = '800 13px "Be Vietnam Pro",sans-serif'; cx.strokeText(kl, 0, 6); cx.fillStyle = '#fff'; cx.fillText(kl, 0, 6); cx.restore(); cx.textAlign = 'center'; }
+  if (V.luot === 0 && (V.pha === 'dem' || V.pha === 'ho')) if (TAI.on && now - TAI.bat > 2500) { if (!TAI.tg || now - TAI.tg > 1000) NGHE_CHU = '(mic not running — tap a number)'; else if (TAI.maxMuc < .002) NGHE_CHU = '(mic silent — check permission)'; }
+  if (MIC_ON && V.luot === 0 && (V.pha === 'dem' || V.pha === 'ho')) { const vach = false ? ' ' + '▮'.repeat(Math.min(8, Math.round(TAI.muc / Math.max(.01, (MAU.dinh || .1)) * 8))).padEnd(8, '▯') : ''; chip(cxp + 10, cyp + ch - 36, MIC_LOI ? '⚠ mic cannot hear — tap a number' : (TAI.ghi ? '🔴' : '🎤') + (NGHE_CHU ? ' “' + NGHE_CHU.slice(-16) + '”' : '')); }
+    /* vòng tròn giữa: nút BẮT ĐẦU → 3, 2, 1 → số hô → tổng */ { const r0 = Math.max(46, Math.min(58, W * .14)), mx = doc ? W / 2 : W / 2, my = doc ? cyp - gap / 2 : cyp + ch / 2, b = $('bBD');
+    b.style.left = mx + 'px'; b.style.top = my + 'px'; b.style.width = b.style.height = r0 * 2 + 'px'; let html = '';
+    { const pOK = canhOK(now); if (pOK > 0) { cx.lineWidth = 8; cx.lineCap = 'round'; cx.strokeStyle = '#6fe08a'; cx.beginPath(); cx.arc(mx, my, r0 + 9, -Math.PI / 2, -Math.PI / 2 + pOK * Math.PI * 2); cx.stroke(); cx.lineCap = 'butt'; } }
+    if (V.pha === 'san') html = `START<small>${V.luot === 0 ? '⬇ ' + (TEN || 'you') + ' call' : '⬆ Tuong Vy calls'}</small>${CAM.on ? '<small>or show 👌</small>' : ''}`;
+    else if (V.pha === 'bao') html = '<small>get ready…</small>';
+    else if (V.pha === 'dem') { const k = Math.floor((now - V.dem) / 750); html = `<b>${5 - Math.min(4, k)}</b>`; }
+    else if (V.pha === 'ho') html = !V.khoa ? (V.luot === 0 ? '<b style="font-size:26px;color:#6fe08a;line-height:1">SAY IT</b><small style="font-size:13px;color:#6fe08a">+ SHOW HAND</small>' : '<b style="font-size:28px;color:#6fe08a;line-height:1">SHOW</b><small style="font-size:14px;color:#6fe08a">HAND!</small>') : V.luot === 0 ? (V.soToi != null ? `<b>${V.soToi}</b><small>${TEN || 'you'} called</small>` : '<b>🎤</b><small>listening…</small>') : `<b>${V.soVy}</b><small>Vy called</small>`;
+    else if (V.pha === 'kq' || V.pha === 'het') html = V.ketQua === 'chuatay' ? '<b>✋?</b><small>no hand</small>' : V.ketQua === 'chua' ? '<b>?</b>' : `<small>total</small><b>${V.tong}</b>${V.ketQua === 'truot' ? '<small>miss · switch turn</small>' : ''}`;
+    /* vòng thời gian: đếm ngược đầy dần → đến HÔ thì xanh, rút dần = thời gian còn lại để hô */ if (V.pha === 'dem' || (V.pha === 'ho' && !V.khoa)) { const rr = r0 + 9;   /* 14/12 16h56: lượt Vy hô thì vòng dừng ngay lúc hết số 1 */ cx.lineWidth = 8; cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.arc(mx, my, rr, 0, 7); cx.stroke();
+      if (V.pha === 'dem') { const p = Math.min(1, (now - V.dem) / 3750); cx.strokeStyle = '#ffe08a'; cx.beginPath(); cx.arc(mx, my, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); cx.stroke(); }
+      else { const p = Math.max(0, 1 - (now - V.hoT) / 1000 / VONG); cx.strokeStyle = p > .35 ? '#6fe08a' : '#ff7b6b'; cx.beginPath(); cx.arc(mx, my, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); cx.stroke(); } cx.lineCap = 'butt'; }
+    if ((V.pha === 'kq' || V.pha === 'het') && V.ketQua !== 'chua' && V.ketQua !== 'chuatay') { const so = V.luot === 0 ? V.soToi : V.soVy, t = `${V.luot === 0 ? (TEN || 'You') : 'Vy'} called ${so}  ·  ${TEN || 'You'} ${V.tayToi ? '🖐 5' : '✊ 0'}  ·  Vy ${V.tayVy ? '🖐 5' : '✊ 0'}`; cx.font = '800 14px "Be Vietnam Pro",sans-serif'; const w = cx.measureText(t).width + 24; cx.fillStyle = 'rgba(3,25,26,.88)'; cx.beginPath(); cx.roundRect(mx - w / 2, my + r0 + 6, w, 28, 14); cx.fill(); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, mx, my + r0 + 20); }
+    if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; } b.className = V.pha === 'san' ? 'san' : ''; b.style.display = V.pha ? 'flex' : 'none'; }
+  /* chữ THẮNG ở khung bên thắng */ if (V.pha === 'het' && V.thang != null) { const nhay = 1 + Math.sin(T * 8) * .06, bx = V.thang === 0 ? cxp + cw / 2 : vx0 + vw * .8, by = V.thang === 0 ? cyp + ch * .5 : vy0 + 34;
+    cx.save(); cx.translate(bx, by); cx.scale(nhay, nhay); cx.font = `900 ${V.thang === 0 ? Math.max(30, Math.min(48, W * .1)) : Math.max(22, Math.min(34, W * .07))}px "Be Vietnam Pro",sans-serif`; cx.lineWidth = 7; cx.strokeStyle = '#3a2000'; cx.strokeText('🏆 WIN', 0, 0); cx.fillStyle = '#ffe08a'; cx.fillText('🏆 WIN', 0, 0); cx.restore(); }
+  cx.fillStyle = 'rgba(255,255,255,.6)'; cx.font = `900 ${Math.max(13, fs2)}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#ffe08a'; cx.textAlign = 'left'; cx.textAlign = 'center'; /* pháo giấy */ if (PHAO.length) { for (const q of PHAO) { q.t += dt; q.x += q.vx * dt * .5; q.y += q.vy * dt; q.vy += dt * .12; q.r += dt * 6; cx.save(); cx.translate(q.x * W, q.y * H); cx.rotate(q.r); cx.fillStyle = q.c; cx.fillRect(-q.w / 2, -q.w / 4, q.w, q.w / 2); cx.restore(); } PHAO = PHAO.filter(q => q.y < 1.1 && q.t < 6); } }
+requestAnimationFrame(khung);
+/* ---------- màn hình ---------- */
+function mhMo() { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">A VIETNAMESE FOLK GAME</div><h1>✋ Ho Five Ten</h1><p>Play with <b>Tuong Vy</b> using the camera and your voice · one hand each, call <b>0 · 5 · 10</b>.</p><p style="font-size:12.5px;opacity:.8">Tap <b>?</b> for the rules · <b>⚙️</b> for camera, sound and microphone.</p><p style="font-size:13px;color:#ffe08a">🏆 Best win streak: <b>${KY_LUC}</b> in a row</p>
+  <input id="iTen" maxlength="20" placeholder="Your name" value="${TEN.replace(/"/g, '')}"><select id="sX" style="display:none"><option value="you">you</option></select>
+  <select id="sM"><option value="de">Easy</option><option value="thuong">Normal</option><option value="kho">Hard (Tuong Vy learns your habits)</option></select>
+  <p id="ttGiong" style="font-size:13px;margin:6px 0"></p><label id="lDayLai" style="display:none;font-size:13px;align-items:center;gap:6px;justify-content:center"><input type="checkbox" id="cbDayLai" style="width:auto;margin:0"> Re-teach my voice before playing</label>
+  <button class="nut" id="bVao">🎤📷 Play (allow camera + microphone)</button><p style="font-size:12px;opacity:.75">Hold one hand clearly in front of the camera. If the microphone cannot hear you, tap the number buttons at the bottom to call.</p></div>`;
+  const ttG = () => { const t = $('iTen').value.trim(), co = !!(taiMau(t) || {}).w; $('ttGiong').innerHTML = !t ? '🎙️ Enter your name — your voice is saved under it' : co ? `🎙️ Voice of <b>${t.replace(/</g, '')}</b>: <span style="color:#6fe08a">saved ✓</span>` : `🎙️ Voice of <b>${t.replace(/</g, '')}</b>: not yet — you will <b>teach your voice</b> first (~30 seconds)`; $('lDayLai').style.display = co ? 'flex' : 'none'; };
+  $('iTen').addEventListener('input', ttG); ttG();
+  $('sX').value = XUNG; $('sM').value = MUC; $('bVao').onclick = () => { moKhoaAm(); taoTaiAC(); TEN = $('iTen').value.trim(); if ($('cbDayLai').checked) { try { localStorage.removeItem(khoaTen(TEN)); } catch (e) {} } MUC = $('sM').value; localStorage.setItem('ho_ten', TEN); localStorage.setItem('ho_muc', MUC); $('man').style.display = 'none'; batDau(); }; }
+/* 14/12 11h11 anh Linh: cấp quyền hết (camera, micro, âm thanh) rồi mới hiện nút Bắt đầu */
+async function batDau() { MAU = taiMau(TEN, true); bip(440, .05); napTruoc(); V.pha = ''; $('bBD').style.display = 'none';
+  const dong = (ten, tt) => `<div class="dong"><span>${ten}</span><b style="font-size:13px;color:${tt[0] === '✅' ? '#6fe08a' : tt[0] === '⚠' ? '#ffb0a0' : '#ffe08a'}">${tt}</b></div>`, TT = { cam: '⏳ asking…', mic: '⏳ waiting…', am: '✅ on' };
+  const ve = () => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">GET READY</div><h1>🔐 Permissions</h1><p>Your phone will ask for permission — tap <b>Allow</b>.</p>${dong('📷 Camera', CAM_MUON ? TT.cam : '— off')}${dong('🎤 Microphone', MIC_ON ? TT.mic : '— off')}${dong('🔊 Sound', TIENG ? TT.am : '— off')}</div>`; };
+  ve(); let st = null;
+  /* 14/12 11h43: xin camera RIÊNG (chỉ hình), xin micro RIÊNG rồi trả micro ngay — không cắt track âm thanh khỏi luồng camera nữa (iPhone bị đứng hình) */
+  /* 14/12 15h12: 1 luồng chung làm iPhone đen camera luôn → quay lại 2 luồng riêng, nhưng mở cả hai NGAY LÚC VÀO và giữ suốt ván (micro trước, camera sau) — không bật/tắt giữa ván nữa */
+  if (MIC_ON) { try { TAI.st = await hanGio(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), 30000); taoTaiAC(); } catch (e) { TAI.st = null; } }
+  if (CAM_MUON) { try { st = await hanGio(navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }), 30000); } catch (e) { st = null; } }
+  if (CAM_MUON) { TT.cam = st && st.getVideoTracks().length ? '⏳ loading hand tracking…' : '⚠ cannot open — use ✊/🖐️ buttons'; ve(); }
+  TT.mic = '⏳ starting…'; ve();
+  const pCam = CAM_MUON && st && st.getVideoTracks().length ? batCam(st) : Promise.resolve(false); pCam.then(() => capNhatNutTay());
+  const [okCam, okMic] = await Promise.all([Promise.race([pCam, new Promise(r => setTimeout(() => r(null), 12000))]), Promise.resolve(true)]);
+  TT.cam = okCam ? '✅ ready' : okCam === null ? '⏳ still loading — you can play, hands will be tracked soon' : '⚠ unavailable — use ✊/🖐️ buttons'; TT.mic = !MIC_ON ? '— off' : coMau() ? '✅ voice learned' : '⏳ needs voice teaching'; ve();
+  if (MIC_ON && !coMau()) { await new Promise(r => setTimeout(r, 700)); await dayGiong(); }   /* bước đầu: chưa có giọng của tên này → dạy giọng trước khi chơi */
+  V_SANSANG = true; tatNghe(); capNhatNutTay(); await new Promise(r => setTimeout(r, 900)); $('man').style.display = 'none';
+  Object.assign(V, { luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
+  noi(`I'm Tuong Vy. Let's play Five Ten! You call first. Tap Start when you're ready!`); vaoLuot(); }
+function moHet(toiThang) { $('so').style.display = 'none'; setTimeout(() => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><h1>${toiThang ? '🏆 You win!' : '😄 Tuong Vy wins!'}</h1><p>Total: you ${BXH.thang} · Tuong Vy ${BXH.thua}</p><button class="nut" id="bLai">New game</button><button class="nut phu" id="bDoi">Change name / level</button></div>`;
+  $('bLai').onclick = () => { $('man').style.display = 'none'; Object.assign(V, { tay: [2, 2], luot: 0, lichSu: [] }); noi(ngauNhien([`New game! You call first.`, `Let's keep playing! You call first.`]), () => setTimeout(vaoLuot, 300)); }; $('bDoi').onclick = mhMo; }, 600); }
+/* ---------- nút ? luật chơi · nút ⚙️ cài đặt ---------- */
+let MO_TRUOC = null;
+function moThe(html) { MO_TRUOC = $('man').style.display === 'flex' ? $('man').innerHTML : null; $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the">${html}<button class="nut" id="bDong">Close</button></div>`; $('bDong').onclick = dongThe; }
+function dongThe() { if (MO_TRUOC && /bVao|bLai/.test(MO_TRUOC)) { mhMo(); return; } $('man').style.display = 'none'; MO_TRUOC = null; }
+$('bLuat').onclick = () => moThe(`<div class="k">HOW TO PLAY</div><h1>✋ Ho Five Ten</h1><ul>
+  <li>You and Tuong Vy face each other through the camera, <b>one hand each</b>, taking turns.</li>
+  <li>When ready, tap <b>START</b> or hold an <b>👌</b> sign to the camera for half a second.</li>
+  <li>Count 5-4-3-2-1, then a <b>green ring</b> appears: on your turn <b>say a number + show your hand</b>; on Tuong Vy's turn just <b>show your hand</b>. Hands lock when the ring ends.</li>
+  <li>The caller says a number: <b>zero, five or ten</b>. At the same time both players show a <b>fist</b> (0 fingers) or an <b>open hand</b> (5 fingers).</li>
+  <li>Count the open fingers of both hands. If it <b>matches</b> the call, the caller <b>wins</b> the round.</li>
+  <li>If it <b>does not match</b>, the turn passes to the other player.</li>
+  <li>Example: you call five and open your hand, Tuong Vy shows a fist → total 5 → you win.</li>
+  <li>🔥 <b>Win streak</b>: rounds you win in a row. Lose one and it resets. Your longest streak is your <b>🏆 Best</b>.</li></ul>
+  <p>Now: streak <b>${CHUOI}</b> · best <b>${KY_LUC}</b> · score ${BXH.thang} – ${BXH.thua}</p>`);
+function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${on ? '' : 'tat'}">${chu}</button>`;
+  return `<div class="k">SETTINGS</div><h1>⚙️ Settings</h1>
+  <div class="dong"><span>🔊 Tuong Vy's voice</span>${nut('cTieng', TIENG, TIENG ? 'On' : 'Off')}</div>
+  <div class="dong"><span>🎤 Microphone (call by voice)</span>${nut('cMic', MIC_ON, MIC_ON ? 'On' : 'Off')}</div>
+  <div class="dong"><span>🎤 Test microphone</span>${nut('cKtMic', true, 'Test')}</div>
+  <div class="dong"><span>🎙️ Teach Tuong Vy my voice</span>${nut('cDay', true, coMau() ? 'Re-teach' : 'Teach now')}</div>
+  <div class="dong"><span>📷 Camera (hand tracking)</span>${nut('cCam', CAM_MUON, CAM_MUON ? 'On' : 'Off')}</div>
+  <div class="dong"><span>🔄 Rotate camera image</span>${nut('cXoay', true, CAM.xoay + '°')}</div>
+  <div class="dong"><span>⇄ Flip left / right</span>${nut('cGuong', true, CAM.guong ? 'Mirror' : 'Normal')}</div>
+  <div class="dong"><span>🎯 Level</span>${nut('cMuc', true, { de: 'Easy', thuong: 'Normal', kho: 'Hard' }[MUC])}</div>
+  <div class="dong"><span>🌐 Language</span><a href="index.html" onclick="localStorage.setItem('ho_lang','vi')" style="color:#ffe08a;font-weight:900">Tiếng Việt ›</a></div>
+  <div class="dong"><span>ℹ️ Version</span><b style="font-size:13px;color:#9fe8dc">18/12 · 16h30</b></div>
+  <div class="dong"><span>🔈 Test speaker</span>${nut('cThu', true, 'Play')}</div>
+  <div class="dong"><span>♻️ Reset score & best</span>${nut('cXoa', true, 'Reset')}</div>
+  <p style="font-size:12px;opacity:.75">No sound? Tap "Play" once and turn off silent mode. With the camera off, use the ✊ / 🖐️ buttons at the bottom.</p>`; }
+function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerHTML = veCaiDat() + '<button class="nut" id="bDong">Close</button>'; $('bDong').onclick = dongThe; ganCaiDat(); };
+  $('cTieng').onclick = () => { TIENG = !TIENG; localStorage.setItem('ho_tieng', TIENG ? '1' : '0'); if (TIENG) amAC(); lai(); };
+  $('cKtMic').onclick = () => { taoTaiAC(); amAC(); kiemTraMic(); };
+  $('cDay').onclick = async () => { taoTaiAC(); V.pha = V.pha === 'san' ? 'san' : V.pha; await dayGiong(); $('man').style.display = 'none'; };
+  $('cMic').onclick = () => { MIC_ON = !MIC_ON; localStorage.setItem('ho_mic', MIC_ON ? '1' : '0'); MIC_ON ? (MIC_LOI = '') : (tatMic(), dongTai(), MIC_LOI = 'Microphone is off — tap a number button to call'); lai(); };
+  $('cCam').onclick = () => { CAM_MUON = !CAM_MUON; localStorage.setItem('ho_cam', CAM_MUON ? '1' : '0'); CAM_MUON ? batCam().then(capNhatNutTay) : tatCam(); capNhatNutTay(); lai(); };
+  $('cXoay').onclick = () => { CAM.xoay = (CAM.xoay + 90) % 360; localStorage.setItem('ho_xoay', CAM.xoay); lai(); };
+  $('cGuong').onclick = () => { CAM.guong = !CAM.guong; localStorage.setItem('ho_guong', CAM.guong ? '1' : '0'); lai(); };
+  $('cMuc').onclick = () => { MUC = { de: 'thuong', thuong: 'kho', kho: 'de' }[MUC]; localStorage.setItem('ho_muc', MUC); lai(); };
+  $('cThu').onclick = () => { amAC(); const t0 = TIENG; TIENG = true; noi(`Hi, I'm Tuong Vy. Can you hear me?`); TIENG = t0; };
+  $('cXoa').onclick = () => { BXH.thang = BXH.thua = 0; localStorage.setItem('ho_bxh', JSON.stringify(BXH)); CHUOI = 0; KY_LUC = 0; localStorage.setItem('ho_kyluc', 0); lai(); }; }
+$('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
+capNhatNutTay();
+/* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
+const PB = '18/12 · 16h30';
+fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
+mhMo();
+window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
+</script>
+</body>
+</html>
