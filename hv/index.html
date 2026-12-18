@@ -282,7 +282,7 @@ function veNguoi(P, t) { const C = trangPhuc(), m1 = C.ao, m2 = C.ao2, vang = '#
     cx.fillStyle = m1; cx.beginPath(); cx.moveTo(P[e].x + nx * U * .12, P[e].y + ny * U * .12); cx.lineTo(P[w].x + nx * rr, P[w].y + ny * rr + U * .08); cx.quadraticCurveTo(P[w].x + dx / l * U * .05, P[w].y + U * .42 + xu, P[w].x - nx * rr, P[w].y - ny * rr + U * .08); cx.lineTo(P[e].x - nx * U * .12, P[e].y - ny * U * .12); cx.closePath(); cx.fill(); cx.strokeStyle = C.vien; cx.lineWidth = U * .03; cx.stroke();
     cx.strokeStyle = vang; cx.lineWidth = U * .06; cx.beginPath(); cx.moveTo(P[w].x + nx * rr * .8, P[w].y + ny * rr * .8); cx.lineTo(P[w].x - nx * rr * .8, P[w].y - ny * rr * .8); cx.stroke();
     /* bàn tay: có ngón thật nếu camera bắt được, không thì vẽ nắm tay */ const ng = NGON[k] && performance.now() - NGON[k].t < 400 ? NGON[k].rel : null; let cam0, goc;
-    if (ng) { /* 14/12 anh Linh: tay bớt xương xẩu — lòng bàn tay tròn đầy, ngón tay to, mềm, bo tròn, nét viền nhẹ */ const q = i => ({ x: P[w].x + ng[i].x * TT.k, y: P[w].y + ng[i].y * TT.k }), tam = lerp(q(0), q(9), .55), rp = Math.max(U * .1, kc(q(0), q(9)) * .55), vien = toi(da, .82);
+    if (ng) { /* 14/12 anh Linh: tay bớt xương xẩu — lòng bàn tay tròn đầy, ngón tay to, mềm, bo tròn, nét viền nhẹ */ const dai0 = Math.hypot(ng[9].x, ng[9].y) * TT.k || 1, kk = TT.k * Math.min(1, U * .42 / dai0) /* 18/12 Quỳnh: tay không được phình to, dài ngoằng khi đưa tay gần camera */, q = i => ({ x: P[w].x + ng[i].x * kk, y: P[w].y + ng[i].y * kk }), tam = lerp(q(0), q(9), .55), rp = Math.max(U * .1, kc(q(0), q(9)) * .55), vien = toi(da, .82);
       cx.lineCap = 'round'; cx.lineJoin = 'round';
       const ngon = (d, wd) => { const p = d.map(q); cx.beginPath(); cx.moveTo(p[0].x, p[0].y); for (let i = 1; i < p.length - 1; i++) { const m = lerp(p[i], p[i + 1], .5); cx.quadraticCurveTo(p[i].x, p[i].y, m.x, m.y); } cx.lineTo(p[p.length - 1].x, p[p.length - 1].y); cx.lineWidth = wd; cx.stroke(); };
       for (const [st, wd] of [[vien, U * .125], [da, U * .095]]) { cx.strokeStyle = st; for (const d of [[2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]]) ngon(d, d[0] === 17 ? wd * .85 : wd); }
@@ -301,15 +301,16 @@ function veNguoi(P, t) { const C = trangPhuc(), m1 = C.ao, m2 = C.ao2, vang = '#
     cx.fillStyle = vang; cx.beginPath(); cx.arc(0, -r * .92, r * .14, 0, 7); cx.fill(); cx.fillStyle = '#e8303a'; cx.beginPath(); cx.arc(0, -r * .92, r * .07, 0, 7); cx.fill(); }
   else { cx.fillStyle = '#1a0e0e'; cx.beginPath(); cx.ellipse(0, -r * .45, r * .95, r * .6, 0, Math.PI, 0); cx.fill(); cx.strokeStyle = C.khan; cx.lineWidth = r * .3; cx.beginPath(); cx.ellipse(0, -r * .62, r * .92, r * .42, 0, Math.PI * 1.02, Math.PI * 1.98); cx.stroke(); cx.strokeStyle = C.vien; cx.lineWidth = r * .07; cx.stroke();
     for (const s of [-1, 1]) { cx.fillStyle = vang; cx.beginPath(); cx.arc(s * r * .55, -r * 1.02, r * .13, 0, 7); cx.fill(); cx.strokeStyle = vang; cx.lineWidth = r * .04; for (let i = 0; i < 3; i++) { cx.beginPath(); cx.moveTo(s * r * .55, -r * 1); cx.lineTo(s * (r * .7 + i * r * .08), -r * .55 + i * r * .08 + Math.sin(t * 4 + i) * r * .05); cx.stroke(); } } }
-  if (G.phu) { const sg = Math.sin(t * 2) * r * .08; cx.fillStyle = '#c0141a'; cx.beginPath(); cx.moveTo(-r * 1.05, -r * .7); cx.quadraticCurveTo(0, -r * 1.5, r * 1.05, -r * .7); cx.lineTo(r * 1.5 + sg, r * 1.9); cx.lineTo(-r * 1.5 + sg, r * 1.9); cx.closePath(); cx.fill();
+  if (G.phu && !(MAU && MAU_K === 'tungkhan')) { const sg = Math.sin(t * 2) * r * .08;  /* 18/12 Quỳnh: tung khăn xong thì khăn biến mất */ cx.fillStyle = '#c0141a'; cx.beginPath(); cx.moveTo(-r * 1.05, -r * .7); cx.quadraticCurveTo(0, -r * 1.5, r * 1.05, -r * .7); cx.lineTo(r * 1.5 + sg, r * 1.9); cx.lineTo(-r * 1.5 + sg, r * 1.9); cx.closePath(); cx.fill();
     cx.fillStyle = vang; for (let i = 0; i <= 12; i++) cx.fillRect(-r * 1.5 + sg + i * r * .25 - 1, r * 1.88, 2, r * .2); cx.strokeStyle = 'rgba(255,215,110,.7)'; cx.lineWidth = r * .05; cx.beginPath(); cx.arc(0, r * .3, r * .4, 0, 7); cx.stroke(); }
   cx.restore();
   /* đồ cầm tay (vẽ sau đầu để không bị khăn che) */
   if (cam === 'cheo' && tc[0] && tc[1]) { const a = tc[0].p, b = tc[1].p, gg = Math.atan2(b.y - a.y, b.x - a.x); cx.save(); cx.translate((a.x + b.x) / 2, (a.y + b.y) / 2); cx.rotate(gg); const L2 = Math.max(U * 1.6, kc(a, b) + U * .9); cx.strokeStyle = '#8a5a2a'; cx.lineWidth = U * .07; cx.beginPath(); cx.moveTo(-L2 / 2, 0); cx.lineTo(L2 / 2, 0); cx.stroke(); cx.fillStyle = '#a06a32'; cx.beginPath(); cx.ellipse(L2 / 2 + U * .3, 0, U * .4, U * .14, 0, 0, 7); cx.fill(); cx.restore(); }
+  else if (cam === 'huong' && tc[0] && tc[1] && (TH ? TH.ds[TH.i] : MAU_K) === 'tau_chung') { cx.save(); cx.translate(tc[0].p.x, tc[0].p.y); cx.rotate(-Math.PI / 2); veDo('huong', U * 1.05, t); cx.restore(); cx.save(); cx.translate(tc[1].p.x, tc[1].p.y); cx.rotate(tc[1].a); veDo('huong1', U, t); cx.restore(); }  /* 18/12 Quỳnh: tay trái 3 nén hương, tay phải hương chứng */
   else if (cam === 'huong' && tc[0] && tc[1]) { /* 14/12 anh Linh: tấu hương — bó hương cầm thẳng đứng, đưa lên trước mặt (không chéo) */ const a = tc[0].p, b = tc[1].p, gan = kc(a, b) < U * 1.3, p = gan ? lerp(a, b, .5) : b; cx.save(); cx.translate(p.x, p.y); cx.rotate(-Math.PI / 2); veDo('huong', U * 1.15, t); cx.restore(); }
   else if (cam) for (const k of haiTay ? [0, 1] : [1]) { if (!tc[k]) continue; cx.save(); cx.translate(tc[k].p.x, tc[k].p.y); cx.rotate(tc[k].a); veDo(cam === 'tho' ? (k ? 'tram' : 'quat') : cam, U, t); cx.restore(); }
   const vn = TH ? TH.ds[TH.i] : MAU_K; /* 14/12 anh Linh: chứng hương xong thì đưa lại cho tay hương, không cầm hương nữa */
-  if (G.chung && ['chung', 'nhan'].includes(vn) && tc[0] && !haiTay && cam !== 'cheo' && cam !== 'quathuong') { cx.save(); cx.translate(tc[0].p.x, tc[0].p.y); cx.rotate(tc[0].a); veDo('huong1', U, t); cx.restore(); } }
+  if (G.chung && ['chung', 'nhan', 'chungdo'].includes(vn) && tc[0] && !(haiTay && vn !== 'chungdo') && cam !== 'cheo' && cam !== 'quathuong') { const hk = vn === 'chungdo' && cam ? 0 : 0; cx.save(); cx.translate(tc[hk].p.x, tc[hk].p.y); cx.rotate(tc[0].a); veDo('huong1', U, t); cx.restore(); } }
 /* đạo cụ: vẽ tại gốc toạ độ = bàn tay, trục x = hướng cầm */
 const KHOI = [], LOC = [], HAT = [];
 function veDo(loai, u, t, khay) { if (!loai) return; cx.lineCap = 'round';
@@ -596,8 +597,20 @@ const NOI_DUNG = {
     d: ['Ngồi khoanh chân giữa sập.', 'Chắp 2 tay đưa lên trước trán, giữ 1,5 giây (ra dấu cho hầu dâng).', 'Chờ hầu dâng trùm khăn phủ diện.', 'Đưa 2 tay ra trước mặt, tay trên tay dưới, nắm tròn rồi từ từ mở ra.'],
     k: [q3('Xe giá là gì?', 'Xe loan Thánh giá hồi cung, kết thúc một giá hầu', 'Bắt đầu một giá hầu', 'Bước thay khăn áo')],
     ll: [q3('Thanh đồng ra dấu cho hầu dâng trùm khăn phủ diện bằng động tác nào?', 'Hai tay chắp đưa lên trước trán như đa tạ', 'Vẫy tay phải', 'Vỗ tay xuống sập'), q3('Động tác xe giá sau khi trùm khăn là gì?', 'Đưa 2 tay ra ngoài khăn, tay trên tay dưới, từ nắm tròn từ từ mở ra', 'Bắt chéo hai tay sau gáy', 'Giơ hai tay thẳng lên trời')] }) };
-function baiHoc(gi, bi) { const ten = GIA[gi].b[bi][0], l = loaiBuoc(ten), nh = nhomBuoc(ten, gi, bi), f = NOI_DUNG[nh] || NOI_DUNG.mua; return f(laNam(gi), doUong(gi, ten), DO[l] || 'đạo cụ', gi); }
-function viecBuoc(gi, bi) { const ten = GIA[gi].b[bi][0], nh = nhomBuoc(ten, gi, bi), na = laNam(gi);
+function baiHoc0(gi, bi) { const ten = GIA[gi].b[bi][0], l = loaiBuoc(ten), nh = nhomBuoc(ten, gi, bi), f = NOI_DUNG[nh] || NOI_DUNG.mua; return f(laNam(gi), doUong(gi, ten), DO[l] || 'đạo cụ', gi); }
+/* 18/12 Quỳnh — mô tuýp giá Thánh nam: thêm bước chứng hương vào lời hướng dẫn mọi bước nhận đồ */
+function baiHoc(gi, bi) { const bh = baiHoc0(gi, bi); if (!laNam(gi)) return bh; const ten = GIA[gi].b[bi][0], l = loaiBuoc(ten), nh = nhomBuoc(ten, gi, bi), doN = DO[l] || 'đồ'; const d = bh.d.slice(), coChung = d.some(x => /chứng/.test(x));
+  if (nh === 'huong') { const i = d.findIndex(x => /nhận hương/.test(x)); d.splice(i + 1, 0, 'Tay trái cầm 3 nén hương, tay phải cầm hương chứng (đưa hương về phía bó hương) — chứng hương xong mới tấu.'); const j = d.findIndex(x => /^\(Luyện/.test(x)); if (j >= 0) d[j] = 'Lặp lại đủ 3 lần: tiến 3 bước → quỳ vái 5 vái → lùi 2 bước.'; return { ...bh, d, l: bh.l.concat(['Nhận hương xong: tay trái cầm 3 nén hương, tay phải cầm hương chứng rồi mới tấu.']) }; }
+  if (nh === 'khai') { d.splice(1, 0, 'Cầm hương chứng đuốc (đưa hương về phía bó đuốc) — đồ hầu dâng đưa đều phải chứng hương rồi mới dùng.'); return { ...bh, d, ll: bh.ll.map(q => /Nhận đuốc xong/.test(q.cau) ? q3(q.cau, 'Cầm hương chứng đuốc, rồi cúi người về ban công đồng, 2 tay giơ chéo bó đuốc xin phép Vua Cha, Mẫu Mẹ', 'Quay đuốc ngay 2 vòng', 'Đưa đuốc lại cho hầu dâng') : q) }; }
+  if (nh === 'nghe') return { ...bh, d: ['Ngồi khoanh chân giữa sập.', 'Hầu dâng rót, đưa chén tới: cầm hương chứng chén (đưa hương về phía chén) trước.', 'Tay phải giơ ra trước, bàn tay chụm — mời Vua Cha, Mẫu Mẹ.', 'Đưa chén lên miệng uống.', 'Lặp lại đủ 3 lượt: chứng hương → mời → uống.'] };
+  if (nh === 'loc') { const i = d.findIndex(x => /cầm lộc/.test(x)); d.splice(i + 1, 0, 'Cầm hương chứng lộc (đưa hương về phía cọc tiền) rồi mới phát.'); return { ...bh, d }; }
+  if (/^m_|^(tung|mua)$/.test(nh) && !coChung) { const ii = d.findIndex(x => /nhận/i.test(x)); if (ii >= 0) d.splice(ii + 1, 0, `Cầm hương chứng ${doN} (đưa hương về phía ${doN}) rồi mới múa.`); else d.unshift(`Nhận ${doN} từ tay hương, cầm hương chứng ${doN} rồi mới múa.`); return { ...bh, d }; }
+  return bh; }
+function viecBuoc(gi, bi) { const ds = viecBuoc0(gi, bi), nh = nhomBuoc(GIA[gi].b[bi][0], gi, bi); if (!laNam(gi)) return ds;
+  /* 18/12 Quỳnh — mô tuýp giá Thánh nam: mọi đồ hầu dâng đưa, việc đầu tiên là chứng hương rồi mới dùng */
+  if (nh === 'huong') return ['dung', 'nhan', 'tau_chung', 'tien', 'vai5', 'lui', 'tien', 'vai5', 'lui', 'tien', 'vai5', 'lui'];
+  const o = []; ds.forEach((v, i) => { o.push(v); if ((v === 'nhan' || v === 'camloc') && ds[i + 1] !== 'chung') o.push('chungdo'); }); return o; }
+function viecBuoc0(gi, bi) { const ten = GIA[gi].b[bi][0], nh = nhomBuoc(ten, gi, bi), na = laNam(gi);
   return { thinh: ['ngoi', na ? 'hieu_trai' : 'hieu_phai', 'tungkhan'], m_kiem: ['dung', 'nhan', 'kiem_len', 'vongkiem', 'quadau', 'thukiem'], m_kiem2: ['dung', 'nhan', 'songkiem', 'vongkiem', 'thukiem2'], m_dao: ['dung', 'nhan', 'ngangdao', 'caodao', 'thudao'], m_cheo: ['dung', 'nhan', 'cheo_p', 'cheo_t'], m_heo: ['dung', 'nhan', 'heo'], m_co: ['dung', 'nhan', 'vongco', 'thuco'], m_tho: ['dung', 'nhan', 'viet', 'dilai'], ngheyen: ['ngoi', 'yen', 'quaydau'], cafe: ['ngoi', 'chung', 'uong'],
     f_vai: ['dung', 'nhan', 'vai3d'], f_nhang: ['dung', 'nhan', 'xuyen', 'quatvong'], f_khai: ['dung', 'nhan', 'xuyen', 'duoc'], f_moi: ['nhan', 'xuyen', 'mua'],
     f_cheo1: ['dung', 'nhan', 'cheo_p', 'cheo_t'], f_cheo2: ['dung', 'nhan', 'cheo_p', 'cheo_t'], f_quat2: ['dung', 'nhan', 'quatluot', 'quatcao'], f_co: ['dung', 'nhan', 'vongco', 'thuco'],
@@ -640,6 +653,8 @@ const KT = {
   hieu_phai: { ten: 'Ra dấu bằng tay phải 🫱 (Thánh nữ)', can: 1, ok: s => s.D[16].v > .4 && s.D[16].y < s.D[12].y - .25 * s.sw },
   chung: { ten: 'Cầm hương chứng đồ hầu dâng đưa', can: .8, cho: 'mot', ok: veBen },
   giang: { ten: 'Dang 2 tay cho hầu dâng mặc áo (vẫn ngồi)', can: 2, cho: 'hai', ok: s => Math.abs(s.D[15].y - s.vai.y) < .75 * s.sw && Math.abs(s.D[16].y - s.vai.y) < .75 * s.sw && Math.abs(s.D[15].x - s.D[16].x) > 2.3 * s.sw },
+  chungdo: { ten: 'Cầm hương chứng đồ vừa nhận (đưa hương về phía đồ), rồi mới dùng', can: .7, ok: s => [15, 16].some(i => s.D[i].y < s.vai.y + .7 * s.sw && s.D[i].y > s.mui.y - .8 * s.sw) },
+  tau_chung: { ten: 'Tay trái cầm 3 nén hương, tay phải cầm hương chứng — giữ trước ngực', can: .8, ok: s => [15, 16].every(i => s.D[i].y > s.vai.y - .5 * s.sw && s.D[i].y < s.vai.y + 1.3 * s.sw && Math.abs(s.D[i].x - s.vai.x) < 1.3 * s.sw) },
   nhan: { ten: 'Đưa tay nhận đồ từ hầu dâng', can: .4, cho: 'mot', ok: veBen },
   tien: { ten: 'Tiến 3 bước, 2 tay cầm bó hương thẳng đứng, giơ lên trước mặt', dem: 1, buoc: (s, st) => { st.sw0 = Math.min(st.sw0 || 9, s.sw); const gan = kc(s.D[15], s.D[16]) < 1.2 * s.sw; return gan ? Math.max(0, Math.min(1, (s.sw / st.sw0 - 1) / .15)) : 0; } },
   vai5: { ten: 'Quỳ vái 5 vái', dem: 5, buoc: cuiVai },
@@ -765,6 +780,8 @@ function dangViec(k, t, ben) { const p = dangCho(t), c = 2 / 3, s = (i, x, y) =>
     case 'duoc': { const a = Math.sin(t * 3); tay(1, .16, .24 - a * .06, .14, .14 - a * .22); tay(0, -.14, .44, -.07, .55); break; }
     case 'tungcao': { const a = Math.sin(t * 3); tay(1, .16, .24 - a * .06, .14, .12 - a * .26); tay(0, -.14, .44, -.07, .55); break; }
     case 'quatche': ngoi(); tay(0, -.08, .3, -.02, .2); tay(1, .13, .42, .06, .5); break;
+    case 'chungdo': tay(0, -.11, .38, -.05, .36); tay(1, .12, .33, .05, .27); break;
+    case 'tau_chung': tay(0, -.1, .38, -.04, .36); tay(1, .11, .38, .05, .33); break;
     case 'quatmat': ngoi(); tay(0, -.08, .3, -.02, .19); tay(1, .08, .3, .03, .19); break;
     case 'trumkhan': ngoi(); tay(0, -.1, .2, -.05, .08); tay(1, .1, .2, .05, .08); break;
     case 'motay': ngoi(); tay(0, -.12, .38, -.08, .4); tay(1, .12, .38, .08, .4); break;
