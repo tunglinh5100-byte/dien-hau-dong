@@ -55,8 +55,8 @@ const giongVi = () => { try { return speechSynthesis.getVoices().find(v => /^en-
 function moKhoaAm() { try { AU.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; AU.play().catch(() => {}); } catch (e) {} try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} bip(440, .03); }
 function docMay(c, id) { const v = giongVi(); if (!v) { setTimeout(() => { if (AU_ID === id) docTiep(); }, 300 + c.length * 45); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(c); u.voice = v; u.lang = v.lang; u.rate = 1.08; u.onend = u.onerror = () => { if (AU_ID === id) docTiep(); }; speechSynthesis.speak(u); } catch (e) { setTimeout(() => { if (AU_ID === id) docTiep(); }, 300 + c.length * 45); } }
 /* 14/12 14h40: giọng Tường Vy là file mp3 có sẵn trong ho/tieng/ (GitHub Actions tạo từ ho/loi.json) → phát bằng Web Audio, không gọi Google lúc chơi; câu nào chưa có file mới gọi Google */
-let MUC_LUC = {}; const BUF = {}; Promise.resolve({}).then(j => { MUC_LUC = j; }).catch(() => {});
-function layTieng(ma) { if (!BUF[ma]) BUF[ma] = fetch('tieng/' + ma + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, loi) => amAC().decodeAudioData(b, ok, loi))).catch(e => { delete BUF[ma]; throw e; }); return BUF[ma]; }
+let MUC_LUC = {}; const BUF = {}; fetch('tieng_en/muc_luc.json?' + Date.now()).then(r => r.json()).then(j => { MUC_LUC = j; }).catch(() => {});
+function layTieng(ma) { if (!BUF[ma]) BUF[ma] = fetch('tieng_en/' + ma + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, loi) => amAC().decodeAudioData(b, ok, loi))).catch(e => { delete BUF[ma]; throw e; }); return BUF[ma]; }
 function napTruoc() { const khac = ['anh', 'chị', 'bạn', 'em'].filter(x => x !== XUNG); for (const [t, ma] of Object.entries(MUC_LUC)) { const tu = t.toLowerCase().replace(/[!?.,]/g, '').split(' '); if (XUNG !== 'em' && khac.some(x => x !== 'em' && tu.includes(x))) continue; if (/liền ([5-9]|1\d) |Chuỗi ([5-9]|1\d) /.test(t)) continue; layTieng(ma).catch(() => {}); } }   /* chỉ nạp sẵn câu của cách xưng đang dùng */
 let NGUON = null;
 function docTiep() { const c0 = HANG[0], ma = c0 && MUC_LUC[c0.trim()];
@@ -67,10 +67,7 @@ function docTiep() { const c0 = HANG[0], ma = c0 && MUC_LUC[c0.trim()];
   docTiepGG(); }
 function docTiepGG() { const c = HANG.shift(), id = ++AU_ID; if (!c) { NOI = false; NOI_XONG = performance.now(); GA = null; const f = NOI_CB; NOI_CB = null; f && f(); return; } NOI = true; GA = AU;
   setTimeout(() => { if (AU_ID === id) { try { AU.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} docTiep(); } }, 2500 + c.length * 110);   /* 14/12: iPhone có lúc không báo xong tiếng → tự đi tiếp, không treo */
-  { docMay(c, id); return; }   /* 14/12 12h54: giọng máy iPhone bị câm khi gạt im lặng → quay lại giọng Google (thẻ audio vẫn kêu khi im lặng) */
-  AU.onended = () => { if (AU_ID === id) { GG_LOI = 0; docTiep(); } }; AU.onerror = () => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } };
-  AU.src = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&total=1&idx=0&textlen=' + c.length + '&q=' + encodeURIComponent(c); AU.playbackRate = 1.12;
-  AU.play().catch(() => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } }); }
+  docMay(c, id); }   /* 18/12: câu chưa có file tiếng → đọc bằng giọng có sẵn trong máy (không gọi dịch vụ ngoài) */
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
 const ngauNhien = a => a[Math.floor(Math.random() * a.length)];
 const X = () => 'you', Xh = () => 'You';

@@ -67,10 +67,7 @@ function docTiep() { const c0 = HANG[0], ma = c0 && MUC_LUC[c0.trim()];
   docTiepGG(); }
 function docTiepGG() { const c = HANG.shift(), id = ++AU_ID; if (!c) { NOI = false; NOI_XONG = performance.now(); GA = null; const f = NOI_CB; NOI_CB = null; f && f(); return; } NOI = true; GA = AU;
   setTimeout(() => { if (AU_ID === id) { try { AU.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} docTiep(); } }, 2500 + c.length * 110);   /* 14/12: iPhone có lúc không báo xong tiếng → tự đi tiếp, không treo */
-  if (GG_LOI >= 2) { docMay(c, id); return; }   /* 14/12 12h54: giọng máy iPhone bị câm khi gạt im lặng → quay lại giọng Google (thẻ audio vẫn kêu khi im lặng) */
-  AU.onended = () => { if (AU_ID === id) { GG_LOI = 0; docTiep(); } }; AU.onerror = () => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } };
-  AU.src = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&total=1&idx=0&textlen=' + c.length + '&q=' + encodeURIComponent(c); AU.playbackRate = 1.12;
-  AU.play().catch(() => { if (AU_ID === id) { GG_LOI++; docMay(c, id); } }); }
+  docMay(c, id); }   /* 18/12: câu chưa có file tiếng → đọc bằng giọng có sẵn trong máy (không gọi dịch vụ ngoài) */
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
 const ngauNhien = a => a[Math.floor(Math.random() * a.length)];
 const X = () => XUNG, Xh = () => XUNG[0].toUpperCase() + XUNG.slice(1);
