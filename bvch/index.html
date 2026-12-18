@@ -29,7 +29,7 @@ details{margin-top:8px;text-align:left;font-size:12.5px;color:#f6e6d6}summary{cu
 <body>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
-<div id="nut" style="display:none"><button id="bCai" title="Cài đặt">⚙️</button><div class="bo"><button id="bLoa" title="Bật/tắt nhạc">🔊 Nhạc</button><button id="bDao" title="Đảo trái/phải camera">⇄ Đảo trái/phải</button><button id="bXoay" title="Xoay camera 90°">🔄 Xoay camera</button><button id="bTiep" title="Sang giá tiếp (phím N)">⏭ Sang giá tiếp</button></div></div>
+<div id="nut" style="display:none"><button id="bCai" title="Cài đặt">⚙️</button><div class="bo"><button id="bLoa" title="Bật/tắt nhạc">🔊 Nhạc</button><button id="bDep" title="Bật/tắt làm đẹp camera">✨ Làm đẹp</button><button id="bDao" title="Đảo trái/phải camera">⇄ Đảo trái/phải</button><button id="bXoay" title="Xoay camera 90°">🔄 Xoay camera</button><button id="bTiep" title="Sang giá tiếp (phím N)">⏭ Sang giá tiếp</button></div></div>
 <div id="tt"></div>
 <div id="man"></div>
 <script src="data.js?v=1"></script>
@@ -55,6 +55,7 @@ const W = 540, H = 960, LINE = 520, DH = 512, SK = .82, SCROP = 175, SY0 = LINE 
 const scX0 = () => { const c = gia().cal; return W - SK * (c[3] * W / 768 + 50); }, scX = x => scX0() + SK * x, scY = y => SY0 + SK * (y - SCROP);
 const cv = $('cv'), ctx = cv.getContext('2d');
 let DPR = 1;
+const LAMDEP = { on: (Q.get('lamdep') ?? localStorage.getItem('bvch_lamdep') ?? '1') !== '0' };
 function coGian() { const s = Math.min(innerWidth / W, innerHeight / H); DPR = Math.min(2, (window.devicePixelRatio || 1) * s); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
   const n = $('nut'), L = (innerWidth - W * s) / 2, T = (innerHeight - H * s) / 2; n.style.right = (L + 8 * s) + 'px'; n.style.bottom = (T + 8 * s) + 'px'; n.style.left = 'auto'; n.style.top = 'auto'; n.style.transform = `scale(${Math.min(1, s * 1.25)})`; n.style.transformOrigin = 'right bottom'; }
 addEventListener('resize', coGian); coGian();
@@ -452,7 +453,11 @@ function veDich(d, t) { const L = d.L, s = d.s; if (d.troi != null && d.troi < 1
 function veCam(t) { const c = CAM, v = $('vid'); ctx.save(); ctx.fillStyle = '#100604'; ctx.beginPath(); ctx.roundRect(c.x - 3, c.y - 3, c.w + 6, c.h + 6, 12); ctx.fill();
   ctx.beginPath(); ctx.roundRect(c.x, c.y, c.w, c.h, 10); ctx.clip();
   if (TAY.on && v.readyState >= 2) { const src = nguonNhan(v), sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, sc = Math.max(c.w / sw, c.h / sh), dw = sw * sc, dh = sh * sc, ox = c.x + (c.w - dw) / 2, oy = c.y + (c.h - dh) / 2;
-    ctx.save(); if (TAY.guong) { ctx.translate(c.x * 2 + c.w, 0); ctx.scale(-1, 1); } ctx.drawImage(src, ox, oy, dw, dh); ctx.restore();
+    ctx.save(); if (TAY.guong) { ctx.translate(c.x * 2 + c.w, 0); ctx.scale(-1, 1); } if (LAMDEP.on) {   /* 18/12 anh Linh: filter trắng trẻo, xinh xẻo — chỉ đổi hình hiển thị, nhận diện tay vẫn dùng hình gốc */
+      ctx.filter = 'brightness(1.12) contrast(.94) saturate(1.1)'; ctx.drawImage(src, ox, oy, dw, dh);
+      ctx.globalAlpha = .38; ctx.filter = 'blur(2.5px) brightness(1.18) saturate(.9)'; ctx.drawImage(src, ox, oy, dw, dh);   /* lớp mờ mịn da */
+      ctx.filter = 'none'; ctx.globalAlpha = .07; ctx.fillStyle = '#ffb3c6'; ctx.fillRect(ox, oy, dw, dh); ctx.globalAlpha = 1;   /* chút hồng hào */
+    } else ctx.drawImage(src, ox, oy, dw, dh); ctx.restore();
     const P = p => ({ x: ox + p.x * dw, y: oy + p.y * dh }); TAY.P = P; TAY.vung = { x0: (c.x - ox) / dw, x1: (c.x + c.w - ox) / dw, y0: (c.y - oy) / dh, y1: (c.y + c.h - oy) / dh };   /* phần hình camera đang hiện trong khung */
     { const V = vungDi(), a = P({ x: V.x0, y: V.y0 }), b = P({ x: V.x1, y: V.y1 }); ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(159,224,255,.45)'; ctx.lineWidth = 1.5; ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); ctx.restore(); }   /* khung đi: tay trong khung nét đứt = nhân vật đi khắp chiếu */
     for (const [hh, nh, mm] of [[TAY.di, 'DI CHUYỂN', '#9fe0ff'], [TAY.ra, 'RA VÕ', '#ffd24a']]) { if (!hh || (TAY.mot && nh === 'DI CHUYỂN')) continue; ctx.strokeStyle = mm; ctx.lineWidth = 1.5; ctx.beginPath(); for (const [a, b] of NOI) { const A = P(hh.L[a]), Bb = P(hh.L[b]); ctx.moveTo(A.x, A.y); ctx.lineTo(Bb.x, Bb.y); } ctx.stroke(); const w0 = P(hh.L[0]); ctx.font = '800 9px "Be Vietnam Pro",sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(w0.x - 26, w0.y + 4, 52, 13); ctx.fillStyle = mm; ctx.fillText(laOK(hh.L) ? '👌 ẤN QUYẾT' : TAY.mot ? (hh.n >= 1 ? (laSo(hh.n) ? `1 TAY · SỐ ${hh.n}` : `SỐ ${hh.n} (không dùng)`) : '✊ 1 TAY · ĐI') : hh === TAY.di ? (hh.n === 0 ? '✊ ĐANG ĐI' : '✋ ĐỨNG') : (hh.n >= 1 ? (laSo(hh.n) ? `SỐ ${hh.n}` : `SỐ ${hh.n} (không dùng)`) : nh), w0.x, w0.y + 11); }
@@ -620,6 +625,8 @@ manDau(); { const id = Q.get('gia') || 'tamtoa'; G.i = Math.max(0, GIAS.findInde
 if (Q.get('tu') === '1') setTimeout(() => $('b1') && $('b1').click(), 300);
 $('bLoa').textContent = NHAC.on ? '🔊 Nhạc' : '🔇 Nhạc';
 const loa = () => { NHAC.on = !NHAC.on; localStorage.setItem('bvch_nhac', NHAC.on ? '1' : '0'); $('bLoa').textContent = NHAC.on ? '🔊 Nhạc' : '🔇 Nhạc'; if (NHAC.on) NHAC.au.play().catch(() => {}); else NHAC.au.pause(); };
+const veDep = () => $('bDep').textContent = LAMDEP.on ? '✨ Làm đẹp' : '◻️ Làm đẹp'; veDep();
+$('bDep').onclick = () => { LAMDEP.on = !LAMDEP.on; localStorage.setItem('bvch_lamdep', LAMDEP.on ? '1' : '0'); veDep(); };
 $('bLoa').onclick = loa; $('bDao').onclick = () => { TAY.guong = !TAY.guong; localStorage.setItem('bvch_guong', TAY.guong ? '1' : '0'); }; $('bXoay').onclick = () => { TAY.xoay = (TAY.xoay + 90) % 360; localStorage.setItem('bvch_xoay', TAY.xoay); }; $('bTiep').onclick = () => batGia(G.i + 1);
 const PHIM = {}; addEventListener('keyup', e => { PHIM[e.key] = 0; });
 function phimDi(dt) { const v = 420 * dt; if (PHIM.ArrowLeft) HERO.tx = HERO.x - v * 3; if (PHIM.ArrowRight) HERO.tx = HERO.x + v * 3; if (PHIM.ArrowUp) HERO.ty = HERO.y - v * 3; if (PHIM.ArrowDown) HERO.ty = HERO.y + v * 3; }
