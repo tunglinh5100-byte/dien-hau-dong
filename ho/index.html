@@ -256,11 +256,11 @@ function laOK(L) { const w = L[0], d = (a, b) => Math.hypot(L[a].x - L[b].x, L[a
 let OK_T = 0; const VONG = 1.5;   /* thời gian vòng sau số 1 */
 function canhOK(now) { if (V.pha !== 'san' || !CAM.on || $('man').style.display === 'flex') { OK_T = 0; return 0; } const ok = CAM.ds.some(laOK); if (!ok) { OK_T = 0; return 0; } if (!OK_T) OK_T = now; const p = (now - OK_T) / 600; if (p >= 1) { OK_T = 0; bip(880, .06); batDauLuot(); return 0; } return p; }
 function xoe(L) { const w = L[0], d = i => Math.hypot(L[i].x - w.x, L[i].y - w.y); return [[8, 6], [12, 10], [16, 14], [20, 18]].filter(([a, b]) => d(a) > d(b) * 1.1).length; }
-let CAM_HONG = 0, CAM_KHUNG = 0, CAM_TG = 0, CAM_LAST = -1, CAM_DUNG = 0, CAM_DANG_XIN = false;
+const KHUNG_CU = document.createElement('canvas'); KHUNG_CU.width = 1; let KHUNG_CU_T = 0; let CAM_HONG = 0, CAM_KHUNG = 0, CAM_TG = 0, CAM_LAST = -1, CAM_DUNG = 0, CAM_DANG_XIN = false;
 function canhCam(n) { const v = $('vid'); if (!CAM.on || CAM_DANG_XIN || n - CAM_TG < 700) return; CAM_TG = n; const tr = v.srcObject && v.srcObject.getVideoTracks()[0];
   if (v.paused) { v.play().catch(() => {}); }
   const hong = !tr || tr.readyState === 'ended' || tr.muted || v.readyState < 2; CAM_HONG = hong ? CAM_HONG + 1 : 0;   /* hình đen/câm > 3 giây → xin lại camera */
-  if (!tr || tr.readyState === 'ended' || CAM_HONG >= 5) { CAM_HONG = 0; CAM_DUNG = 0; CAM_DANG_XIN = true; try { v.srcObject && v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+  if (!tr || tr.readyState === 'ended' || CAM_HONG >= 18) {   /* 18/12: chỉ xin lại khi camera thật sự tắt (hoặc câm > 12 giây) — xin lại sớm làm iPhone cắt luôn micro/tiếng */ CAM_HONG = 0; CAM_DUNG = 0; CAM_DANG_XIN = true; try { v.srcObject && v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(s2 => { v.srcObject = s2; return v.play(); }).catch(() => {}).finally(() => { CAM_DANG_XIN = false; }); } }
 function nhanTay(n) { canhCam(n); const v = $('vid'); if (!CAM.on || !CAM.hl || v.readyState < 2 || n - CAM.tH < 60) return; CAM.tH = n;
   try { const kq = CAM.hl.detectForVideo(nguon(v), n); CAM.ds = (kq.landmarks || []).map(L => L.map(p => ({ x: CAM.guong ? 1 - p.x : p.x, y: p.y }))); if (CAM.ds.length) CAM.seen = n; } catch (e) {} }
@@ -369,7 +369,10 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   cx.restore(); if (!luotVy) chip(vx0 + 10, vy0 + 10, 'Tường Vy'); vien(vx0, vy0, vw, vh, luotVy, false);
   /* thẻ người chơi (camera) */ const v = $('vid'); the(cxp, cyp, cw, ch, luotToi); cx.save(); cx.beginPath(); cx.roundRect(cxp, cyp, cw, ch, 20); cx.clip(); cx.fillStyle = '#021414'; cx.fillRect(cxp, cyp, cw, ch);
   cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  if (CAM.on && v.readyState >= 2) { const src = CAM.xoay ? DCV : v, sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, k = Math.max(cw / sw, ch / sh), dw = sw * k, dh = sh * k, ox = cxp + (cw - dw) / 2, oy = cyp + (ch - dh) / 2;
+  /* 18/12: trong app iPhone, lúc Tường Vy nói camera có thể tạm "câm" vài giây → giữ khung hình cuối, không để đen */
+  const tr0 = v.srcObject && v.srcObject.getVideoTracks()[0], camSong = CAM.on && v.readyState >= 2 && tr0 && tr0.readyState === 'live' && !tr0.muted;
+  if (camSong && performance.now() - KHUNG_CU_T > 250) { KHUNG_CU_T = performance.now(); const s0 = CAM.xoay ? DCV : v, w0 = s0.videoWidth || s0.width, h0 = s0.videoHeight || s0.height; if (w0) { const k0 = Math.min(1, 360 / Math.max(w0, h0)); if (KHUNG_CU.width !== Math.round(w0 * k0)) { KHUNG_CU.width = Math.round(w0 * k0); KHUNG_CU.height = Math.round(h0 * k0); } KHUNG_CU.getContext('2d').drawImage(s0, 0, 0, KHUNG_CU.width, KHUNG_CU.height); } }
+  if (camSong || (CAM.on && KHUNG_CU.width > 1)) { const src = camSong ? (CAM.xoay ? DCV : v) : KHUNG_CU, sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, k = Math.max(cw / sw, ch / sh), dw = sw * k, dh = sh * k, ox = cxp + (cw - dw) / 2, oy = cyp + (ch - dh) / 2;
     if (CAM.guong) { cx.translate(ox + dw, oy); cx.scale(-1, 1); cx.drawImage(src, 0, 0, dw, dh); cx.setTransform(DPR, 0, 0, DPR, 0, 0); } else cx.drawImage(src, ox, oy, dw, dh);
     for (const L of CAM.ds) { const n = xoe(L), p = L[9], px = ox + p.x * dw, py = oy + p.y * dh; cx.fillStyle = n >= 3 ? 'rgba(20,184,166,.85)' : n <= 1 ? 'rgba(232,80,60,.85)' : 'rgba(200,200,200,.7)'; cx.beginPath(); cx.arc(px, py, Math.min(cw, ch) * .09, 0, 7); cx.fill(); cx.font = `${Math.min(cw, ch) * .1}px sans-serif`; cx.fillText(n >= 3 ? '🖐️' : n <= 1 ? '✊' : '?', px, py); } }
   else { cx.fillStyle = '#9fe8dc'; cx.font = '700 15px "Be Vietnam Pro",sans-serif'; cx.fillText(CAM.tb || (CAM_MUON ? '📷 Đang mở camera…' : '📷 Camera tắt — dùng nút ✊ / 🖐️'), cxp + cw / 2, cyp + ch / 2); }
@@ -449,7 +452,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
   <div class="dong"><span>🌐 Ngôn ngữ</span><a href="en.html" onclick="localStorage.setItem('ho_lang','en')" style="color:#ffe08a;font-weight:900">English ›</a></div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">18/12 · 16h30</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">18/12 · 19h00</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu không nghe tiếng: bấm "Nghe thử" một lần và tăng âm lượng. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
@@ -471,7 +474,7 @@ $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
   $('coVi').onclick = () => doi('vi', 'index.html'); $('coEn').onclick = () => doi('en', 'en.html'); }
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '18/12 · 16h30';
+const PB = '18/12 · 19h00';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
