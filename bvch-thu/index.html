@@ -208,7 +208,9 @@ function capDich(dt) { if (TT.st !== 'choi') return; const p = doKho();
   for (let i = DICH.length - 1; i >= 0; i--) { const d = DICH[i]; d.ph += dt * 6; d.rung = Math.max(0, d.rung - dt * 3);
     if (d.chet) { d.chet += dt; if (d.chet > .5) DICH.splice(i, 1); continue; }
     if (d.troi != null && d.troi < 1) { d.troi = Math.min(1, d.troi + dt / .9); d.s = .7 + .45 * clamp((d.y - LINE) / (H - 60 - LINE), 0, 1); continue; }
-    const dx = d.tx - d.x, dy = d.ty - d.y, l = Math.hypot(dx, dy) || 1, sp = d.v * cham * nhanh * dt * (d.rung > 0 ? .2 : 1);
+    let gx = d.tx, gy = d.ty; const camR = CAM.x + CAM.w + 22, camB = CAM.y + CAM.h + 46;   /* 18/12: giặc đi tới chân khung camera thì rẽ phải rồi mới lên mã — không lẩn xuống dưới camera */
+    if (!d.leo && d.x < camR && d.y > CAM.y - 10 && gy < camB) { gx = camR + 10; gy = camB; if (d.y < camB) d.y = camB; }
+    const dx = gx - d.x, dy = gy - d.y, l = Math.hypot(dx, dy) || 1, sp = d.v * cham * nhanh * dt * (d.rung > 0 ? .2 : 1);
     d.x += dx / l * sp; d.y += dy / l * sp; d.s = (.7 + .45 * clamp((d.y - LINE) / (H - 60 - LINE), 0, 1)) * (d.L.to || 1); if (MA[d.ma].hp <= 0) { const song = MA.filter(m => m.hp > 0); if (song.length) { const m = song.reduce((a, b) => Math.abs(b.x - d.x) < Math.abs(a.x - d.x) ? b : a); d.ma = m.i; d.tx = m.x; d.ty = m.y + 6; } }
     if (d.leo) d.s = .78; if (Math.hypot(d.tx - d.x, d.ty - d.y) < 8) { if (!d.buoc) { d.buoc = 1; d.tx = d.txMa; d.ty = d.tyMa; d.so = d.so.map(() => 2); continue; } DICH.splice(i, 1); trungDon(d); } } }
 function trungDon(d) { const m = MA[d.ma]; if (TT.khien > 0) { TT.khien--; no(d.x, d.y - 20, '#9fe0ff', 18); chu(d.x - 30, d.y - 40, '🛡️ Khiên đỡ', '#9fe0ff'); am([660, 880], .12); return; }
