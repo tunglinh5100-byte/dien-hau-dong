@@ -91,7 +91,7 @@ khoiGL();
 /* 15/12: cô đồng biến mất — máy live mất WebGL (GPU reset/không hỗ trợ) thì không vẽ được cô. Giờ: mất WebGL thì tự dựng lại, trong lúc chờ vẽ bằng canvas 2D */
 GLC.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; }); GLC.addEventListener('webglcontextrestored', () => { khoiGL(); });
 const FBC = document.createElement('canvas'); FBC.width = CV_W; FBC.height = CV_H; const FBM = document.createElement('canvas'); FBM.width = CV_W; FBM.height = CV_H;
-document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><filter id="l2a"><feColorMatrix type="luminanceToAlpha"/></filter><filter id="lamdep" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent=".68"/><feFuncG type="gamma" exponent=".72"/><feFuncB type="gamma" exponent=".74"/></feComponentTransfer></filter></svg>');
+document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><filter id="l2a"><feColorMatrix type="luminanceToAlpha"/></filter><filter id="lamdep" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent=".62"/><feFuncG type="gamma" exponent=".65"/><feFuncB type="gamma" exponent=".67"/></feComponentTransfer></filter></svg>');
 function veCo2D(v) { const vw = v.videoWidth, vh = v.videoHeight / 2, m = FBM.getContext('2d'), c = FBC.getContext('2d');
   m.clearRect(0, 0, CV_W, CV_H); m.filter = 'url(#l2a)'; m.drawImage(v, 0, vh, vw, vh, 0, 0, CV_W, CV_H); m.filter = 'none';
   c.globalCompositeOperation = 'copy'; c.drawImage(v, 0, 0, vw, vh, 0, 0, CV_W, CV_H); c.globalCompositeOperation = 'destination-in'; c.drawImage(FBM, 0, 0); c.globalCompositeOperation = 'source-over'; }
