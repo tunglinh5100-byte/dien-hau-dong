@@ -150,7 +150,7 @@ async function moTai(cb, choDay) { /* bật nghe; cb(mẫu, đỉnh) khi bắt �
   TAI.cb = cb; TAI.choDay = !!choDay; TAI.dang = false; TAI.buf = []; TAI.pre = []; TAI.ton = 0; TAI.on = false;
   const song = TAI.st && TAI.st.getAudioTracks().some(t => t.readyState === 'live');
   if (song && !TAI.sp) { taoTaiAC(); dungDoThi(); }
-  if (!song) { try { TAI.st = await hanGio(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), 8000); } catch (e) { MIC_LOI = 'Microphone blocked — allow it in Settings; use the number buttons for now'; return false; }
+  if (!song) { try { TAI.st = await hanGio(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), 8000); } catch (e) { MIC_LOI = 'Microphone blocked — allow it in iPhone Settings; use the number buttons for now'; return false; }
     taoTaiAC(); const ac = TAI.ac; try { if (ac.state !== 'running') await hanGio(ac.resume(), 1500); } catch (e) {}
     try { TAI.src && TAI.src.disconnect(); TAI.sp && TAI.sp.disconnect(); } catch (e) {}
     TAI.sr = ac.sampleRate; TAI.src = ac.createMediaStreamSource(TAI.st); TAI.sp = ac.createScriptProcessor(2048, 1, 1); const g0 = ac.createGain(); g0.gain.value = 0; TAI.src.connect(TAI.sp); TAI.sp.connect(g0); g0.connect(ac.destination);
@@ -283,7 +283,7 @@ function batDauLuot() { V.pha = 'bao'; const toi = V.luot === 0; $('so').style.d
   if (toi) { if (MIC_ON) micSong().catch(() => {}); setTimeout(() => { if (V.pha === 'bao') { V.pha = 'dem'; V.dem = performance.now(); nghiLaiMic(); } }, 400); return; }   /* 14/12 14h50: lượt người chơi — mở micro ngay trong cú bấm, vào đếm luôn */
   noi('My turn to call!', () => { V.pha = 'dem'; V.dem = performance.now(); }); }
 function chot() { tatNghe(); const toi = V.luot === 0, tx = Math.min(1, V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
-  if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; MIC_CAM = NGHE_CHU ? 0 : MIC_CAM + 1; if (MIC_CAM >= 2) { MIC_CAM = 0; noi(`This phone won't let me hear you yet. Tap the zero, five or ten button below to call.`, () => setTimeout(vaoLuot, 200)); return; } noi(ngauNhien([`Oops, I didn't hear a number. Let's redo this round.`, `Call a bit louder, I couldn't hear you. Again!`]), () => setTimeout(vaoLuot, 200)); return; }
+  if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; MIC_CAM = NGHE_CHU ? 0 : MIC_CAM + 1; if (MIC_CAM >= 2) { MIC_CAM = 0; noi(`I can't hear you yet. Tap the zero, five or ten button below to call.`, () => setTimeout(vaoLuot, 200)); return; } noi(ngauNhien([`Oops, I didn't hear a number. Let's redo this round.`, `Call a bit louder, I couldn't hear you. Again!`]), () => setTimeout(vaoLuot, 200)); return; }
   const an = so === tong; V.pha = 'kq'; V.ketQua = an ? 'an' : 'truot';
   let cau = `The total is ${SO_CHU[tong]}. `; if (an) { V.vyMat = toi ? 'buon' : 'vui'; toi ? BXH.thang++ : BXH.thua++; let kyLucMoi = false; if (toi) { CHUOI++; if (CHUOI > KY_LUC) { KY_LUC = CHUOI; kyLucMoi = KY_LUC > 1; localStorage.setItem('ho_kyluc', KY_LUC); } V.noiChuoi = CHUOI >= 2 ? ` That's ${CHUOI} wins in a row!` + (kyLucMoi ? ' A new record!' : '') : ''; } else { V.noiChuoi = CHUOI >= 2 ? ` Your ${CHUOI}-win streak is over.` : ''; CHUOI = 0; } localStorage.setItem('ho_bxh', JSON.stringify(BXH));
     V.thang = toi ? 0 : 1; V.leu = !toi; V.khoc = toi; V.hetT = performance.now(); toi ? (reoHo(CHUOI), phaoGiay(CHUOI)) : buon();
@@ -452,7 +452,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>ℹ️ Version</span><b style="font-size:13px;color:#9fe8dc">18/12 · 16h30</b></div>
   <div class="dong"><span>🔈 Test speaker</span>${nut('cThu', true, 'Play')}</div>
   <div class="dong"><span>♻️ Reset score & best</span>${nut('cXoa', true, 'Reset')}</div>
-  <p style="font-size:12px;opacity:.75">No sound? Tap "Play" once and turn off silent mode. With the camera off, use the ✊ / 🖐️ buttons at the bottom.</p>`; }
+  <p style="font-size:12px;opacity:.75">No sound? Tap "Play" once and turn up the volume. With the camera off, use the ✊ / 🖐️ buttons at the bottom.</p>`; }
 function ganCaiDat() { const lai = () => { $('man').querySelector('.the').innerHTML = veCaiDat() + '<button class="nut" id="bDong">Close</button>'; $('bDong').onclick = dongThe; ganCaiDat(); };
   $('cTieng').onclick = () => { TIENG = !TIENG; localStorage.setItem('ho_tieng', TIENG ? '1' : '0'); if (TIENG) amAC(); lai(); };
   $('cKtMic').onclick = () => { taoTaiAC(); amAC(); kiemTraMic(); };
