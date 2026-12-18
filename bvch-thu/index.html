@@ -91,7 +91,7 @@ khoiGL();
 /* 15/12: cô đồng biến mất — máy live mất WebGL (GPU reset/không hỗ trợ) thì không vẽ được cô. Giờ: mất WebGL thì tự dựng lại, trong lúc chờ vẽ bằng canvas 2D */
 GLC.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; }); GLC.addEventListener('webglcontextrestored', () => { khoiGL(); });
 const FBC = document.createElement('canvas'); FBC.width = CV_W; FBC.height = CV_H; const FBM = document.createElement('canvas'); FBM.width = CV_W; FBM.height = CV_H;
-document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><filter id="l2a"><feColorMatrix type="luminanceToAlpha"/></filter></svg>');
+document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><filter id="l2a"><feColorMatrix type="luminanceToAlpha"/></filter><filter id="lamdep" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent=".68"/><feFuncG type="gamma" exponent=".72"/><feFuncB type="gamma" exponent=".74"/></feComponentTransfer></filter></svg>');
 function veCo2D(v) { const vw = v.videoWidth, vh = v.videoHeight / 2, m = FBM.getContext('2d'), c = FBC.getContext('2d');
   m.clearRect(0, 0, CV_W, CV_H); m.filter = 'url(#l2a)'; m.drawImage(v, 0, vh, vw, vh, 0, 0, CV_W, CV_H); m.filter = 'none';
   c.globalCompositeOperation = 'copy'; c.drawImage(v, 0, 0, vw, vh, 0, 0, CV_W, CV_H); c.globalCompositeOperation = 'destination-in'; c.drawImage(FBM, 0, 0); c.globalCompositeOperation = 'source-over'; }
@@ -454,9 +454,9 @@ function veCam(t) { const c = CAM, v = $('vid'); ctx.save(); ctx.fillStyle = '#1
   ctx.beginPath(); ctx.roundRect(c.x, c.y, c.w, c.h, 10); ctx.clip();
   if (TAY.on && v.readyState >= 2) { const src = nguonNhan(v), sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, sc = Math.max(c.w / sw, c.h / sh), dw = sw * sc, dh = sh * sc, ox = c.x + (c.w - dw) / 2, oy = c.y + (c.h - dh) / 2;
     ctx.save(); if (TAY.guong) { ctx.translate(c.x * 2 + c.w, 0); ctx.scale(-1, 1); } if (LAMDEP.on) {   /* 18/12 anh Linh: filter trắng trẻo, xinh xẻo — chỉ đổi hình hiển thị, nhận diện tay vẫn dùng hình gốc */
-      ctx.filter = 'brightness(1.12) contrast(.94) saturate(1.1)'; ctx.drawImage(src, ox, oy, dw, dh);
-      ctx.globalAlpha = .38; ctx.filter = 'blur(2.5px) brightness(1.18) saturate(.9)'; ctx.drawImage(src, ox, oy, dw, dh);   /* lớp mờ mịn da */
-      ctx.filter = 'none'; ctx.globalAlpha = .07; ctx.fillStyle = '#ffb3c6'; ctx.fillRect(ox, oy, dw, dh); ctx.globalAlpha = 1;   /* chút hồng hào */
+      ctx.filter = 'url(#lamdep) saturate(1.05)'; ctx.drawImage(src, ox, oy, dw, dh);   /* 18/12 10h44: sáng da kiểu gamma — làm sáng mặt mà không cháy trần/nền sáng */
+      ctx.globalAlpha = .6; ctx.globalCompositeOperation = 'lighten'; ctx.filter = 'url(#lamdep) blur(3px)'; ctx.drawImage(src, ox, oy, dw, dh); ctx.globalCompositeOperation = 'source-over';   /* mịn da: lấp vết thâm, nốt tối */
+      ctx.filter = 'none'; ctx.globalAlpha = .06; ctx.fillStyle = '#ffb8cc'; ctx.fillRect(ox, oy, dw, dh); ctx.globalAlpha = 1;   /* hồng hào */
     } else ctx.drawImage(src, ox, oy, dw, dh); ctx.restore();
     const P = p => ({ x: ox + p.x * dw, y: oy + p.y * dh }); TAY.P = P; TAY.vung = { x0: (c.x - ox) / dw, x1: (c.x + c.w - ox) / dw, y0: (c.y - oy) / dh, y1: (c.y + c.h - oy) / dh };   /* phần hình camera đang hiện trong khung */
     { const V = vungDi(), a = P({ x: V.x0, y: V.y0 }), b = P({ x: V.x1, y: V.y1 }); ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(159,224,255,.45)'; ctx.lineWidth = 1.5; ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); ctx.restore(); }   /* khung đi: tay trong khung nét đứt = nhân vật đi khắp chiếu */
