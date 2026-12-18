@@ -51,8 +51,8 @@ GIAS.forEach(g => { const cl = new Set(g.steps.map(x => x.clip));
   if (g.id === 'chualm') g.ck = 1;
   if (/^(quantam|quanngu|ongbo|chuatb)$/.test(g.id)) g.dich = g.dich.concat(['caMap', 'thuyenQuan']); });
 GIAS.sort((a, b) => (THU_TU.indexOf(a.id) + 1 || 99) - (THU_TU.indexOf(b.id) + 1 || 99));
-const W = 540, H = 960, LINE = 520, DH = 512, SK = .82, SCROP = 175, SY0 = LINE - (DH - SCROP) * SK, CAM = { x: 12, y: 180, w: 202, h: 328 };   /* 15/12: tránh vùng TikTok che — chiếu nâng lên 520, camera ngắn lại */   /* chiếu từ y 600; cảnh điện thu đều .82 (giữ trọn sập hầu), cột phải sát mép màn; camera dọc bên trái */
-const scX0 = () => { const c = gia().cal; return W - SK * (c[3] * W / 768 + 50); }, scX = x => scX0() + SK * x, scY = y => SY0 + SK * (y - SCROP);
+const W = 540, H = 960, LINE = 480, DH = 512, SK = 1, SCROP = 32, SY0 = LINE - (DH - SCROP) * SK, CAM = { x: 6, y: LINE + 6, w: 258, h: 228 };   /* 18/12 13h39 anh Linh (bản thử): cảnh hầu nửa trên trải hết bề ngang; nửa dưới: camera góc trên-trái, mã góc trên-phải, dưới cùng là đường chạy ngang của nhân vật */
+const scX0 = () => 0, scX = x => scX0() + SK * x, scY = y => SY0 + SK * (y - SCROP);
 const cv = $('cv'), ctx = cv.getContext('2d');
 let DPR = 1;
 const LAMDEP = { on: (Q.get('lamdep') ?? localStorage.getItem('bvch_lamdep') ?? '1') !== '0' };
@@ -146,7 +146,7 @@ const DICH = [], HIEU = [], CHU = [], TIA = [];
 /* HÀNG MÃ của canh đàn (như trang live): xếp hàng ngang trước sập, quay lên ban Công Đồng; kẻ phá lao lên đốt mã */
 const MA_HANG = [[0, '#c62a22', '#e9b43a'], [0, '#f4efe6', '#c62a22'], [0, '#163f8f', '#e9b43a'], [0, '#e9b43a', '#c62a22'], [0, '#2f9b4a', '#c62a22'], [0, 'voi'], [0, 'thuyenchien'], [0, '#7a3fa8', '#e9b43a'], [0, 'thuyen'], [0, '#c62a22', '#2f9b5a'], [0, 'kieu'], [0, 'kieutim'], [0, 'sontrang'], [0, 'nguanho'], [0, '#f4efe6', '#2f86b8'], [0, '#e9b43a', '#2f9b5a']];
 const MA_DUNG = [2, 3, 4, 14, 8, 9, 10, 11, 12, 13, 15, 16, 5];   /* các mã canh đàn đang có trên live (theo tab Mã dâng) */
-const MA_K = .92, MA_X0 = 44, MA_X1 = W - 26, MA_Y = LINE + 66, MA_Y2 = LINE + 136;   /* 2 hàng mã bên phải camera: 7 mã hàng sau, 6 mã hàng trước */
+const MA_K = .62, MA_X0 = CAM.x + CAM.w + 30, MA_X1 = W - 22, MA_Y = LINE + 74, MA_Y2 = LINE + 150;   /* mã gom ở góc trên-phải nửa dưới */   /* 2 hàng mã bên phải camera: 7 mã hàng sau, 6 mã hàng trước */
 const MA = MA_DUNG.map((so, i) => { const hang = i < 7 ? 0 : 1, k = hang ? i - 7 : i, n = hang ? 6 : 7, gap = (MA_X1 - MA_X0) / 6; return { i, so, c: MA_HANG[so - 1][1], y2: MA_HANG[so - 1][2], hp: 1, rung: 0, chay: 0, x: MA_X0 + k * gap + (hang ? gap / 2 : 0), y: hang ? MA_Y2 : MA_Y }; });
 function maCon() { return MA.reduce((a, m) => a + m.hp, 0); }
 function maHoiPhuc() { MA.forEach(m => { m.hp = 1; m.chay = 0; }); TT.huong = maCon(); }
@@ -196,7 +196,7 @@ function sinh(trum) { if (HIEP.nghi) { if (trum) DOT.choTrum = true; return; } c
   const troi = !trum && Math.random() < .16;   /* hồn ma chui đột ngột từ dưới chiếu lên */
   const nuoc = !trum && NEN_DUOI[NEN.i].includes('songnuoc') && Math.random() < .6;
   const leo = !trum && !troi && Math.random() < .28;   /* 14/12 20:18 anh Linh: thêm giặc thả dây từ trên xuống — đi dọc 2 cột hai bên, không che ban thờ */
-  const cal = g.cal, kc = W / 768; let x = leo ? (Math.random() < .5 ? scX(cal[3] * kc + rnd(22, 30)) : Math.max(CAM.x + CAM.w + 12, scX(cal[2] * kc - rnd(22, 30))))   /* giặc số 1 chỉ leo dây dọc 2 cột điện, không đi qua ban/sập hầu */ : rnd(24, W - 24), y = leo ? 182 + rnd(0, 20) : H + rnd(10, 40); if (troi) { for (let k = 0; k < 8; k++) { x = rnd(30, W - 30); y = rnd(HERO_Y0 + 10, H - 70); if (Math.hypot(x - HERO.x, y - HERO.y) > 110) break; } }
+  const cal = g.cal, kc = W / 768; let x = leo ? (Math.random() < .5 ? scX(cal[3] * kc + rnd(22, 30)) : (scX(cal[2] * kc) - 26 < CAM.x + CAM.w + 12 ? scX(cal[3] * kc + rnd(22, 30)) : scX(cal[2] * kc - rnd(22, 30))))   /* giặc số 1 chỉ leo dây dọc 2 cột điện, không đi qua ban/sập hầu */ : (Math.random() < .5 ? rnd(-30, 30) : rnd(W - 30, W + 30)), y = leo ? 182 + rnd(0, 20) : H + rnd(-60, 30);   /* giặc dưới đất đi từ 2 góc dưới lên mã */ if (troi) { for (let k = 0; k < 8; k++) { x = rnd(30, W - 30); y = rnd(HERO_Y0 + 10, H - 70); if (Math.hypot(x - HERO.x, y - HERO.y) > 110) break; } }
   const loai2 = troi ? (g.id.startsWith('quan') ? 'maQuan' : g.id.startsWith('chua') ? 'maRung' : 'maTroi') : nuoc ? pick(['caMap', 'thuyQuai', 'thuyenQuan', 'song']) : leo ? pick(['giac', 'cuop', 'gianTe']) : loai;
   const song = MA.filter(m => m.hp > 0 && (!leo || m.y === MA_Y)), m0 = song.length ? song.reduce((a, b) => Math.abs(b.x - x) + rnd(0, 120) < Math.abs(a.x - x) ? b : a) : MA[0], tx = m0.x, ty = m0.y + 6;
   DICH.push({ leo, day: y, x0: x, buoc: leo ? 0 : 1, troi: troi ? 0 : null, loai: loai2, L: LOAI[loai2] || L, x, y, tx: leo ? x : tx, ty: leo ? MA_Y - 40 : ty, txMa: tx, tyMa: ty, ma: m0.i, so: Array(trum ? n + 1 : Math.max(n, (LOAI[loai2] || {}).hp > 1 ? Math.min(3, LOAI[loai2].hp) : 0)).fill(leo ? 1 : 2), goc: 0, v: L.v * .85 * (1 + p * .35 + lv * .08) * rnd(.85, 1.15), ph: Math.random() * 6, s: 1, trum: !!trum, ten: trum ? g.trum[1] : '', rung: 0, chet: 0 });
@@ -240,14 +240,14 @@ function raChieu(n, nguon) { if (TT.st !== 'choi' || TT.thua > 0) return; const 
 
 /* ---------- NHÂN VẬT: hiệp khách đời xưa — tay trái dắt đi, tay phải ra võ ---------- */
 const HERO = { x: W / 2, y: 760, tx: W / 2, ty: 760, s: 1, huong: 1, dong: 0, dongT: 9, buoc: 0, dang: 0 };
-const HERO_Y0 = Math.max(CAM.y + CAM.h, MA_Y2) + 40, HERO_Y1 = H - 100;   /* không xuống vùng nút bình luận/quà của TikTok */
+const HERO_Y0 = Math.max(CAM.y + CAM.h, MA_Y2) + 50, HERO_Y1 = H - 100;   /* nhân vật chạy ngang ở dải dưới cùng */   /* không xuống vùng nút bình luận/quà của TikTok */
 function capHero(dt) { const dx = HERO.tx - HERO.x, dy = HERO.ty - HERO.y, l = Math.hypot(dx, dy), MAX = 340;   /* chạy bộ: có tăng tốc, hãm lại, không lướt như bay */
   const tv = l > 3 ? Math.min(MAX, l * 5) : 0, tvx = l > 3 ? dx / l * tv : 0, tvy = l > 3 ? dy / l * tv : 0, a = Math.min(1, dt * 9);
   HERO.vx = (HERO.vx || 0) + (tvx - (HERO.vx || 0)) * a; HERO.vy = (HERO.vy || 0) + (tvy - (HERO.vy || 0)) * a;
   HERO.x += HERO.vx * dt; HERO.y += HERO.vy * dt; const v = Math.hypot(HERO.vx, HERO.vy); HERO.dang = clamp(v / 220, 0, 1);
   const cu = Math.floor(HERO.buoc / Math.PI); HERO.buoc += v * dt * .075; if (Math.floor(HERO.buoc / Math.PI) !== cu && v > 60) { for (let k = 0; k < 3; k++) HIEU.push({ k: 'hat', x: HERO.x + rnd(-8, 8), y: HERO.y - 2, vx: -HERO.vx * .15 + rnd(-20, 20), vy: rnd(-40, -10), mau: 'rgba(200,180,150,.7)', t: 0, s: rnd(2, 3.5) }); am([90 + Math.random() * 30], .05, 'triangle', .02); }
   if (Math.abs(HERO.vx) > 25) HERO.huong = HERO.vx < 0 ? -1 : 1;
-  HERO.x = clamp(HERO.x, 26, W - 26); HERO.y = clamp(HERO.y, HERO_Y0, HERO_Y1); { const day = CAM.y + CAM.h + 108 * HERO.s; if (HERO.y < day && HERO.x < CAM.x + CAM.w + 24) { if (HERO.tx >= CAM.x + CAM.w + 24 || HERO.ty < day) HERO.x = CAM.x + CAM.w + 24; else HERO.y = day; } }   /* không lọt ra sau khung camera */ HERO.s = .85 + .35 * clamp((HERO.y - LINE) / (H - LINE), 0, 1); HERO.dongT += dt; }
+  HERO.x = clamp(HERO.x, 26, W - 26); HERO.y = clamp(HERO.y, HERO_Y0, HERO_Y1); { const day = CAM.y + CAM.h; if (HERO.y < day && HERO.x < CAM.x + CAM.w + 24) { if (HERO.tx >= CAM.x + CAM.w + 24 || HERO.ty < day) HERO.x = CAM.x + CAM.w + 24; else HERO.y = day; } }   /* không lọt ra sau khung camera */ HERO.s = .85 + .35 * clamp((HERO.y - LINE) / (H - LINE), 0, 1); HERO.dongT += dt; }
 function veVK(vk, x, y, a, dai, t) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const L = (x1, y1, x2, y2, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
   if (vk === 'dao') { L(0, 14, 0, -dai - 6, 3.5, '#6a3a18'); ctx.fillStyle = '#dfe6ee'; ctx.beginPath(); ctx.moveTo(-2, -dai - 2); ctx.quadraticCurveTo(-14, -dai - 18, -4, -dai - 34); ctx.lineTo(2, -dai - 30); ctx.lineTo(2, -dai - 2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#c9a03a'; ctx.fillRect(-5, -dai - 4, 10, 3); }
   else if (vk === 'co') { L(0, 14, 0, -dai - 14, 2.8, '#6a3a18'); const w = Math.sin(t * 6) * 4; ctx.fillStyle = '#c8241c'; ctx.beginPath(); ctx.moveTo(0, -dai - 14); ctx.quadraticCurveTo(14, -dai - 8 + w, 28, -dai + w); ctx.lineTo(0, -dai + 10); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#e8c040'; ctx.lineWidth = 1.5; ctx.stroke(); }
