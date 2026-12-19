@@ -1,0 +1,24 @@
+# Nộp Hô 5 10 lên App Review qua App Store Connect API: ảnh, build, video demo, nộp duyệt.
+name: ho-submit
+on:
+  workflow_dispatch:
+    inputs:
+      build: { description: 'Số build', required: true }
+      submit: { description: '1 = nộp duyệt luôn', required: false, default: '0' }
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography
+      - name: Nộp
+        env:
+          K: "${{ secrets.ASC_KEY_P8_B64 }}"
+          ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}"
+          ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}"
+          BUILD: "${{ inputs.build }}"
+          SUBMIT: "${{ inputs.submit }}"
+        run: |
+          echo "$K" | base64 --decode > $RUNNER_TEMP/k.p8
+          ASC_P8_PATH=$RUNNER_TEMP/k.p8 python3 ho/app/asc_submit.py
+          rm -f $RUNNER_TEMP/k.p8
