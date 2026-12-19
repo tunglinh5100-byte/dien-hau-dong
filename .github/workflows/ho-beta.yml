@@ -1,0 +1,24 @@
+# Chia sẻ Hô 5 10 cho người thử bên ngoài (TestFlight nhóm "Ban be")
+name: ho-beta
+on:
+  workflow_dispatch:
+    inputs:
+      build: { description: 'Số build', required: true }
+      testers: { description: 'Email người thử, cách nhau dấu phẩy', required: true }
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography
+      - name: Chia sẻ
+        env:
+          K: "${{ secrets.ASC_KEY_P8_B64 }}"
+          ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}"
+          ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}"
+          BUILD: "${{ inputs.build }}"
+          TESTERS: "${{ inputs.testers }}"
+        run: |
+          echo "$K" | base64 --decode > $RUNNER_TEMP/k.p8
+          ASC_P8_PATH=$RUNNER_TEMP/k.p8 python3 ho/app/asc_beta.py
+          rm -f $RUNNER_TEMP/k.p8
