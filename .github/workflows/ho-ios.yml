@@ -4,6 +4,7 @@ name: ho-ios
 on:
   workflow_dispatch:
     inputs:
+      version: { description: 'Số phiên bản app (vd 1.1)', required: false, default: '1.0' }
       upload:
         description: "Đẩy lên TestFlight (bỏ tick = chỉ build thử)"
         type: boolean
@@ -83,13 +84,13 @@ jobs:
           rm -f $S/key.pem $S/dist.p12
       - name: Gắn chữ ký phát hành cho target App
         working-directory: ho/app/ios/App
-        env: { BN: "${{ github.run_number }}" }
+        env: { BN: "${{ github.run_number }}", VER: "${{ inputs.version || '1.0' }}" }
         run: |
           ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("App.xcodeproj"); t=p.targets.find{|x| x.name=="App"}
             t.build_configurations.each{|c| s=c.build_settings
               s["CODE_SIGN_STYLE"]="Manual"; s["DEVELOPMENT_TEAM"]=ENV["TEAM"]; s["CODE_SIGN_IDENTITY"]="Apple Distribution"
               s["CODE_SIGN_IDENTITY[sdk=iphoneos*]"]="Apple Distribution"; s["PROVISIONING_PROFILE_SPECIFIER"]=ENV["PROFILE_NAME"]
-              s["PRODUCT_BUNDLE_IDENTIFIER"]=ENV["BUNDLE"]; s["TARGETED_DEVICE_FAMILY"]="1"; s["MARKETING_VERSION"]="1.0"; s["IPHONEOS_DEPLOYMENT_TARGET"]="15.0"; s["CURRENT_PROJECT_VERSION"]=ENV["BN"] }
+              s["PRODUCT_BUNDLE_IDENTIFIER"]=ENV["BUNDLE"]; s["TARGETED_DEVICE_FAMILY"]="1"; s["MARKETING_VERSION"]=ENV["VER"]; s["IPHONEOS_DEPLOYMENT_TARGET"]="15.0"; s["CURRENT_PROJECT_VERSION"]=ENV["BN"] }
             p.save'
       - name: Build (archive)
         working-directory: ho/app/ios/App

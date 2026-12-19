@@ -297,7 +297,13 @@ $('so').onclick = e => { const s = e.target.dataset.s; if (s == null || V.luot !
 function hocThem(so) { const f = V.tiengVua; if (!f || !coMau() || f.length < 8) return; const ds = MAU.w[so]; ds.push(f); if (ds.length > 6) ds.splice(3, 1); if (V.toiVua != null) { MAU.toi = MAU.toi || { 0: [], 5: [], 10: [] }; const tq = MAU.toi[so] = MAU.toi[so] || []; tq.push(V.toiVua); if (tq.length > 8) tq.shift(); V.toiVua = null; } V.tiengVua = null; luuMau(); NGHE_CHU = '✓ đã học thêm giọng "' + SO_CHU[so] + '"'; }
 /* ---------- vẽ ---------- */
 const XANH = '#14b8a6', XANH2 = '#0c7a70';
+/* 19/12: hình Tường Vy vẽ tay của anh Tú (ho/vy/*.webp) — chưa tải xong thì vẽ hình cũ bằng code */
+const VY_IMG = {}; for (const k of ['binhthuong', 'chopmat', 'noi1', 'noi2', 'vui', 'buon', 'leuleu']) { const im = new Image(); im.src = 'vy/vy_' + k + '.webp'; VY_IMG[k] = im; }
+const TAY_IMG = { nam: new Image(), xoe: new Image() }; TAY_IMG.nam.src = 'vy/tay_nam.webp'; TAY_IMG.xoe.src = 'vy/tay_xoe.webp';
+const coAnh = im => im && im.complete && im.naturalWidth > 0;
 function veVy(x, y, s, t) { const mat = V.vyMat, noiMieng = NOI ? Math.abs(Math.sin(t * 18)) : 0, chop = (t % 3.7) < .12;
+  { const k = V.leu && V.pha === 'het' ? 'leuleu' : (mat === 'buon' || (V.khoc && V.pha === 'het')) ? 'buon' : noiMieng > .05 ? (noiMieng > .55 ? 'noi2' : 'noi1') : mat === 'vui' ? 'vui' : chop ? 'chopmat' : 'binhthuong', im = VY_IMG[k];
+    if (coAnh(im) && coAnh(VY_IMG.binhthuong)) { const H = s * 2.25, W = H * im.naturalWidth / im.naturalHeight; cx.drawImage(im, x - W / 2, y - s * 1.88, W, H); return; } }
   cx.save(); cx.translate(x, y);
   /* tóc dài sau lưng */ cx.fillStyle = '#1a0f0c'; cx.beginPath(); cx.ellipse(0, -s * 1.1, s * .62, s * .95, 0, 0, 7); cx.fill();
   /* áo dài xanh ngọc */ const g = cx.createLinearGradient(0, -s * .5, 0, s * 1.2); g.addColorStop(0, XANH); g.addColorStop(1, XANH2); cx.fillStyle = g; cx.beginPath(); cx.moveTo(-s * .55, -s * .45); cx.quadraticCurveTo(-s * .75, s * .4, -s * .9, s * 1.3); cx.lineTo(s * .9, s * 1.3); cx.quadraticCurveTo(s * .75, s * .4, s * .55, -s * .45); cx.quadraticCurveTo(0, -s * .62, -s * .55, -s * .45); cx.fill();
@@ -309,7 +315,7 @@ function veVy(x, y, s, t) { const mat = V.vyMat, noiMieng = NOI ? Math.abs(Math.
   cx.fillStyle = '#b83a3a'; cx.beginPath(); if (noiMieng > .05) cx.ellipse(0, -s * .8, s * .08, s * .03 + noiMieng * s * .05, 0, 0, 7); else if (mat === 'buon') { cx.strokeStyle = '#b83a3a'; cx.lineWidth = s * .03; cx.arc(0, -s * .74, s * .09, Math.PI * 1.15, Math.PI * 1.85); cx.stroke(); } else cx.arc(0, -s * .83, s * .1, .2, Math.PI - .2); cx.fill();
   if (V.leu && V.pha === 'het') { cx.fillStyle = '#e8607a'; cx.beginPath(); cx.ellipse(0, -s * .74, s * .06, s * .07 + Math.abs(Math.sin(t * 10)) * s * .02, 0, 0, 7); cx.fill(); }
   cx.restore(); }
-function veTayVy(x, y, s, xoeTay) { const r = s * .42, vien = '#8a5536', da = '#f3cba5', bong = '#e2ad86';
+function veTayVy(x, y, s, xoeTay) { { const im = xoeTay ? TAY_IMG.xoe : TAY_IMG.nam; if (coAnh(im)) { const H = s * 1.55, W = H * im.naturalWidth / im.naturalHeight; cx.drawImage(im, x - W / 2, y - H * .42, W, H); return; } } const r = s * .42, vien = '#8a5536', da = '#f3cba5', bong = '#e2ad86';
   cx.save(); cx.translate(x, y); cx.lineJoin = 'round'; cx.lineWidth = Math.max(2, r * .07); cx.strokeStyle = vien;
   /* ống tay áo + cổ tay */ const g = cx.createLinearGradient(0, 0, 0, r * 2.2); g.addColorStop(0, XANH); g.addColorStop(1, XANH2); cx.fillStyle = g; cx.beginPath(); cx.roundRect(-r * .55, r * .25, r * 1.1, r * 2.2, r * .2); cx.fill();
   cx.fillStyle = '#ffe08a'; cx.fillRect(-r * .6, r * .2, r * 1.2, r * .2);
@@ -363,7 +369,7 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
     cx.font = `900 ${Math.max(20, s * .26)}px "Be Vietnam Pro",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 5; cx.strokeStyle = '#0b3b38'; const lx = vx0 + vw * .83, ly = vy0 + vh * .55 + Math.sin(T * 6) * 4; cx.strokeText('Lêu lêu', lx, ly); cx.fillStyle = '#ffb0d0'; cx.fillText('Lêu lêu', lx, ly); cx.fillText('😜', lx, ly + s * .34); }
   if (!hien && !['het', 'kq'].includes(V.pha)) { cx.save(); cx.globalAlpha = .45; veTayVy(vyX + s * 1.15, vyY - s * .25 + lac, s * .85, false); cx.restore(); cx.font = `900 ${Math.max(22, s * .3)}px "Be Vietnam Pro",sans-serif`; cx.fillStyle = '#ffe08a'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('?', vyX + s * 1.15, vyY - s * .62 + lac); }   /* tay Vy úp kín tới lúc ra tay */
   else veTayVy(vyX + s * 1.15, vyY - s * .25 + lac, s * .85, hien ? V.tayVy === 1 : false);
-  if (V.khoc && V.pha === 'het') { const tg = (performance.now() - V.hetT) / 1000; for (const sx of [-1, 1]) { cx.save(); cx.translate(vyX + sx * s * .2, vyY - s * .92 + Math.sin(T * 16 + sx) * 3); cx.rotate(-sx * .5); veTayVy(0, 0, s * .45, false); cx.restore(); }
+  if (V.khoc && V.pha === 'het') { const tg = (performance.now() - V.hetT) / 1000; if (!coAnh(VY_IMG.buon)) for (const sx of [-1, 1]) { cx.save(); cx.translate(vyX + sx * s * .2, vyY - s * .92 + Math.sin(T * 16 + sx) * 3); cx.rotate(-sx * .5); veTayVy(0, 0, s * .45, false); cx.restore(); }
     cx.fillStyle = 'rgba(120,200,255,.9)'; for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { const p = ((tg * 1.6 + i / 4) % 1), gx = vyX + sx * s * .3 + sx * p * s * .35, gy = vyY - s * 1 + p * s * .8; cx.beginPath(); cx.ellipse(gx, gy, s * .035, s * .055, 0, 0, 7); cx.fill(); }
     cx.font = `900 ${Math.max(20, s * .26)}px "Be Vietnam Pro",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 5; cx.strokeStyle = '#0b3b38'; const lx = vx0 + vw * .83, ly = vy0 + vh * .5 + Math.sin(T * 9) * 3; cx.strokeText('Huhu', lx, ly); cx.fillStyle = '#9fd8ff'; cx.fillText('Huhu', lx, ly); cx.fillText('😭', lx, ly + s * .34); }
   cx.restore(); if (!luotVy) chip(vx0 + 10, vy0 + 10, 'Tường Vy'); vien(vx0, vy0, vw, vh, luotVy, false);
@@ -452,7 +458,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>⇄ Đảo trái / phải</span>${nut('cGuong', true, CAM.guong ? 'Soi gương' : 'Không đảo')}</div>
   <div class="dong"><span>🎯 Mức độ</span>${nut('cMuc', true, { de: 'Dễ', thuong: 'Thường', kho: 'Khó' }[MUC])}</div>
   <div class="dong"><span>🌐 Ngôn ngữ</span><a href="en.html" onclick="localStorage.setItem('ho_lang','en')" style="color:#ffe08a;font-weight:900">English ›</a></div>
-  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">18/12 · 19h00</b></div>
+  <div class="dong"><span>ℹ️ Phiên bản</span><b style="font-size:13px;color:#9fe8dc">19/12 · 13h50</b></div>
   <div class="dong"><span>🔈 Thử loa</span>${nut('cThu', true, 'Nghe thử')}</div>
   <div class="dong"><span>♻️ Xoá tỉ số & kỷ lục</span>${nut('cXoa', true, 'Xoá')}</div>
   <p style="font-size:12px;opacity:.75">Nếu không nghe tiếng: bấm "Nghe thử" một lần và tăng âm lượng. Tắt camera thì dùng nút ✊ / 🖐️ ở dưới màn hình.</p>`; }
@@ -474,7 +480,7 @@ $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
   $('coVi').onclick = () => doi('vi', 'index.html'); $('coEn').onclick = () => doi('en', 'en.html'); }
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '18/12 · 19h00';
+const PB = '19/12 · 13h50';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };

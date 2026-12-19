@@ -5,7 +5,7 @@ cd "$(dirname "$0")"; R=../..
 rm -rf www && mkdir -p www/ho www/ship/mp www/font
 cp $R/ho/index.html www/ho/index.html
 python3 $R/ho/gen_en.py >/dev/null && cp $R/ho/en.html www/ho/en.html
-cp -r $R/ho/tieng www/ho/tieng; [ -d $R/ho/tieng_en ] && cp -r $R/ho/tieng_en www/ho/tieng_en
+cp -r $R/ho/tieng www/ho/tieng; cp -r $R/ho/vy www/ho/vy; [ -d $R/ho/tieng_en ] && cp -r $R/ho/tieng_en www/ho/tieng_en
 cp -r $R/ship/mp/vision_bundle.mjs $R/ship/mp/wasm www/ship/mp/
 [ -n "$SKIP_MODEL" ] || curl -sSfL -o www/ship/mp/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
 F=node_modules/@fontsource/be-vietnam-pro
