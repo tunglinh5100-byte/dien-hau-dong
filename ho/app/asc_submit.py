@@ -24,8 +24,9 @@ def tai_len(ops, data):
 vs = api(f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')['data']
 v = next(x for x in vs if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'))
 VID = v['id']; print('phiên bản', v['attributes']['versionString'], v['attributes']['appStoreState'])
-# --- 1) ảnh
-locs = api(f'/v1/appStoreVersions/{VID}/appStoreVersionLocalizations')['data']
+# --- 1) ảnh (SKIP_ANH=1 để giữ ảnh đã tải)
+locs = [] if os.environ.get('SKIP_ANH') == '1' else None
+locs = locs if locs is not None else api(f'/v1/appStoreVersions/{VID}/appStoreVersionLocalizations')['data']
 for loc in locs:
     sets = api(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")['data']
     s = next((x for x in sets if x['attributes']['screenshotDisplayType'] == 'APP_IPHONE_61'), None)
