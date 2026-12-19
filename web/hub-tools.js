@@ -139,6 +139,18 @@
           { p: 'en/heritage/bao-ha-and-song-son-temples-sacred-pilgrimage-landmarks-vietnam/index.html', l: 'en' },
           { p: 'zh/heritage/bao-ha-and-song-son-temples-sacred-pilgrimage-landmarks-vietnam/index.html', l: 'zh' }
         ]
+      },
+      {
+        id: 'Datr01V0N9c',
+        dur: 'PT57S',
+        uploadDate: '2026-12-18T09:35:55Z',
+        title: { vi: 'Người Mới Tìm Hiểu Đạo Mẫu Xem Là Hiểu Ngay – Di Sản UNESCO', en: 'Beginner-Friendly Introduction to Vietnam\'s UNESCO Đạo Mẫu Heritage', zh: '零基础轻松了解越南联合国非遗道母文化' },
+        desc: { vi: 'Video ngắn giúp người mới tìm hiểu dễ dàng cảm nhận không gian Đạo Mẫu Tứ phủ Việt Nam (UNESCO 2016).', en: 'Short accessible cultural introduction to Vietnam\'s UNESCO-inscribed Đạo Mẫu Four Palaces heritage for newcomers.', zh: '面向初学者的越南2016年联合国非遗道母四府文化入门短视频。' },
+        pages: [
+          { p: 'vi/di-san/duc-thanh-tran-hung-dao-den-phu-tin-nguong-nha-tran-dao-mau/index.html', l: 'vi' },
+          { p: 'en/heritage/saint-tran-hung-dao-tran-dynasty-temple-cult-vietnam/index.html', l: 'en' },
+          { p: 'zh/heritage/saint-tran-hung-dao-tran-dynasty-temple-cult-vietnam/index.html', l: 'zh' }
+        ]
       }
   ];
 
