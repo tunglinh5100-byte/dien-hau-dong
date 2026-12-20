@@ -1,0 +1,10 @@
+name: asc-status
+on: workflow_dispatch
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography
+      - env: { K: "${{ secrets.ASC_KEY_P8_B64 }}", ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
+        run: echo "$K" | base64 --decode > $RUNNER_TEMP/k.p8 && ASC_P8_PATH=$RUNNER_TEMP/k.p8 python3 ho/app/asc_status.py; rm -f $RUNNER_TEMP/k.p8
