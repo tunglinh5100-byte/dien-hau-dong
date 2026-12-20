@@ -5,6 +5,7 @@ on:
     inputs:
       build: { description: 'Số build', required: true }
       submit: { description: '1 = nộp duyệt luôn', required: false, default: '0' }
+      version: { description: 'Phiên bản (vd 1.1); trống = bản đang soạn', required: false, default: '' }
 jobs:
   submit:
     runs-on: ubuntu-latest
@@ -18,6 +19,7 @@ jobs:
           ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}"
           BUILD: "${{ inputs.build }}"
           SUBMIT: "${{ inputs.submit }}"
+          VER: "${{ inputs.version }}"
           SKIP_ANH: "${{ inputs.submit }}"
         run: |
           echo "$K" | base64 --decode > $RUNNER_TEMP/k.p8

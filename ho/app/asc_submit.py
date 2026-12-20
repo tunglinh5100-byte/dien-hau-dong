@@ -14,6 +14,7 @@ def api(path, method='GET', body=None, ok404=False):
     try:
         with urllib.request.urlopen(r) as f: t = f.read(); return json.loads(t) if t else {}
     except urllib.error.HTTPError as e:
+        if ok404 and e.code == 404: return {}
         print(f'API {method} {path} -> {e.code}: {e.read().decode()[:2500]}'); sys.exit(1)
 def tai_len(ops, data):
     for o in ops:
@@ -21,9 +22,23 @@ def tai_len(ops, data):
         r = urllib.request.Request(o['url'], method=o['method'], data=data[o['offset']:o['offset'] + o['length']], headers=h)
         urllib.request.urlopen(r).read()
 # --- phiên bản đang soạn
-vs = api(f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')['data']
-v = next(x for x in vs if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'))
+VER = os.environ.get('VER') or ''
+vs = api(f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=10')['data']
+SUA = ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')
+v = next((x for x in vs if x['attributes']['appStoreState'] in SUA and (not VER or x['attributes']['versionString'] == VER)), None)
+if not v and VER:   # tạo phiên bản cập nhật mới (Apple tự chép mô tả/từ khoá từ bản trước)
+    v = api('/v1/appStoreVersions', 'POST', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': VER},
+        'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']; print('đã tạo phiên bản', VER); time.sleep(10)
+if not v: sys.exit('không có phiên bản để sửa')
+MOI = {'vi': 'Tường Vy có diện mạo mới: vui, buồn, lêu lêu, chớp mắt sinh động hơn khi hô và ra tay.\nChọn ngôn ngữ ngay trên màn hình bằng lá cờ Việt Nam / Mỹ.\nCamera ổn định hơn, giọng đọc tự nhiên hơn.',
+       'en': 'Tuong Vy has a brand-new look: happy, sad, teasing and winking expressions as she calls and shows her hand.\nPick the language right on the game screen with the Vietnam / US flags.\nSmoother camera and more natural voice.'}
 VID = v['id']; print('phiên bản', v['attributes']['versionString'], v['attributes']['appStoreState'])
+if VER and VER != '1.0':
+    for loc in api(f'/v1/appStoreVersions/{VID}/appStoreVersionLocalizations')['data']:
+        wn = MOI['vi' if loc['attributes']['locale'].startswith('vi') else 'en']
+        if loc['attributes'].get('whatsNew') != wn:
+            api(f"/v1/appStoreVersionLocalizations/{loc['id']}", 'PATCH', {'data': {'type': 'appStoreVersionLocalizations', 'id': loc['id'], 'attributes': {'whatsNew': wn}}})
+            print('whatsNew', loc['attributes']['locale'])
 # --- 1) ảnh (SKIP_ANH=1 để giữ ảnh đã tải)
 locs = [] if os.environ.get('SKIP_ANH') == '1' else None
 locs = locs if locs is not None else api(f'/v1/appStoreVersions/{VID}/appStoreVersionLocalizations')['data']
@@ -42,13 +57,19 @@ for loc in locs:
         print('ảnh', loc['attributes']['locale'], os.path.basename(f))
 # --- 2) build
 for lan in range(30):
-    bs = api(f'/v1/builds?filter[app]={APP}&filter[version]={BUILD}&limit=5')['data']
+    bs = api(f'/v1/builds?filter[app]={APP}&filter[version]={BUILD}' + (f'&filter[preReleaseVersion.version]={VER}' if VER else '') + '&limit=5')['data']
     if bs and bs[0]['attributes']['processingState'] == 'VALID': break
     print('chờ build xử lý…', bs and bs[0]['attributes']['processingState']); time.sleep(30)
 else: sys.exit('build chưa sẵn sàng')
 api(f'/v1/appStoreVersions/{VID}/relationships/build', 'PATCH', {'data': {'type': 'builds', 'id': bs[0]['id']}}); print('đã gắn build', BUILD)
 # --- 3) ghi chú + video
-rd = api(f'/v1/appStoreVersions/{VID}/appStoreReviewDetail', ok404=True)['data']
+rd = api(f'/v1/appStoreVersions/{VID}/appStoreReviewDetail', ok404=True).get('data')
+if not rd:   # chép thông tin liên hệ người duyệt từ bản trước
+    cu = next(x for x in vs if x['id'] != VID)
+    a = api(f"/v1/appStoreVersions/{cu['id']}/appStoreReviewDetail")['data']['attributes']
+    a = {k: a.get(k) for k in ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail', 'notes', 'demoAccountRequired')}
+    rd = api('/v1/appStoreReviewDetails', 'POST', {'data': {'type': 'appStoreReviewDetails', 'attributes': a,
+        'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': VID}}}}})['data']; print('đã tạo review detail')
 note = rd['attributes'].get('notes') or ''
 them = ('\n\nDemo video (attached, recorded on a physical iPhone, starting from launching the app on the Home Screen): voice teaching, Vietnamese rounds, '
         'then switching to English with the US flag and playing English rounds. Note: iOS Screen Recording cannot capture the microphone (and often the app audio) '
