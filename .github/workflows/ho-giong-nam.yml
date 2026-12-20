@@ -1,0 +1,13 @@
+name: Giọng nam cho video giới thiệu Hô 5 10
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ho/store/tao_giong_nam.py
+        env: { GCP_TTS_KEY: "${{ secrets.GCP_TTS_KEY }}" }
+      - run: |
+          git config user.name "Tuong Vy"; git config user.email tunglinh5100@gmail.com
+          git add -A ho/store/giong_nam && git commit -qm "Giọng nam cho video giới thiệu" && git pull --rebase -q && git push
