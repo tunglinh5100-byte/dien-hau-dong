@@ -16,6 +16,7 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1}
 .the h1{margin:4px 0 8px;font:900 26px "Be Vietnam Pro",sans-serif;color:#ffe08a}.the p{margin:6px 0;line-height:1.5;font-size:14px;color:#e4fbf6}.the .k{font-size:11px;letter-spacing:.15em;color:#f2c84a;font-weight:900}
 .the ul{text-align:left;font-size:13.5px;line-height:1.55;padding-left:20px;color:#e4fbf6;margin:6px 0}
 .the input,.the select{padding:9px 11px;border-radius:10px;border:1px solid #f2c84a;background:#042020;color:#fff;font:700 15px "Be Vietnam Pro",sans-serif;width:100%;box-sizing:border-box;margin:4px 0}
+.hdV{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 4px;min-height:132px}.hdC{width:104px;height:104px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#062a28;border:6px solid rgba(255,255,255,.15);font:900 40px "Be Vietnam Pro",sans-serif;color:#ffe08a;transition:border-color .15s,box-shadow .15s}.hdC small{font-size:12px;color:#9fe8dc}.hdC>div{width:100%;height:100%;border-radius:50%;background:#062a28;display:flex;flex-direction:column;align-items:center;justify-content:center}.hdC.dem{border:0;padding:6px;box-sizing:border-box}.hdC.xanh{border-color:#3ee08a;box-shadow:0 0 22px #3ee08a;color:#6fe08a;font-size:22px;line-height:1.05}.hdN{display:flex;flex-direction:column;align-items:center;font-size:44px;line-height:1}.hdB{min-height:30px;padding:4px 10px;border-radius:12px;background:#fff;color:#062a28;font:900 17px "Be Vietnam Pro",sans-serif;margin-bottom:6px;visibility:hidden}.hdB.hien{visibility:visible}.hdL{min-height:24px;font-weight:900;font-size:15px}.hdHang{display:flex;gap:8px}.hdHang .nut{margin-top:12px}.hdCham{display:flex;gap:6px;justify-content:center;margin-top:10px}.hdCham i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}.hdCham i.on{background:#ffe08a}
 .nut{display:block;width:100%;margin-top:9px;padding:13px;border:0;border-radius:12px;background:linear-gradient(#ffe08a,#e8b13a);color:#3a2000;font:900 16px "Be Vietnam Pro",sans-serif;cursor:pointer}.nut.phu{background:rgba(255,255,255,.1);color:#ffe9b8;border:1px solid #f2c84a}
 #so{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:none;gap:6px;z-index:6}#so button{width:84px;height:48px;border-radius:12px;border:1.5px solid #f2c84a;background:rgba(4,32,32,.85);color:#ffe08a;font:900 18px "Be Vietnam Pro",sans-serif;cursor:pointer}
 .nc{position:fixed;top:calc(env(safe-area-inset-top) + 8px);width:40px;height:40px;border-radius:50%;border:1.5px solid #f2c84a;background:rgba(4,32,32,.8);color:#fff;font-size:16px;z-index:12;cursor:pointer}#bCaiDat{right:10px;font-size:19px}#bLuat{right:58px;font:900 20px 'Be Vietnam Pro',sans-serif;color:#ffe08a}
@@ -96,7 +97,7 @@ function docSo(t) { const s = boDau(t), re = /(hai muoi|20|muoi lam|muoi nam|15|
 function tatMic() { try { if (REC) { REC.onend = null; REC.abort(); } } catch (e) {} REC = null; }
 function batMic() { if (!MIC_ON) { MIC_LOI = 'Microphone is off — tap a number button to call'; return; } MIC_LOI = ''; if (!SR) { MIC_LOI = 'Voice input is not available — use the number buttons below'; return; } if (REC) return; REC = new SR(); REC.lang = 'en-US'; REC.continuous = true; REC.interimResults = true;
   /* 14/12 12h54: micro bắt cả người ngồi xa → chỉ nhận câu NGẮN (≤ 4 tiếng), số phải nằm ở cuối câu, độ tin cậy đủ; chốt số ĐẦU TIÊN nghe được trong lượt, không cho tiếng sau ghi đè */
-  REC.onresult = e => { if (NOI || performance.now() - NOI_XONG < 350 || !NGHE) return; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i][0], t = (r.transcript || '').trim(), tu = t.split(/\s+/).filter(Boolean); NGHE_CHU = t;
+  REC.onresult = e => { if (!NGHE && !NOI && V.pha === 'dem' && V.luot === 0) { try { const r = e.results[e.results.length - 1][0], tu = (r.transcript || '').trim().split(/\s+/).filter(Boolean); if (tu.length && tu.length <= 4 && docSo(tu.slice(-2).join(' ')) != null) { V.somQua = true; NGHE_CHU = '(too early — wait for the green ring!)'; } } catch (x) {} return; } if (NOI || performance.now() - NOI_XONG < 350 || !NGHE) return; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i][0], t = (r.transcript || '').trim(), tu = t.split(/\s+/).filter(Boolean); NGHE_CHU = t;
       if (!t || tu.length > 4) { NGHE_CHU = t ? '(noisy — call close to the phone, short)' : ''; continue; } if (r.confidence > 0 && r.confidence < .35) continue;
       const so = docSo(tu.slice(-2).join(' ')); if (so != null && SO_NGHE == null) { SO_NGHE = so; SO_LUC = performance.now(); } } };
   REC.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') MIC_LOI = 'Microphone not allowed — use the number buttons below'; };
@@ -113,7 +114,7 @@ function nghiLaiMic() { NGHE_CHU = ''; if (!MIC_ON || !coMau()) return; V.choNgh
   setTimeout(() => { if (V.dem !== ID || !['dem', 'ho'].includes(V.pha)) { V.choNghe = false; return; } NGHE_CHU = '🔴 listening…';
     ghiAm(2700).then(({ x, sr, t0 }) => { V.choNghe = false; if (V.dem !== ID) return; const tt = tachTieng(x, sr); TAI.muc = tt ? tt.muc : 0;
       if (!tt || !tt.x) { NGHE_CHU = tt && tt.muc > .004 ? '(too quiet — call louder)' : '(no sound recorded)'; return; }
-      const luc = t0 + tt.batDau * 1000; if (V.hoT && luc < V.hoT - 700) { NGHE_CHU = '(too early — wait for CALL!)'; return; } if (tt.dai > 2.2) { NGHE_CHU = '(too long / noisy — skipped)'; return; }
+      const luc = t0 + tt.batDau * 1000; if (V.hoT && luc < V.hoT - 700) { NGHE_CHU = '(too early — wait for the green ring!)'; V.somQua = true; return; } if (tt.dai > 2.2) { NGHE_CHU = '(too long / noisy — skipped)'; return; }
       if (MAU.dinh && tt.dinh < MAU.dinh * .2) { NGHE_CHU = '(too far / someone else talking)'; return; }
       const fv = vanGiong(tt.x, sr); V.tiengVua = fv; V.toiVua = tt.toi; const kq = nhanSo(fv), so = chonSo(kq, tt); if (so != null) { SO_NGHE = so; SO_LUC = performance.now(); NGHE_CHU = SO_CHU[so]; if (so === 0 && (!kq || kq.so !== 0)) { hocThem(0); NGHE_CHU = SO_CHU[0]; } } else NGHE_CHU = '(not clear — call again)'; })
     .catch(e => { V.choNghe = false; NGHE_CHU = '(mic error: ' + String(e && e.name || e).slice(0, 20) + ')'; }); }, 2800); }
@@ -279,10 +280,12 @@ const SO_CHU = { 0: 'zero', 5: 'five', 10: 'ten' };
 /* 14/12 10h42 anh Linh: mỗi lượt có nút BẮT ĐẦU — người chơi sẵn sàng thì bấm → Tường Vy đọc → 3, 2, 1 hiện trong vòng tròn */
 function vaoLuot() { V.pha = 'san'; V.soToi = null; V.soVy = null; V.ketQua = ''; V.vyMat = 'cuoi'; V.leu = false; V.khoc = false; V.thang = null; V.chuaTay = false; V.khoaT = 0; V.khoa = false; V.tiengVua = null; V.mau = []; V.mauTruoc = []; SO_NGHE = null; NGHE_CHU = ''; V.tayVyHien = null; $('so').style.display = 'none'; }
 $('bBD').onclick = () => { if (V.pha !== 'san') return; amAC(); batDauLuot(); };   /* 14/12 16h31: bỏ phát thẻ audio lúc bấm — trên iPhone nó làm camera đen/đứng 2–3 giây */
-function batDauLuot() { V.pha = 'bao'; const toi = V.luot === 0; $('so').style.display = toi ? 'flex' : 'none';
+function batDauLuot() { V.pha = 'bao'; V.somQua = false; const toi = V.luot === 0; $('so').style.display = toi ? 'flex' : 'none';
   if (toi) { if (MIC_ON) micSong().catch(() => {}); setTimeout(() => { if (V.pha === 'bao') { V.pha = 'dem'; V.dem = performance.now(); nghiLaiMic(); } }, 400); return; }   /* 14/12 14h50: lượt người chơi — mở micro ngay trong cú bấm, vào đếm luôn */
   noi('My turn to call!', () => { V.pha = 'dem'; V.dem = performance.now(); }); }
+let SOM_LAN = 0;
 function chot() { tatNghe(); const toi = V.luot === 0, tx = Math.min(1, V.tayToi), tv = V.tayVy, tong = (tx + tv) * 5, so = toi ? V.soToi : V.soVy; V.tong = tong; V.lichSu.push(tx);
+  if (so == null && V.somQua) { V.lichSu.pop(); V.ketQua = 'som'; V.pha = 'kq'; SOM_LAN = (SOM_LAN || 0) + 1; noi('Oops, you called too early. Wait for the green circle that says CALL, then call your number.' + (SOM_LAN >= 2 ? ' Let\'s redo this round.' : ''), () => setTimeout(vaoLuot, 200)); return; }
   if (so == null) { V.ketQua = 'chua'; V.pha = 'kq'; MIC_CAM = NGHE_CHU ? 0 : MIC_CAM + 1; if (MIC_CAM >= 2) { MIC_CAM = 0; noi(`I can't hear you yet. Tap the zero, five or ten button below to call.`, () => setTimeout(vaoLuot, 200)); return; } noi(ngauNhien([`Oops, I didn't hear a number. Let's redo this round.`, `Call a bit louder, I couldn't hear you. Again!`]), () => setTimeout(vaoLuot, 200)); return; }
   const an = so === tong; V.pha = 'kq'; V.ketQua = an ? 'an' : 'truot';
   let cau = `The total is ${SO_CHU[tong]}. `; if (an) { V.vyMat = toi ? 'buon' : 'vui'; toi ? BXH.thang++ : BXH.thua++; let kyLucMoi = false; if (toi) { CHUOI++; if (CHUOI > KY_LUC) { KY_LUC = CHUOI; kyLucMoi = KY_LUC > 1; localStorage.setItem('ho_kyluc', KY_LUC); } V.noiChuoi = CHUOI >= 2 ? ` That's ${CHUOI} wins in a row!` + (kyLucMoi ? ' A new record!' : '') : ''; } else { V.noiChuoi = CHUOI >= 2 ? ` Your ${CHUOI}-win streak is over.` : ''; CHUOI = 0; } localStorage.setItem('ho_bxh', JSON.stringify(BXH));
@@ -354,7 +357,8 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
       if (e >= D) { const xong = () => { V.khoa = true; V.khoaT = now; V.tayVyHien = true; if (V.luot === 1) noi(SO_CHU[V.soVy][0].toUpperCase() + SO_CHU[V.soVy].slice(1) + '!'); };
         if (!coCam) { V.tayToi = TAY_NUT; xong(); } else { const cuoi = V.mauTruoc.slice(-4); if (cuoi.length) { V.tayToi = cuoi.filter(v => v === 1).length * 2 >= cuoi.length ? 1 : 0; xong(); } else { V.khoa = true; V.chuaTay = true; } } } }
     if (V.luot === 0 && SO_NGHE != null && SO_LUC > V.dem) V.soToi = SO_NGHE;
-    if (V.chuaTay) { V.chuaTay = false; tatNghe(); V.pha = 'kq'; V.ketQua = 'chuatay'; noi(`Hey, you didn't show your hand! Let's play this round again.`, () => setTimeout(vaoLuot, 200)); }
+    if (V.chuaTay && V.luot === 0 && V.somQua && V.soToi == null) { V.chuaTay = false; NGHE = false; chot(); }
+    else if (V.chuaTay) { V.chuaTay = false; tatNghe(); V.pha = 'kq'; V.ketQua = 'chuatay'; noi(`Hey, you didn't show your hand! Let's play this round again.`, () => setTimeout(vaoLuot, 200)); }
     else if (V.khoa && !NOI && (V.luot === 0 ? (V.soToi != null || (!V.choNghe && e > D + (V.tiengVua && SO_NGHE == null ? 2.5 : .4)) || e > D + 4) : now - V.khoaT > 1100)) { NGHE = false; chot(); } }
   const the = (x, y, w, h, sang) => { cx.save(); cx.shadowColor = sang ? 'rgba(255,224,138,' + (.55 + Math.sin(T * 6) * .35) + ')' : 'rgba(0,0,0,.45)'; cx.shadowBlur = sang ? 30 : 18; cx.fillStyle = '#0a2f2d'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); cx.restore(); };
   const vien = (x, y, w, h, sang, toi) => { if (!sang && (luotToi || luotVy)) { cx.fillStyle = 'rgba(0,0,0,.38)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.fill(); } cx.lineWidth = sang ? 5 + Math.sin(T * 6) * 1.5 : 1.5; cx.strokeStyle = sang ? '#ffe08a' : 'rgba(242,200,74,.4)'; cx.beginPath(); cx.roundRect(x, y, w, h, 20); cx.stroke();
@@ -392,13 +396,13 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
     { const pOK = canhOK(now); if (pOK > 0) { cx.lineWidth = 8; cx.lineCap = 'round'; cx.strokeStyle = '#6fe08a'; cx.beginPath(); cx.arc(mx, my, r0 + 9, -Math.PI / 2, -Math.PI / 2 + pOK * Math.PI * 2); cx.stroke(); cx.lineCap = 'butt'; } }
     if (V.pha === 'san') html = `START<small>${V.luot === 0 ? '⬇ ' + (TEN || 'you') + ' call' : '⬆ Tuong Vy calls'}</small>${CAM.on ? '<small>or show 👌</small>' : ''}`;
     else if (V.pha === 'bao') html = '<small>get ready…</small>';
-    else if (V.pha === 'dem') { const k = Math.floor((now - V.dem) / 750); html = `<b>${5 - Math.min(4, k)}</b>`; }
+    else if (V.pha === 'dem') { const k = Math.floor((now - V.dem) / 750); html = `<b>${5 - Math.min(4, k)}</b><small style="font-size:11px;color:#ffd0a0">🤫 not yet</small>`; }
     else if (V.pha === 'ho') html = !V.khoa ? (V.luot === 0 ? '<b style="font-size:26px;color:#6fe08a;line-height:1">SAY IT</b><small style="font-size:13px;color:#6fe08a">+ SHOW HAND</small>' : '<b style="font-size:28px;color:#6fe08a;line-height:1">SHOW</b><small style="font-size:14px;color:#6fe08a">HAND!</small>') : V.luot === 0 ? (V.soToi != null ? `<b>${V.soToi}</b><small>${TEN || 'you'} called</small>` : '<b>🎤</b><small>listening…</small>') : `<b>${V.soVy}</b><small>Vy called</small>`;
-    else if (V.pha === 'kq' || V.pha === 'het') html = V.ketQua === 'chuatay' ? '<b>✋?</b><small>no hand</small>' : V.ketQua === 'chua' ? '<b>?</b>' : `<small>total</small><b>${V.tong}</b>${V.ketQua === 'truot' ? '<small>miss · switch turn</small>' : ''}`;
+    else if (V.pha === 'kq' || V.pha === 'het') html = V.ketQua === 'som' ? '<b style="font-size:30px">⏱</b><small style="color:#ffb0a0">too early</small>' : V.ketQua === 'chuatay' ? '<b>✋?</b><small>no hand</small>' : V.ketQua === 'chua' ? '<b>?</b>' : `<small>total</small><b>${V.tong}</b>${V.ketQua === 'truot' ? '<small>miss · switch turn</small>' : ''}`;
     /* vòng thời gian: đếm ngược đầy dần → đến HÔ thì xanh, rút dần = thời gian còn lại để hô */ if (V.pha === 'dem' || (V.pha === 'ho' && !V.khoa)) { const rr = r0 + 9;   /* 14/12 16h56: lượt Vy hô thì vòng dừng ngay lúc hết số 1 */ cx.lineWidth = 8; cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.arc(mx, my, rr, 0, 7); cx.stroke();
       if (V.pha === 'dem') { const p = Math.min(1, (now - V.dem) / 3750); cx.strokeStyle = '#ffe08a'; cx.beginPath(); cx.arc(mx, my, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); cx.stroke(); }
       else { const p = Math.max(0, 1 - (now - V.hoT) / 1000 / VONG); cx.strokeStyle = p > .35 ? '#6fe08a' : '#ff7b6b'; cx.beginPath(); cx.arc(mx, my, rr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); cx.stroke(); } cx.lineCap = 'butt'; }
-    if ((V.pha === 'kq' || V.pha === 'het') && V.ketQua !== 'chua' && V.ketQua !== 'chuatay') { const so = V.luot === 0 ? V.soToi : V.soVy, t = `${V.luot === 0 ? (TEN || 'You') : 'Vy'} called ${so}  ·  ${TEN || 'You'} ${V.tayToi ? '🖐 5' : '✊ 0'}  ·  Vy ${V.tayVy ? '🖐 5' : '✊ 0'}`; cx.font = '800 14px "Be Vietnam Pro",sans-serif'; const w = cx.measureText(t).width + 24; cx.fillStyle = 'rgba(3,25,26,.88)'; cx.beginPath(); cx.roundRect(mx - w / 2, my + r0 + 6, w, 28, 14); cx.fill(); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, mx, my + r0 + 20); }
+    if ((V.pha === 'kq' || V.pha === 'het') && V.ketQua !== 'chua' && V.ketQua !== 'som' && V.ketQua !== 'chuatay') { const so = V.luot === 0 ? V.soToi : V.soVy, t = `${V.luot === 0 ? (TEN || 'You') : 'Vy'} called ${so}  ·  ${TEN || 'You'} ${V.tayToi ? '🖐 5' : '✊ 0'}  ·  Vy ${V.tayVy ? '🖐 5' : '✊ 0'}`; cx.font = '800 14px "Be Vietnam Pro",sans-serif'; const w = cx.measureText(t).width + 24; cx.fillStyle = 'rgba(3,25,26,.88)'; cx.beginPath(); cx.roundRect(mx - w / 2, my + r0 + 6, w, 28, 14); cx.fill(); cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, mx, my + r0 + 20); }
     if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; } b.className = V.pha === 'san' ? 'san' : ''; b.style.display = V.pha ? 'flex' : 'none'; }
   /* chữ THẮNG ở khung bên thắng */ if (V.pha === 'het' && V.thang != null) { const nhay = 1 + Math.sin(T * 8) * .06, bx = V.thang === 0 ? cxp + cw / 2 : vx0 + vw * .8, by = V.thang === 0 ? cyp + ch * .5 : vy0 + 34;
     cx.save(); cx.translate(bx, by); cx.scale(nhay, nhay); cx.font = `900 ${V.thang === 0 ? Math.max(30, Math.min(48, W * .1)) : Math.max(22, Math.min(34, W * .07))}px "Be Vietnam Pro",sans-serif`; cx.lineWidth = 7; cx.strokeStyle = '#3a2000'; cx.strokeText('🏆 WIN', 0, 0); cx.fillStyle = '#ffe08a'; cx.fillText('🏆 WIN', 0, 0); cx.restore(); }
@@ -428,11 +432,33 @@ async function batDau() { MAU = taiMau(TEN, true); bip(440, .05); napTruoc(); V.
   const [okCam, okMic] = await Promise.all([Promise.race([pCam, new Promise(r => setTimeout(() => r(null), 12000))]), Promise.resolve(true)]);
   TT.cam = okCam ? '✅ ready' : okCam === null ? '⏳ still loading — you can play, hands will be tracked soon' : '⚠ unavailable — use ✊/🖐️ buttons'; TT.mic = !MIC_ON ? '— off' : coMau() ? '✅ voice learned' : '⏳ needs voice teaching'; ve();
   if (MIC_ON && !coMau()) { await new Promise(r => setTimeout(r, 700)); await dayGiong(); }   /* bước đầu: chưa có giọng của tên này → dạy giọng trước khi chơi */
-  V_SANSANG = true; tatNghe(); capNhatNutTay(); await new Promise(r => setTimeout(r, 900)); $('man').style.display = 'none';
+  V_SANSANG = true; tatNghe(); capNhatNutTay(); await new Promise(r => setTimeout(r, 900)); $('man').style.display = 'none'; if (!localStorage.getItem('ho_hd') || Q.has('hd')) await new Promise(r => huongDan(r));
   Object.assign(V, { luot: 0, lichSu: [], van: V.van + 1 }); V.vyMat = 'vui';
   noi(`I'm Tuong Vy. Let's play Five Ten! You call first. Tap Start when you're ready!`); vaoLuot(); }
 function moHet(toiThang) { $('so').style.display = 'none'; setTimeout(() => { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><h1>${toiThang ? '🏆 You win!' : '😄 Tuong Vy wins!'}</h1><p>Total: you ${BXH.thang} · Tuong Vy ${BXH.thua}</p><button class="nut" id="bLai">New game</button><button class="nut phu" id="bDoi">Change name / level</button></div>`;
   $('bLai').onclick = () => { $('man').style.display = 'none'; Object.assign(V, { tay: [2, 2], luot: 0, lichSu: [] }); noi(ngauNhien([`New game! You call first.`, `Let's keep playing! You call first.`]), () => setTimeout(vaoLuot, 300)); }; $('bDoi').onclick = mhMo; }, 600); }
+/* 21/12 11h33 anh Linh: thêm HƯỚNG DẪN CHƠI lúc đầu — nhất là chỉ rõ LÚC NÀO HÔ (nhiều người hô sớm khi đang đếm) */
+const HD = [
+  { t: '✋ One hand each', v: '<div class="hdV" style="font:900 30px \'Be Vietnam Pro\',sans-serif;color:#ffe08a;gap:26px"><div class="hdN">✊<small style="font-size:16px;margin-top:6px">= 0</small></div><div class="hdN">🖐️<small style="font-size:16px;margin-top:6px">= 5</small></div></div>', d: 'A fist is <b>0</b>, an open hand is <b>5</b>. Two hands add up to <b>0, 5 or 10</b> — so only call one of these three numbers.', n: () => 'Each of us plays one hand. A fist is zero, an open hand is five.' },
+  { t: '⏱ When to call?', v: 'toi', d: 'During the <b>5 · 4 · 3 · 2 · 1</b> count stay <b>quiet</b>, hand ready. Only when the circle <b style="color:#6fe08a">turns GREEN and says CALL</b> do you <b>say your number + show your hand together</b>.<br><span style="color:#ffb0a0">❌ Calling during the count doesn’t count.</span>', n: () => 'While I count five, four, three, two, one, stay quiet. When the circle turns green and says CALL, say your number and show your hand at the same time. If you call early, it doesn\'t count.' },
+  { t: '👧 Tuong Vy\'s turn', v: 'vy', d: 'On Tuong Vy’s turn you <b>don’t speak</b>. Wait for the <b style="color:#6fe08a">GREEN ring saying HAND</b>, then show a fist or an open hand to the camera.', n: () => 'On my turn you don\'t need to speak. Just show your hand when the green circle appears.' },
+  { t: '🏆 Who wins?', v: '<div class="hdV" style="font:900 34px \'Be Vietnam Pro\',sans-serif;color:#ffe08a;gap:10px">🖐️<span style="font-size:24px">+</span>✊<span style="font-size:24px">=</span><span style="color:#6fe08a">5</span></div>', d: 'Whoever calls the <b>right total</b> of open fingers <b>wins</b>.<br>Above: calling <b>5</b> wins 🏆 · calling 0 or 10 <b>misses</b> and the other player calls next.', n: () => 'Whoever calls the right total of open fingers wins. A wrong call passes the turn.' }];
+let HD_T = null;
+function demoVong(kieu) { clearInterval(HD_T); const t0 = performance.now(), C = $('hdC'), B = $('hdB'), T = $('hdT'), L = $('hdL'); if (!C) return;
+  HD_T = setInterval(() => { if (!document.body.contains(C)) { clearInterval(HD_T); return; } const e = ((performance.now() - t0) / 1000) % 6.6;
+    if (e < 3.75) { const so = 5 - Math.floor(e / .75); C.className = 'hdC dem'; C.innerHTML = `<div>${so}<small>${kieu === 'toi' ? '🤫 not yet' : '🤫 wait…'}</small></div>`; C.style.background = `conic-gradient(#f2c84a ${e / 3.75 * 360}deg, #062a28 0)`; B.className = 'hdB'; T.textContent = '✊'; T.style.opacity = .45; L.innerHTML = '<span style="color:#ffb0a0">🤫 Counting — stay quiet, don\'t call yet</span>'; }
+    else if (e < 6) { C.className = 'hdC xanh'; C.style.background = '#062a28'; C.innerHTML = kieu === 'toi' ? 'CALL<small style="color:#6fe08a">+ HAND</small>' : 'SHOW<small style="color:#6fe08a">HAND!</small>'; T.textContent = '🖐️'; T.style.opacity = 1;
+      if (kieu === 'toi') { B.className = 'hdB hien'; B.textContent = '“Ten!”'; L.innerHTML = '<span style="color:#6fe08a">✅ Green — call now + show your hand!</span>'; } else { B.className = 'hdB'; L.innerHTML = '<span style="color:#6fe08a">✅ Green — just show your hand</span>'; } }
+    else { C.className = 'hdC'; C.innerHTML = ''; B.className = 'hdB'; L.innerHTML = '&nbsp;'; } }, 80); }
+function huongDan(xong) { let i = 0; $('man').style.display = 'flex';
+  const ve = () => { const b = HD[i], cuoi = i === HD.length - 1, dong = b.v === 'toi' || b.v === 'vy';
+    $('man').innerHTML = `<div class="the"><div class="k">HOW TO PLAY · ${i + 1}/${HD.length}</div><h1>${b.t}</h1>${dong ? `<div class="hdV"><div id="hdC" class="hdC"></div><div class="hdN"><div id="hdB" class="hdB"></div><div id="hdT">✊</div><small style="font-size:12px;color:#9fe8dc;margin-top:6px">${b.v === 'toi' ? (TEN || 'You') : 'You'}</small></div></div><div id="hdL" class="hdL">&nbsp;</div>` : b.v}<p>${b.d}</p>
+      <div class="hdCham">${HD.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="hdHang">${i ? '<button class="nut phu" id="hdTruoc" style="flex:1">‹ Back</button>' : ''}<button class="nut" id="hdTiep" style="flex:2">${cuoi ? '✅ Got it — let\'s play!' : 'Next ›'}</button></div>${cuoi ? '' : '<button class="nut phu" id="hdBo" style="padding:9px;font-size:14px">Skip tutorial</button>'}</div>`;
+    if (dong) demoVong(b.v); noi(b.n());
+    $('hdTiep').onclick = () => { if (cuoi) return het(); i++; ve(); }; if ($('hdTruoc')) $('hdTruoc').onclick = () => { i--; ve(); }; if ($('hdBo')) $('hdBo').onclick = het; };
+  const het = () => { clearInterval(HD_T); try { localStorage.setItem('ho_hd', '1'); } catch (e) {} noi(''); $('man').style.display = 'none'; xong && xong(); };
+  ve(); }
 /* ---------- nút ? luật chơi · nút ⚙️ cài đặt ---------- */
 let MO_TRUOC = null;
 function moThe(html) { MO_TRUOC = $('man').style.display === 'flex' ? $('man').innerHTML : null; $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the">${html}<button class="nut" id="bDong">Close</button></div>`; $('bDong').onclick = dongThe; }
@@ -440,13 +466,13 @@ function dongThe() { if (MO_TRUOC && /bVao|bLai/.test(MO_TRUOC)) { mhMo(); retur
 $('bLuat').onclick = () => moThe(`<div class="k">HOW TO PLAY</div><h1>✋ Ho Five Ten</h1><ul>
   <li>You and Tuong Vy face each other through the camera, <b>one hand each</b>, taking turns.</li>
   <li>When ready, tap <b>START</b> or hold an <b>👌</b> sign to the camera for half a second.</li>
-  <li>Count 5-4-3-2-1, then a <b>green ring</b> appears: on your turn <b>say a number + show your hand</b>; on Tuong Vy's turn just <b>show your hand</b>. Hands lock when the ring ends.</li>
+  <li>⚠️ <b>Don't call during the 5-4-3-2-1 count.</b> After 1 a <b>green ring</b> appears: on your turn <b>say a number + show your hand</b>; on Tuong Vy's turn just <b>show your hand</b>. Hands lock when the ring ends.</li>
   <li>The caller says a number: <b>zero, five or ten</b>. At the same time both players show a <b>fist</b> (0 fingers) or an <b>open hand</b> (5 fingers).</li>
   <li>Count the open fingers of both hands. If it <b>matches</b> the call, the caller <b>wins</b> the round.</li>
   <li>If it <b>does not match</b>, the turn passes to the other player.</li>
   <li>Example: you call five and open your hand, Tuong Vy shows a fist → total 5 → you win.</li>
   <li>🔥 <b>Win streak</b>: rounds you win in a row. Lose one and it resets. Your longest streak is your <b>🏆 Best</b>.</li></ul>
-  <p>Now: streak <b>${CHUOI}</b> · best <b>${KY_LUC}</b> · score ${BXH.thang} – ${BXH.thua}</p>`);
+  <p>Now: streak <b>${CHUOI}</b> · best <b>${KY_LUC}</b> · score ${BXH.thang} – ${BXH.thua}</p><button class="nut phu" id="bXemHD">▶ Watch the tutorial</button>`); if ($('bXemHD')) $('bXemHD').onclick = () => { const truoc = MO_TRUOC; huongDan(() => { if (truoc && /bVao|bLai/.test(truoc)) mhMo(); }); };
 function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${on ? '' : 'tat'}">${chu}</button>`;
   return `<div class="k">SETTINGS</div><h1>⚙️ Settings</h1>
   <div class="dong"><span>🔊 Tuong Vy's voice</span>${nut('cTieng', TIENG, TIENG ? 'On' : 'Off')}</div>
@@ -458,7 +484,7 @@ function veCaiDat() { const nut = (id, on, chu) => `<button id="${id}" class="${
   <div class="dong"><span>⇄ Flip left / right</span>${nut('cGuong', true, CAM.guong ? 'Mirror' : 'Normal')}</div>
   <div class="dong"><span>🎯 Level</span>${nut('cMuc', true, { de: 'Easy', thuong: 'Normal', kho: 'Hard' }[MUC])}</div>
   <div class="dong"><span>🌐 Language</span><a href="index.html" onclick="localStorage.setItem('ho_lang','vi')" style="color:#ffe08a;font-weight:900">Tiếng Việt ›</a></div>
-  <div class="dong"><span>ℹ️ Version</span><b style="font-size:13px;color:#9fe8dc">19/12 · 13h50</b></div>
+  <div class="dong"><span>ℹ️ Version</span><b style="font-size:13px;color:#9fe8dc">21/12 · 12h</b></div>
   <div class="dong"><span>🔈 Test speaker</span>${nut('cThu', true, 'Play')}</div>
   <div class="dong"><span>♻️ Reset score & best</span>${nut('cXoa', true, 'Reset')}</div>
   <p style="font-size:12px;opacity:.75">No sound? Tap "Play" once and turn up the volume. With the camera off, use the ✊ / 🖐️ buttons at the bottom.</p>`; }
@@ -480,7 +506,7 @@ $('bCaiDat').onclick = () => { moThe(veCaiDat()); ganCaiDat(); };
   $('coVi').onclick = () => doi('vi', 'index.html'); $('coEn').onclick = () => doi('en', 'en.html'); }
 capNhatNutTay();
 /* 14/12 13h57: Safari giữ bản cũ tới ~10 phút → tự kiểm tra bản mới trên máy chủ, có thì tải lại ngay */
-const PB = '19/12 · 13h50';
+const PB = '21/12 · 12h';
 fetch(location.pathname + '?kt=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/const PB = '([^']+)'/); if (m && m[1] !== PB && !sessionStorage.getItem('ho_tai_' + m[1])) { sessionStorage.setItem('ho_tai_' + m[1], '1'); location.replace(location.pathname + '?v=' + Date.now()); } }).catch(() => {});
 mhMo();
 window.__t = { V, CAM, docSo, set so(v) { SO_NGHE = v; SO_LUC = performance.now(); } };
