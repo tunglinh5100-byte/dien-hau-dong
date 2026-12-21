@@ -324,7 +324,7 @@ async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; const tt 
   try { if (!TAY.hl) { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
       const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .6, minHandPresenceConfidence: .55, minTrackingConfidence: .5 });
       try { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { TAY.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
-    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false }); const v = $('vid'); v.srcObject = s; await v.play();
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }   /* 21/12: camera nét hơn */, audio: false }); const v = $('vid'); v.srcObject = s; await v.play();
     TAY.on = true; tt.style.display = 'none';
   } catch (e) { TAY.loi = (e && e.message) || String(e); tt.textContent = '⚠️ Không bật được camera: ' + TAY.loi.slice(0, 80); setTimeout(() => tt.style.display = 'none', 6000); }
   TAY.mo = false; }
@@ -617,7 +617,7 @@ function veCam(t) { const c = CAM, v = $('vid'); ctx.save(); ctx.fillStyle = '#1
   if (TAY.on && v.readyState >= 2) { const src = nguonNhan(v), sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, sc = Math.max(c.w / sw, c.h / sh), dw = sw * sc, dh = sh * sc, ox = c.x + (c.w - dw) / 2, oy = c.y + (c.h - dh) / 2;
     ctx.save(); if (TAY.guong) { ctx.translate(c.x * 2 + c.w, 0); ctx.scale(-1, 1); } if (LAMDEP.on) {   /* 18/12 anh Linh: filter trắng trẻo, xinh xẻo — chỉ đổi hình hiển thị, nhận diện tay vẫn dùng hình gốc */
       ctx.filter = 'url(#lamdep) contrast(1.06) saturate(1.06)'; ctx.drawImage(src, ox, oy, dw, dh);   /* 18/12 10h44: sáng da kiểu gamma — làm sáng mặt mà không cháy trần/nền sáng */
-      ctx.globalAlpha = .42; ctx.globalCompositeOperation = 'lighten'; ctx.filter = 'url(#lamdep) contrast(1.06) blur(1.6px)';   /* 10h48: bớt mờ */ ctx.drawImage(src, ox, oy, dw, dh); ctx.globalCompositeOperation = 'source-over';   /* mịn da: lấp vết thâm, nốt tối */
+      ctx.globalAlpha = .3; ctx.globalCompositeOperation = 'lighten'; ctx.filter = 'url(#lamdep) contrast(1.06) blur(1px)';   /* 21/12: bớt mờ cho nét */   /* 10h48: bớt mờ */ ctx.drawImage(src, ox, oy, dw, dh); ctx.globalCompositeOperation = 'source-over';   /* mịn da: lấp vết thâm, nốt tối */
       ctx.filter = 'none'; ctx.globalAlpha = .06; ctx.fillStyle = '#ffb8cc'; ctx.fillRect(ox, oy, dw, dh); ctx.globalAlpha = 1;   /* hồng hào */
     } else ctx.drawImage(src, ox, oy, dw, dh); ctx.restore();
     const P = p => ({ x: ox + p.x * dw, y: oy + p.y * dh }); TAY.P = P; TAY.vung = { x0: (c.x - ox) / dw, x1: (c.x + c.w - ox) / dw, y0: (c.y - oy) / dh, y1: (c.y + c.h - oy) / dh };   /* phần hình camera đang hiện trong khung */
