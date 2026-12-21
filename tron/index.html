@@ -32,13 +32,15 @@ html,body{height:100%;background:#071a19;color:#fff;font-family:"Be Vietnam Pro"
 #dk{position:absolute;left:0;right:0;bottom:10px;z-index:5;display:none;justify-content:center;gap:10px}
 #dk button{width:74px;height:62px;border-radius:16px;border:2px solid rgba(255,224,138,.6);background:rgba(8,35,31,.85);color:#ffe08a;font:900 18px "Be Vietnam Pro",sans-serif}
 #dk button.chay{width:110px}
+#camNut{position:absolute;top:8px;left:56%;transform:translateX(-50%);z-index:6;display:none;gap:6px}#camNut button{padding:7px 11px;border-radius:12px;border:1px solid rgba(255,224,138,.6);background:rgba(4,17,15,.75);color:#ffe08a;font:900 12px "Be Vietnam Pro",sans-serif;white-space:nowrap}
 #ver{position:absolute;left:10px;bottom:4px;font-size:9px;color:rgba(255,255,255,.35);z-index:4}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="gWrap"><canvas id="g"></canvas><div id="ver">21/12 · thử 2</div></div>
+  <div id="gWrap"><canvas id="g"></canvas><div id="ver">21/12 · thử 3</div></div>
   <div id="cWrap"><video id="v" playsinline muted autoplay></video><canvas id="cv"></canvas>
+    <div id="camNut"><button id="bDoiCam">🔄 Đổi cam</button><button id="bLat">⇋ Lật</button></div>
     <div id="dk"><button id="kT">◀</button><button id="kC" class="chay">CHẠY</button><button id="kP">▶</button></div>
   </div>
 </div>
@@ -84,9 +86,17 @@ function vaoMan() { const c = capDo(); const cac = [120, 300, 480]; CUA = { x: c
   Object.assign(P, { x: 300, y: 740, huong: 0, tocDo: 0 }); Object.assign(B, { x: rnd(80, 520), dir: Math.random() < .5 ? -1 : 1, pha: 'tuan', t: 0, het: rnd(...c.tuan), gia: false }); S.tg = 0; }
 
 /* ---------------- camera + MediaPipe Pose ---------------- */
-const CAM = { on: false, pl: null, guong: true, ds: null, lt: 0, mat: 0, nangLuong: 0, yaw: 0, dong: 0, nen: [], nguong: .55, truoc: null, hetNguoi: 0, ok: false, loi: '' };
+const CAM = { on: false, pl: null, mat: localStorage.getItem('tron_cam') || 'user', guong: localStorage.getItem('tron_guong') != null ? localStorage.getItem('tron_guong') === '1' : (localStorage.getItem('tron_cam') || 'user') === 'user', ds: null, lt: 0, mat: 0, nangLuong: 0, yaw: 0, dong: 0, nen: [], nguong: .55, truoc: null, hetNguoi: 0, ok: false, loi: '' };
+async function moLuong() {
+  try { if (VID.srcObject) VID.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+  const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: CAM.mat }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  VID.srcObject = st; await VID.play().catch(() => {}); CAM.on = true; CAM.ds = null; CAM.lt = 0; $('camNut').style.display = 'flex'; }
+/* 21/12 anh Linh: "camera bị ngược, cho nút quay camera" — đổi camera trước/sau + lật hình gương */
+$('bDoiCam').onclick = async () => { CAM.mat = CAM.mat === 'user' ? 'environment' : 'user'; CAM.guong = CAM.mat === 'user'; try { localStorage.setItem('tron_cam', CAM.mat); localStorage.removeItem('tron_guong'); } catch (e) {}
+  try { await moLuong(); moi(CAM.mat === 'user' ? 'Camera trước' : 'Camera sau', 1.2); } catch (e) { CAM.mat = CAM.mat === 'user' ? 'environment' : 'user'; CAM.guong = CAM.mat === 'user'; moi('Máy không có camera này', 1.6); try { await moLuong(); } catch (x) {} } };
+$('bLat').onclick = () => { CAM.guong = !CAM.guong; CAM.ds = null; try { localStorage.setItem('tron_guong', CAM.guong ? '1' : '0'); } catch (e) {} moi(CAM.guong ? 'Hình kiểu gương' : 'Hình không lật', 1.2); };
 async function batCam() {
-  try { const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); VID.srcObject = st; await VID.play().catch(() => {}); CAM.on = true; }
+  try { await moLuong(); }
   catch (e) { CAM.loi = 'Không mở được camera — chơi bằng nút bấm.'; return false; }
   try { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
     const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: d }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5 });
