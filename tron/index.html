@@ -37,7 +37,7 @@ html,body{height:100%;background:#071a19;color:#fff;font-family:"Be Vietnam Pro"
 </head>
 <body>
 <div id="app">
-  <div id="gWrap"><canvas id="g"></canvas><div id="ver">21/12 · thử 1</div></div>
+  <div id="gWrap"><canvas id="g"></canvas><div id="ver">21/12 · thử 2</div></div>
   <div id="cWrap"><video id="v" playsinline muted autoplay></video><canvas id="cv"></canvas>
     <div id="dk"><button id="kT">◀</button><button id="kC" class="chay">CHẠY</button><button id="kP">▶</button></div>
   </div>
@@ -47,7 +47,7 @@ html,body{height:100%;background:#071a19;color:#fff;font-family:"Be Vietnam Pro"
 /* =====================================================================
    TRỐN VÀO XEM CANH HẦU — bản thử 1 (21/12/2026) theo ý anh Linh:
    - Vung 2 tay lên xuống như chạy => nhân vật chạy; vung càng nhanh chạy càng nhanh
-   - Quay mặt sang trái/phải => nhân vật rẽ theo hướng đó
+   - Xoay/nghiêng VAI sang trái/phải => nhân vật rẽ theo hướng đó (mặt vẫn nhìn thẳng)
    - Bảo vệ đi tuần qua lại; khi quay xuống soi đèn ~3 giây thì phải NGỒI IM
    - Chạy được vào chiếu xem hầu (chỗ chỉ định, sau cổng) là thắng
    ===================================================================== */
@@ -99,9 +99,9 @@ function docCam(now) {
   const L = kq && kq.landmarks && kq.landmarks[0], dt = CAM.lt ? clamp((now - CAM.lt) / 1000, .005, .2) : .033; CAM.lt = now;
   if (!L) { CAM.ds = null; CAM.hetNguoi += dt; CAM.nangLuong *= Math.pow(.2, dt); return; }
   CAM.hetNguoi = 0;
-  const p = {}; for (const i of DIEM) { const q = L[i]; p[i] = { x: CAM.guong ? 1 - q.x : q.x, y: q.y, v: q.visibility == null ? 1 : q.visibility }; }
+  const p = {}; for (const i of DIEM) { const q = L[i]; p[i] = { x: CAM.guong ? 1 - q.x : q.x, y: q.y, z: q.z || 0, v: q.visibility == null ? 1 : q.visibility }; }
   // làm mượt nhẹ để bớt rung số
-  if (CAM.ds) for (const i of DIEM) { p[i].x = CAM.ds[i].x * .45 + p[i].x * .55; p[i].y = CAM.ds[i].y * .45 + p[i].y * .55; }
+  if (CAM.ds) for (const i of DIEM) { p[i].x = CAM.ds[i].x * .45 + p[i].x * .55; p[i].y = CAM.ds[i].y * .45 + p[i].y * .55; p[i].z = CAM.ds[i].z * .45 + p[i].z * .55; }
   const vai = Math.max(.06, Math.hypot(p[11].x - p[12].x, p[11].y - p[12].y)), sy = (p[11].y + p[12].y) / 2, sx = (p[11].x + p[12].x) / 2;
   if (CAM.ds) {
     const t = CAM.ds;
@@ -113,9 +113,13 @@ function docCam(now) {
     let m = 0, n = 0; for (const i of DIEM) { if (p[i].v < .3) continue; const w = i >= 13 ? .7 : 1; m += w * Math.hypot(p[i].x - t[i].x, p[i].y - t[i].y); n += w; }
     const vd = n ? m / n / vai / dt : 0; CAM.dong += (vd - CAM.dong) * (1 - Math.exp(-dt / .18));
   }
-  // quay mặt: mũi lệch khỏi giữa 2 tai (chính) + lệch khỏi giữa 2 vai (phụ)
-  const tai = Math.max(.02, Math.abs(p[7].x - p[8].x)), yTai = (p[0].x - (p[7].x + p[8].x) / 2) / tai, yVai = (p[0].x - sx) / vai;
-  CAM.yaw += ((yTai * .65 + yVai * .5) - CAM.yaw) * (1 - Math.exp(-dt / .15));
+  // 21/12 anh Linh: RẼ THEO VAI (mặt vẫn nhìn thẳng màn hình để biết lúc nào dừng)
+  //  - xoay vai: vai phải (12) chồm ra trước => rẽ trái; vai trái (11) chồm ra trước => rẽ phải   (độ sâu z)
+  //  - nghiêng vai: vai trái thấp hơn => rẽ trái; vai phải thấp hơn => rẽ phải
+  const xoay = (p[12].z - p[11].z) / vai, nghieng = (p[12].y - p[11].y) / vai;
+  const chuan = (v, chet, du) => Math.abs(v) < chet ? 0 : clamp((Math.abs(v) - chet) / (du - chet), 0, 1) * Math.sign(v);
+  const re = clamp(chuan(xoay, .14, .5) + chuan(nghieng, .09, .32), -1, 1);
+  CAM.yaw += (re - CAM.yaw) * (1 - Math.exp(-dt / .25));
   p.sy = sy; p.vai = vai; CAM.ds = p; }
 
 /* ---------------- điều khiển dự phòng (phím / nút) ---------------- */
@@ -129,7 +133,7 @@ const dungPhim = () => !CAM.ok;
 function dauVao() {
   if (!dungPhim()) {
     const tocDo = clamp((CAM.nangLuong - 1.1) / 5.5, 0, 1);
-    const y = CAM.yaw, re = Math.abs(y) < .13 ? 0 : clamp((Math.abs(y) - .13) / .4, 0, 1) * Math.sign(y);
+    const re = Math.abs(CAM.yaw) < .06 ? 0 : CAM.yaw;
     return { tocDo: CAM.ds ? tocDo : 0, re, dong: CAM.ds ? CAM.dong : 9, coNguoi: !!CAM.ds || CAM.hetNguoi < .6 };
   }
   const dong = (PHIM.chay || PHIM.trai || PHIM.phai) ? 2 : 0;
@@ -266,7 +270,7 @@ function veGame(t) {
   // chữ lớn giữa màn
   c.textAlign = 'center';
   const chuLon = (txt, mau, y = 470, size = 44, phu) => { c.font = `900 ${size}px "Be Vietnam Pro"`; c.lineWidth = 8; c.strokeStyle = 'rgba(0,0,0,.65)'; c.strokeText(txt, 300, y); c.fillStyle = mau; c.fillText(txt, 300, y); if (phu) { c.font = '800 17px "Be Vietnam Pro"'; c.lineWidth = 5; c.strokeText(phu, 300, y + 32); c.fillStyle = '#fff'; c.fillText(phu, 300, y + 32); } };
-  if (S.pha === 'demnguoc') chuLon(String(Math.ceil(S.dem)), '#ffe08a', 470, 90, 'Vung tay để chạy · quay mặt để rẽ');
+  if (S.pha === 'demnguoc') chuLon(String(Math.ceil(S.dem)), '#ffe08a', 470, 90, 'Vung tay để chạy · xoay vai để rẽ');
   else if (S.pha === 'choi' && B.pha === 'bao' && !B.gia) chuLon('E HÈM…', '#ffe08a', 470, 40, 'Bảo vệ sắp quay lại!');
   else if (S.pha === 'choi' && B.pha === 'bao') chuLon('E HÈM…', '#ffe08a', 470, 40, 'Bảo vệ sắp quay lại!');
   else if (S.pha === 'choi' && B.pha === 'soi') { const con = Math.max(0, B.het - B.t); chuLon('NGỒI IM!', '#ff6b5a', 470, 54, `Đèn đang soi · còn ${con.toFixed(1)} giây`); }
@@ -290,7 +294,7 @@ function veCam(t) {
     c.lineCap = 'round'; c.lineWidth = 5 * s; c.strokeStyle = soi ? 'rgba(255,107,90,.85)' : 'rgba(111,224,138,.85)';
     for (const [a, b] of [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16]]) { const A = pt(a), Bb = pt(b); c.beginPath(); c.moveTo(...A); c.lineTo(...Bb); c.stroke(); }
     c.fillStyle = '#ffe08a'; for (const i of [15, 16]) { const A = pt(i); c.beginPath(); c.arc(A[0], A[1], 7 * s, 0, 7); c.fill(); }
-    const N = pt(0); c.fillStyle = 'rgba(255,224,138,.9)'; c.beginPath(); c.arc(N[0], N[1], 5 * s, 0, 7); c.fill(); }
+    c.fillStyle = '#ffe08a'; for (const i of [11, 12]) { const A = pt(i); c.beginPath(); c.arc(A[0], A[1], 8 * s, 0, 7); c.fill(); } }
   const dv = dauVao();
   // thanh "vung tay"
   const bx = 12 * s, by = 16 * s, bh = h - 32 * s, bw = 14 * s;
@@ -304,8 +308,8 @@ function veCam(t) {
     const tile = clamp(dv.dong / (CAM.nguong * 2), 0, 1); c.fillStyle = dv.dong > CAM.nguong ? '#ff6b5a' : '#6fe08a'; c.fillRect(mx, my, mw * tile, 14 * s);
     c.fillStyle = '#fff'; c.fillRect(mx + mw * .5 - 1.5 * s, my - 4 * s, 3 * s, 22 * s);
     c.font = `900 ${13 * s}px "Be Vietnam Pro"`; c.fillText(dv.dong > CAM.nguong ? 'ĐANG NHÚC NHÍCH!' : 'Im lặng… giữ nguyên', w / 2, my - 8 * s); }
-  else if (S.pha === 'choi') { c.fillStyle = 'rgba(255,255,255,.85)'; c.font = `800 ${12 * s}px "Be Vietnam Pro"`; c.fillText(dungPhim() ? 'Giữ CHẠY để chạy · ◀ ▶ để rẽ' : 'Vung 2 tay lên xuống như chạy · quay mặt để rẽ', w / 2, h - 14 * s); }
-  if (CAM.on && CAM.ok && !CAM.ds && S.pha !== 'menu') { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, h / 2 - 20 * s, w, 40 * s); c.fillStyle = '#ffe08a'; c.font = `900 ${14 * s}px "Be Vietnam Pro"`; c.fillText('Lùi ra cho camera thấy đầu, vai và 2 tay', w / 2, h / 2 + 5 * s); }
+  else if (S.pha === 'choi') { c.fillStyle = 'rgba(255,255,255,.85)'; c.font = `800 ${12 * s}px "Be Vietnam Pro"`; c.fillText(dungPhim() ? 'Giữ CHẠY để chạy · ◀ ▶ để rẽ' : 'Vung 2 tay như chạy · xoay/nghiêng vai để rẽ', w / 2, h - 14 * s); }
+  if (CAM.on && CAM.ok && !CAM.ds && S.pha !== 'menu') { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, h / 2 - 20 * s, w, 40 * s); c.fillStyle = '#ffe08a'; c.font = `900 ${14 * s}px "Be Vietnam Pro"`; c.fillText('Lùi ra cho camera thấy rõ 2 vai và 2 tay', w / 2, h / 2 + 5 * s); }
   if (S.pha === 'chinh') { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(0, h / 2 - 34 * s, w, 68 * s); c.fillStyle = '#ffe08a'; c.font = `900 ${17 * s}px "Be Vietnam Pro"`; c.fillText('Ngồi im để máy làm quen…', w / 2, h / 2 - 4 * s);
     c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(w * .2, h / 2 + 10 * s, w * .6, 8 * s); c.fillStyle = '#6fe08a'; c.fillRect(w * .2, h / 2 + 10 * s, w * .6 * clamp(S.chinhT / 2.2, 0, 1), 8 * s); }
 }
@@ -322,7 +326,7 @@ function vong(now) { const dt = tTruoc ? Math.min(.05, (now - tTruoc) / 1000) : 
 function manDau() { $('man').style.display = 'flex'; $('man').innerHTML = `<div class="the"><div class="k">GAME CAMERA · BẢN THỬ</div><h1>🏮 Trốn Vào Xem Canh Hầu</h1>
   <p>Bảo vệ đang đi tuần trước cổng đền. Chạy lén vào <b>chỗ xem hầu</b> mà không để bị bắt!</p>
   <ul><li><i>🙌</i><span><b>Vung 2 tay lên xuống</b> như đang chạy. Vung càng nhanh chạy càng nhanh.</span></li>
-  <li><i>↔️</i><span><b>Quay mặt sang trái/phải</b> để rẽ về hướng đó, tìm đúng cổng đang mở.</span></li>
+  <li><i>↔️</i><span><b>Xoay vai hoặc nghiêng người sang trái/phải</b> để rẽ về hướng đó. Mặt vẫn nhìn thẳng màn hình để canh bảo vệ.</span></li>
   <li><i>🔦</i><span>Nghe <b>"E hèm…"</b> là bảo vệ sắp quay lại soi đèn: <b>NGỒI IM khoảng 3 giây</b>. Nhúc nhích là bị bắt, lùi về sau.</span></li>
   <li><i>⚠️</i><span>Đừng đâm vào bảo vệ. Có <b>3 mạng</b>, càng lên màn bảo vệ càng nhanh và hay giả vờ quay.</span></li></ul>
   <p style="font-size:12px;opacity:.8">Dựng điện thoại trước mặt, để camera thấy <b>đầu, vai và 2 tay</b>.</p>
