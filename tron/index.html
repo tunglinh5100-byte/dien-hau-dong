@@ -32,15 +32,15 @@ html,body{height:100%;background:#071a19;color:#fff;font-family:"Be Vietnam Pro"
 #dk{position:absolute;left:0;right:0;bottom:10px;z-index:5;display:none;justify-content:center;gap:10px}
 #dk button{width:74px;height:62px;border-radius:16px;border:2px solid rgba(255,224,138,.6);background:rgba(8,35,31,.85);color:#ffe08a;font:900 18px "Be Vietnam Pro",sans-serif}
 #dk button.chay{width:110px}
-#camNut{position:absolute;top:8px;left:56%;transform:translateX(-50%);z-index:6;display:none;gap:6px}#camNut button{padding:7px 11px;border-radius:12px;border:1px solid rgba(255,224,138,.6);background:rgba(4,17,15,.75);color:#ffe08a;font:900 12px "Be Vietnam Pro",sans-serif;white-space:nowrap}
+#camNut{position:absolute;top:104px;right:8px;z-index:6;display:none;flex-direction:column;align-items:flex-end;gap:6px}#camNut button{padding:7px 11px;border-radius:12px;border:1px solid rgba(255,224,138,.6);background:rgba(4,17,15,.75);color:#ffe08a;font:900 12px "Be Vietnam Pro",sans-serif;white-space:nowrap}
 #ver{position:absolute;left:10px;bottom:4px;font-size:9px;color:rgba(255,255,255,.35);z-index:4}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="gWrap"><canvas id="g"></canvas><div id="ver">21/12 · thử 4</div></div>
+  <div id="gWrap"><canvas id="g"></canvas><div id="ver">21/12 · thử 5</div></div>
   <div id="cWrap"><video id="v" playsinline muted autoplay></video><canvas id="cv"></canvas>
-    <div id="camNut"><button id="bDoiCam">🔄 Đổi cam</button><button id="bLat">⇋ Lật</button></div>
+    <div id="camNut"><button id="bDoiCam">🔄 Đổi cam</button><button id="bLat">⇋ Lật</button><button id="bXoay">↻ Xoay 0°</button></div>
     <div id="dk"><button id="kT">◀</button><button id="kC" class="chay">CHẠY</button><button id="kP">▶</button></div>
   </div>
 </div>
@@ -81,7 +81,7 @@ const S = { pha: 'menu', lv: 1, mang: 3, tg: 0, tBat: 0, lyDo: '', best: +(local
 const P = { x: 300, y: 740, huong: 0, tocDo: 0, buoc: 0, nhay: 0 };   // người chơi
 const B = { x: 120, y: 292, dir: 1, pha: 'tuan', t: 0, het: 4, mat: 'phai', van: 0, gia: false }; // bảo vệ
 let CUA = { x: 300, w: 120 };           // cổng mở / chiếu xem hầu
-function capDo() { const L = S.lv; return { vB: 55 + 14 * L, tuan: [Math.max(2.3, 4.2 - .25 * L), Math.max(3.5, 6.8 - .35 * L)], bao: Math.max(.5, .95 - .07 * L), soi: L < 3 ? 3 : rnd(3, 3.6), gia: L >= 2 ? .25 : 0, vMax: 92 + 6 * L, cuaW: Math.max(86, 130 - 8 * L) }; }
+function capDo() { const L = S.lv; return { vB: 55 + 14 * L, tuan: [Math.max(1.8, 2.6 - .15 * L), Math.max(2.8, 4.4 - .25 * L)], bao: Math.max(.5, .95 - .07 * L), soi: L < 3 ? 3 : rnd(3, 3.6), gia: L >= 2 ? .25 : 0, vMax: 40 + 4 * L, cuaW: Math.max(86, 130 - 8 * L) }; }
 function vaoMan() { const c = capDo(); const cac = [120, 300, 480]; CUA = { x: cac[(S.lv * 7 + Math.floor(Math.random() * 3)) % 3] + rnd(-30, 30), w: c.cuaW };
   Object.assign(P, { x: 300, y: 740, huong: 0, tocDo: 0 }); Object.assign(B, { x: rnd(80, 520), dir: Math.random() < .5 ? -1 : 1, pha: 'tuan', t: 0, het: rnd(...c.tuan), gia: false }); S.tg = 0; }
 
@@ -103,9 +103,17 @@ async function batCam() {
     try { CAM.pl = await V.PoseLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { CAM.pl = await V.PoseLandmarker.createFromOptions(fs, o('CPU')); }
     CAM.ok = true; return true; }
   catch (e) { CAM.loi = 'Không tải được bộ nhận dáng — chơi bằng nút bấm.'; return false; } }
+/* 21/12 anh Linh: webcam máy bàn bị lắp ngược (lộn đầu) => xoay hình 0/180/90/270 trước khi nhận dáng */
+CAM.xoay = +(localStorage.getItem('tron_xoay') || 0); CAM.tuXoay = 0; CAM.daChinhXoay = localStorage.getItem('tron_xoay') != null;
+const SRC = document.createElement('canvas'), sx_ = SRC.getContext('2d');
+function nguon() { if (!CAM.xoay) return VID; const vw = VID.videoWidth, vh = VID.videoHeight; if (!vw) return VID; const doc = CAM.xoay % 180 !== 0;
+  const w = doc ? vh : vw, h = doc ? vw : vh; if (SRC.width !== w || SRC.height !== h) { SRC.width = w; SRC.height = h; }
+  sx_.setTransform(1, 0, 0, 1, 0, 0); sx_.translate(w / 2, h / 2); sx_.rotate(CAM.xoay * Math.PI / 180); sx_.drawImage(VID, -vw / 2, -vh / 2); return SRC; }
+function datXoay(d, tuDong) { CAM.xoay = d; CAM.ds = null; CAM.lt = 0; CAM.nen = []; try { localStorage.setItem('tron_xoay', d); } catch (e) {} $('bXoay').textContent = `↻ Xoay ${d}°`; moi(tuDong ? `Camera bị ngược — đã tự xoay ${d}°` : `Xoay camera ${d}°`, 1.6); }
+$('bXoay').onclick = () => { CAM.daChinhXoay = true; datXoay({ 0: 180, 180: 90, 90: 270, 270: 0 }[CAM.xoay]); };
 const DIEM = [0, 7, 8, 11, 12, 13, 14, 15, 16];
 function docCam(now) {
-  if (!CAM.ok || VID.readyState < 2) return; let kq; try { kq = CAM.pl.detectForVideo(VID, now); } catch (e) { return; }
+  if (!CAM.ok || VID.readyState < 2) return; const NG = nguon(); let kq; try { kq = CAM.pl.detectForVideo(NG, now); } catch (e) { return; }
   const L = kq && kq.landmarks && kq.landmarks[0], dt = CAM.lt ? clamp((now - CAM.lt) / 1000, .005, .2) : .033; CAM.lt = now;
   if (!L) { CAM.ds = null; CAM.hetNguoi += dt; CAM.nangLuong *= Math.pow(.2, dt); return; }
   CAM.hetNguoi = 0;
@@ -130,6 +138,8 @@ function docCam(now) {
   const chuan = (v, chet, du) => Math.abs(v) < chet ? 0 : clamp((Math.abs(v) - chet) / (du - chet), 0, 1) * Math.sign(v);
   const re = clamp(chuan(xoay, .14, .5) + chuan(nghieng, .09, .32), -1, 1);
   CAM.yaw += (re - CAM.yaw) * (1 - Math.exp(-dt / .25));
+  if (!CAM.daChinhXoay) { if (p[0].y > sy + vai * .25 && p[0].v > .5) CAM.tuXoay++; else CAM.tuXoay = Math.max(0, CAM.tuXoay - 2);
+    if (CAM.tuXoay > 25) { CAM.tuXoay = 0; CAM.daChinhXoay = true; datXoay((CAM.xoay + 180) % 360, true); return; } }
   p.sy = sy; p.vai = vai; CAM.ds = p; }
 
 /* ---------------- điều khiển dự phòng (phím / nút) ---------------- */
@@ -156,7 +166,7 @@ function batBi(lyDo) { if (S.pha !== 'choi') return; S.pha = 'bat'; S.tBat = 1.8
 function capNhat(dt) {
   const c = capDo(), dv = dauVao();
   if (S.pha === 'demnguoc') { S.dem -= dt; if (S.dem <= 0) { S.pha = 'choi'; AM.chieng(); } }
-  if (S.pha === 'bat') { S.tBat -= dt; if (S.tBat <= 0) { S.mang--; if (S.mang <= 0) { ketThuc(false); return; } P.y = Math.min(740, P.y + 280); P.x = clamp(P.x, 40, 560); P.tocDo = 0; B.pha = 'tuan'; B.t = 0; B.het = rnd(...c.tuan); CANH.nghi = 0; S.pha = 'choi'; } }
+  if (S.pha === 'bat') { S.tBat -= dt; if (S.tBat <= 0) { S.mang--; if (S.mang <= 0) { ketThuc(false); return; } P.y = Math.min(740, P.y + 200); P.x = clamp(P.x, 40, 560); P.tocDo = 0; B.pha = 'tuan'; B.t = 0; B.het = rnd(...c.tuan); CANH.nghi = 0; S.pha = 'choi'; } }
   if (S.pha === 'thang') { S.tThang -= dt; if (S.tThang <= 0) { S.lv++; vaoMan(); S.pha = 'demnguoc'; S.dem = 3; } }
   const choi = S.pha === 'choi'; if (choi) S.tg += dt;
 
@@ -292,9 +302,9 @@ function veGame(t) {
 /* ---------------- vẽ khung camera ---------------- */
 function veCam(t) {
   const c = cx, w = CV.width, h = CV.height; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
-  let vr = 4 / 3; const coVid = CAM.on && VID.videoWidth; if (coVid) vr = VID.videoWidth / VID.videoHeight;
+  let vr = 4 / 3; const coVid = CAM.on && VID.videoWidth, NG = coVid ? nguon() : null; if (coVid) vr = (NG.videoWidth || NG.width) / (NG.videoHeight || NG.height);
   const k = Math.max(w / (h * vr), 1) , dw = Math.max(w, h * vr), dh = dw / vr, ox = (w - dw) / 2, oy = (h - dh) / 2;   // object-fit: cover
-  if (coVid) { c.save(); if (CAM.guong) { c.translate(w, 0); c.scale(-1, 1); } c.drawImage(VID, CAM.guong ? w - ox - dw : ox, oy, dw, dh); c.restore(); }
+  if (coVid) { c.save(); if (CAM.guong) { c.translate(w, 0); c.scale(-1, 1); } c.drawImage(NG, CAM.guong ? w - ox - dw : ox, oy, dw, dh); c.restore(); }
   else { c.fillStyle = '#0b2522'; c.fillRect(0, 0, w, h); }
   c.fillStyle = 'rgba(4,17,15,.25)'; c.fillRect(0, 0, w, h);
   const s = DPR; const soi = S.pha === 'choi' && B.pha === 'soi';
@@ -352,7 +362,7 @@ function manHet() { $('man').style.display = 'flex'; $('man').innerHTML = `<div 
   <button class="nut" id="bLai">Chơi lại</button></div>`; noi('Hết mạng rồi. Chơi lại nhé!');
   $('bLai').onclick = () => batDau(CAM.ok); }
 
-coKhung(); veNen(); vaoMan(); manDau(); requestAnimationFrame(vong);
+$('bXoay').textContent = `↻ Xoay ${CAM.xoay}°`; coKhung(); veNen(); vaoMan(); manDau(); requestAnimationFrame(vong);
 window.__t = { S, P, B, CAM, CUA: () => CUA, capDo };
 </script>
 </body>
