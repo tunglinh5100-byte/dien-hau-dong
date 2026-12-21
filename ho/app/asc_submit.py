@@ -21,6 +21,15 @@ def tai_len(ops, data):
         h = {x['name']: x['value'] for x in o.get('requestHeaders', [])}
         r = urllib.request.Request(o['url'], method=o['method'], data=data[o['offset']:o['offset'] + o['length']], headers=h)
         urllib.request.urlopen(r).read()
+# --- rút bản đang chờ duyệt về để sửa (HUY=1)
+if os.environ.get('HUY') == '1':
+    for st in ('WAITING_FOR_REVIEW', 'UNRESOLVED_ISSUES', 'READY_FOR_REVIEW'):
+        for rs in api(f'/v1/reviewSubmissions?filter[app]={APP}&filter[state]={st}&limit=10')['data']:
+            api(f"/v1/reviewSubmissions/{rs['id']}", 'PATCH', {'data': {'type': 'reviewSubmissions', 'id': rs['id'], 'attributes': {'canceled': True}}}); print('đã rút', rs['id'], st)
+    for i in range(40):
+        st = {x['attributes']['versionString']: x['attributes']['appStoreState'] for x in api(f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=10')['data']}; print(st)
+        if not any(v in ('WAITING_FOR_REVIEW', 'IN_REVIEW') for v in st.values()): break
+        time.sleep(15)
 # --- phiên bản đang soạn
 VER = os.environ.get('VER') or ''
 vs = api(f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=10')['data']
