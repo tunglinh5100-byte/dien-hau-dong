@@ -7,10 +7,12 @@ def api(p, m='GET', b=None):
     r = urllib.request.Request('https://api.appstoreconnect.apple.com' + p, method=m, data=json.dumps(b).encode() if b else None, headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'})
     try:
         with urllib.request.urlopen(r) as f: t = f.read(); return json.loads(t) if t else {}
-    except urllib.error.HTTPError as e: print(m, p, e.code, e.read().decode()[:2000]); sys.exit(1)
+    except urllib.error.HTTPError as e: print(m, p, e.code, e.read().decode()[:6000]); sys.exit(1)
 subs = api(f'/v1/reviewSubmissions?filter[app]={APP}&limit=10')['data']
 for s in subs: print('submission', s['id'], s['attributes']['state'])
 s = next((x for x in subs if x['attributes']['state'] == 'UNRESOLVED_ISSUES'), None)
 if not s: sys.exit('không có bản nào đang Unresolved Issues')
+for it in api(f"/v1/reviewSubmissions/{s['id']}/items")['data']: print('item', it['id'], it['attributes'])
+for v in api(f'/v1/apps/{APP}/appStoreVersions?limit=5&include=build')['data']: print('version', v['attributes']['versionString'], v['attributes']['appStoreState'], v['relationships'].get('build', {}).get('data'))
 api(f"/v1/reviewSubmissions/{s['id']}", 'PATCH', {'data': {'type': 'reviewSubmissions', 'id': s['id'], 'attributes': {'submitted': True}}})
 print('ĐÃ NỘP LẠI', s['id'], api(f"/v1/reviewSubmissions/{s['id']}")['data']['attributes']['state'])
