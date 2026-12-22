@@ -56,7 +56,7 @@ const scX0 = () => 0, scX = x => scX0() + SK * x, scY = y => SY0 + SK * (y - SCR
 const cv = $('cv'), ctx = cv.getContext('2d');
 let DPR = 1;
 const LAMDEP = { on: (Q.get('lamdep') ?? localStorage.getItem('bvch_lamdep') ?? '1') !== '0' };
-function coGian() { const s = Math.min(innerWidth / W, innerHeight / H); DPR = Math.min(2, (window.devicePixelRatio || 1) * s); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
+function coGian() { const s = Math.min(innerWidth / W, innerHeight / H); DPR = Math.max(2, Math.min(3, (window.devicePixelRatio || 1) * s));   /* 22/12 anh Linh: lên live bị mờ — luôn vẽ ít nhất gấp đôi (1080×1920) cho TikTok Live Studio phóng không bị nhoè */ cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
   const n = $('nut'), L = (innerWidth - W * s) / 2, T = (innerHeight - H * s) / 2; n.style.right = (L + 8 * s) + 'px'; n.style.bottom = (T + 8 * s) + 'px'; n.style.left = 'auto'; n.style.top = 'auto'; n.style.transform = `scale(${Math.min(1, s * 1.25)})`; n.style.transformOrigin = 'right bottom'; }
 addEventListener('resize', coGian); coGian();
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -170,11 +170,6 @@ const AO_RE = new RegExp('(^|\\s)(?:(?:con|em|cho|xin|minh|toi|muon|doi|thay|mac
 function xemChat(ten, txt) { const n = String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9\s.!?]/g, ' ').replace(/\s+/g, ' ').trim();
   const c = CHO.find(c => c.ten === ten && !c.ra); if (/^(nam|nu)$/.test(n)) { XEM_SEX[ten] = n; if (c) c.nhay = 1; return; }
   const m = n.match(AO_RE); if (!m) return; const a = AO_MAU.find(x => new RegExp('^(' + x[0] + ')$').test(m[2])); if (!a) return; AO_XEM[ten] = a[1]; if (c) { c.nhay = 1; no(c.x, c.y - 30, a[1], 12); chu(c.x, c.y - 70, tenNgan(ten) + ' mặc áo ' + a[2], '#fff', 1.8); } }
-/* chỉ để TEST (link có ?demo=1): người xem giả tự share vào cho đủ chiếu, thả tim, đổi áo — không bao giờ bật trên live thật */
-if (/[?&]demo=1/.test(location.search)) { const TEN = ['Lan Anh', 'Minh Tú', 'Bảo Ngọc', 'Thu Hà', 'Đức Anh', 'Phương Thảo', 'Mai Chi', 'Quốc Huy', 'Hồng Nhung', 'Bé Na', 'Tuấn Kiệt', 'Kim Ngân', 'Khánh Linh', 'Thanh Tâm', 'Hải Yến', 'Văn Long', 'Ngọc Bích', 'Gia Bảo'], AO = ['áo vàng', 'áo đỏ', 'áo xanh lá', 'áo tím', 'áo hồng', 'áo trắng', 'áo xanh dương', 'áo cam', 'nam', 'nữ'];
-  setInterval(() => { const ngoi = new Set(CHO.filter(c => c.ten).map(c => c.ten).concat(HANG)); const moi = TEN.filter(t => !ngoi.has(t)); if (moi.length && (CHO.some(c => !c.ten) || HANG.length < 2)) xemShare(moi[Math.floor(Math.random() * moi.length)]); }, 1500);
-  setInterval(() => { CHO.forEach(c => { if (c.ten && Math.random() < .5) xemTim(c.ten); }); }, 25000);
-  setInterval(() => { const c = CHO.filter(c => c.ten); if (c.length) xemChat(c[Math.floor(Math.random() * c.length)].ten, AO[Math.floor(Math.random() * AO.length)]); }, 7000); }
 function capCho(dt) { const tn = nowS(); for (const c of CHO) { c.nhay = Math.max(0, c.nhay - dt * 1.5); if (c.ten && !c.ra && tn - c.tim > CHO_TIM) xemRa(c, 'tim'); if (c.ra && tn - c.raT > 1.4) { c.ten = ''; c.ra = 0; } } lapCho(); }
 /* áo dài: dùng lại nhân vật con nhang ngồi chiếu (../cnm) như bản cho người xem vào chiếu */
 const CNM = { ok: 0, img: {}, meta: null, tint: new Map() };
