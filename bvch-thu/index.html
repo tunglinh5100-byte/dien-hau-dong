@@ -120,8 +120,18 @@ function donVideo() { const g = gia(), giu = new Set(g.steps.map(x => x.src)); c
 function batGia(i) { TT.mang = MANG_GIA; G.i = (i + GIAS.length) % GIAS.length; datMaGia(); MA[0].hp = 1; MA[0].chay = 0; MA[0].ben = MA_BEN; G.buoc = ''; G.tg = 0; G.tong = tongGia(gia()); G.xong = 0; DOT.n = 0; DOT.trum = false; NHAC.file = null; try { NHAC.au.pause(); } catch (e) {} vaoBuoc(0); donVideo();
   const g = gia(); anh('../nen/dien-' + g.nen + '.jpg?v=1'); anh('../nen/dien-' + GIAS[(G.i + 1) % GIAS.length].nen + '.jpg?v=1');
   bao(`⚔️ Ải ${G.i + 1}/${GIAS.length} · ${g.ten}`, g.chu + ' — ' + g.y, '#ffe39a', 4.2); localStorage.setItem('bvch_gia', g.id); }
-function buocNhac(dt) { const g = gia(), s = g.steps[G.b]; if (!s) return; G.tBuoc += dt; G.tg += dt;
-  let het; if (s.au && NHAC.on && !NHAC.au.error) { const t = NHAC.au.currentTime; het = NHAC.au.ended || t >= s.b - .05 || (NHAC.au.paused && G.tBuoc > (s.b - s.a) + 3); }
+/* 23/12: nhạc mất giữa live → canh nhạc: nếu nhạc đứng/lỗi/bị dừng thì tự phát lại, lỗi tải thì nạp lại file và tua về đúng chỗ */
+const CANH = { t: -1, dung: 0, lan: 0 };
+function canhNhac(dt, s) { if (!s || !s.au || !NHAC.on || TT.st !== 'choi' || document.hidden) { CANH.dung = 0; return; } const au = NHAC.au, t = au.currentTime;
+  if (au.ended || t >= s.b - .2) { CANH.dung = 0; CANH.t = t; return; }
+  if (au.error || au.paused || Math.abs(t - CANH.t) < .001) CANH.dung += dt; else CANH.dung = 0; CANH.t = t;
+  if (CANH.dung < 1.5) return; CANH.dung = 0; CANH.lan++;
+  const viTri = clamp(s.a + G.tBuoc, s.a, s.b - .3);
+  if (au.error || au.networkState === 3 || CANH.lan % 3 === 0) { const keo = au.error ? viTri : (t > s.a ? t : viTri); au.src = '../' + s.au + (s.au.includes('?') ? '&' : '?') + 'r=' + Date.now(); au.addEventListener('loadedmetadata', () => { try { au.currentTime = keo; } catch (e) {} }, { once: true }); au.load(); }
+  else if (t < s.a - .5 || t > s.b) { try { au.currentTime = viTri; } catch (e) {} }
+  const p = au.play(); if (p && p.catch) p.catch(() => {}); }
+function buocNhac(dt) { const g = gia(), s = g.steps[G.b]; if (!s) return; G.tBuoc += dt; G.tg += dt; canhNhac(dt, s);
+  let het; if (s.au && NHAC.on && !NHAC.au.error) { const t = NHAC.au.currentTime; het = NHAC.au.ended || t >= s.b - .05 || G.tBuoc > (s.b - s.a) + 8; }
   else het = G.tBuoc >= (s.b - s.a);
   if (het) vaoBuoc(G.b + 1); }
 const MANG_GIA = 3, MOC_MANG = 100000;   /* mỗi giá 3 mạng, giá mới hồi lại 3; mỗi 100K điểm thêm 1 mạng; hết mạng thì không được đổi giá, hết giá phải chơi lại */
@@ -934,7 +944,7 @@ addEventListener('keydown', e => { PHIM[e.key] = 1; if (TT.st !== 'choi') return
     cl.on('connect', () => { cl.subscribe(T_LENH, { qos: 0 }); gui(true); }); cl.on('message', (t, b) => { try { lam(String(b)); } catch (e) {} }); cl.on('error', () => {}); } } catch (e) {}
   (function ntfy() { try { const es = new EventSource('https://ntfy.sh/' + KENH + '/sse'); es.onmessage = e => { try { lam(String(JSON.parse(e.data).message || '').trim()); } catch (x) {} }; es.onerror = () => { es.close(); setTimeout(ntfy, 15000); }; } catch (e) {} })();
   setInterval(() => gui(false), 1000); window.__dk = lam; })();
-window.__bvch = { CHO, HANG, MA, xemShare, xemTim, xemChat, xemRa, mucTieu, LOAI, veSP, VID, NEN, vaoBuoc, HIEP, xeGiaXong, TAY, HERO, xetHat, TT, G, DICH, raChieu, sinh, batGia, VE, xetVong, khopTron, nhanTayGia: (key, pts) => { VE[key] = { pts, n: pts[0].n, cool: 0, tien: 0 }; return xetVong(key, pts[pts.length - 1].t); } };
+window.__bvch = { NHAC, CHO, HANG, MA, xemShare, xemTim, xemChat, xemRa, mucTieu, LOAI, veSP, VID, NEN, vaoBuoc, HIEP, xeGiaXong, TAY, HERO, xetHat, TT, G, DICH, raChieu, sinh, batGia, VE, xetVong, khopTron, nhanTayGia: (key, pts) => { VE[key] = { pts, n: pts[0].n, cool: 0, tien: 0 }; return xetVong(key, pts[pts.length - 1].t); } };
 </script>
 </body>
 </html>
