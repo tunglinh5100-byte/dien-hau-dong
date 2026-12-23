@@ -2,6 +2,7 @@ name: asc-status
 on:
   workflow_dispatch:
     inputs:
+      tai_ve: { description: '1 = xem lượt tải', required: false, default: '' }
       resubmit_app: { description: 'App ID cần nộp lại (để trống = chỉ xem)', required: false, default: '' }
 jobs:
   s:
@@ -10,4 +11,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -q pyjwt cryptography
       - env: { K: "${{ secrets.ASC_KEY_P8_B64 }}", ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}", ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}" }
-        run: echo "$K" | base64 --decode > $RUNNER_TEMP/k.p8 && ASC_P8_PATH=$RUNNER_TEMP/k.p8 python3 ho/app/asc_status.py; if [ -n "${{ inputs.resubmit_app }}" ]; then APP_ID=${{ inputs.resubmit_app }} ASC_P8_PATH=$RUNNER_TEMP/k.p8 python3 ho/app/asc_resubmit.py; fi; rm -f $RUNNER_TEMP/k.p8
+        run: echo "$K" | base64 --decode > $RUNNER_TEMP/k.p8 && ASC_P8_PATH=$RUNNER_TEMP/k.p8 python3 ho/app/asc_status.py; if [ -n "${{ inputs.tai_ve }}" ]; then ASC_P8_PATH=$RUNNER_TEMP/k.p8 python3 ho/app/asc_taive.py; fi; if [ -n "${{ inputs.resubmit_app }}" ]; then APP_ID=${{ inputs.resubmit_app }} ASC_P8_PATH=$RUNNER_TEMP/k.p8 python3 ho/app/asc_resubmit.py; fi; rm -f $RUNNER_TEMP/k.p8
