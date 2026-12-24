@@ -163,7 +163,7 @@ const MA_BEN = 5;   /* chỉ còn 1 mã nên mã chịu được 5 lần bị đ
 const MA = [{ i: 0, ben: MA_BEN, so: 13, c: 'sontrang', y2: undefined, hp: 1, rung: 0, chay: 0, x: (MA_X0 + MA_X1) / 2, y: MA_Y2, to: 1.2 }];
 function datMaGia() { const so = MA_GIA[gia().id] || 13, h = MA_HANG[so - 1]; MA[0].so = so; MA[0].c = h[1]; MA[0].y2 = h[2]; }
 /* ---------- 12 chỗ ngồi cho người xem (share live để vào, bình luận đổi màu áo dài, 3 phút không thả tim thì ra) ---------- */
-const CHO_TIM = 180, CHO = [], HANG = [], AO_XEM = {}, XEM_SEX = {};
+const CHO_HOI = 60, CHO_TIM = 180, CHO = [], HANG = [], AO_XEM = {}, XEM_SEX = {};
 { const tx = k => MA_X0 - 6 + k * ((MA_X1 - MA_X0 + 12) / 5); for (let k = 0; k < 6; k++) CHO.push({ cho: 1, x: tx(k), y: MA_Y - 2, ten: '', vao: 0, tim: 0, nhay: 0 });
   const cx = (MA_X0 + MA_X1) / 2; [-118, -83, -48, 48, 83, 118].forEach(d => CHO.push({ cho: 1, x: cx + d, y: MA_Y2, ten: '', vao: 0, tim: 0, nhay: 0 })); }
 const nowS = () => performance.now() / 1000;
@@ -183,7 +183,8 @@ const AO_RE = new RegExp('(^|\\s)(?:(?:con|em|cho|xin|minh|toi|muon|doi|thay|mac
 function xemChat(ten, txt) { const n = String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9\s.!?]/g, ' ').replace(/\s+/g, ' ').trim();
   const c = CHO.find(c => c.ten === ten && !c.ra); if (/^(nam|nu)$/.test(n)) { XEM_SEX[ten] = n; if (c) c.nhay = 1; return; }
   const m = n.match(AO_RE); if (!m) return; const a = AO_MAU.find(x => new RegExp('^(' + x[0] + ')$').test(m[2])); if (!a) return; AO_XEM[ten] = a[1]; if (c) { c.nhay = 1; no(c.x, c.y - 30, a[1], 12); chu(c.x, c.y - 70, tenNgan(ten) + ' mặc áo ' + a[2], '#fff', 1.8); } }
-function capCho(dt) { const tn = nowS(); for (const c of CHO) { c.nhay = Math.max(0, c.nhay - dt * 1.5); if (c.ten && !c.ra && tn - c.tim > CHO_TIM) xemRa(c, 'tim'); if (c.ra && tn - c.raT > 1.4) { c.ten = ''; c.npc = 0; c.ra = 0; c.trongT = tn; } } lapCho(); if (!HANG.length && CHO.some(c => choTrong(c) && !c.mat && tn - (c.trongT || 0) > 6)) lapGiaLap(); }
+function capCho(dt) { const tn = nowS(); for (const c of CHO) { c.nhay = Math.max(0, c.nhay - dt * 1.5); if (c.ten && !c.ra && tn - c.tim > CHO_TIM) xemRa(c, 'tim'); if (c.ra && tn - c.raT > 1.4) { c.ten = ''; c.npc = 0; c.ra = 0; c.trongT = tn; } } lapCho(); CHO.forEach(c => { if (c.mat && tn - c.raT > CHO_HOI) c.mat = 0; });   /* 24/12 anh Linh: người giả lập cháy thì khoảng 1 phút sau có người khác vào ngồi lại */
+  if (!HANG.length && CHO.some(c => choTrong(c) && !c.mat && tn - (c.trongT || 0) > 6)) lapGiaLap(); }
 /* áo dài: dùng lại nhân vật con nhang ngồi chiếu (../cnm) như bản cho người xem vào chiếu */
 const CNM = { ok: 0, img: {}, meta: null, tint: new Map() };
 fetch('../cnm/meta.json?v=9').then(r => r.json()).then(m => { CNM.meta = m; let n = 0; const A = ['nu', 'nam', 'nuA', 'namA', 'nuK', 'namK', 'nuT', 'namT', 'dem', 'demA']; A.forEach(k => { const im = new Image(); im.onload = () => { if (++n === A.length) CNM.ok = 1; }; im.src = '../cnm/' + k + '.webp?v=9'; CNM.img[k] = im; }); }).catch(() => {});
