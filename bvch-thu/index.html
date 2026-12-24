@@ -394,6 +394,23 @@ async function batCam() { if (TAY.on || TAY.mo) return; TAY.mo = true; const tt 
   } catch (e) { TAY.loi = (e && e.message) || String(e); tt.textContent = '⚠️ Không bật được camera: ' + TAY.loi.slice(0, 80); setTimeout(() => tt.style.display = 'none', 6000); }
   TAY.mo = false; }
 const DC = document.createElement('canvas'), DX = DC.getContext('2d');
+/* 24/12 9h50 anh Linh: trắng mặt, mịn da mà KHÔNG sương mờ — WebGL: chỉ làm mịn (lọc giữ cạnh) + làm trắng ở vùng DA, phần còn lại (tóc, mắt, nền) giữ nguyên độ nét */
+const DEP = { cv: document.createElement('canvas'), gl: null, ok: 0, hong: 0 };
+function khoiDep() { DEP.hong = 1; const gl = DEP.cv.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true }); if (!gl) return;
+  const vs = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision mediump float;uniform sampler2D u;uniform vec2 px;varying vec2 v;
+float da(vec3 c){float y=dot(c,vec3(.299,.587,.114));float cb=-.1687*c.r-.3313*c.g+.5*c.b;float cr=.5*c.r-.4187*c.g-.0813*c.b;
+float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));return smoothstep(.06,.13,sat)*smoothstep(.035,.07,cr)*(1.-smoothstep(.19,.24,cr))*smoothstep(-.24,-.16,cb)*(1.-smoothstep(.02,.07,cb))*smoothstep(.12,.28,y);}
+void main(){vec3 c=texture2D(u,v).rgb;float m=da(c);vec3 s=vec3(0.);float w=0.;
+for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){vec2 o=vec2(float(i),float(j));vec3 q=texture2D(u,v+o*px*1.6).rgb;vec3 d=q-c;float k=exp(-dot(o,o)/8.-dot(d,d)/.012);s+=q*k;w+=k;}
+s/=w;vec3 o=mix(c,s,m*.85);vec3 tr=pow(o,vec3(.74));o=mix(o,tr,m*.9);o=mix(o,o*vec3(1.015,1.,1.03)+.015,m*.6);gl_FragColor=vec4(clamp(o,0.,1.),1.);}`;
+  const sh = (t, x) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }, a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs); if (!a || !b) return;
+  const pr = gl.createProgram(); gl.attachShader(pr, a); gl.attachShader(pr, b); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return; gl.useProgram(pr);
+  const bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); const lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  DEP.gl = gl; DEP.px = gl.getUniformLocation(pr, 'px'); DEP.ok = 1; DEP.cv.addEventListener('webglcontextlost', e => { e.preventDefault(); DEP.ok = 0; DEP.hong = 0; }); }
+function lamDep(src, w, h) { if (!DEP.hong) khoiDep(); if (!DEP.ok) return null; const gl = DEP.gl; w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); if (DEP.cv.width !== w || DEP.cv.height !== h) { DEP.cv.width = w; DEP.cv.height = h; gl.viewport(0, 0, w, h); }
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.uniform2f(DEP.px, 1 / w, 1 / h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return DEP.cv; } catch (e) { return null; } }
 /* 24/12 anh Linh: camera người chơi mờ — hình HIỂN THỊ dùng bản xoay độ phân giải gốc (không bóp 640 như bản đưa cho nhận diện tay) */
 const DCH = document.createElement('canvas'), DXH = DCH.getContext('2d');
 function nguonHien(v) { if (!TAY.xoay) return v; const vw = v.videoWidth, vh = v.videoHeight, nam = TAY.xoay % 180 !== 0, w = nam ? vh : vw, h = nam ? vw : vh;
@@ -717,9 +734,10 @@ function veCam(t) { const c = CAM, v = $('vid'); ctx.save(); ctx.fillStyle = '#1
   ctx.beginPath(); ctx.roundRect(c.x, c.y, c.w, c.h, 10); ctx.clip();
   if (TAY.on && v.readyState >= 2) { const src = nguonHien(v), sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, sc = Math.max(c.w / sw, c.h / sh), dw = sw * sc, dh = sh * sc, ox = c.x + (c.w - dw) / 2, oy = c.y + (c.h - dh) / 2;
     ctx.save(); if (TAY.guong) { ctx.translate(c.x * 2 + c.w, 0); ctx.scale(-1, 1); } if (LAMDEP.on) {   /* 18/12 anh Linh: filter trắng trẻo, xinh xẻo — chỉ đổi hình hiển thị, nhận diện tay vẫn dùng hình gốc */
+      const dep = lamDep(src, Math.min(1400, dw * DPR), Math.min(1400 * dh / dw, dh * DPR)); if (dep) { ctx.filter = 'contrast(1.05) saturate(1.06)'; ctx.drawImage(dep, ox, oy, dw, dh); ctx.filter = 'none'; ctx.globalAlpha = .03; ctx.fillStyle = '#ffb8cc'; ctx.fillRect(ox, oy, dw, dh); ctx.globalAlpha = 1; } else {
       ctx.imageSmoothingQuality = 'high'; ctx.filter = 'url(#lamdep) url(#netcam) contrast(1.14) saturate(1.1)';   /* 24/12 'khá mờ': gamma nhẹ hơn (.62→.8) cho hết bệt sương, tăng tương phản */ ctx.drawImage(src, ox, oy, dw, dh);   /* 18/12 10h44: sáng da kiểu gamma — làm sáng mặt mà không cháy trần/nền sáng */
       ctx.globalAlpha = .1; ctx.globalCompositeOperation = 'lighten'; ctx.filter = 'url(#lamdep) contrast(1.1) blur(.5px)';   /* 24/12: bớt lớp mịn da cho nét */   /* 21/12: bớt mờ cho nét */   /* 10h48: bớt mờ */ ctx.drawImage(src, ox, oy, dw, dh); ctx.globalCompositeOperation = 'source-over';   /* mịn da: lấp vết thâm, nốt tối */
-      ctx.filter = 'none'; ctx.globalAlpha = .035; ctx.fillStyle = '#ffb8cc'; ctx.fillRect(ox, oy, dw, dh); ctx.globalAlpha = 1;   /* hồng hào */
+      ctx.filter = 'none'; ctx.globalAlpha = .035; ctx.fillStyle = '#ffb8cc'; ctx.fillRect(ox, oy, dw, dh); ctx.globalAlpha = 1; }   /* hồng hào */
     } else { ctx.imageSmoothingQuality = 'high'; ctx.filter = 'url(#netcam)'; ctx.drawImage(src, ox, oy, dw, dh); ctx.filter = 'none'; } ctx.restore();
     const P = p => ({ x: ox + p.x * dw, y: oy + p.y * dh }); TAY.P = P; TAY.vung = { x0: (c.x - ox) / dw, x1: (c.x + c.w - ox) / dw, y0: (c.y - oy) / dh, y1: (c.y + c.h - oy) / dh };   /* phần hình camera đang hiện trong khung */
     if (0) { const V = vungDi(), a = P({ x: V.x0, y: V.y0 }), b = P({ x: V.x1, y: V.y1 }); ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(159,224,255,.45)'; ctx.lineWidth = 1.5; ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); ctx.restore(); }   /* khung đi: tay trong khung nét đứt = nhân vật đi khắp chiếu */
@@ -986,7 +1004,7 @@ addEventListener('keydown', e => { PHIM[e.key] = 1; if (TT.st !== 'choi') return
     cl.on('connect', () => { cl.subscribe(T_LENH, { qos: 0 }); gui(true); }); cl.on('message', (t, b) => { try { lam(String(b)); } catch (e) {} }); cl.on('error', () => {}); } } catch (e) {}
   (function ntfy() { try { const es = new EventSource('https://ntfy.sh/' + KENH + '/sse'); es.onmessage = e => { try { lam(String(JSON.parse(e.data).message || '').trim()); } catch (x) {} }; es.onerror = () => { es.close(); setTimeout(ntfy, 15000); }; } catch (e) {} })();
   setInterval(() => gui(false), 1000); window.__dk = lam; })();
-window.__bvch = { NHAC, CHO, HANG, MA, xemShare, xemTim, xemChat, xemRa, mucTieu, LOAI, veSP, VID, NEN, vaoBuoc, HIEP, xeGiaXong, TAY, HERO, xetHat, TT, G, DICH, raChieu, sinh, batGia, VE, xetVong, khopTron, nhanTayGia: (key, pts) => { VE[key] = { pts, n: pts[0].n, cool: 0, tien: 0 }; return xetVong(key, pts[pts.length - 1].t); } };
+window.__bvch = { lamDep, DEP, NHAC, CHO, HANG, MA, xemShare, xemTim, xemChat, xemRa, mucTieu, LOAI, veSP, VID, NEN, vaoBuoc, HIEP, xeGiaXong, TAY, HERO, xetHat, TT, G, DICH, raChieu, sinh, batGia, VE, xetVong, khopTron, nhanTayGia: (key, pts) => { VE[key] = { pts, n: pts[0].n, cool: 0, tien: 0 }; return xetVong(key, pts[pts.length - 1].t); } };
 </script>
 </body>
 </html>
