@@ -40,18 +40,18 @@ const MOC = [ // cảnh chính của mỗi đảo, vẽ quanh (205, 215)
 ];
 const NUT = [[24, 84], [79, 65], [20, 45], [57, 15]];   // vị trí 4 màn (% ngang, % dọc)
 const SAO = f => `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z" fill="${f ? '#ffc62b' : '#ffffff88'}" stroke="${f ? '#c47a00' : '#5a6a86'}" stroke-width="1.500" stroke-linejoin="round"/></svg>`;
-const TIM = f => `<svg viewBox="0 0 24 24"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z" fill="${f ? '#ff3d7f' : '#0003'}"/></svg>`;
-const XU = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc62b"/><circle cx="12" cy="12" r="6.500" fill="none" stroke="#c47a00" stroke-width="2"/></svg>';
 const KHOA = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600"><path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="9" rx="2.500" fill="#fff"/></svg>';
 const PI = (vui = 1, c = 'pi') => `<svg class="${c}" viewBox="0 0 100 100"><path d="M30 56V86Q30 94 22 93M68 56V84Q68 95 80 91" fill="none" stroke="#5a2fc2" stroke-width="13" stroke-linecap="round"/><path d="M10 42Q12 12 50 12T90 42Q90 62 50 62T10 42Z" fill="#7d4df0"/><path d="M20 30Q28 19 44 18" stroke="#fff8" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="38" r="9" fill="#fff"/><circle cx="64" cy="38" r="9" fill="#fff"/><circle cx="38" cy="39" r="4.500" fill="#1d2550"/><circle cx="62" cy="39" r="4.500" fill="#1d2550"/><path d="${vui ? 'M42 50Q50 58 58 50' : 'M42 55Q50 48 58 55'}" fill="none" stroke="#1d2550" stroke-width="3.500" stroke-linecap="round"/></svg>`;
-const BAN = n => `<svg class="t" viewBox="0 0 38 44">${[8, 15, 22, 29].map((x, i) => i < n ? `<rect x="${x - 3}" y="${[7, 3, 4, 9][i]}" width="6" height="24" rx="3" fill="#f0a56b" stroke="#a65a25" stroke-width="1.200"/>` : `<rect x="${x - 3}" y="19" width="6" height="9" rx="3" fill="#f0a56b" stroke="#a65a25" stroke-width="1.200"/>`).join('')}<rect x="4" y="23" width="29" height="18" rx="8" fill="#f0a56b" stroke="#a65a25" stroke-width="1.200"/></svg>`;
 
+const LUA = '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z" fill="#ff8a1f"/><path d="M12 13c1 2 3 2 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffd84d"/></svg>';
+const VE = '<svg viewBox="0 0 24 24"><path d="M2 7h20v3.500a2 2 0 0 0 0 3.500V18H2v-4a2 2 0 0 0 0-3.500z" fill="#ff3d7f"/><path d="M15 8v9" stroke="#fff" stroke-width="1.800" stroke-dasharray="2 1.600"/></svg>';
 /* ---------- lưu tiến độ ---------- */
-const TRONG = () => ({ v: 1, sao: {}, xu: 60, sai: {}, tk: {}, ngay: {}, tl: [], lan: {}, am: 1, cam: 0, t: 0 });
+const TRONG = () => ({ v: 2, sao: {}, sai: {}, tk: {}, tg: {}, ngay: {}, nk: [], tl: [], lan: {}, ve: [], dem: null, ma: '', am: 1, cd: { cau: 10, dat: 80, phut: 20, ve: 3, ch: [0, 1, 2, 3, 4, 5] }, t: 0 });
 let S = TRONG(), luuDb = null, hen;
-try { S = { ...S, ...JSON.parse(localStorage.getItem('toan9') || '{}') }; } catch (e) {}
+const nangCap = o => { const n = { ...TRONG(), ...o, v: 2 }; n.cd = { ...TRONG().cd, ...(o.cd || {}) }; delete n.xu; delete n.cam; for (const k in n.ngay) if (typeof n.ngay[k] === 'number') n.ngay[k] = [n.ngay[k], 0]; return n; };
+try { S = nangCap(JSON.parse(localStorage.getItem('toan9') || '{}')); } catch (e) {}
 const luu = () => { S.t = Date.now(); try { localStorage.setItem('toan9', JSON.stringify(S)); } catch (e) {} if (luuDb) { clearTimeout(hen); hen = setTimeout(luuDb, 2500); } };
-const gop = o => { const cu = S; S = { ...TRONG(), ...((o.t || 0) > (S.t || 0) ? o : S) }; S = JSON.parse(JSON.stringify(S)); for (const k of new Set([...Object.keys(o.sao || {}), ...Object.keys(cu.sao)])) S.sao[k] = Math.max(o.sao?.[k] || 0, cu.sao[k] || 0); };
+const gop = o => { const cu = S; S = nangCap(JSON.parse(JSON.stringify((o.t || 0) > (S.t || 0) ? o : S))); for (const k of new Set([...Object.keys(o.sao || {}), ...Object.keys(cu.sao)])) S.sao[k] = Math.max(o.sao?.[k] || 0, cu.sao[k] || 0); };
 (async () => { try {
   const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]); if (!db || !user) return;
   const id = await user.id(); if (!id) return; const d = db.doc(`data/users/${id}/toan9`), s = await d.get(); if (s.metadata?.fromCache) return;
@@ -64,8 +64,12 @@ const gop = o => { const cu = S; S = { ...TRONG(), ...((o.t || 0) > (S.t || 0) ?
 let AC; const bip = (...n) => { if (!S.am) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); n.forEach((f, i) => { const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime + i * .09; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(.16, t); v.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + .24); }); } catch (e) {} };
 const phao = () => { for (let i = 0; i < 46; i++) { const d = A.createElement('i'); d.className = 'giay'; d.style.cssText = `left:${Math.random() * 100}%;background:${P(['#ff3d7f', '#ffc62b', '#17a65b', '#1477c9', '#7d4df0'])};animation-delay:${Math.random() * .7}s`; A.body.append(d); setTimeout(() => d.remove(), 3300); } };
 const mo = m => { for (const x of A.querySelectorAll('.man')) x.classList.toggle('on', x.id === m); scrollTo(0, 0); };
-const hop = (h, ...nut) => { el('the').innerHTML = h + '<div class="hang"></div>'; const c = el('the').lastChild; nut.forEach(([t, f, k = '']) => { const b = A.createElement('button'); b.className = 'nut ' + k; b.textContent = t; b.onclick = () => { dongHop(); f?.(); }; c.append(b); }); el('lop').classList.add('on'); c.querySelector('button')?.focus(); };
+const hop = (h, ...nut) => { el('the').innerHTML = h + '<div class="hang"></div>'; const c = el('the').lastChild; nut.forEach(([t, f, k = '']) => { const b = A.createElement('button'); b.className = 'nut ' + k; b.textContent = t; b.onclick = () => { dongHop(); if (f?.() === false) el('lop').classList.add('on'); }; c.append(b); }); el('lop').classList.add('on'); c.querySelector('button')?.focus({ preventScroll: true }); };
 const dongHop = () => el('lop').classList.remove('on');
+const pg = s => { s = Math.round(s); return s < 60 ? `${s} giây` : `${Math.floor(s / 60)} phút${s % 60 ? ` ${s % 60} giây` : ''}`; };
+const dh = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const tron = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const chuoi = () => { let n = 0; const ng = i => S.ngay[hnay(new Date(Date.now() - i * 864e5))]?.[0]; for (let i = ng(0) ? 0 : 1; ng(i); i++) n++; return n; };
 
 /* ---------- bản đồ ---------- */
 const mk = (d, m) => m === 0 || (S.sao[`${d}.${m - 1}`] || 0) > 0;
@@ -78,99 +82,114 @@ function veBanDo() {
     ${net((d ? 'M200 480C190 430 130 420 96 386' : 'M96 386') + 'C60 340 300 360 316 299C326 250 120 296 80 207C60 150 150 90 228 69C250 50 206 20 200 -20', '#fff', 13)}${net((d ? 'M200 480C190 430 130 420 96 386' : 'M96 386') + 'C60 340 300 360 316 299C326 250 120 296 80 207C60 150 150 90 228 69C250 50 206 20 200 -20', bien, 4).replace('/>', ' stroke-dasharray="2 13"/>')}
     ${cay(118, 282, .9)}${cay(308, 160, 1)}${cay(290, 134, .7, '#2fa65b')}${g(MOC[d](), 'transform="translate(0 -8)"')}</svg>
     <div class="ten"><b>${ten}</b><span>${ch}</span></div>
-    <div class="nodes">${NUT.map(([x, y], m) => { const s = S.sao[`${d}.${m}`] || 0, k = !mk(d, m), nay = d === nd && m === nm, c = [['#17a65b', '#0c7a3f'], ['#1477c9', '#0b4c86'], ['#f0791f', '#b14f08'], ['#ff3d7f', '#b81650']][m]; return `<button data-d="${d}" data-m="${m}" class="${m === 3 ? 'trum ' : ''}${k ? 'khoa ' : ''}${nay ? 'nay' : ''}" style="left:${x}%;top:${y}%;--c:${c[0]};--d:${c[1]}" aria-label="${ten}, màn ${d * 4 + m + 1}, ${tenMuc(d, m)}${k ? ', đang khoá' : `, ${s} sao`}">${s ? `<span class="sao">${[1, 2, 3].map(i => SAO(i <= s)).join('')}</span>` : ''}${k ? KHOA : d * 4 + m + 1}</button>${nay ? PI().replace('class="pi"', `class="pi" style="left:${x}%;top:${y}%"`) : ''}`; }).join('')}</div>
+    <div class="nodes">${NUT.map(([x, y], m) => { const s = S.sao[`${d}.${m}`] || 0, k = !mk(d, m), nay = d === nd && m === nm, c = [['#17a65b', '#0c7a3f'], ['#1477c9', '#0b4c86'], ['#f0791f', '#b14f08'], ['#ff3d7f', '#b81650']][m]; return `<button data-d="${d}" data-m="${m}" class="${m === 3 ? 'trum ' : ''}${k ? 'khoa ' : ''}${nay ? 'nay' : ''}" style="left:${x}%;top:${y}%;--c:${c[0]};--d:${c[1]}" aria-label="${ten}, màn ${d * 4 + m + 1}, ${tenMuc(d, m)}${k ? ', đang khoá' : `, ${s} sao`}">${s ? `<span class="sao">${[1, 2, 3].map(i => SAO(i <= s)).join('')}</span>` : ''}${k ? KHOA : d * 4 + m + 1}</button>${nay ? PI().replace('class="pi"', `class="pi" style="left:${x}%;top:${y}%${x > 60 ? ';margin-left:-92px' : ''}"`) : ''}`; }).join('')}</div>
   </div></section>`).reverse().join('');
-  el('tSao').innerHTML = SAO(1) + Object.values(S.sao).reduce((a, b) => a + b, 0) + '/144'; el('tXu').innerHTML = XU + S.xu;
+  el('tSao').innerHTML = SAO(1) + Object.values(S.sao).reduce((a, b) => a + b, 0); el('tLua').innerHTML = LUA + chuoi(); el('tVe').innerHTML = VE + S.ve.filter(v => !v.da).length;
   el('bAm').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/>${S.am ? '<path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
-  const n = Object.keys(S.sai).length; el('bOn').innerHTML = 'Ôn câu sai' + (n ? `<i>${n}</i>` : '');
+  const n = Object.keys(S.sai).length; el('bOn').innerHTML = 'Ôn sai' + (n ? `<i>${n}</i>` : ''); el('bDe').textContent = `Làm đề, lấy ${S.cd.phut} phút`;
 }
-const veNha = (cuon = true) => { dungTay(); mo('m-bando'); veBanDo(); if (cuon) { const n = A.querySelector('.nay'); n?.scrollIntoView({ block: 'center' }); } };
+const veNha = () => { C = null; mo('m-bando'); veBanDo(); A.querySelector('.nay')?.scrollIntoView({ block: 'center' }); };
 el('bando').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.d, m = +b.dataset.m;
   if (!mk(d, m)) { bip(180); hop(`${PI(0, 'pi2')}<h2>Màn đang khoá</h2><p>Con qua màn “${tenMuc(d, m - 1)}” của đảo này trước nhé.</p>`, ['Đã hiểu']); return; } bip(520, 660); gioiThieu(d, m); };
-const gioiThieu = (d, m) => hop(`<h2>Màn ${d * 4 + m + 1}</h2><p><b>${DAO[d][0]}</b><br>${tenMuc(d, m)}</p><div class="to3">${[1, 2, 3].map(i => SAO((S.sao[`${d}.${m}`] || 0) >= i)).join('')}</div><p>${m === 3 ? 'Vòng 1: xếp lời giải đúng thứ tự.<br>Vòng 2: viết trình bày ra giấy rồi chấm.' : '8 câu, 3 tim. Sai câu nào có lời giải câu đó. Qua màn được ghép kẹo ăn xu.'}</p>`, ['Chơi', () => m === 3 ? choiTrum(d) : choiMan(d, m)], ['Để sau', null, 'nhe']);
+const gioiThieu = (d, m) => hop(`<h2>Màn ${d * 4 + m + 1}</h2><p><b>${DAO[d][0]}</b><br>${tenMuc(d, m)}</p><div class="to3">${[1, 2, 3].map(i => SAO((S.sao[`${d}.${m}`] || 0) >= i)).join('')}</div><p>${m === 3 ? 'Vòng 1: xếp lời giải đúng thứ tự.<br>Vòng 2: viết trình bày ra giấy rồi chấm.' : '8 câu. Câu nào sai sẽ quay lại ở cuối bài để con làm lại.'}</p>`, ['Bắt đầu', () => m === 3 ? choiTrum(d) : choiMan(d, m)], ['Để sau', null, 'nhe']);
 el('bTiep').onclick = () => gioiThieu(...tiep());
 el('bAm').onclick = () => { S.am = S.am ? 0 : 1; luu(); veBanDo(); bip(660); };
-el('bOn').onclick = () => { const k = Object.keys(S.sai).filter(i => timCau(i)); if (!k.length) { hop(`${PI(1, 'pi2')}<h2>Chưa có câu sai</h2><p>Câu nào con làm sai sẽ tự vào đây để luyện lại với số khác. Đúng 2 lần thì ra khỏi danh sách.</p>`, ['Đóng']); return; } batDau({ on: 1, ten: 'Ôn câu sai', nen: '#7a5be0', ds: tron(k).slice(0, 8).map(timCau) }); };
-const timCau = id => { const [a, b, c] = id.split('.'); return DE[a]?.[b]?.[c]; };
-const tron = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+el('bOn').onclick = () => { const k = Object.keys(S.sai).filter(coCau); if (!k.length) return hop(`${PI(1, 'pi2')}<h2>Chưa có câu sai</h2><p>Dạng nào con làm sai sẽ tự vào đây để luyện lại với số khác. Đúng 2 lần thì ra khỏi danh sách.</p>`, ['Đóng']); batDau({ loai: 'on', ten: 'Ôn câu sai', ds: tron(k).slice(0, 8) }); };
 
-/* ---------- chơi trắc nghiệm / điền số ---------- */
-let C = null;   // màn đang chơi
-const choiMan = (d, m) => { const kho = tron(DE[d][m]); let ds = kho.slice(0, 8); while (ds.length < 8) ds = ds.concat(tron(DE[d][m])).slice(0, 8); batDau({ d, m, ten: `Màn ${d * 4 + m + 1}: ${tenMuc(d, m)}`, nen: DAO[d][2], ds }); };
-const batDau = o => { C = { i: 0, tim: 3, sai: 0, dung: 0, combo: 0, max: 0, ...o }; el('m-choi').style.setProperty('--nen', C.nen); mo('m-choi'); hienCau(); if (S.cam) batTay(); };
-const thanh = () => { el('tenMan').textContent = C.ten; el('tim').innerHTML = C.on ? '' : [1, 2, 3].map(i => TIM(i <= C.tim)).join(''); el('tien').style.width = C.i / C.ds.length * 100 + '%'; el('combo').textContent = C.combo > 1 ? `Liên tiếp ×${C.combo}` : ''; };
+/* ---------- soạn câu ---------- */
+const layGen = id => { const [a, b, c] = id.split('.'); return a === 'L' ? LOI[b]?.[c] : DE[a]?.[b]?.[c]; };
+const coCau = id => /^G\./.test(id) ? !!GHEP[id.split('.')[1]] : !!layGen(id);
+const taoCau = id => { if (id[0] === 'G') { const p = tron(GHEP[id.split('.')[1]]).slice(0, 4); return { q: 'Chạm một ô bên trái rồi một ô bên phải để ghép đôi.', cap: p, e: '' }; } return id[0] === 'L' ? sinhLoi(layGen(id)) : sinhCau(layGen(id)); };
+const choiMan = (d, m) => { const k = tron(DE[d][m]).map(g => g.id); let ds = k.slice(0, 6); while (ds.length < 6) ds = ds.concat(tron(k)).slice(0, 6); const dl = d === 11 ? [R(0, 10), R(0, 10)] : [d, d]; ds.splice(R(2, 4), 0, P(LOI[dl[0]]).id); ds.splice(R(4, 6), 0, 'G.' + dl[1]); batDau({ loai: 'man', d, m, ten: `Màn ${d * 4 + m + 1}: ${tenMuc(d, m)}`, ds }); };
+const soanDe = () => { const n = S.cd.cau, ch = S.cd.ch.length ? S.cd.ch : [0], ds = [], da = new Set(); let q = []; const lay = (sl, f) => { for (let i = 0, thu = 0; i < sl && thu < 200; thu++) { if (!q.length) q = tron(ch); const id = f(q.pop()); if (da.has(id) && thu < 150) continue; da.add(id); ds.push(id); i++; } };
+  const cu = tron(Object.keys(S.sai).filter(i => i[0] !== 'G' && coCau(i) && ch.includes(chuong(i)))).slice(0, Math.round(n * .2)); cu.forEach(i => { da.add(i); ds.push(i); });
+  const loi = Math.round(n * .2), kho = Math.round(n * .2), vua = Math.round(n * .3); lay(loi, d => P(LOI[d]).id); lay(kho, d => P(DE[d][2]).id); lay(vua, d => P(DE[d][1]).id); lay(n - ds.length, d => P(DE[d][0]).id); return tron(ds.slice(0, n)); };
+const veHnay = () => S.ve.filter(v => v.ngay === hnay()).length;
+el('bDe').onclick = () => { const c = S.cd, can = Math.ceil(c.cau * c.dat / 100), het = veHnay() >= c.ve; hop(`${PI(1, 'pi2')}<h2>Làm đề</h2><p>${c.cau} câu trộn các chương đã học. Đúng từ <b>${can} câu</b> trở lên thì được <b>vé ${c.phut} phút</b>.</p><p>Trong lúc làm không báo đúng sai, có tính giờ từng câu. Làm xong mới xem lời giải.</p>${het ? `<p><b>Hôm nay con đã đủ ${c.ve} vé.</b> Vẫn làm thêm để luyện được.</p>` : ''}`, ['Bắt đầu', () => batDau({ loai: 'de', ten: 'Làm đề', ds: soanDe(), luc: new Date().toTimeString().slice(0, 5) })], ['Để sau', null, 'nhe']); };
+
+/* ---------- làm bài ---------- */
+let C = null;
+const batDau = o => { C = { i: 0, goc: o.ds.length, kq: [], lap: {}, tong: 0, lien: 0, roi: 0, ...o }; mo('m-choi'); el('tenMan').textContent = C.ten; hienCau(); };
+A.addEventListener('visibilitychange', () => { if (A.hidden && C?.chay) C.roi++; });
+let moc = performance.now(); setInterval(() => { const n = performance.now(), d = Math.min(1.5, (n - moc) / 1000); moc = n; if (!C?.chay || A.hidden || el('lop').classList.contains('on')) return; C.giay += d; C.tong += d; hienGio(); }, 250);
+const hienGio = () => { const g = C.id ? mucTG(C.id) : 0; el('gio').innerHTML = `Câu này <b class="${g && C.giay > g ? 'cham' : ''}">${dh(C.giay)}</b> <span>Cả bài <b>${dh(C.tong)}</b></span>`; };
+const LOAI = c => c.cap ? 'Ghép cặp' : c.loi ? 'Chạm vào dòng sai đầu tiên' : c.n !== undefined ? 'Điền đáp số' : 'Chọn đáp án đúng';
 function hienCau() {
-  C.gen = C.ds[C.i]; C.cau = sinhCau(C.gen); C.xong = false; C.nhap = ''; thanh(); const c = C.cau, so = c.n !== undefined;
-  el('than').innerHTML = `<div class="de"><span>${tex(c.q)}</span>${c.f || ''}</div>` + (so ? `<div class="ban"><output id="nhap" aria-live="polite">?</output><div>${[1, 2, 3, 'x', 4, 5, 6, 'gui', 7, 8, 9, '-', 0, ','].map(k => k === 'gui' ? '<button class="gui" data-k="gui">Gửi</button>' : `<button data-k="${k}" aria-label="${k === 'x' ? 'Xoá' : k === '-' ? 'Dấu âm' : k}">${k === 'x' ? '⌫' : k === '-' ? '−' : k}</button>`).join('')}</div></div>`
-    : `<div class="da${c.o.some(o => o.replace(/\\[a-z]+|[${}\\;,]/g, '').length > 16) ? ' dai' : ''}">${c.o.map((o, i) => `<button data-i="${i}">${BAN(i + 1)}${tex(o)}<span class="nap"></span></button>`).join('')}</div>`)
-    + `<div id="kq"></div><div class="giup">${so ? '' : `<button data-g="50" ${S.xu < 30 ? 'disabled' : ''}>Bỏ 2 đáp án sai (30 xu)</button>`}<button data-g="doi" ${S.xu < 40 ? 'disabled' : ''}>Đổi câu (40 xu)</button><button data-g="cam" class="${S.cam ? 'on' : ''}">${S.cam ? 'Tắt camera' : 'Trả lời bằng ngón tay'}</button></div>`;
-  tinTay(); khoaTay = 'cho';
+  C.id = C.ds[C.i]; const c = C.cau = taoCau(C.id); C.chon = null; C.nhap = ''; C.xong = false; C.giay = 0; C.chay = true; C.nham = 0; C.noi = 0; el('tien').style.width = C.i / C.ds.length * 100 + '%'; hienGio();
+  el('than').innerHTML = `<div class="loai">${PI()}<h2>${LOAI(c)}</h2>${C.i >= C.goc ? '<em>Làm lại</em>' : ''}</div><div class="de">${tex(c.q)}${c.f || ''}</div>` + (c.cap ? veGhep(c) : c.loi ? `<div class="chon dong">${c.b.map((x, i) => `<button data-i="${i}"><b>${i + 1}</b><span>${tex(x)}</span></button>`).join('')}</div>`
+    : c.n !== undefined ? `<div class="ban"><div class="o"><output id="nhap" aria-live="polite"></output><button data-k="x" aria-label="Xoá">⌫</button></div><div class="phim">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '-', 0, ','].map(k => `<button data-k="${k}"${k === '-' ? ' aria-label="Dấu âm"' : ''}>${k === '-' ? '−' : k}</button>`).join('')}</div></div>`
+    : `<div class="chon${c.o.some(o => o.replace(/\\[a-z]+|[${}\\;,]/g, '').length > 15) ? '' : ' hai'}">${c.o.map((o, i) => `<button data-i="${i}"><b>${i + 1}</b><span>${tex(o)}</span></button>`).join('')}</div>`);
+  const hai = el('than').querySelector('.hai'); if (hai && [...hai.children].some(b => b.scrollWidth > b.clientWidth + 1 || b.lastChild.scrollWidth > b.lastChild.clientWidth + 1)) hai.classList.remove('hai');
+  chan(''); scrollTo(0, 0);
 }
-el('than').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const x = b.dataset;
-  if (x.i !== undefined) traLoi(+x.i); else if (x.k !== undefined) phim(x.k); else if (x.g) giup(x.g, b); else if (x.v) xepBuoc(b); };
+const chan = (k, h = '') => { el('chan').className = k; el('chan').innerHTML = `<div class="khung">${h}<button class="nut" id="bKt" ${k ? '' : 'disabled'}>${k ? 'Tiếp tục' : C.loai === 'de' ? 'Trả lời' : 'Kiểm tra'}</button></div>`; el('bKt').onclick = k ? sang : kiemTra; };
+const sanSang = v => { const b = el('bKt'); if (b) b.disabled = !v; };
+const veGhep = c => { c.p = tron(c.cap.map((_, i) => i)); c.t = tron(c.cap.map((_, i) => i)); return `<div class="ghep">${c.t.map((a, i) => `<button data-g="t${a}">${tex($(c.cap[a][0]))}</button><button data-g="p${c.p[i]}">${tex($(c.cap[c.p[i]][1]))}</button>`).join('')}</div>`; };
+el('than').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const x = b.dataset; if (x.v) return xepBuoc(b); if (!C?.cau || C.xong) return; if (x.i !== undefined) chonDa(+x.i); else if (x.k !== undefined) phim(x.k); else if (x.g) ghep(b); };
+const chonDa = i => { if (C.xong || !el('than').querySelector(`.chon [data-i="${i}"]`)) return; C.chon = i; el('than').querySelectorAll('.chon button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); bip(480); sanSang(true); };
+const phim = k => { let s = C.nhap; if (k === 'x') s = s.slice(0, -1); else if (k === '-') s = s[0] === '-' ? s.slice(1) : '-' + s; else if (k === ',') { if (!s.includes(',') && /\d$/.test(s)) s += ','; } else if (s.length < 8) s += k; C.nhap = s; el('nhap').textContent = s.replace('-', '−'); sanSang(/\d/.test(s)); };
+const ghep = b => { const g = b.dataset.g, cu = el('than').querySelector('.ghep .on'); if (!cu || cu === b || cu.dataset.g[0] === g[0]) { cu?.classList.remove('on'); if (cu !== b) b.classList.add('on'); bip(480); return; } cu.classList.remove('on');
+  if (cu.dataset.g.slice(1) === g.slice(1)) { [cu, b].forEach(x => { x.disabled = true; x.classList.add('dung'); }); bip(660, 880); if (++C.noi === C.cau.cap.length) cham(C.nham <= 1); } else { C.nham++; bip(200); [cu, b].forEach(x => { x.classList.add('saii'); setTimeout(() => x.classList.remove('saii'), 500); }); } };
 A.addEventListener('keydown', e => { if (!el('m-choi').classList.contains('on') || !C?.cau || el('lop').classList.contains('on') || e.target.matches('textarea,input') || e.ctrlKey || e.metaKey) return;
-  if (C.xong) { if (e.key === 'Enter' && !e.target.matches('button')) sang(); return; } if (C.cau.n === undefined) { const i = '1234'.indexOf(e.key), j = 'abcd'.indexOf(e.key.toLowerCase()); if (e.key.length === 1 && Math.max(i, j) >= 0) traLoi(Math.max(i, j)); } else if (/^[0-9,\-]$/.test(e.key)) phim(e.key); else if (e.key === '.') phim(','); else if (e.key === 'Backspace') phim('x'); else if (e.key === 'Enter' && !e.target.matches('button')) phim('gui'); });
-const phim = k => { if (C.xong) return; if (k === 'gui') { if (/\d/.test(C.nhap)) traLoi(+C.nhap.replace(',', '.')); return; } if (k === 'x') C.nhap = C.nhap.slice(0, -1); else if (k === '-') C.nhap = C.nhap[0] === '-' ? C.nhap.slice(1) : '-' + C.nhap; else if (k === ',') { if (!C.nhap.includes(',') && /\d$/.test(C.nhap)) C.nhap += ','; } else if (C.nhap.length < 8) C.nhap += k; el('nhap').textContent = C.nhap.replace('-', '−') || '?'; };
-const giup = (k, b) => { if (k === 'cam') { S.cam = S.cam ? 0 : 1; luu(); b.textContent = S.cam ? 'Tắt camera' : 'Trả lời bằng ngón tay'; b.classList.toggle('on', !!S.cam); S.cam ? batTay() : dungTay(); return; } if (C.xong) return;
-  if (k === '50') { S.xu -= 30; tron([0, 1, 2, 3].filter(i => C.cau.o[i] !== C.cau.a)).slice(0, 2).forEach(i => { const x = el('than').querySelector(`[data-i="${i}"]`); x.disabled = true; x.classList.add('mo'); }); b.disabled = true; } else { S.xu -= 40; hienCau(); } luu(); };
-function ghiTk(dung) {
-  const id = C.gen.id, d = id.split('.')[0], t = S.tk[d] = S.tk[d] || [0, 0]; t[1]++; if (dung) t[0]++; const n = hnay(); S.ngay[n] = (S.ngay[n] || 0) + 1;
-  if (!dung) S.sai[id] = 2; else if (C.on && S.sai[id]) { if (--S.sai[id] <= 0) delete S.sai[id]; }
+  if (e.key === 'Enter') { if (!el('bKt').disabled) { e.preventDefault(); el('bKt').click(); } return; } if (C.xong) return; const c = C.cau; if (c.n !== undefined) { if (/^[0-9,\-]$/.test(e.key)) phim(e.key); else if (e.key === '.') phim(','); else if (e.key === 'Backspace') phim('x'); } else if (!c.cap && /^[1-4]$/.test(e.key)) chonDa(+e.key - 1); });
+const kiemTra = () => { const c = C.cau; if (c.n !== undefined) { if (/\d/.test(C.nhap)) cham(Math.abs(+C.nhap.replace(',', '.') - c.n) < 1e-6); } else if (C.chon !== null) cham(c.loi ? C.chon === c.s : c.o[C.chon] === c.a); };
+const dapAn = c => c.n !== undefined ? V(c.n) : c.loi ? `dòng ${c.s + 1}` : c.cap ? '' : tex(c.a);
+function cham(ok) {
+  if (C.xong) return; C.xong = true; C.chay = false; const c = C.cau, id = C.id, giay = Math.min(900, Math.round(C.giay)), lai = C.i >= C.goc, n = hnay();
+  const t = S.tg[id] = S.tg[id] || [0, 0, 0]; t[0]++; t[1] += giay; if (!ok) t[2]++; const ng = S.ngay[n] = S.ngay[n] || [0, 0]; ng[0]++; ng[1] += giay;
+  if (id[0] !== 'G') { if (!ok) S.sai[id] = 2; else if (S.sai[id] && !lai && --S.sai[id] <= 0) delete S.sai[id]; }
+  if (!lai) C.kq.push({ id, ok, giay, q: c.q, f: c.f, da: dapAn(c), e: c.e, chon: c.n !== undefined ? C.nhap.replace('-', '−') : c.loi ? `dòng ${C.chon + 1}` : c.cap ? '' : tex(c.o[C.chon]) }); luu();
+  if (C.loai === 'de') { sang(); return; }
+  if (!ok && (C.lap[id] || 0) < 2) { C.lap[id] = (C.lap[id] || 0) + 1; C.ds.push(id); } C.lien = ok ? C.lien + 1 : 0;
+  el('than').querySelectorAll('.chon button').forEach((b, i) => { b.disabled = true; b.classList.remove('on'); if (c.loi ? i === c.s : c.o[i] === c.a) b.classList.add('dung'); else if (i === C.chon) b.classList.add('saii'); });
+  el('tien').style.width = (C.i + 1) / C.ds.length * 100 + '%'; bip(...(ok ? [523, 659, 784] : [220, 165])); const cham1 = giay > mucTG(id);
+  chan(ok ? 'dung' : 'sai', `<h3>${ok ? (C.lien >= 3 ? `Đúng ${C.lien} câu liền!` : P(['Chính xác!', 'Đúng rồi!', 'Tốt lắm!'])) : 'Chưa đúng'}</h3><p>${!ok && dapAn(c) ? `Đáp án: <b>${dapAn(c)}</b><br>` : ''}${c.cap ? (ok ? 'Con ghép đủ các cặp.' : `Con ghép nhầm ${C.nham} lần. Cuối bài mình ghép lại.`) : tex(c.e)}</p><p class="nho">Mất ${pg(giay)}${cham1 ? `, chậm hơn mức gợi ý ${pg(mucTG(id))}` : ''}</p>`);
 }
-function traLoi(v) {
-  if (C.xong) return; const c = C.cau, so = c.n !== undefined; if (!so && el('than').querySelector(`[data-i="${v}"]`).disabled) return; C.xong = true; const dung = so ? Math.abs(v - c.n) < 1e-6 : c.o[v] === c.a;
-  ghiTk(dung); if (dung) { C.dung++; C.combo++; C.max = Math.max(C.max, C.combo); const t = 5 + Math.min(C.combo, 5); S.xu += t; C.xu = (C.xu || 0) + t; bip(523, 659, 784); } else { C.combo = 0; C.sai++; if (!C.on) C.tim--; bip(220, 165); }
-  luu(); if (!so) c.o.forEach((o, i) => { const b = el('than').querySelector(`[data-i="${i}"]`); b.disabled = true; if (o === c.a) b.classList.add('dung'); else if (i === v) b.classList.add('saii'); });
-  thanh(); el('tien').style.width = (C.i + 1) / C.ds.length * 100 + '%'; el('than').querySelectorAll('.giup [data-g="50"],.giup [data-g="doi"]').forEach(b => b.disabled = true);
-  el('kq').innerHTML = `<div class="kq ${dung ? '' : 'sai'}"><h3>${dung ? P(['Chuẩn luôn!', 'Đúng rồi!', 'Quá ổn!', 'Tuyệt vời!']) : 'Chưa đúng'}</h3><p>${!dung ? `Đáp án: <b>${so ? V(c.n) : tex(c.a)}</b><br>` : ''}${tex(c.e)}</p><button class="nut" id="bSang">Tiếp</button></div>`;
-  el('bSang').onclick = sang; el('bSang').focus({ preventScroll: true }); el('kq').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); khoaTay = 'cho'; tinTay();
+function sang() { if (!C?.xong) return; if (++C.i >= C.ds.length) ketThuc(); else hienCau(); }
+const chamNhat = kq => [...kq].sort((a, b) => b.giay / mucTG(b.id) - a.giay / mucTG(a.id))[0];
+const ghiNk = (o = {}) => { const d = C.kq.filter(x => x.ok).length; S.nk.unshift({ ngay: hnay(), luc: new Date().toTimeString().slice(0, 5), loai: C.loai, ten: C.ten, dung: d, tong: C.kq.length, giay: Math.round(C.tong), roi: C.roi, c: C.kq.map(x => [x.id, x.giay, +x.ok]), ...o }); S.nk = S.nk.slice(0, 60); return d; };
+const soLieu = (d, n) => { const x = chamNhat(C.kq); return `<div class="so3"><div><b>${d}/${n}</b>đúng ngay</div><div><b>${dh(C.tong)}</b>cả bài</div><div><b>${dh(C.tong / Math.max(1, C.ds.length))}</b>mỗi câu</div></div>${x && x.giay > mucTG(x.id) ? `<p>Chậm nhất: <b>${tenDang(x.id)}</b>, ${pg(x.giay)}.</p>` : ''}`; };
+function ketThuc() {
+  C.chay = false; if (C.loai === 'de') return xongDe(); const d = ghiNk(), n = C.kq.length; if (C.loai === 'on') { luu(); hop(`${PI(1, 'pi2')}<h2>Ôn xong</h2>${soLieu(d, n)}<p>Còn ${Object.keys(S.sai).length} dạng cần luyện.</p>`, ['Về bản đồ', veNha]); return; }
+  thang(d === n ? 3 : d >= n - 2 ? 2 : 1, soLieu(d, n));
 }
-function sang() {
-  if (!C.xong) return; if (!C.on && C.tim <= 0) { dungTay(); hop(`${PI(0, 'pi2')}<h2>Hết tim rồi</h2><p>Con đúng ${C.dung} câu. Xem lại lời giải rồi thử lại, số trong đề sẽ khác đi.</p>`, ['Chơi lại', () => choiMan(C.d, C.m)], ['Về bản đồ', veNha, 'nhe'], ...(S.xu >= 60 ? [['Mua 1 tim (60 xu)', () => { S.xu -= 60; C.tim = 1; luu(); if (++C.i >= C.ds.length) ketThuc(); else { hienCau(); if (S.cam) batTay(); } }, 'xanh']] : [])); return; }
-  if (++C.i >= C.ds.length) ketThuc(); else { hienCau(); scrollTo(0, 0); }
-}
-function ketThuc() { dungTay(); if (C.on) { hop(`${PI(1, 'pi2')}<h2>Ôn xong</h2><p>Đúng ${C.dung}/${C.ds.length} câu. Còn ${Object.keys(S.sai).length} dạng cần luyện.</p>`, ['Về bản đồ', veNha]); return; } thang([3, 2, 1][C.sai] || 1, `Đúng ${C.dung}/8 câu, liên tiếp dài nhất ${C.max}. Được ${C.xu || 0} xu.`, C.dung + 4); }
-function thang(sao, loi, luot) { const k = `${C.d}.${C.m}`; S.sao[k] = Math.max(S.sao[k] || 0, sao); luu(); phao(); bip(523, 659, 784, 1047); hop(`<h2>Qua màn ${C.d * 4 + C.m + 1}!</h2><div class="to3">${[1, 2, 3].map(i => SAO(i <= sao)).join('')}</div><p>${loi}</p>`, [`Ghép kẹo (${luot} lượt)`, () => gheKeo(luot)], ['Về bản đồ', veNha, 'nhe']); }
-el('bThoat').onclick = () => { if (C.i === 0 && !C.xong && !C.trum) return veNha(); hop('<h2>Dừng màn này?</h2><p>Kết quả màn đang chơi sẽ không được tính sao.</p>', ['Chơi tiếp'], ['Về bản đồ', veNha, 'nhe']); };
+function thang(sao, h) { const k = `${C.d}.${C.m}`; S.sao[k] = Math.max(S.sao[k] || 0, sao); luu(); phao(); bip(523, 659, 784, 1047); hop(`<h2>Qua màn ${C.d * 4 + C.m + 1}!</h2><div class="to3">${[1, 2, 3].map(i => SAO(i <= sao)).join('')}</div>${h}`, ['Tiếp tục', veNha]); }
+el('bThoat').onclick = () => hop(`<h2>Dừng bài này?</h2><p>${C?.loai === 'de' ? 'Bỏ giữa chừng thì đề này không được tính.' : 'Bài đang làm sẽ không được tính sao.'}</p>`, ['Làm tiếp'], ['Về bản đồ', veNha, 'nhe']);
 
-/* ---------- ngón tay ---------- */
-let khoaTay = 'cho', giu = null, tGiu = 0;   // 'cho': phải hạ tay / đổi ký hiệu trước khi nhận tiếp
-const batTay = async () => { el('camvung').hidden = false; el('camtin').textContent = 'Đang mở camera, lần đầu tải khoảng 13 MB…'; const c = C; const ok = await TAY.bat(); if (!S.cam || !el('m-choi').classList.contains('on') || C !== c) { if (!S.cam || !el('m-choi').classList.contains('on')) dungTay(); return; } if (!ok) { S.cam = 0; luu(); el('camhop').hidden = true; el('camtin').textContent = TAY.loi; const b = el('than').querySelector('[data-g="cam"]'); if (b) { b.textContent = 'Trả lời bằng ngón tay'; b.classList.remove('on'); } return; } el('camhop').hidden = false; tinTay(); };
-const dungTay = () => { TAY.tat(); el('camvung').hidden = true; el('camhop').hidden = false; };
-const tinTay = () => { if (!TAY.on || !C?.cau) return; el('camtin').textContent = C.xong ? 'Làm ký hiệu OK (ngón cái chạm ngón trỏ) để sang câu tiếp.' : C.cau.n === undefined ? 'Giơ 1, 2, 3 hoặc 4 ngón và giữ 1 giây để chọn.' : 'Giơ từng chữ số bằng hai tay (nắm tay là 0), hạ tay giữa hai chữ số. Ký hiệu OK để gửi.'; };
-const khongTay = {};
-let macCho = null;
-TAY.moi = () => {
-  if (!TAY.on) { if (TAY.loi) { el('camhop').hidden = true; el('camtin').textContent = TAY.loi; } return; }
-  if (!C?.cau || C.trum || el('lop').classList.contains('on')) return; const so = C.cau.n !== undefined, now = performance.now();
-  let k = TAY.ok ? 'ok' : TAY.so; el('camso').textContent = k === 'ok' ? 'OK' : k ?? '';
-  if (k !== 'ok' && k !== null && (C.xong || (so ? k > 9 : k < 1 || k > 4))) k = null;
-  if (k === 'ok' && !so && !C.xong) k = 3;                                 // OK trông giống 3 ngón khi đang chọn đáp án
-  if (khoaTay === 'cho') { if (macCho === null) macCho = { k, t: now }; if (k !== macCho.k) { if (!macCho.doi || macCho.kk !== k) { macCho.doi = now; macCho.kk = k; } if (now - macCho.doi > 250) { khoaTay = 'mo'; macCho = null; } } else { macCho.doi = 0; if (k === null) { khoaTay = 'mo'; macCho = null; } } nap(0); giu = null; return; }
-  if (k !== giu) { if (now - (khongTay.t || 0) > 220) { giu = k; tGiu = now; } nap(0); return; } khongTay.t = now;
-  if (k === null) { nap(0); return; } const p = Math.min(1, (now - tGiu) / (k === 0 ? 1600 : 1100)); nap(p, k);
-  if (p >= 1) { khoaTay = 'cho'; macCho = null; giu = null; nap(0); if (k === 'ok') { C.xong ? sang() : phim('gui'); } else if (so) { bip(700); phim(String(k)); } else traLoi(k - 1); }
-};
-const nap = (p, k) => { A.querySelectorAll('.nap').forEach((x, i) => x.style.width = (i + 1 === k ? p * 100 : 0) + '%'); el('camhop').style.boxShadow = `0 0 0 4px ${p > 0 ? `color-mix(in srgb,#ff3d7f ${p * 100}%,#fff)` : '#fff'}`; };
+/* ---------- đề và vé ---------- */
+function xongDe() {
+  const c = S.cd, n = C.kq.length, d = C.kq.filter(x => x.ok).length, dat = d >= Math.ceil(n * c.dat / 100), coVe = dat && veHnay() < c.ve; ghiNk({ dat: +dat, phut: coVe ? c.phut : 0 });
+  if (coVe) S.ve.unshift({ id: Date.now(), ngay: hnay(), luc: S.nk[0].luc, phut: c.phut, dung: d, tong: n, giay: Math.round(C.tong), da: 0 }); S.ve = S.ve.slice(0, 60); luu(); if (dat) { phao(); bip(523, 659, 784, 1047); } else bip(330, 262);
+  el('tien').style.width = '100%'; el('gio').innerHTML = ''; el('chan').className = 'an'; el('chan').innerHTML = ''; const loi = `Con làm đề Toán 9: đúng ${d}/${n} câu, hết ${pg(C.tong)}, lúc ${S.nk[0].luc} ngày ${hnay().split('-').reverse().join('/')}.${coVe ? ` Được vé ${c.phut} phút.` : ''}`; C.cau = null;
+  el('than').innerHTML = `<div class="ketde">${PI(dat ? 1 : 0, 'pi2')}<h2>${dat ? 'Đạt đề rồi!' : 'Chưa đạt lần này'}</h2>${soLieu(d, n)}${coVe ? `<div class="tam">${VE}<b>Vé chơi ${c.phut} phút</b><span>Đưa máy cho bố mẹ nhập mã để mở vé.</span></div>` : `<p>${dat ? `Hôm nay con đã đủ ${c.ve} vé, đề này tính là luyện thêm.` : `Cần đúng ${Math.ceil(n * c.dat / 100)} câu. Con xem lại câu sai bên dưới rồi làm đề khác.`}</p>`}<div class="hang">${coVe ? '<button class="nut" id="bMoVe">Mở vé</button>' : '<button class="nut" id="bLai">Làm đề khác</button>'}<button class="nut nhe" id="bGui">Gửi kết quả cho bố</button><button class="nut nhe" id="bNha">Về bản đồ</button></div><p id="guiTin" aria-live="polite"></p></div>
+  <h3 class="xl">Xem lại từng câu</h3>${C.kq.map((x, i) => `<details class="cau ${x.ok ? 'dung' : 'sai'}"><summary><b>Câu ${i + 1}</b> <span>${tenDang(x.id)}</span><em class="${x.giay > mucTG(x.id) ? 'cham' : ''}">${dh(x.giay)}</em></summary><div>${tex(x.q)}${x.f || ''}</div><p>${x.ok ? '' : `Con chọn: ${x.chon || 'chưa xong'}. `}Đáp án: <b>${x.da}</b></p><p>${tex(x.e)}</p></details>`).join('')}`; scrollTo(0, 0);
+  if (coVe) el('bMoVe').onclick = () => moVe(S.ve[0].id); else el('bLai').onclick = () => el('bDe').onclick(); el('bNha').onclick = veNha;
+  el('bGui').onclick = async () => { try { if (navigator.share) { await navigator.share({ text: loi }); return; } } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(loi); el('guiTin').textContent = 'Đã chép kết quả, con dán vào Zalo gửi bố nhé.'; } catch (e) { el('guiTin').textContent = loi; } };
+}
+const hoiMa = (xong, tin = '') => { const moi = !S.ma; hop(`<h2>${moi ? 'Bố mẹ đặt mã' : 'Mã của bố mẹ'}</h2><p>${moi ? 'Đặt 4 chữ số để giữ phần thưởng và cài đặt. Đừng để con thấy.' : 'Nhập 4 chữ số.'}</p><input id="oMa" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Mã 4 chữ số"><p id="maLoi" class="cham" aria-live="polite">${tin}</p>`, [moi ? 'Đặt mã' : 'Mở', () => { const v = el('oMa').value; if (!/^\d{4}$/.test(v)) { el('maLoi').textContent = 'Mã gồm đúng 4 chữ số.'; return false; } if (moi) { S.ma = v; luu(); } else if (v !== S.ma) { el('maLoi').textContent = 'Mã chưa đúng.'; el('oMa').value = ''; return false; } xong(); }], ['Thôi', null, 'nhe']); el('oMa').focus(); el('oMa').onkeydown = e => { if (e.key === 'Enter') el('the').querySelector('.nut').click(); }; };
+const moVe = id => hoiMa(() => { const v = S.ve.find(x => x.id === id && !x.da); if (!v) return; v.da = 1; S.dem = { het: Date.now() + v.phut * 6e4, phut: v.phut }; luu(); demNguoc(); });
+el('tVe').onclick = () => { const v = S.ve.filter(x => !x.da); if (!v.length) return hop(`${PI(1, 'pi2')}<h2>Chưa có vé</h2><p>Con làm đạt một đề là được vé chơi ${S.cd.phut} phút.</p>`, ['Làm đề', () => { el('bDe').onclick(); }], ['Đóng', null, 'nhe']); hop(`<h2>Con có ${v.length} vé</h2><p>Mỗi vé cần bố mẹ nhập mã để mở.</p>`, [`Mở vé ${v[v.length - 1].phut} phút`, () => { moVe(v[v.length - 1].id); }], ['Để dành', null, 'nhe']); };
+let dongHo; function demNguoc() { clearInterval(dongHo); mo('m-dem'); const ve = () => { if (!S.dem) return clearInterval(dongHo); const c = Math.max(0, (S.dem.het - Date.now()) / 1000); el('dDem').textContent = dh(Math.ceil(c)); el('dTin').textContent = c ? `Hết giờ lúc ${new Date(S.dem.het).toTimeString().slice(0, 5)}` : 'Con cất điện thoại rồi báo bố mẹ nhé.'; el('dTieu').textContent = c ? 'Giờ chơi của con' : 'Hết giờ rồi'; el('dXong').textContent = c ? 'Dừng sớm' : 'Về bản đồ'; if (!c) { clearInterval(dongHo); S.dem = null; luu(); let k = 0; const r = setInterval(() => { bip(880, 660, 880); if (++k > 5) clearInterval(r); }, 900); } }; ve(); if (S.dem) dongHo = setInterval(ve, 500); }
+el('dXong').onclick = () => { const dung = () => { clearInterval(dongHo); S.dem = null; luu(); veNha(); }; if (!S.dem) return veNha(); hop('<h2>Dừng giờ chơi?</h2><p>Phần thời gian còn lại sẽ mất.</p>', ['Chơi tiếp'], ['Dừng', dung, 'nhe']); };
 
 /* ---------- màn trùm: xếp bước + viết trình bày ---------- */
 let mau = null; (async () => { try { mau = await window.claude?.use?.('sample') || null; if (mau && !(await mau.limits()).images) mau = null; } catch (e) { mau = null; } })();
-function choiTrum(d) { const n = S.lan[d] = (S.lan[d] || 0) + 1; luu(); C = { trum: 1, d, m: 3, ten: `Màn ${d * 4 + 4}: xếp lời giải`, nen: DAO[d][2], a: TL[d][n % 2], b: TL[d][1 - n % 2], bi: 1 - n % 2, i: 0, sai: 0, xong: false }; el('m-choi').style.setProperty('--nen', C.nen); dungTay(); mo('m-choi'); el('tim').innerHTML = ''; el('combo').textContent = ''; el('tenMan').textContent = C.ten; C.tr = tron(C.a.s.map((_, i) => i)); while (C.tr.every((x, i) => x === i)) C.tr = tron(C.tr); veXep(); }
-const deBai = (c, h) => `<div class="de">${tex(c.q)}${c.f || ''}</div>${h}`;
+function choiTrum(d) { const n = S.lan[d] = (S.lan[d] || 0) + 1; luu(); C = { trum: 1, loai: 'trum', d, m: 3, ten: `Màn ${d * 4 + 4}: Trình bày`, a: TL[d][n % 2], b: TL[d][1 - n % 2], bi: 1 - n % 2, i: 0, sai: 0, kq: [], giay: 0, tong: 0, roi: 0, chay: true }; mo('m-choi'); el('tenMan').textContent = C.ten; el('chan').className = 'an'; el('chan').innerHTML = ''; C.tr = tron(C.a.s.map((_, i) => i)); while (C.tr.every((x, i) => x === i)) C.tr = tron(C.tr); hienGio(); veXep(); }
+const deBai = (t, c, h) => `<div class="loai">${PI()}<h2>${t}</h2></div><div class="de">${tex(c.q)}${c.f || ''}</div>${h}`;
 function veXep() {
   el('tien').style.width = C.i / C.a.s.length * 50 + '%';
-  el('than').innerHTML = deBai(C.a, `<ol class="xong">${C.a.s.slice(0, C.i).map(s => `<li>${tex(s[0])}</li>`).join('')}</ol>` + (C.i < C.a.s.length ? `<p class="ghi">Bấm vào bước ${C.i + 1} của lời giải</p><div class="buoc">${C.tr.filter(i => i >= C.i).map(i => `<button data-v="${i + 1}">${tex(C.a.s[i][0])}</button>`).join('')}</div>` : `<div class="hang"><button class="nut" id="bV2">Sang vòng 2: viết bài</button><span class="ghi" style="margin:0">Nhầm ${C.sai} lần</span></div>`));
+  el('than').innerHTML = deBai('Xếp lời giải đúng thứ tự', C.a, `<ol class="xong">${C.a.s.slice(0, C.i).map(s => `<li>${tex(s[0])}</li>`).join('')}</ol>` + (C.i < C.a.s.length ? `<p class="ghi">Chạm vào bước ${C.i + 1}</p><div class="buoc">${C.tr.filter(i => i >= C.i).map(i => `<button data-v="${i + 1}">${tex(C.a.s[i][0])}</button>`).join('')}</div>` : `<div class="hang"><button class="nut" id="bV2">Sang phần viết bài</button><span class="ghi">Nhầm ${C.sai} lần</span></div>`));
   const v = el('bV2'); if (v) { v.onclick = () => { scrollTo(0, 0); vietBai(); }; bip(523, 659, 784); }
 }
 const xepBuoc = b => { if (+b.dataset.v - 1 === C.i) { C.i++; bip(600 + C.i * 60); veXep(); } else { C.sai++; bip(200); b.classList.remove('rung'); void b.offsetWidth; b.classList.add('rung'); } };
 function vietBai() {
-  C.ten = `Màn ${C.d * 4 + 4}: viết trình bày`; el('tenMan').textContent = C.ten; el('tien').style.width = '60%'; C.t0 = Date.now();
-  el('than').innerHTML = deBai(C.b, `<p class="ghi">Con viết lời giải đầy đủ ra giấy như đi thi (thang 2 điểm). Viết xong mới chọn cách chấm.</p><div class="hang">${mau ? '<button class="nut" id="bChup">Chụp bài để chấm</button>' : ''}<button class="nut nhe" id="bTu" disabled>Xem đáp án, tự chấm</button></div><input type="file" id="fAnh" accept="image/*" hidden><div id="cham"></div>`);
+  C.xep = Math.round(C.giay); C.giay = 0; el('tien').style.width = '60%';
+  el('than').innerHTML = deBai('Viết lời giải ra giấy', C.b, `<p class="ghi">Trình bày đầy đủ như đi thi, thang 2 điểm. Viết xong mới chọn cách chấm.</p><div class="hang">${mau ? '<button class="nut" id="bChup">Chụp bài để chấm</button>' : ''}<button class="nut nhe" id="bTu" disabled>Xem đáp án, tự chấm</button></div><input type="file" id="fAnh" accept="image/*" hidden><div id="cham"></div>`);
   const t = el('bTu'); let s = 40; const dem = setInterval(() => { if (!t.isConnected) return clearInterval(dem); if (--s <= 0) { clearInterval(dem); t.disabled = false; t.textContent = 'Xem đáp án, tự chấm'; } else t.textContent = `Tự chấm (mở sau ${s} giây)`; }, 1000);
-  t.onclick = () => tuCham(); if (mau) { el('bChup').onclick = () => el('fAnh').click(); el('fAnh').onchange = e => { const f = e.target.files[0]; if (f) chamAnh(f); e.target.value = ''; }; }
+  t.onclick = () => tuCham(); if (mau) { el('bChup').onclick = () => el('fAnh').click(); el('fAnh').onchange = e => { const f = e.target.files[0]; if (f) { C.chay = false; chamAnh(f); } e.target.value = ''; }; }
 }
-function tuCham(loi) {
-  el('than').innerHTML = deBai(C.b, `${loi ? `<p class="ghi">${esc(loi)}</p>` : ''}<p class="ghi">So với bài của con, ý nào có thì đánh dấu. Chấm thật để biết mình thiếu bước nào.</p><div class="buoc">${C.b.s.map(([t, d], i) => `<label><input type="checkbox" id="y${i}"><span>${tex(t)}</span><em>${V(d)} đ</em></label>`).join('')}</div><div class="hang"><button class="nut" id="bNop">Chốt điểm</button></div>`);
+function tuCham() {
+  C.chay = false; el('than').innerHTML = deBai('So bài với đáp án', C.b, `<p class="ghi">Bài của con có ý nào thì đánh dấu ý đó. Chấm thật để biết mình thiếu bước nào.</p><div class="buoc">${C.b.s.map(([t, d], i) => `<label><input type="checkbox" id="y${i}"><span>${tex(t)}</span><em>${V(d)} đ</em></label>`).join('')}</div><div class="hang"><button class="nut" id="bNop">Chốt điểm</button></div>`);
   el('bNop').onclick = () => xongTL(C.b.s.reduce((a, s, i) => a + (el('y' + i).checked ? s[1] : 0), 0), 'tự chấm', '');
 }
 const thuNho = f => new Promise((ok, loi) => { const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { const k = Math.min(1, 1600 / Math.max(i.width, i.height)), c = A.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : loi(), 'image/jpeg', .85); }; i.onerror = loi; i.src = u; });
@@ -184,53 +203,36 @@ async function chamAnh(f) {
     const r = await mau.json(nhac, { images: [b], modelTier: 'complex', cache: false }); if (C !== c || !cho.isConnected) return;
     if (!r?.docDuoc || !Array.isArray(r.y)) { nut.disabled = false; cho.innerHTML = '<p class="ghi">Ảnh chưa rõ hoặc chưa đúng bài này. Con chụp thẳng, đủ sáng rồi thử lại, hoặc tự chấm.</p>'; return; }
     const y = c.b.s.map((s, i) => ({ d: Math.max(0, Math.min(s[1], +r.y[i]?.diem || 0)), g: r.y[i]?.ghi || '' })), t = Math.round(y.reduce((a, x) => a + x.d, 0) * 4) / 4;
-    el('than').innerHTML = deBai(c.b, `<div class="kq"><h3>${V(t)}/2 điểm</h3><p><b>Làm tốt:</b> ${esc(r.khen || '')}<br><b>Sửa trước:</b> ${esc(r.sua || '')}</p></div><p class="ghi">Đáp án và nhận xét từng ý</p><ol class="xong">${c.b.s.map((s, i) => `<li>${tex(s[0])}<br><b>${V(y[i].d)}/${V(s[1])} đ.</b> ${esc(y[i].g)}</li>`).join('')}</ol><p class="ghi">Claude có thể đọc nhầm chữ viết tay. Thấy chấm chưa đúng thì con chọn tự chấm.</p><div class="hang"><button class="nut" id="bNop">Nhận điểm</button><button class="nut nhe" id="bTu2">Tự chấm lại</button></div>`);
+    el('than').innerHTML = deBai('Kết quả chấm', c.b, `<div class="kq"><h3>${V(t)}/2 điểm</h3><p><b>Làm tốt:</b> ${esc(r.khen || '')}<br><b>Sửa trước:</b> ${esc(r.sua || '')}</p></div><p class="ghi">Đáp án và nhận xét từng ý</p><ol class="xong">${c.b.s.map((s, i) => `<li>${tex(s[0])}<br><b>${V(y[i].d)}/${V(s[1])} đ.</b> ${esc(y[i].g)}</li>`).join('')}</ol><p class="ghi">Claude có thể đọc nhầm chữ viết tay. Thấy chấm chưa đúng thì con chọn tự chấm.</p><div class="hang"><button class="nut" id="bNop">Nhận điểm</button><button class="nut nhe" id="bTu2">Tự chấm lại</button></div>`);
     scrollTo(0, 0); el('bNop').onclick = () => xongTL(t, 'Claude chấm', String(r.sua || '')); el('bTu2').onclick = () => tuCham();
   } catch (e) { if (C !== c || !cho.isConnected) return; nut.disabled = false; cho.innerHTML = `<p class="ghi">${e?.code === 'rate_limited' ? 'Đang quá nhiều lượt chấm, con chờ vài phút.' : 'Chưa chấm được bằng ảnh lúc này.'} Con có thể tự chấm theo đáp án.</p>`; }
 }
 function xongTL(diem, cach, sua) {
-  S.tl.unshift({ d: C.d, k: C.bi, diem, cach, sua: sua.slice(0, 300), ngay: hnay() }); S.tl = S.tl.slice(0, 40); const sao = (C.sai <= 1 ? 1 : 0) + (diem >= 1.75 ? 2 : diem >= 1 ? 1 : 0); S.ngay[hnay()] = (S.ngay[hnay()] || 0) + 1; const t = Math.round(diem * 20); S.xu += t; luu();
-  if (sao) thang(sao, `Xếp bước nhầm ${C.sai} lần, trình bày được ${V(diem)}/2 điểm. Được ${t} xu.`, 10); else hop(`${PI(0, 'pi2')}<h2>Suýt nữa</h2><p>Trình bày được ${V(diem)}/2 điểm. Cần từ 1 điểm, hoặc xếp bước nhầm nhiều nhất 1 lần.</p>`, ['Làm lại', () => choiTrum(C.d)], ['Về bản đồ', veNha, 'nhe']);
-}
-
-/* ---------- ghép kẹo ---------- */
-const KEO = ['#ff3d7f:M50 12A38 38 0 1 0 50.100 12Z', '#ffc62b:M50 10L92 84H8Z', '#2fc46e:M16 16H84V84H16Z', '#39a7ff:M50 6L94 50L50 94L6 50Z', '#b06bff:M28 12H72L94 50L72 88H28L6 50Z'].map(s => { const [c, d] = s.split(':'); return `<svg viewBox="0 0 100 100"><path d="${d}" fill="${c}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cx="42" cy="36" rx="12" ry="6" fill="#fff9"/></svg>`; });
-function gheKeo(luot) {
-  let o = [], chon = null, ban = false, an = 0; const N6 = 6, cho = ms => new Promise(r => setTimeout(r, ms));
-  const tim = () => { const x = new Set(); for (const [dr, dc] of [[0, 1], [1, 0]]) for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) { const a = [0, 1, 2].map(i => o[(r + dr * i) * 6 + c + dc * i]); if (r + dr * 2 < 6 && c + dc * 2 < 6 && a.every(k => k && k.k === a[0].k)) a.forEach(k => x.add(k)); } return x; };
-  const doi = (i, j) => { [o[i], o[j]] = [o[j], o[i]]; };
-  const coNuoc = () => { for (let i = 0; i < 36; i++) for (const j of [i % 6 < 5 ? i + 1 : -1, i + 6]) if (j > 0 && j < 36) { doi(i, j); const c = tim().size; doi(i, j); if (c) return true; } return false; };
-  do { o = Array.from({ length: 36 }, () => ({ k: R(0, 4) })); } while (tim().size || !coNuoc());
-  el('the').innerHTML = `<h2>Ghép kẹo</h2><p id="kTin"></p><div id="keo"></div><p style="font-size:14px">Đổi chỗ hai viên cạnh nhau để có 3 viên cùng loại thẳng hàng.</p><div class="hang"><button class="nut nhe" id="kXong">Nhận xu, về bản đồ</button></div>`; el('lop').classList.add('on');
-  const b = el('keo'), tin = () => el('kTin').innerHTML = `Còn <b>${luot}</b> lượt. Được <b>${an}</b> xu.`;
-  const them = (x, i, tren) => { x.e = A.createElement('button'); x.e.innerHTML = KEO[x.k]; x.e.setAttribute('aria-label', ['Tròn', 'Tam giác', 'Vuông', 'Thoi', 'Lục giác'][x.k]); x.e.o = x; x.e.style.left = i % 6 * 100 / 6 + '%'; x.e.style.top = (tren ? -17 : (i / 6 | 0) * 100 / 6) + '%'; b.append(x.e); };
-  const dat = () => o.forEach((x, i) => { x.e.style.left = i % 6 * 100 / 6 + '%'; x.e.style.top = (i / 6 | 0) * 100 / 6 + '%'; });
-  o.forEach((x, i) => them(x, i)); tin();
-  const di = async (i, j) => { if (ban || luot <= 0 || (Math.abs(i - j) !== 6 && !(Math.abs(i - j) === 1 && (i / 6 | 0) === (j / 6 | 0)))) return; ban = true; doi(i, j); dat(); await cho(210); let x = tim();
-    if (!x.size) { bip(200); doi(i, j); dat(); await cho(200); ban = false; return; } luot--; let k = 1;
-    while (x.size) { an += x.size * k; bip(420 + k * 110, 560 + k * 110); x.forEach(q => q.e.classList.add('no')); tin(); await cho(210); const moi = []; for (let c = 0; c < 6; c++) { const cot = []; for (let r = 5; r >= 0; r--) { const q = o[r * 6 + c]; if (!x.has(q)) cot.push(q); } for (let r = 5; r >= 0; r--) { const q = cot.shift() || { k: R(0, 4) }; o[r * 6 + c] = q; if (!q.e) moi.push([q, r * 6 + c]); } } x.forEach(q => q.e.remove()); moi.forEach(([q, n]) => them(q, n, 1)); void b.offsetWidth; dat(); await cho(230); x = tim(); k++; }
-    if (!coNuoc()) { do { o.forEach(q => { q.k = R(0, 4); q.e.innerHTML = KEO[q.k]; }); } while (tim().size || !coNuoc()); }
-    ban = false; if (luot <= 0) { phao(); el('kXong').className = 'nut'; } };
-  let tu = null; b.onpointerdown = e => { const t = e.target.closest('button'); if (!t || ban) return; tu = { i: o.indexOf(t.o), x: e.clientX, y: e.clientY }; };
-  b.onpointermove = e => { if (!tu) return; const dx = e.clientX - tu.x, dy = e.clientY - tu.y; if (Math.hypot(dx, dy) < 22) return; const i = tu.i, j = Math.abs(dx) > Math.abs(dy) ? i + Math.sign(dx) : i + 6 * Math.sign(dy); tu = null; chon?.e.classList.remove('chon'); chon = null; if (j >= 0 && j < 36) di(i, j); };
-  addEventListener('pointerup', () => { tu = null; }, { once: false, signal: (gheKeo.h?.abort(), gheKeo.h = new AbortController()).signal });
-  b.onclick = e => { const t = e.target.closest('button'); if (!t || ban) return; if (chon && chon !== t.o) { const i = o.indexOf(chon), j = o.indexOf(t.o); chon.e.classList.remove('chon'); chon = null; di(i, j); } else { chon?.e.classList.remove('chon'); chon = chon ? null : t.o; chon?.e.classList.add('chon'); } };
-  el('kXong').onclick = () => { gheKeo.h.abort(); S.xu += an; luu(); dongHop(); veNha(); };
+  const viet = Math.round(C.giay), n = hnay(), g = S.ngay[n] = S.ngay[n] || [0, 0]; g[0] += 2; g[1] += Math.round(C.tong); S.tl.unshift({ d: C.d, k: C.bi, diem, cach, sua: sua.slice(0, 300), ngay: n, giay: viet }); S.tl = S.tl.slice(0, 40); luu(); const sao = (C.sai <= 1 ? 1 : 0) + (diem >= 1.75 ? 2 : diem >= 1 ? 1 : 0), h = `<p>Trình bày được <b>${V(diem)}/2 điểm</b>, xếp bước nhầm ${C.sai} lần.<br>Viết bài hết ${pg(viet)}.</p>`;
+  if (sao) thang(sao, h); else hop(`${PI(0, 'pi2')}<h2>Suýt nữa</h2>${h}<p>Cần từ 1 điểm, hoặc xếp bước nhầm nhiều nhất 1 lần.</p>`, ['Làm lại', () => choiTrum(C.d)], ['Về bản đồ', veNha, 'nhe']);
 }
 
 /* ---------- góc bố mẹ ---------- */
-el('bBoMe').onclick = () => {
-  mo('m-bome'); const n = hnay(), t7 = [...Array(7)].reduce((a, _, i) => a + (S.ngay[hnay(new Date(Date.now() - i * 864e5))] || 0), 0); let chuoi = 0; for (let i = S.ngay[n] ? 0 : 1; S.ngay[hnay(new Date(Date.now() - i * 864e5))]; i++) chuoi++;
-  const yeu = Object.entries(S.tk).filter(([, [d, t]]) => t >= 5 && d / t < .7).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
-  el('bome').innerHTML = `<div class="thanh"><button class="x" id="bVe" aria-label="Về bản đồ">×</button><h2 style="color:var(--ink)">Góc bố mẹ</h2></div>
-  <div class="so3"><div><b>${S.ngay[n] || 0}</b>câu hôm nay</div><div><b>${t7}</b>câu trong 7 ngày</div><div><b>${chuoi}</b>ngày học liền</div></div>
-  <h3>${yeu.length ? `Cần ôn thêm: ${DAO[yeu[0][0]][1].replace(/^Chương/, 'chương')}` : 'Tỉ lệ đúng từng chương'}</h3>
-  <div class="cot">${DAO.slice(0, 11).map(([, ch], d) => { const [a, b] = S.tk[d] || [0, 0], p = b ? Math.round(a / b * 100) : 0; return `<span>${ch}</span><i><u style="width:${p}%;background:${p >= 80 ? '#17a65b' : p >= 60 ? '#f0a51f' : '#ff3d7f'}"></u></i><span>${b ? `${p}% / ${b} câu` : 'chưa làm'}</span>`; }).join('')}</div>
-  <h3>Bài trình bày gần đây</h3>${S.tl.length ? `<ul class="ds">${S.tl.slice(0, 10).map(x => `<li><b>${V(x.diem)}/2 điểm</b> (${esc(x.cach)}), ${esc(DAO[x.d]?.[1] || '')}, ngày ${esc(x.ngay.split('-').reverse().join('/'))}${x.sua ? `<br>Cần sửa: ${esc(x.sua)}` : ''}</li>`).join('')}</ul>` : '<p>Chưa có bài nào. Mỗi đảo có một màn Trùm để con viết trình bày ra giấy.</p>'}
-  <h3>Chuyển tiến độ sang máy khác</h3><p>Chép mã ở máy cũ, dán vào ô này ở máy mới rồi bấm Nạp mã.</p><textarea id="ma" aria-label="Mã tiến độ"></textarea><div class="hang"><button class="nut xanh" id="bMa">Chép mã</button><button class="nut nhe" id="bNap">Nạp mã</button></div><p id="maTin" aria-live="polite"></p>`;
-  el('bVe').onclick = () => veNha(); el('bMa').onclick = async () => { const m = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); el('ma').value = m; try { await navigator.clipboard.writeText(m); el('maTin').textContent = 'Đã chép.'; } catch (e) { el('ma').select(); el('maTin').textContent = 'Mã ở trong ô, anh chị bôi đen rồi chép.'; } };
-  el('bNap').onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob(el('ma').value.trim())))); if (o.v !== 1 || typeof o.sao !== 'object') throw 0; gop({ ...o, t: Date.now() + 1 }); luu(); veNha(); } catch (e) { el('maTin').textContent = 'Mã chưa đúng, anh chị chép lại toàn bộ mã nhé.'; } };
-};
-veNha();
+el('bBoMe').onclick = () => hoiMa(veBoMe);
+function veBoMe() {
+  mo('m-bome'); const n = hnay(), ds = Object.entries(S.tg).filter(([i]) => i[0] !== 'G' && coCau(i)).map(([id, [a, g, s]]) => ({ id, a, tb: g / a, s, tl: g / a / mucTG(id) }));
+  const cham = ds.filter(x => x.tl > 1).sort((a, b) => b.tl - a.tl).slice(0, 6), yeu = ds.filter(x => x.s).sort((a, b) => b.s / b.a - a.s / a.a || b.s - a.s).slice(0, 6), de = S.nk.filter(x => x.loai === 'de'), ng = S.ngay[n] || [0, 0], c = S.cd;
+  const dg = (x, h) => `<li><b>${tenDang(x.id)}</b><span>${DAO[chuong(x.id)][1].split(':')[0]}</span><em>${h}</em></li>`;
+  el('bome').innerHTML = `<div class="thanh"><button class="x" id="bVe" aria-label="Về bản đồ">×</button><h2>Góc bố mẹ</h2></div>
+  <div class="so3"><div><b>${ng[0]}</b>câu hôm nay</div><div><b>${Math.round(ng[1] / 60)}</b>phút học hôm nay</div><div><b>${de.filter(x => x.ngay === n && x.dat).length}/${de.filter(x => x.ngay === n).length}</b>đề đạt hôm nay</div></div>
+  <h3>Dạng con làm chậm</h3>${cham.length ? `<ul class="bang">${cham.map(x => dg(x, `${pg(x.tb)}<small>gợi ý ${pg(mucTG(x.id))}</small>`)).join('')}</ul>` : '<p>Chưa thấy dạng nào chậm hơn mức gợi ý.</p>'}
+  <h3>Dạng con hay sai</h3>${yeu.length ? `<ul class="bang">${yeu.map(x => dg(x, `sai ${x.s}/${x.a} lần`)).join('')}</ul>` : '<p>Chưa có câu sai.</p>'}
+  <h3>Từng chương</h3><div class="cot">${DAO.slice(0, 11).map(([, ch], d) => { let [a, b] = S.tk[d] || [0, 0], g = 0, k = 0; ds.filter(x => chuong(x.id) === d).forEach(x => { a += x.a - x.s; b += x.a; g += x.tb * x.a; k += x.a; }); const p = b ? Math.round(a / b * 100) : 0; return `<span>${ch}</span><i><u style="width:${p}%;background:${p >= 80 ? '#17a65b' : p >= 60 ? '#f0a51f' : '#ff3d7f'}"></u></i><span>${b ? `đúng ${p}%<small>${k ? dh(g / k) + ' mỗi câu' : ''}</small>` : 'chưa làm'}</span>`; }).join('')}</div>
+  <h3>Các đề đã làm</h3>${de.length ? de.slice(0, 15).map(x => `<details class="cau ${x.dat ? 'dung' : 'sai'}"><summary><b>${x.dung}/${x.tong} câu</b> <span>${esc(x.luc)} ngày ${esc(x.ngay.split('-').reverse().slice(0, 2).join('/'))}</span><em>${dh(x.giay)}</em></summary><ul class="bang">${x.c.map(([id, g, ok], i) => `<li><b>${i + 1}. ${tenDang(id)}</b><span>${ok ? 'Đúng' : 'Sai'}</span><em class="${g > mucTG(id) ? 'cham' : ''}">${dh(g)}</em></li>`).join('')}</ul>${x.roi ? `<p>Con rời màn hình ${+x.roi} lần trong lúc làm.</p>` : ''}</details>`).join('') : '<p>Chưa có đề nào.</p>'}
+  <h3>Bài trình bày</h3>${S.tl.length ? `<ul class="bang">${S.tl.slice(0, 8).map(x => `<li><b>${V(+x.diem)}/2 điểm, ${esc(x.cach)}</b><span>${esc(DAO[x.d]?.[1] || '')}${x.sua ? '<br>Cần sửa: ' + esc(x.sua) : ''}</span><em>${x.giay ? pg(+x.giay) : ''}</em></li>`).join('')}</ul>` : '<p>Chưa có bài nào.</p>'}
+  <h3>Phần thưởng và đề</h3><div class="caidat"><label for="cPhut">Đạt một đề được (phút)</label><input id="cPhut" type="number" min="5" max="120" value="${c.phut}"><label for="cVe">Số vé tối đa mỗi ngày</label><input id="cVe" type="number" min="1" max="10" value="${c.ve}"><label for="cCau">Số câu một đề</label><select id="cCau">${[10, 15, 20].map(v => `<option ${v === c.cau ? 'selected' : ''}>${v}</option>`).join('')}</select><label for="cDat">Mức đạt</label><select id="cDat">${[70, 80, 90, 100].map(v => `<option value="${v}" ${v === c.dat ? 'selected' : ''}>${v}%</option>`).join('')}</select></div>
+  <p>Chương con đã học (đề chỉ ra trong các chương này):</p><div class="tick">${DAO.slice(0, 11).map(([, ch], d) => `<label><input type="checkbox" id="ch${d}" ${c.ch.includes(d) ? 'checked' : ''}>${ch}</label>`).join('')}</div><p id="cdTin" aria-live="polite"></p><div class="hang"><button class="nut nhe" id="bDoiMa">Đổi mã bố mẹ</button></div>
+  <h3>Chuyển sang máy khác</h3><p>Chép mã ở máy cũ, dán vào ô này ở máy mới rồi bấm Nạp.</p><textarea id="ma" aria-label="Mã tiến độ"></textarea><div class="hang"><button class="nut nhe" id="bMa">Chép mã</button><button class="nut nhe" id="bNap">Nạp</button></div><p id="maTin" aria-live="polite"></p>`;
+  el('bVe').onclick = veNha; const cd = () => { const so = (i, a, b, cu) => { const v = Math.round(+el(i).value); return v >= a && v <= b ? v : cu; }; S.cd = { phut: so('cPhut', 5, 120, c.phut), ve: so('cVe', 1, 10, c.ve), cau: +el('cCau').value, dat: +el('cDat').value, ch: DAO.slice(0, 11).map((_, d) => d).filter(d => el('ch' + d).checked) }; if (!S.cd.ch.length) { S.cd.ch = [0]; el('ch0').checked = true; } luu(); el('cdTin').textContent = `Đã lưu: đúng từ ${Math.ceil(S.cd.cau * S.cd.dat / 100)}/${S.cd.cau} câu được ${S.cd.phut} phút.`; };
+  el('bome').querySelectorAll('.caidat input,.caidat select,.tick input').forEach(x => x.onchange = cd); el('bDoiMa').onclick = () => { const cu = S.ma; S.ma = ''; hoiMa(() => { el('cdTin').textContent = 'Đã đổi mã.'; }); const t = setInterval(() => { if (!el('lop').classList.contains('on')) { clearInterval(t); if (!S.ma) S.ma = cu; } }, 300); };
+  el('bMa').onclick = async () => { const m = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); el('ma').value = m; try { await navigator.clipboard.writeText(m); el('maTin').textContent = 'Đã chép.'; } catch (e) { el('ma').select(); el('maTin').textContent = 'Mã nằm trong ô, chọn hết rồi chép.'; } };
+  el('bNap').onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob(el('ma').value.trim())))); if (![1, 2].includes(o.v) || typeof o.sao !== 'object') throw 0; const m = S.ma; gop({ ...o, t: Date.now() + 1 }); S.ma = S.ma || m; luu(); veNha(); } catch (e) { el('maTin').textContent = 'Mã chưa đúng, chép lại toàn bộ mã nhé.'; } };
+}
+veNha(); if (S.dem) demNguoc();
 A.fonts?.ready.then(() => { if (el('m-bando').classList.contains('on')) A.querySelector('.nay')?.scrollIntoView({ block: 'center' }); });
 }
