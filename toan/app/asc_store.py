@@ -64,9 +64,12 @@ else: sys.exit('build chưa sẵn sàng')
 api(f'/v1/appStoreVersions/{VID}/relationships/build', 'PATCH', {'data': {'type': 'builds', 'id': bs[0]['id']}}); print('đã gắn build', BUILD)
 rd = api(f'/v1/appStoreVersions/{VID}/appStoreReviewDetail', bo=(404,)).get('data')
 if rd: sua('appStoreReviewDetails', rd['id'], {'notes': T['ghi_chu_duyet'], 'demoAccountRequired': False})
-else: print('CHƯA CÓ người liên hệ cho App Review: cần điền họ tên, điện thoại, email trong App Store Connect')
+else:   # dùng lại người liên hệ đã khai ở app Hô Năm Mười
+    cu = api('/v1/apps/6847933497/appStoreVersions?filter[platform]=IOS&limit=1')['data'][0]['id']
+    c = api(f'/v1/appStoreVersions/{cu}/appStoreReviewDetail')['data']['attributes']
+    rd = api('/v1/appStoreReviewDetails', 'POST', {'data': {'type': 'appStoreReviewDetails', 'attributes': {**{k: c.get(k) for k in ('contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail')}, 'notes': T['ghi_chu_duyet'], 'demoAccountRequired': False}, 'relationships': rel(appStoreVersion=('appStoreVersions', VID))}})['data']
+    print('đã khai người liên hệ')
 if MODE == 'nop':
-    if not rd: sys.exit('thiếu người liên hệ, chưa nộp')
     time.sleep(20); r = api('/v1/reviewSubmissions', 'POST', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'}, 'relationships': rel(app=('apps', APP))}})['data']
     api('/v1/reviewSubmissionItems', 'POST', {'data': {'type': 'reviewSubmissionItems', 'relationships': rel(reviewSubmission=('reviewSubmissions', r['id']), appStoreVersion=('appStoreVersions', VID))}})
     sua('reviewSubmissions', r['id'], {'submitted': True}); print('ĐÃ NỘP DUYỆT', r['id'])
