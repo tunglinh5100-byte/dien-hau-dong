@@ -77,4 +77,4 @@ const GHEP = [
 ];
 const tenDang = id => { const [a, b, c] = String(id).split('.'); return a === 'L' ? `Tìm lỗi sai (${TEN[b]?.[0][0] ? ['nền lớp 8', 'hệ phương trình', 'bất phương trình', 'căn thức', 'lượng giác', 'đường tròn', 'phương trình bậc hai', 'tần số', 'xác suất', 'góc nội tiếp', 'hình khối'][b] : ''})` : a === 'G' ? 'Ghép cặp' : TEN[a]?.[b]?.[c] || ''; };
 const chuong = id => { const [a, b] = String(id).split('.'); return +(a === 'L' || a === 'G' ? b : a); };
-const mucTG = id => { const [a, b] = String(id).split('.'); return a === 'L' ? 60 : a === 'G' ? 45 : [45, 75, 120][b]; };   // thời gian gợi ý (giây)
+const mucTG = id => { const [a, b] = String(id).split('.'); return a === 'L' ? 60 : a === 'G' ? 45 : [45, 75, 120, 180][b]; };   // thời gian gợi ý (giây)
