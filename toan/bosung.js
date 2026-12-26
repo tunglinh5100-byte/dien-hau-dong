@@ -59,7 +59,7 @@ const LOI = [
   () => { const r = P([3, 6]); return { q: `Quả bóng hình cầu có <b>đường kính</b> ${2 * r} cm. Tính thể tích.`, b: [`Công thức: ${$('V=\\dfrac43\\pi R^3')}`, `Thay ${$(`R=${2 * r}`)}`, `${$(`V=\\dfrac43\\pi\\cdot${2 * r}^3=${32 * r ** 3 / 3}\\pi`)} cm³`], s: 1, e: `Đường kính ${2 * r} thì ${$(`R=${r}`)}, nên ${$(`V=${4 * r ** 3 / 3}\\pi`)} cm³.` }; },
 ]];
 LOI.forEach((d, i) => d.forEach((g, k) => { g.id = `L.${i}.${k}`; }));
-const sinhLoi = g => { for (let i = 0; i < 200; i++) { const c = g(); if (!c.bo) return { ...c, loi: 1 }; } throw new Error('Không sinh được câu'); };
+const sinhLoi = g => { for (let i = 0; i < 200; i++) { const c = g(); if (c.q && !c.bo) return { ...c, loi: 1 }; } throw new Error('Không sinh được câu'); };
 
 /* Ghép cặp */
 const GHEP = [
@@ -75,6 +75,6 @@ const GHEP = [
   [['\\text{Góc chắn nửa đ.tròn}', '90^\\circ'], ['\\text{Hai góc đối tứ giác n.tiếp}', '180^\\circ'], ['\\text{Góc lục giác đều}', '120^\\circ'], ['\\text{Góc tam giác đều}', '60^\\circ'], ['\\text{Góc ngũ giác đều}', '108^\\circ']],
   [['V\\text{ hình trụ}', '\\pi r^2h'], ['V\\text{ hình nón}', '\\dfrac13\\pi r^2h'], ['V\\text{ hình cầu}', '\\dfrac43\\pi R^3'], ['S\\text{ mặt cầu}', '4\\pi R^2'], ['S_{xq}\\text{ hình trụ}', '2\\pi rh'], ['S_{xq}\\text{ hình nón}', '\\pi rl']],
 ];
-const tenDang = id => { const [a, b, c] = String(id).split('.'); return a === 'L' ? `Tìm lỗi sai (${TEN[b]?.[0][0] ? ['nền lớp 8', 'hệ phương trình', 'bất phương trình', 'căn thức', 'lượng giác', 'đường tròn', 'phương trình bậc hai', 'tần số', 'xác suất', 'góc nội tiếp', 'hình khối'][b] : ''})` : a === 'G' ? 'Ghép cặp' : TEN[a]?.[b]?.[c] || ''; };
+const tenDang = id => { const [a, b, c] = String(id).split('.'); return a === 'L' ? `Tìm lỗi sai (${TEN[b]?.[0][0] ? ['nền lớp 8', 'hệ phương trình', 'bất phương trình', 'căn thức', 'lượng giác', 'đường tròn', 'phương trình bậc hai', 'tần số', 'xác suất', 'góc nội tiếp', 'hình khối', '', 'đa thức', 'hằng đẳng thức', 'tứ giác', 'Thalès', 'dữ liệu', 'phân thức', 'hàm số bậc nhất', 'xác suất lớp 8', 'đồng dạng', 'hình chóp'][b] : ''})` : a === 'G' ? 'Ghép cặp' : TEN[a]?.[b]?.[c] || ''; };
 const chuong = id => { const [a, b] = String(id).split('.'); return +(a === 'L' || a === 'G' ? b : a); };
 const mucTG = id => { const [a, b] = String(id).split('.'); return a === 'L' ? 60 : a === 'G' ? 45 : [45, 75, 120, 180][b]; };   // thời gian gợi ý (giây)

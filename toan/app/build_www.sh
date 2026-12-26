@@ -2,7 +2,7 @@
 # Gom Đảo Toán 9 thành www/ chạy không cần mạng trong app iOS
 set -e
 cd "$(dirname "$0")"; rm -rf www; mkdir -p www/toan/font www/toan/katex; N=node_modules
-cp ../cauhoi.js ../bosung.js ../kho.js ../game.js app.js www/toan/
+cp ../cauhoi.js ../bosung.js ../kho.js ../lop8.js ../game.js app.js www/toan/
 cp $N/@capacitor/core/dist/capacitor.js www/toan/
 cp $N/katex/dist/katex.min.css $N/katex/dist/katex.min.js www/toan/katex/; cp -r $N/katex/dist/fonts www/toan/katex/fonts; rm -f www/toan/katex/fonts/*.ttf www/toan/katex/fonts/*.woff
 for f in "baloo-2 600 800" "be-vietnam-pro 400 600 700"; do set -- $f; for w in ${@:2}; do cat $N/@fontsource/$1/$w.css; cp $N/@fontsource/$1/files/*-$w-normal.woff2 www/toan/font/; done; done | sed -E 's#, *url\([^)]*\.woff\) format\([^)]*\)##g; s#\./files/##g' > www/toan/font/font.css
