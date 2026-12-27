@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thử khăn áo Diễn xướng hầu đồng (bản test)</title>
+<meta name="robots" content="noindex">
+<style>
+  html, body { margin: 0; height: 100%; background: #120806; overflow: hidden; font-family: "Be Vietnam Pro", system-ui, sans-serif; color: #fff4d6; }
+  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #tren { position: fixed; top: 0; left: 0; right: 0; padding: 14px 16px 10px; text-align: center; background: linear-gradient(#000a, #0000); pointer-events: none; }
+  #tren b { display: block; font-size: 18px; letter-spacing: .3px; color: #ffe39a; text-shadow: 0 2px 6px #000; }
+  #tren span { font-size: 13px; opacity: .9; text-shadow: 0 1px 4px #000; }
+  #duoi { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 10px calc(16px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; background: linear-gradient(#0000, #000b); }
+  #duoi button { border: 0; border-radius: 22px; padding: 10px 16px; font: 700 14px inherit; font-family: inherit; color: #3a1206; background: #f6e3b4; box-shadow: 0 2px 8px #0008; }
+  #duoi button.chon { background: linear-gradient(#ffd56a, #e9a92a); outline: 2px solid #fff4; }
+  #duoi #thu { background: #b3201a; color: #fff4d6; }
+  #batdau { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(#3a120c, #120806); text-align: center; padding: 24px; }
+  #batdau button { border: 0; border-radius: 26px; padding: 14px 26px; font: 800 17px inherit; font-family: inherit; background: linear-gradient(#ffd56a, #e9a92a); color: #3a1206; }
+  #tt { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); background: #000a; padding: 10px 14px; border-radius: 12px; font-size: 14px; display: none; text-align: center; max-width: 80%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tren"><b>Thử khăn áo Diễn xướng hầu đồng</b><span id="goiy">Nhìn thẳng camera rồi phẩy tay (hoặc quạt) ngang mặt ✨</span></div>
+<div id="duoi">
+  <button data-k="doi" class="chon">Cô Đôi · áo xanh</button>
+  <button data-k="bo">Cô Bơ · áo trắng</button>
+  <button data-k="chin">Cô Chín · áo hồng</button>
+  <button id="thu">✨ Thử ngay</button>
+</div>
+<div id="batdau">
+  <div style="font-size:22px;font-weight:800;color:#ffe39a">Thử khăn áo<br>Diễn xướng hầu đồng</div>
+  <div style="font-size:14px;opacity:.85;max-width:320px">Bản thử nghiệm. Mở camera trước, nhìn thẳng, phẩy tay hoặc quạt ngang mặt để khoác khăn áo.</div>
+  <button id="mo">📷 Mở camera</button>
+</div>
+<div id="tt"></div>
+<script type="module">
+/* Bản TEST "Thử khăn áo Diễn xướng hầu đồng" (27/12/2026) — không đụng /xa.
+   Khăn áo cắt từ clip giá hầu có sẵn (cd2-oc-dungday, cc4/cc-vaihuong, bo3/bo-vaihuong); áo lấy mặt lưng (không cổ, không khuy kiểu sườn xám).
+   Theo dõi: MediaPipe PoseLandmarker (vai, tai, mắt, mũi, cổ tay) + mặt nạ người để vành khăn nằm SAU đầu, giữ nguyên khuôn mặt. */
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+const BO = {
+  doi:  { ten: 'Cô Đôi',  ao: 'doi-ao.png',  dau: 'doi-khan.png',  vai: [.2, .8, .09], dauRong: 1.55, dauLen: .5, hoa: ['#ffb3cf', '#ff7fae'], khuyen: '#c9302a' },
+  bo:   { ten: 'Cô Bơ',   ao: 'bo-ao.png',   dau: 'bo-khan.png',   vai: [.21, .79, .1], dauRong: 1.7, dauLen: .48, hoa: ['#ffd0dc', '#f48fb1'], khuyen: '#f4f1e6' },
+  chin: { ten: 'Cô Chín', ao: 'chin-ao.png', dau: 'chin-vanh.png', vai: [.22, .78, .1], dauRong: 1.95, dauLen: .45, hoa: ['#ffd6e6', '#ff9cc4'], khuyen: '#f0c04a' }
+};
+const ANH = {}; Object.entries(BO).forEach(([k, b]) => ['ao', 'dau'].forEach(p => { const im = new Image(); im.src = b[p]; ANH[k + p] = im; }));
+const S = { k: 'doi', on: false, tOn: -9, nguon: null, lm: null, mat: null, tay: [{}, {}], sao: [] };
+const AO = document.createElement('canvas'), AX = AO.getContext('2d'), MASK = document.createElement('canvas'), MX = MASK.getContext('2d'), NG = document.createElement('canvas'), NX = NG.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function coGian() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; NG.width = cv.width; NG.height = cv.height; }
+addEventListener('resize', coGian); coGian();
+document.querySelectorAll('#duoi [data-k]').forEach(b => b.onclick = () => { S.k = b.dataset.k; document.querySelectorAll('#duoi [data-k]').forEach(x => x.classList.toggle('chon', x === b)); if (S.on) loe(); });
+$('thu').onclick = () => loe();
+function loe() { S.on = true; S.tOn = performance.now() / 1000; for (let i = 0; i < 40; i++) S.sao.push({ a: Math.random() * 6.28, v: 120 + Math.random() * 260, t: 0, r: 2 + Math.random() * 3 }); }
+/* ---------- nguồn hình: camera hoặc ảnh test ---------- */
+const kich = () => S.nguon ? [S.nguon.videoWidth || S.nguon.naturalWidth, S.nguon.videoHeight || S.nguon.naturalHeight] : [1, 1];
+function khung() { const [vw, vh] = kich(), s = Math.max(W / vw, H / vh); return { vw, vh, s, ox: (W - vw * s) / 2, oy: (H - vh * s) / 2 }; }
+const diem = (p, k) => ({ x: W - (p.x * k.vw * k.s + k.ox), y: p.y * k.vh * k.s + k.oy, v: p.visibility ?? 1 });   /* gương: lật ngang */
+/* ---------- vẽ ---------- */
+function veNguon(g, k) { g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(S.nguon, k.ox, k.oy, k.vw * k.s, k.vh * k.s); g.restore(); }
+function veHoa(x, y, r, mau, t) { ctx.save(); ctx.translate(x, y); ctx.rotate(t * .4); for (let i = 0; i < 5; i++) { ctx.rotate(6.283 / 5); ctx.fillStyle = mau[i % 2]; ctx.beginPath(); ctx.ellipse(0, -r * .55, r * .45, r * .62, 0, 0, 7); ctx.fill(); } ctx.fillStyle = '#e8b33a'; ctx.beginPath(); ctx.arc(0, 0, r * .25, 0, 7); ctx.fill(); ctx.restore(); }
+function ve(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#120806'; ctx.fillRect(0, 0, W, H);
+  if (!S.nguon) return; const k = khung(); veNguon(ctx, k);
+  const lm = S.lm, b = BO[S.k], tu = t - S.tOn, hien = S.on ? Math.min(1, Math.max(0, (tu - .12) / .45)) : 0;
+  if (lm && hien > 0) {
+    const p = i => diem(lm[i], k), mui = p(0), mT = p(2), mP = p(5), tT = p(7), tP = p(8), vT = p(11), vP = p(12);
+    const tai = Math.hypot(tP.x - tT.x, tP.y - tT.y), mx = (tT.x + tP.x) / 2, my = (tT.y + tP.y) / 2;
+    const ex = (mT.x + mP.x) / 2, ey = (mT.y + mP.y) / 2, nghieng = Math.atan2(mP.y - mT.y, mP.x - mT.x), xoay = Math.max(-1, Math.min(1, (mui.x - mx) / (tai * .5 || 1)));
+    /* 1) vành khăn SAU đầu: vẽ vành, rồi đặt lại người (mặt nạ) lên trên → mặt + tóc người dùng giữ nguyên */
+    const im = ANH[S.k + 'dau']; if (im.complete && im.naturalWidth) { const w = tai * b.dauRong, h = w * im.naturalHeight / im.naturalWidth;
+      ctx.save(); ctx.globalAlpha = hien; ctx.translate(ex + xoay * tai * .12 + Math.sin(nghieng) * tai * b.dauLen, ey - Math.cos(nghieng) * tai * b.dauLen); ctx.rotate(nghieng); ctx.scale(1 - Math.min(.35, Math.abs(xoay) * .3), .82); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+      if (S.mat) { NX.setTransform(DPR, 0, 0, DPR, 0, 0); NX.clearRect(0, 0, W, H); NX.globalCompositeOperation = 'source-over'; veNguon(NX, k); NX.globalCompositeOperation = 'destination-in'; NX.filter = 'blur(1.5px)';
+        NX.save(); NX.translate(W, 0); NX.scale(-1, 1); NX.drawImage(S.mat, k.ox, k.oy, k.vw * k.s, k.vh * k.s); NX.restore(); NX.filter = 'none'; NX.globalCompositeOperation = 'source-over';
+        /* chỉ đặt lại phần người phía dưới đỉnh vành → mép trên vành vẫn nằm trên tóc như đội khăn */
+        const tran = ey - tai * .3, g = NX.createLinearGradient(0, tran - tai * .12, 0, tran + tai * .1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); NX.globalCompositeOperation = 'destination-in'; NX.fillStyle = g; NX.fillRect(0, 0, W, H); NX.globalCompositeOperation = 'source-over'; ctx.drawImage(NG, 0, 0, W, H); } }   /* trên đường trán: khăn nằm TRƯỚC tóc như đang đội; dưới trán: khăn nằm SAU người */
+    /* 2) áo bám vai */
+    const ao = ANH[S.k + 'ao']; if (ao.complete && ao.naturalWidth && vT.v > .3 && vP.v > .3) { const L = vT.x < vP.x ? vT : vP, R = vT.x < vP.x ? vP : vT, goc = Math.atan2(R.y - L.y, R.x - L.x), d = Math.hypot(R.x - L.x, R.y - L.y), sc = d / ((b.vai[1] - b.vai[0]) * ao.naturalWidth);
+      const aw = ao.naturalWidth, ah = ao.naturalHeight; if (AO.width !== aw || AO.height !== ah) { AO.width = aw; AO.height = ah; } AX.globalCompositeOperation = 'source-over'; AX.clearRect(0, 0, aw, ah); AX.drawImage(ao, 0, 0);
+      /* cổ áo tròn mềm (khoét giữa mép trên), không cổ đứng, không khuy */ AX.globalCompositeOperation = 'destination-out'; const cx = (b.vai[0] + b.vai[1]) / 2 * aw, cw = (b.vai[1] - b.vai[0]) * aw; const g = AX.createRadialGradient(cx, 0, cw * .16, cx, 0, cw * .3); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); AX.fillStyle = g; AX.save(); AX.translate(cx, 0); AX.scale(1, 1.05); AX.translate(-cx, 0); AX.fillRect(0, 0, aw, ah * .5); AX.restore();
+      const g2 = AX.createLinearGradient(0, 0, 0, ah * .06); g2.addColorStop(0, '#000'); g2.addColorStop(1, 'rgba(0,0,0,0)'); AX.fillStyle = g2; AX.fillRect(0, 0, aw, ah * .06); AX.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.globalAlpha = hien; ctx.translate(L.x, L.y); ctx.rotate(goc); ctx.scale(sc, sc); ctx.drawImage(AO, -b.vai[0] * aw, -b.vai[2] * ah); ctx.restore(); }
+    /* 3) hoa cài + khuyên tai bám đầu */
+    ctx.save(); ctx.globalAlpha = hien; const hx = ex + Math.cos(nghieng) * tai * .62 + Math.sin(nghieng) * tai * .55, hy = ey + Math.sin(nghieng) * tai * .62 - Math.cos(nghieng) * tai * .55; veHoa(hx, hy, tai * .13, b.hoa, 0);
+    [tT, tP].forEach((e, i) => { const an = (i === 0 && xoay > .55) || (i === 1 && xoay < -.55); if (an) return; const x = e.x + (i ? -1 : 1) * tai * .04, y = e.y + tai * .12, l = tai * .16, lac = Math.sin(t * 3 + i) * .15;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(nghieng + lac); ctx.strokeStyle = '#e8c15a'; ctx.lineWidth = Math.max(1, tai * .012); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, l); ctx.stroke(); ctx.fillStyle = b.khuyen; ctx.beginPath(); ctx.ellipse(0, l + tai * .035, tai * .028, tai * .04, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff8'; ctx.beginPath(); ctx.arc(-tai * .01, l + tai * .022, tai * .01, 0, 7); ctx.fill(); ctx.restore(); });
+    ctx.restore();
+  }
+  /* 4) lóe sáng khi phẩy */
+  if (S.on && tu < .7) { const a = tu < .12 ? tu / .12 : Math.max(0, 1 - (tu - .12) / .58), cx = lm ? diem(lm[0], k).x : W / 2, cy = lm ? diem(lm[0], k).y : H / 2, g = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * .8);
+    g.addColorStop(0, `rgba(255,250,225,${a})`); g.addColorStop(.5, `rgba(255,220,140,${a * .7})`); g.addColorStop(1, `rgba(255,200,120,${a * .25})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  S.sao = S.sao.filter(s => (s.t += 1 / 60) < 1.1); if (S.sao.length && lm) { const c0 = diem(lm[0], k); ctx.save(); ctx.globalCompositeOperation = 'lighter'; S.sao.forEach(s => { const r = s.v * s.t; ctx.globalAlpha = 1 - s.t / 1.1; ctx.fillStyle = '#ffe39a'; ctx.beginPath(); ctx.arc(c0.x + Math.cos(s.a) * r, c0.y + Math.sin(s.a) * r, s.r, 0, 7); ctx.fill(); }); ctx.restore(); }
+}
+/* ---------- phẩy tay / quạt ngang mặt → khoác khăn áo ---------- */
+function xetPhay(lm, t) { const [vw, vh] = kich(), P = i => ({ x: lm[i].x * vw, y: lm[i].y * vh, v: lm[i].visibility ?? 1 }), m = P(0), a = P(7), b2 = P(8), tai = Math.hypot(a.x - b2.x, a.y - b2.y) || 1;
+  [15, 16].forEach((i, j) => { const w = P(i), s = S.tay[j]; if (w.v < .5 || Math.abs(w.y - m.y) > tai * 1.6) { s.ben = 0; return; } const dx = (w.x - m.x) / tai, ben = dx < -.7 ? -1 : dx > .7 ? 1 : 0;
+    if (ben && s.ben && ben !== s.ben && t - s.t < .9 && t - S.tOn > 1.2) { if (S.on) { const ks = Object.keys(BO); S.k = ks[(ks.indexOf(S.k) + 1) % ks.length]; document.querySelectorAll('#duoi [data-k]').forEach(x => x.classList.toggle('chon', x.dataset.k === S.k)); } loe(); }
+    if (ben) { s.ben = ben; s.t = t; } }); }
+/* ---------- MediaPipe ---------- */
+let PL = null, tTruoc = -1;
+async function moMP() { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
+  const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: d }, runningMode: 'VIDEO', numPoses: 1, outputSegmentationMasks: true });
+  try { PL = await V.PoseLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { PL = await V.PoseLandmarker.createFromOptions(fs, o('CPU')); } }
+function layMat(m) { if (!m) return null; const w = m.width, h = m.height, f = m.getAsFloat32Array(); if (MASK.width !== w || MASK.height !== h) { MASK.width = w; MASK.height = h; } const d = MX.createImageData(w, h);
+  for (let i = 0; i < f.length; i++) { d.data[i * 4 + 3] = f[i] * 255; } MX.putImageData(d, 0, 0); return MASK; }
+function vong(now) { const t = now / 1000, v = S.nguon;
+  if (PL && v && v.readyState >= 2 && v.currentTime !== tTruoc) { tTruoc = v.currentTime; try { const r = PL.detectForVideo(v, now); S.lm = r.landmarks && r.landmarks[0] || null; S.mat = layMat(r.segmentationMasks && r.segmentationMasks[0]); r.segmentationMasks && r.segmentationMasks.forEach(m => m.close && m.close()); if (S.lm) xetPhay(S.lm, t); } catch (e) {} }
+  ve(t); requestAnimationFrame(vong); }
+$('mo').onclick = async () => { $('batdau').style.display = 'none'; const tt = $('tt'); tt.style.display = 'block'; tt.textContent = '⏳ Đang mở camera…';
+  try { const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.srcObject = st; await v.play(); S.nguon = v;
+    tt.textContent = '⏳ Đang tải bộ nhận dáng…'; await moMP(); tt.style.display = 'none'; } catch (e) { tt.textContent = '⚠️ Không mở được camera: ' + (e.message || e); } };
+requestAnimationFrame(vong);
+/* ---------- chỉ để em chụp ảnh xem trước: dùng ảnh tĩnh + điểm mốc nhập tay ---------- */
+window.__kat = { S, BO, loe, thuAnh: (src, matSrc, lm) => new Promise(ok => { const im = new Image(); im.onload = () => { S.nguon = im; S.lm = lm; const m = new Image(); m.onload = () => { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d'); g.drawImage(m, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] = d.data[i]; g.putImageData(d, 0, 0); S.mat = c; $('batdau').style.display = 'none'; ok(); }; m.src = matSrc; }; im.src = src; }) };
+</script>
+</body>
+</html>
