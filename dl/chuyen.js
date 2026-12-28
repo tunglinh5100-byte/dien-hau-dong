@@ -570,7 +570,7 @@ const CHUYEN = [
 {
 "so": 13,
 "cung": "Hà Tĩnh – Quảng Bình",
-"mo": "Truông Bát, Kỳ Anh, Mẫu Quảng Bình",
+"mo": "Truông Bát, Kỳ Anh, Mẫu Liễu Hạnh Quảng Bình",
 "den": [
 {
 "ten": "Đền Truông Bát",
@@ -591,13 +591,6 @@ const CHUYEN = [
 "tinh": "Quảng Bình",
 "tho": "Mẫu Liễu Hạnh",
 "dc": "Thôn Vĩnh Sơn, xã Quảng Đông, huyện Quảng Trạch",
-"tiec": ""
-},
-{
-"ten": "Đền Mẫu Quảng Bình",
-"tinh": "Quảng Bình",
-"tho": "Mẫu Liễu Hạnh",
-"dc": "Quảng Đông, Quảng Trạch, Quảng Bình",
 "tiec": ""
 }
 ]
@@ -1026,13 +1019,6 @@ const CHUYEN = [
 "tho": "Chúa Thác Bờ, Cô Bé Thác Bờ",
 "dc": "Xóm Phố Bờ, xã Vầy Nưa, Đà Bắc",
 "tiec": "08/01 và 12/4"
-},
-{
-"ten": "Động Tam Hoà",
-"tinh": "Hưng Yên",
-"tho": "Tam Toà",
-"dc": "Xã Phú Lão, huyện Lạc Thuỷ",
-"tiec": ""
 }
 ]
 }
