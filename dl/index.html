@@ -14,7 +14,7 @@ html,body{height:100%;background:#120806;overflow:hidden}
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<script src="chuyen.js?v=2"></script>
+<script src="chuyen.js?v=2"></script><script src="../bangtin.js?v=22"></script>
 <script>
 /* Đi lễ cuối năm – xe khách 29 chỗ chở đoàn đi lễ.
    Luật (anh Linh 28/12/2026): mỗi chuyến bắt đầu ở BẾN KHỞI HÀNH, có 40 giây để khán giả bình luận tên ĐỀN / TỈNH / tên CÁC NGÀI.
@@ -134,8 +134,8 @@ const NUI = [], DOI = [], CAY = [];
 const Y_DUONG = 1300; // mép xa của mặt đường
 function veNen(S, g) {
   const [a, b] = troi(g), dem = toi(g);
-  let gr = x.createLinearGradient(0, 420, 0, Y_DUONG); gr.addColorStop(0, a); gr.addColorStop(1, b); x.fillStyle = gr; x.fillRect(0, 420, W, Y_DUONG - 420);
-  if (dem > .2) { const r = rand(3); x.fillStyle = 'rgba(255,255,240,' + (dem * .9) + ')'; for (let i = 0; i < 70; i++) { const sx = r() * W, sy = 430 + r() * 420; x.fillRect(sx, sy, 2.2, 2.2); } }
+  let gr = x.createLinearGradient(0, 0, 0, Y_DUONG); gr.addColorStop(0, a); gr.addColorStop(1, b); x.fillStyle = gr; x.fillRect(0, 0, W, Y_DUONG);
+  if (dem > .2) { const r = rand(3); x.fillStyle = 'rgba(255,255,240,' + (dem * .9) + ')'; for (let i = 0; i < 70; i++) { const sx = r() * W, sy = 20 + r() * 820; x.fillRect(sx, sy, 2.2, 2.2); } }
   // mặt trời / trăng đi theo giờ
   const k = Math.min(1, Math.max(0, (g - 6) / 13)), sx = 120 + k * 840, sy = 980 - Math.sin(k * Math.PI) * 300;
   if (dem < .7) { const rg = x.createRadialGradient(sx, sy, 10, sx, sy, 120); rg.addColorStop(0, 'rgba(255,240,190,.95)'); rg.addColorStop(.35, 'rgba(255,210,120,.45)'); rg.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = rg; x.fillRect(sx - 130, sy - 130, 260, 260); x.fillStyle = g > 16.5 || g < 7.5 ? '#ffb15a' : '#fff6d8'; x.beginPath(); x.arc(sx, sy, 42, 0, 7); x.fill(); }
@@ -313,32 +313,41 @@ function veBen(cx, g) {
 }
 
 /* ---------- phần trên: tiêu đề, lộ trình, thẻ điểm dừng ---------- */
+
+/* ---------- vùng an toàn TikTok (anh Linh 28/12): cụm trên cùng thu nhỏ, bắt đầu dưới thanh tên kênh, chừa lề 2 bên ---------- */
+const AT = { y: 232, x: 70, w: 940 };
+const TICH = (() => { const b = window.BANG_TIN || {}, K = [[/hoang bay|hoang bay/, 'ongbay'], [/hoang muoi/, 'ongmuoi'], [/hoang bo/, 'ongbo'], [/chau be|be bac le/, 'chaube'], [/chau luc/, 'chaulu'], [/chau de nhi/, 'chaudn'], [/co doi|doi co/, 'codoi'], [/co bo/, 'cobo'], [/co chin/, 'cochin'], [/co sau/, 'cosau'], [/co be/, 'cobe2'], [/cau be/, 'caube'], [/nguyet ho/, 'chuanh'], [/nam phuong/, 'chuanp'], [/le mai/, 'chualm'], [/thac bo/, 'chuatb'], [/de nhat/, 'quannhat'], [/de nhi|giam sat/, 'quannhi'], [/de tu/, 'quantu'], [/quan lon de tam/, 'quantam'], [/de ngu|tuan tranh/, 'quanngu'], [/lieu hanh|thuong thien|cuu trung|than chu|tam toa|mau thuong|thuong ngan|mau thoai|mau de tam|thoai cung|que hoa/, 'tamtoa']];
+  return d => { const t = bo(d.tho); for (const [re, k] of K) if (re.test(t) && b[k]) return b[k]; return null; }; })();
+function cauTich(d, tt) { const ds = TICH(d); if (ds) return ds[Math.floor(tt / 9) % ds.length]; const c = (window.BANG_TIN && BANG_TIN.chung) || []; return d.ten + ' (' + d.tinh + ') thờ ' + d.tho + (c.length ? ' · ' + c[Math.floor(tt / 9) % c.length] : ''); }
+
 function veTieuDe(st) {
-  let gr = x.createLinearGradient(0, 0, 0, 260); gr.addColorStop(0, '#5a0d0a'); gr.addColorStop(1, '#2a0605'); x.fillStyle = gr; x.fillRect(0, 0, W, 260);
-  x.strokeStyle = '#e8b83a'; x.lineWidth = 4; x.strokeRect(18, 18, W - 36, 224); x.lineWidth = 1.5; x.strokeRect(28, 28, W - 56, 204);
-  chu('ĐI LỄ CUỐI NĂM', W / 2, 92, 62, '#ffe28a', { f: SERIF, w: 900, vien: 6, vm: '#3a0806' });
-  let dong = 'Bến khởi hành · Chuyến xe số ' + CH.so;
-  if (st.pha === 'chot') dong = 'Chuyến xe số ' + CH.so + ' · ' + CH.cung;
-  else if (!st.ben && st.pha !== 'het') { const d = CH.den[st.i]; dong = (st.pha === 'dung' ? 'Đang dừng lễ: ' : 'Sắp đến: ') + d.ten + ' · ' + d.tinh + (d.tho ? ' · thờ ' + d.tho : ''); }
-  else if (st.pha === 'het') dong = 'Hoàn thành chuyến xe số ' + CH.so;
-  if (!st.ben && st.pha !== 'het' && st.pha !== 'chot') { const d = CH.den[st.i]; x.font = '800 32px ' + SANS; if (x.measureText(dong).width > 960) dong = (st.pha === 'dung' ? 'Đang dừng lễ: ' : 'Sắp đến: ') + d.ten + ' · ' + d.tinh; }
-  const l2 = ngat(dong, 960, 34, { w: 800 }).slice(0, 2);
-  l2.forEach((d, k) => chu(d, W / 2, (l2.length > 1 ? 160 : 176) + k * 42, l2.length > 1 ? 30 : 36, '#fff2d2', { w: 800 }));
-  x.fillStyle = 'rgba(0,0,0,.4)'; rr(W - 196, 36, 150, 46, 23); x.fill(); chu('🕒 ' + hh(Math.min(st.gio, 23.9)), W - 121, 60, 26, '#fff', { w: 800 });
-  x.fillStyle = 'rgba(0,0,0,.4)'; rr(46, 36, 176, 46, 23); x.fill(); chu('👥 Đoàn ' + khach.size + ' người', 134, 60, vuaChu('👥 Đoàn ' + khach.size + ' người', 160, 22), '#ffe28a', { w: 800 });
+  const X = AT.x, Y = AT.y, w = AT.w, h = 150;
+  let gr = x.createLinearGradient(0, Y, 0, Y + h); gr.addColorStop(0, '#5a0d0a'); gr.addColorStop(1, '#2a0605'); x.fillStyle = gr; rr(X, Y, w, h, 16); x.fill();
+  x.strokeStyle = '#e8b83a'; x.lineWidth = 3; rr(X + 5, Y + 5, w - 10, h - 10, 12); x.stroke();
+  chu('ĐI LỄ CUỐI NĂM', W / 2, Y + 44, 44, '#ffe28a', { f: SERIF, w: 900, vien: 5, vm: '#3a0806' });
+  x.fillStyle = 'rgba(0,0,0,.4)'; rr(X + 16, Y + 22, 150, 36, 18); x.fill(); const dn = '👥 Đoàn ' + khach.size; chu(dn, X + 91, Y + 40, vuaChu(dn, 136, 18), '#ffe28a', { w: 800 });
+  x.fillStyle = 'rgba(0,0,0,.4)'; rr(X + w - 136, Y + 22, 120, 36, 18); x.fill(); chu('🕒 ' + hh(Math.min(st.gio, 23.9)), X + w - 76, Y + 40, 19, '#fff', { w: 800 });
+  // dòng 2: ở bến / chốt / hết = thông tin chuyến; đang đi = sự tích, ý nghĩa vị được thờ ở đền sắp đến (bảng tin Báo Nhân Dân)
+  let dong;
+  if (st.ben && st.pha === 'ben') dong = 'Bến khởi hành · Chuyến xe số ' + CH.so;
+  else if (st.pha === 'chot') dong = 'Chuyến xe số ' + CH.so + ' · ' + CH.cung;
+  else if (st.pha === 'het') dong = 'Hoàn thành chuyến xe số ' + CH.so + ' · cảm ơn cả nhà';
+  else dong = cauTich(CH.den[st.i], tg);
+  const l2 = ngat(dong, w - 60, 22, { w: 700 }).slice(0, 3), z = l2.length > 2 ? 19 : 22;
+  ngat(dong, w - 60, z, { w: 700 }).slice(0, 3).forEach((d, k, a) => chu(d, W / 2, Y + 104 + (k - (a.length - 1) / 2) * (z + 5), z, '#fff2d2', { w: 700 }));
 }
 function veLoTrinh(st) {
-  const n = CH.den.length, y = 330, x0 = 90, x1 = W - 90;
-  x.fillStyle = 'rgba(30,8,6,.88)'; x.fillRect(0, 260, W, 160);
-  x.strokeStyle = 'rgba(255,226,138,.35)'; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke();
+  const n = CH.den.length, Y = AT.y + 156, y = Y + 40, x0 = AT.x + 70, x1 = AT.x + AT.w - 70;
+  x.fillStyle = 'rgba(30,8,6,.9)'; rr(AT.x, Y, AT.w, 96, 14); x.fill();
+  x.strokeStyle = 'rgba(255,226,138,.35)'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke();
   const p = st.pha === 'het' ? 1 : (st.i - 1 + (st.pha === 'chay' ? st.k * .75 : st.pha === 'vao' ? .75 + st.k * .25 : 1)) / (n - 1);
   const px = x0 + (x1 - x0) * Math.max(0, Math.min(1, p)); x.strokeStyle = '#ffcf4a'; x.beginPath(); x.moveTo(x0, y); x.lineTo(Math.max(x0, px), y); x.stroke(); x.lineCap = 'butt';
   CH.den.forEach((d, i) => { const X = x0 + (x1 - x0) * i / (n - 1), xong = i < st.i || (i === st.i && st.pha !== 'chay'), dang = i === st.i && st.pha !== 'chay';
-    x.fillStyle = dang ? '#ffcf4a' : xong ? '#c89a3a' : '#4a2a20'; x.beginPath(); x.arc(X, y, dang ? 20 : 15, 0, 7); x.fill(); x.lineWidth = 3; x.strokeStyle = '#ffe28a'; x.stroke();
-    chu(String(i + 1), X, y + 1, dang ? 20 : 16, dang ? '#5a0d0a' : '#fff2d2', { w: 900 });
-    chu(hh(gioDiem(i, n)), X, y - 40, 17, dang ? '#ffcf4a' : '#e8c98a', { w: 700 });
-    ngat(d.ten.replace(/^Quần thể di tích /, ''), (x1 - x0) / (n - 1) - 6, 16, { w: 700 }).slice(0, 2).forEach((s, j) => chu(s, X, y + 38 + j * 19, 16, dang ? '#fff' : 'rgba(255,242,210,.75)', { w: 700 })); });
-  x.font = '30px ' + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🚌', px, y - 4 + (st.pha === 'chay' ? Math.sin(tg * 12) * 2 : 0));
+    x.fillStyle = dang ? '#ffcf4a' : xong ? '#c89a3a' : '#4a2a20'; x.beginPath(); x.arc(X, y, dang ? 15 : 11, 0, 7); x.fill(); x.lineWidth = 2; x.strokeStyle = '#ffe28a'; x.stroke();
+    chu(String(i + 1), X, y + 1, dang ? 15 : 12, dang ? '#5a0d0a' : '#fff2d2', { w: 900 });
+    chu(hh(gioDiem(i, n)), X, y - 26, 14, dang ? '#ffcf4a' : '#e8c98a', { w: 700 });
+    ngat(d.ten.replace(/^Quần thể di tích /, ''), (x1 - x0) / (n - 1) + 10, 13, { w: 700 }).slice(0, 2).forEach((s, j) => chu(s, X, y + 26 + j * 15, 13, dang ? '#fff' : 'rgba(255,242,210,.75)', { w: 700 })); });
+  x.font = '24px ' + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🚌', px, y - 2 + (st.pha === 'chay' ? Math.sin(tg * 12) * 2 : 0));
 }
 function veThe(st) {
   if (st.pha === 'het') return; const d = CH.den[st.i], X = 40, Y = 440, w = W - 80, sap = st.pha === 'chay' || st.pha === 'vao';
@@ -354,22 +363,21 @@ function veMoi(Y) { // người vừa lên xe: chỉ ảnh đại diện + nơi 
     x.globalAlpha = a; x.fillStyle = 'rgba(20,8,6,.72)'; rr(W - 420, yy, 380, 58, 29); x.fill(); veAvt(khach.get(m.ai), W - 391, yy + 29, 23);
     chu('lên xe · ' + m.txt, W - 358, yy + 29, vuaChu('lên xe · ' + m.txt, 300, 20, { w: 700 }), '#fff2d2', { a: 'left', w: 700 }); x.globalAlpha = 1; });
 }
-function veBangBen(st) { // ở bến: chỉ đếm ngược 40 giây + 1 dòng hướng dẫn (anh Linh 28/12), nằm ở dải dưới tiêu đề
-  const con = Math.max(0, Math.ceil(st.con)), Y = 260;
-  x.fillStyle = 'rgba(30,8,6,.92)'; x.fillRect(0, Y, W, 160);
-  const cx = 110, cy = Y + 80; x.lineWidth = 10; x.strokeStyle = 'rgba(255,226,138,.25)'; x.beginPath(); x.arc(cx, cy, 58, 0, 7); x.stroke();
-  x.strokeStyle = con <= 10 ? '#ff5a3a' : '#ffcf4a'; x.beginPath(); x.arc(cx, cy, 58, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, st.con) / st.tong); x.stroke();
-  chu(String(con), cx, cy - 4, 48, '#fff', { w: 900 }); chu('giây', cx, cy + 30, 15, '#ffe28a', { w: 700 });
-  const l = ngat('Nhập tên đền / tỉnh / các Ngài để lên xe', W - 230, 32, { f: SERIF, w: 900 });
-  l.forEach((d, i) => chu(d, 196, cy + (i - (l.length - 1) / 2) * 42, 32, '#ffe28a', { a: 'left', f: SERIF, w: 900 }));
+function veBangBen(st) { // ở bến: đếm ngược + 1 dòng hướng dẫn, nằm đúng chỗ dải lộ trình
+  const con = Math.max(0, Math.ceil(st.con)), Y = AT.y + 156;
+  x.fillStyle = 'rgba(30,8,6,.92)'; rr(AT.x, Y, AT.w, 96, 14); x.fill();
+  const cx = AT.x + 56, cy = Y + 48; x.lineWidth = 8; x.strokeStyle = 'rgba(255,226,138,.25)'; x.beginPath(); x.arc(cx, cy, 36, 0, 7); x.stroke();
+  x.strokeStyle = con <= 10 ? '#ff5a3a' : '#ffcf4a'; x.beginPath(); x.arc(cx, cy, 36, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, st.con) / st.tong); x.stroke();
+  chu(String(con), cx, cy + 1, 30, '#fff', { w: 900 });
+  const t = 'Nhập tên đền / tỉnh / các Ngài để lên xe'; chu(t, AT.x + 110, cy, vuaChu(t, AT.w - 130, 32, { f: SERIF, w: 900 }), '#ffe28a', { a: 'left', f: SERIF, w: 900 });
 }
 function veChot(st) {
-  const a = Math.min(1, st.t * 3); x.globalAlpha = a; x.fillStyle = 'rgba(255,248,232,.96)'; rr(40, 440, W - 80, 470, 22); x.fill(); x.strokeStyle = '#b3201a'; x.lineWidth = 5; rr(40, 440, W - 80, 470, 22); x.stroke();
-  chu('XE CHUẨN BỊ KHỞI HÀNH', W / 2, 496, 26, '#7d1410', { w: 900 });
+  const a = Math.min(1, st.t * 3); x.globalAlpha = a; x.fillStyle = 'rgba(255,248,232,.96)'; rr(AT.x, AT.y + 156, AT.w, 440, 18); x.fill(); x.strokeStyle = '#b3201a'; x.lineWidth = 5; rr(AT.x, AT.y + 156, AT.w, 440, 18); x.stroke();
+  chu('XE CHUẨN BỊ KHỞI HÀNH', W / 2, AT.y + 198, 26, '#7d1410', { w: 900 });
   const lb = CH.chon.loai === 'mac' ? 'Chuyến ' + CH.cung : 'Về ' + (CH.chon.loai === 'tinh' ? 'tỉnh ' : CH.chon.loai === 'ngai' ? 'với ' : '') + CH.chon.nhan;
-  chu(lb, W / 2, 556, vuaChu(lb, W - 160, 50, { f: SERIF, w: 900 }), '#5a0d0a', { f: SERIF, w: 900 });
-  CH.den.forEach((d, i) => { const col = i % 2, row = Math.floor(i / 2), bx = 70 + col * 480, by = 620 + row * 90; x.fillStyle = '#7d1410'; x.beginPath(); x.arc(bx + 24, by + 30, 22, 0, 7); x.fill(); chu(String(i + 1), bx + 24, by + 31, 22, '#ffe28a', { w: 900 });
-    chu(d.ten, bx + 58, by + 20, vuaChu(d.ten, 400, 24, { w: 800 }), '#5a0d0a', { a: 'left', w: 800 }); chu(d.tinh + ' · ' + hh(gioDiem(i, CH.den.length)), bx + 58, by + 48, 18, '#7a5a3a', { a: 'left', w: 600 }); });
+  chu(lb, W / 2, AT.y + 252, vuaChu(lb, AT.w - 80, 44, { f: SERIF, w: 900 }), '#5a0d0a', { f: SERIF, w: 900 });
+  CH.den.forEach((d, i) => { const col = i % 2, row = Math.floor(i / 2), bx = AT.x + 20 + col * 460, by = AT.y + 300 + row * 84; x.fillStyle = '#7d1410'; x.beginPath(); x.arc(bx + 24, by + 30, 22, 0, 7); x.fill(); chu(String(i + 1), bx + 24, by + 31, 22, '#ffe28a', { w: 900 });
+    chu(d.ten, bx + 58, by + 20, vuaChu(d.ten, 380, 22, { w: 800 }), '#5a0d0a', { a: 'left', w: 800 }); chu(d.tinh + ' · ' + hh(gioDiem(i, CH.den.length)), bx + 58, by + 48, 18, '#7a5a3a', { a: 'left', w: 600 }); });
   x.globalAlpha = 1;
 }
 function veHet(st) {
@@ -428,12 +436,12 @@ function veTimQua(q, cx, cy) { // biểu tượng quà (vẽ đơn giản)
   else if (/perfume|nuoc hoa/.test(b)) { x.fillStyle = '#b07ae8'; rr(-16, -8, 32, 36, 9); x.fill(); x.fillStyle = '#e8c45a'; x.fillRect(-6, -18, 12, 10); x.fillStyle = '#d4a8ff'; rr(-10, -2, 8, 22, 4); x.fill(); }
   else { x.fillStyle = '#ff5a8a'; rr(-16, -14, 32, 32, 6); x.fill(); x.fillStyle = '#ffd34a'; x.fillRect(-2, -14, 4, 32); x.fillRect(-16, 0, 32, 4); }
   x.restore(); }
-function veBangQua(Y) { // 4 ô 1 hàng: quà TikTok = lễ vật
-  x.fillStyle = 'rgba(30,8,6,.86)'; x.fillRect(0, Y, W, 174);
-  LE.forEach((l, i) => { const ox = 14 + i * 266, w = 252; x.fillStyle = 'rgba(255,248,232,.96)'; rr(ox, Y + 10, w, 154, 18); x.fill(); x.strokeStyle = '#e8b83a'; x.lineWidth = 3; rr(ox, Y + 10, w, 154, 18); x.stroke();
-    x.fillStyle = '#2a1a2a'; rr(ox + 12, Y + 24, 86, 86, 16); x.fill(); veTimQua(l.qua, ox + 55, Y + 64);
-    chu('=', ox + 118, Y + 66, 38, '#7d1410', { w: 900 }); veLe(l.k, ox + 140, Y + 104, 98);
-    chu(l.quaVi, ox + 55, Y + 140, vuaChu(l.quaVi, 96, 18, { w: 800 }), '#b3201a', { w: 800 }); chu(l.ten, ox + 189, Y + 140, vuaChu(l.ten, 120, 20, { w: 900 }), '#5a0d0a', { w: 900 }); });
+function veBangQua() { // 4 ô 1 hàng: quà TikTok = lễ vật
+  const Y = AT.y + 258, cw = (AT.w - 30) / 4, h = 130;
+  LE.forEach((l, i) => { const ox = AT.x + i * (cw + 10); x.fillStyle = 'rgba(255,248,232,.96)'; rr(ox, Y, cw, h, 14); x.fill(); x.strokeStyle = '#e8b83a'; x.lineWidth = 3; rr(ox, Y, cw, h, 14); x.stroke();
+    x.fillStyle = '#2a1a2a'; rr(ox + 10, Y + 12, 72, 72, 14); x.fill(); veTimQua(l.qua, ox + 46, Y + 46);
+    chu('=', ox + 98, Y + 48, 30, '#7d1410', { w: 900 }); veLe(l.k, ox + 116, Y + 82, cw - 126);
+    chu(l.quaVi, ox + 46, Y + 106, vuaChu(l.quaVi, 84, 16, { w: 800 }), '#b3201a', { w: 800 }); chu(l.ten, ox + 116 + (cw - 126) / 2, Y + 106, vuaChu(l.ten, cw - 116, 18, { w: 900 }), '#5a0d0a', { w: 900 }); });
 }
 /* ---------- sự cố dọc đường + thả tim (anh Linh 28/12) ----------
    Xe chạy theo quãng đường: thả tim = đổ xăng, xe chạy nhanh hơn. Thỉnh thoảng gặp sự cố, cả nhà thả tim đủ số thì xe đi tiếp.
@@ -464,7 +472,7 @@ function noi(t) { if (Q.get('tieng') === '0') return; try { speechSynthesis.canc
 /* ---------- thanh chữ chạy ngang ---------- */
 let chuChay = '', xChay = W;
 function veThanh(st) {
-  const Y = 604, Hh = 64;
+  const Y = AT.y + 396, Hh = 54;
   let txt;
   if (PHA === 'ben') txt = '❤️ Thả tim đổ xăng – xe sắp khởi hành';
   else if (PHA === 'chot') txt = '🚩 Xe chuẩn bị khởi hành – cả nhà ngồi yên vị nhé';
@@ -475,14 +483,14 @@ function veThanh(st) {
   else txt = '❤️ Thả tim để đổ xăng, xe chạy nhanh hơn';
   if (txt !== chuChay) { chuChay = txt; xChay = W; }
   x.fillStyle = SU_DANG ? 'rgba(150,20,14,.92)' : 'rgba(30,8,6,.86)'; x.fillRect(0, Y, W, Hh); x.fillStyle = '#e8b83a'; x.fillRect(0, Y, W, 3); x.fillRect(0, Y + Hh - 3, W, 3);
-  x.save(); x.beginPath(); x.rect(0, Y, SU_DANG ? W - 230 : W, Hh); x.clip();
-  x.font = '800 30px ' + SANS; const wtxt = x.measureText(txt).width;
-  if (wtxt < (SU_DANG ? W - 260 : W - 40)) chu(txt, (SU_DANG ? W - 230 : W) / 2, Y + Hh / 2, 30, '#ffe9a8', { w: 800 });
-  else { chu(txt, xChay, Y + Hh / 2, 30, '#ffe9a8', { a: 'left', w: 800 }); if (xChay + wtxt < 0) xChay = W; }
+  x.save(); x.beginPath(); x.rect(0, Y, SU_DANG ? W - 250 : W, Hh); x.clip();
+  x.font = '800 26px ' + SANS; const wtxt = x.measureText(txt).width;
+  if (wtxt < (SU_DANG ? W - 300 : W - 140)) chu(txt, (SU_DANG ? W - 250 : W) / 2, Y + Hh / 2, 26, '#ffe9a8', { w: 800 });
+  else { chu(txt, xChay, Y + Hh / 2, 26, '#ffe9a8', { a: 'left', w: 800 }); if (xChay + wtxt < 0) xChay = W; }
   x.restore();
   if (SU_DANG) { // ô đếm tim
-    const k = Math.min(1, SU_DANG.tim / SU_DANG.can); x.fillStyle = 'rgba(0,0,0,.35)'; rr(W - 220, Y + 10, 200, Hh - 20, 22); x.fill(); x.fillStyle = '#ff5a8a'; rr(W - 220, Y + 10, Math.max(44, 200 * k), Hh - 20, 22); x.fill();
-    chu('❤️ ' + Math.min(SU_DANG.tim, SU_DANG.can) + '/' + SU_DANG.can, W - 120, Y + Hh / 2, 24, '#fff', { w: 900 }); }
+    const k = Math.min(1, SU_DANG.tim / SU_DANG.can), bx = W - AT.x - 170; x.fillStyle = 'rgba(0,0,0,.35)'; rr(bx, Y + 8, 170, Hh - 16, 19); x.fill(); x.fillStyle = '#ff5a8a'; rr(bx, Y + 8, Math.max(38, 170 * k), Hh - 16, 19); x.fill();
+    chu('❤️ ' + Math.min(SU_DANG.tim, SU_DANG.can) + '/' + SU_DANG.can, bx + 85, Y + Hh / 2, 22, '#fff', { w: 900 }); }
 }
 function veMua(manh) { x.strokeStyle = 'rgba(200,220,255,' + .55 * manh + ')'; x.lineWidth = 2; const r = rand(Math.floor(tg * 30)); for (let i = 0; i < 160 * manh; i++) { const a = r() * W, b = 680 + r() * 1240; x.beginPath(); x.moveTo(a, b); x.lineTo(a - 10, b + 34); x.stroke(); } x.fillStyle = 'rgba(40,50,70,' + .25 * manh + ')'; x.fillRect(0, 670, W, 1250); }
 
@@ -545,7 +553,7 @@ function khung(now) {
   if (loai === 'xang') chu('⛽', 980, 1320 + Math.sin(tg * 6) * 5, 56, '#fff', {});
   if (muaManh > .02) veMua(muaManh);
   veTieuDe(st);
-  if (PHA === 'ben') { veBangBen(st); veBangQua(420); } else if (PHA === 'chot') veChot(st); else { veLoTrinh(st); veBangQua(420); if (PHA === 'het') veHet(st); }
+  if (PHA === 'ben') { veBangBen(st); veBangQua(); } else if (PHA === 'chot') veChot(st); else { veLoTrinh(st); veBangQua(); if (PHA === 'het') veHet(st); }
   if (PHA !== 'chot') veThanh(st);
   xChay -= 170 * dt;
   requestAnimationFrame(khung);
