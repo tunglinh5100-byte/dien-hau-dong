@@ -157,11 +157,11 @@ const DICH = [], HIEU = [], CHU = [], TIA = [];
 /* HÀNG MÃ của canh đàn (như trang live): xếp hàng ngang trước sập, quay lên ban Công Đồng; kẻ phá lao lên đốt mã */
 const MA_HANG = [[0, '#c62a22', '#e9b43a'], [0, '#f4efe6', '#c62a22'], [0, '#163f8f', '#e9b43a'], [0, '#e9b43a', '#c62a22'], [0, '#2f9b4a', '#c62a22'], [0, 'voi'], [0, 'thuyenchien'], [0, '#7a3fa8', '#e9b43a'], [0, 'thuyen'], [0, '#c62a22', '#2f9b5a'], [0, 'kieu'], [0, 'kieutim'], [0, 'sontrang'], [0, 'nguanho'], [0, '#f4efe6', '#2f86b8'], [0, '#e9b43a', '#2f9b5a']];
 const MA_DUNG = [2, 3, 4, 14, 8, 9, 10, 11, 12, 13, 15, 16, 5];   /* các mã canh đàn đang có trên live (theo tab Mã dâng) */
-const MA_K = .76, MA_X0 = W / 2 - 62, MA_X1 = W / 2 + 62, MA_Y = LINE + 88, MA_Y2 = LINE + 88;   /* 19/12: đàn mã to, dày hơn trên bệ đỏ có lọng, cờ */   /* mã gom ở góc trên-phải nửa dưới */   /* 2 hàng mã bên phải camera: 7 mã hàng sau, 6 mã hàng trước */
+const MA_K = .76, MA_X0 = CAM.x + CAM.w + 44, MA_X1 = W - 32,   /* 28/12 10h24: chiếu đỏ của mã chạy 1 hàng ngang hết phần bên phải camera, mã đứng giữa chiếu */ MA_Y = LINE + 88, MA_Y2 = LINE + 88;   /* 19/12: đàn mã to, dày hơn trên bệ đỏ có lọng, cờ */   /* mã gom ở góc trên-phải nửa dưới */   /* 2 hàng mã bên phải camera: 7 mã hàng sau, 6 mã hàng trước */
 /* 22/12 anh Linh: mỗi giá chỉ bảo vệ 1 mã — mã riêng của giá, giá không có mã riêng thì mã sơn trang; đứng giữa hàng dưới thảm đỏ. 12 chỗ còn lại cho người xem share live vào ngồi */
 const MA_GIA = { tamtoa: 11, chualm: 13, chuanh: 13, chuatb: 13, chuanp: 13, quannhat: 1, quannhi: 5, quantam: 2, quantu: 4, quanngu: 7, chaudn: 11, chaulu: 12, chaumuoi: 16, chaube: 13, ongbo: 9, ongbay: 10, ongmuoi: 4, codoi2: 13, cobo: 9, cosau: 13, cochin: 12, cobe2: 13, caube: 14 };
 const MA_BEN = 5;   /* chỉ còn 1 mã nên mã chịu được 5 lần bị đốt mới cháy hẳn (trước 13 mã ~ 13 lần) */
-const MA = [{ i: 0, ben: MA_BEN, so: 13, c: 'sontrang', y2: undefined, hp: 1, rung: 0, chay: 0, x: W / 2, y: MA_Y2, to: 1.5 }];
+const MA = [{ i: 0, ben: MA_BEN, so: 13, c: 'sontrang', y2: undefined, hp: 1, rung: 0, chay: 0, x: (MA_X0 - 30 + MA_X1 + 26) / 2, y: MA_Y2, to: 1.5 }];
 function datMaGia() { const so = MA_GIA[gia().id] || 13, h = MA_HANG[so - 1]; MA[0].so = so; MA[0].c = h[1]; MA[0].y2 = h[2]; }
 /* ---------- 12 chỗ ngồi cho người xem (share live để vào, bình luận đổi màu áo dài, 3 phút không thả tim thì ra) ---------- */
 const CHO_HOI = 60, CHO_TIM = 180, CHO = [], HANG = [], AO_XEM = {}, XEM_SEX = {};
@@ -172,21 +172,22 @@ function mucTieu() { return MA[0].hp > 0 ? [MA[0]] : []; }   /* 28/12: người 
 const tenNgan = n => { n = String(n || ''); return n.length > 7 ? n.slice(0, 6) + '…' : n; };
 /* 24/12 anh Linh: chiếu luôn kín — chỗ trống có người giả lập (không đội khăn vấn, không tên, coi như 1 mã cần bảo vệ); khán giả share vào thì thay dần người giả lập */
 const choTrong = c => !c.ten && !c.npc && !c.ra, choThay = c => c.npc && !c.ra;
-function trongChieu(x, y) { return y > LINE + 50 && y < H - 22 && x > 18 && x < W - 18 && !(x < CAM.x + CAM.w + 18 && y < CAM.y + CAM.h + 26) && !(Math.abs(x - MA[0].x) < 90 && y < MA_Y2 + 34); }
+function trongChieu(x, y) { return y > LINE + 50 && y < H - 22 && x > 18 && x < W - 18 && !(x < CAM.x + CAM.w + 18 && y < CAM.y + CAM.h + 26) && !(y < MA_Y2 + 40); }
 function diemChieu() { for (let k = 0; k < 30; k++) { const x = rnd(24, W - 24), y = rnd(LINE + 60, H - 26); if (trongChieu(x, y)) return [x, y]; } return [W - 60, H - 60]; }
 function xemVao(ten) { if (CHO.filter(c => !c.ra).length >= CHO_MAX) return false; const [tx, ty] = diemChieu(), c = { cho: 1, ten, x: W + 20, y: ty, tx, ty, nghi: 0, vao: nowS(), tim: nowS(), ra: 0, nhay: 1 }; CHO.push(c); am([784, 988], .1); return true; }
 function lapCho() { while (HANG.length && CHO.filter(c => !c.ra).length < CHO_MAX) xemVao(HANG.shift()); }
 function lapGiaLap() {}
-function xemRa(c, ly) { if (!c.ten || c.ra) return; c.ra = 1; c.raT = nowS(); c.raLy = ly; chu(clamp(c.x, 120, W - 120), c.y - 62, '💤 ' + tenNgan(c.ten) + ' rời chiếu', '#d8d0c8', 2.2); }
+function xemRa(c, ly) { if (!c.ten || c.ra) return; c.ra = 1; c.raT = nowS(); c.raLy = ly; if (ly === 'ma') { am([300, 180, 90], .25, 'sawtooth', .06); chu(clamp(c.x, 120, W - 120), c.y - 66, '👻 Ma cắn · ' + tenNgan(c.ten) + ' ra khỏi chiếu', '#d9c8ff', 2.4); } else chu(clamp(c.x, 120, W - 120), c.y - 62, '💤 ' + tenNgan(c.ten) + ' rời chiếu', '#d8d0c8', 2.2); }
 function xemShare(ten) { ten = String(ten || '').slice(0, 24); if (!ten) return; const c = CHO.find(c => c.ten === ten && !c.ra); if (c) { c.tim = nowS(); c.nhay = 1; return; } if (HANG.includes(ten)) return; if (!xemVao(ten)) { HANG.push(ten); chu((MA_X0 + MA_X1) / 2, MA_Y2 + 56, '⏳ ' + tenNgan(ten) + ' · chờ thứ ' + HANG.length, '#ffe39a', 2.4); } }
 function xemTim(ten) { const c = CHO.find(c => c.ten === ten && !c.ra); if (c) { c.tim = nowS(); c.timT = nowS(); } }
 const AO_MAU = [['xanh (la|la cay|luc|non|reu)', '#2f8a3c', 'xanh lá'], ['xanh (duong|da troi|lam|nuoc bien|bien|dam)', '#2a62b8', 'xanh dương'], ['xanh (ngoc|lo|mint)', '#25b3a6', 'xanh ngọc'], ['xanh', '#2a62b8', 'xanh'], ['do( do| tuoi| dun| ruou)?', '#c4232b', 'đỏ'], ['vang( dong| kim)?', '#e3b21f', 'vàng'], ['tim( mong mo| than)?', '#7b3fa8', 'tím'], ['hong( phan| canh sen| dam)?', '#e8679a', 'hồng'], ['trang', '#efede6', 'trắng'], ['den', '#28232a', 'đen'], ['cam', '#e57b22', 'cam'], ['nau', '#7a4a2a', 'nâu'], ['bac', '#b9bec8', 'bạc'], ['kem|be', '#e9d8b4', 'kem'], ['xam|ghi', '#7d7f86', 'xám']];
 const AO_RE = new RegExp('(^|\\s)(?:(?:con|em|cho|xin|minh|toi|muon|doi|thay|mac|chon|lay|sang|qua)\\s)*(?:ao dai|mau ao|ao|mau)\\s(?:mau\\s)?(' + AO_MAU.map(m => m[0]).join('|') + ')(\\s|$|[.!?])');
-function xemChat(ten, txt) { const n = String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9\s.!?]/g, ' ').replace(/\s+/g, ' ').trim();
+function xemChat(ten, txt) { { const c0 = CHO.find(c => c.ten === ten && !c.ra); if (c0) c0.tim = nowS(); }   /* bình luận cũng tính là tương tác */ const n = String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9\s.!?]/g, ' ').replace(/\s+/g, ' ').trim();
   const c = CHO.find(c => c.ten === ten && !c.ra); if (/^(nam|nu)$/.test(n)) { XEM_SEX[ten] = n; if (c) c.nhay = 1; return; }
   const m = n.match(AO_RE); if (!m) return; const a = AO_MAU.find(x => new RegExp('^(' + x[0] + ')$').test(m[2])); if (!a) return; AO_XEM[ten] = a[1]; if (c) { c.nhay = 1; no(c.x, c.y - 30, a[1], 12); chu(clamp(c.x, 120, W - 120), c.y - 62, tenNgan(ten) + ' mặc áo ' + a[2], '#fff', 1.8); } }
 function capCho(dt) { const tn = nowS(); for (let i = CHO.length - 1; i >= 0; i--) { const c = CHO[i]; c.nhay = Math.max(0, c.nhay - dt * 1.5);
-    if (!c.ra && tn - c.tim > CHO_TIM) xemRa(c, 'tim'); if (c.ra) { c.tx = W + 40; if (c.x > W + 20 || tn - c.raT > 8) { CHO.splice(i, 1); continue; } }
+    if (!c.ra && tn - c.tim > CHO_TIM) xemRa(c, 'ma');   /* 3 phút không thả tim / tương tác → ma cắn, ra khỏi chiếu */
+    if (c.ra) { if (c.raLy === 'ma') { if (tn - c.raT > 1.3) { no(c.x, c.y - 26, '#b9a6ff', 16); CHO.splice(i, 1); } continue; } c.tx = W + 40; if (c.x > W + 20 || tn - c.raT > 8) { CHO.splice(i, 1); continue; } }
     const dx = c.tx - c.x, dy = c.ty - c.y, l = Math.hypot(dx, dy); if (l > 3) { const v = 34 * dt; c.x += dx / l * Math.min(v, l); c.y += dy / l * Math.min(v, l); } else if (!c.ra) { c.nghi -= dt; if (c.nghi <= 0) { c.nghi = rnd(2, 6); [c.tx, c.ty] = diemChieu(); } } }
   lapCho(); }
 /* áo dài: dùng lại nhân vật con nhang ngồi chiếu (../cnm) như bản cho người xem vào chiếu */
@@ -204,7 +205,9 @@ function veKhach(p, t, sx, hex, koVan, ten, tl) { if (!CNM.ok) return; const M =
   if (ten) { ctx.save(); ctx.textAlign = 'center'; ctx.font = '800 9px "Be Vietnam Pro",sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,6,3,.9)'; const tt = tenNgan(ten); ctx.strokeText(tt, p.x, p.y + 10); ctx.fillStyle = '#fff4d6'; ctx.fillText(tt, p.x, p.y + 10); ctx.restore(); } }
 function veCho(t) { const tn = nowS(); [...CHO].sort((a, b) => a.y - b.y).forEach(c => { ctx.save(); if (c.ra) ctx.globalAlpha = clamp(1 - (tn - c.raT) / 6, .2, 1);
     const sx = XEM_SEX[c.ten] || (bam(c.ten) % 2 ? 'nu' : 'nam'), hex = AO_XEM[c.ten] || CNM_MAU[bam(c.ten + '#') % CNM_MAU.length]; c.pose = (c.timT && tn - c.timT < .8) ? 'pray' : ((t + bam(c.ten) % 9) % 12 < 1.4 ? 'pray' : 'front');
+    const maC = c.ra && c.raLy === 'ma' ? tn - c.raT : -1; if (maC >= 0) { ctx.translate(Math.sin(t * 40) * 2 * Math.min(1, maC / .6), 0); if (maC > .8) ctx.globalAlpha = clamp(1 - (maC - .8) / .5, 0, 1); }
     veKhach(c, t, sx, hex, false, c.ten); const con = CHO_TIM - (tn - c.tim);
+    if (maC >= 0) { const u = Math.min(1, maC / .7), e = emo('👻', 30); ctx.save(); ctx.globalAlpha = 1; ctx.drawImage(e, c.x - 46 * (1 - u) - e.width / 2 + 6, c.y - 70 * (1 - u) - 30 - e.height / 2 + Math.sin(t * 9) * 3); ctx.restore(); }
     if (!c.ra && con < 45) { ctx.globalAlpha = .4 + .6 * (.5 + .5 * Math.sin(t * 8)); const e = emo('❤️', 12); ctx.drawImage(e, c.x - e.width / 2, c.y - 70 - e.height / 2); ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.font = '900 9px "Be Vietnam Pro",sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,6,3,.9)'; ctx.strokeText(Math.ceil(con) + 's', c.x, c.y - 58); ctx.fillStyle = '#ffb0b0'; ctx.fillText(Math.ceil(con) + 's', c.x, c.y - 58); }
     ctx.restore(); }); }
 function maCon() { return MA.reduce((a, m) => a + m.hp, 0); }
