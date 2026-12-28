@@ -41,7 +41,7 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 #tg{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:8;font:800 12.5px "Be Vietnam Pro",sans-serif;color:#ffe9b8;background:rgba(40,6,6,.85);border:1px solid #d4a64a;border-radius:10px;padding:5px 9px;display:none;cursor:pointer;max-width:70vw}#tg.loi{color:#ffd0a0;border-color:#ff7a5a}
 </style>
 </head>
-<body><div id="banVer">Học viện · bản 28/12 · 9</div>
+<body><div id="banVer">Học viện · bản 28/12 · 10</div>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <button class="nc" id="bTruoc"></button><button class="nc" id="bSau"></button><button class="nc" id="bAn"></button>
@@ -909,9 +909,8 @@ function trangChu() { HV.lan++; luuHV();
    <p class="nho">Nội dung tham khảo theo tài liệu của đền và bộ câu hỏi Học viện · Diễn xướng mô phỏng bằng AI · Học viên nên học thêm trực tiếp từ thầy.</p></div>`);
   $('iTen').oninput = e => { HV.ten = e.target.value.trim(); luuHV(); };
   $('man').querySelectorAll('.khoa').forEach(b => b.onclick = () => { if (!HV.ten) { $('iTen').focus(); $('iTen').classList.add('loi'); return; } const gi = +b.dataset.g; daMo(gi) ? trangGia(gi) : moKhoa(gi); }); }
-function moKhoa(gi) { mhMan(`<div class="trang hep"><div class="k">MỞ KHOÁ GIÁ</div><h1>🔒 ${GIA[gi].ten}</h1><p>Các giá được mở lần lượt theo trình tự hầu. Để mở giá này, học viên cần làm <b>bài thi cuối</b> giá <b>${GIA[giaTruoc(gi)] ? GIA[giaTruoc(gi)].ten : ''}</b> đạt từ <b>${DIEM_MO}đ</b> (hiện: ${kqGia(giaTruoc(gi)).thi != null ? kqGia(giaTruoc(gi)).thi + 'đ' : 'chưa thi'}).</p><p><button class="nut" id="bGiaTruoc">▶ Học giá ${GIA[giaTruoc(gi)] ? GIA[giaTruoc(gi)].ten : ''}</button></p><p class="nho">Hoặc nhập mã mở khoá do admin cấp.</p><p class="lh">📞 ${esc(LIEN_HE)}</p>
-   <p>Admin sẽ gửi <b>mã mở khoá</b> theo đúng tên học viên <b>${esc(HV.ten)}</b>:</p><div class="ten"><input id="iMa" placeholder="VD: HV${String(gi).padStart(2, '0')}-XXXX"> <button class="nut" id="bMa">Mở khoá</button></div><p id="baoMa" class="nho"></p><button class="nut phu" id="bVe">← Về trang chủ</button></div>`);
-  $('bVe').onclick = trangChu; if ($('bGiaTruoc')) $('bGiaTruoc').onclick = () => daMo(giaTruoc(gi)) ? trangGia(giaTruoc(gi)) : moKhoa(giaTruoc(gi)); $('bMa').onclick = () => { const m = $('iMa').value.trim().toUpperCase(); if (m === maMo(HV.ten, gi)) { HV.mo[gi] = m; luuHV(); trangGia(gi); } else $('baoMa').textContent = '❌ Mã chưa đúng (mã đi theo tên học viên, kiểm tra lại tên hoặc hỏi admin).'; }; }
+function moKhoa(gi) { mhMan(`<div class="trang hep"><div class="k">MỞ KHOÁ GIÁ</div><h1>🔒 ${GIA[gi].ten}</h1><p>Các giá được mở lần lượt theo trình tự hầu. Để mở giá này, học viên cần làm <b>bài thi cuối</b> giá <b>${GIA[giaTruoc(gi)] ? GIA[giaTruoc(gi)].ten : ''}</b> đạt từ <b>${DIEM_MO}đ</b> (hiện: ${kqGia(giaTruoc(gi)).thi != null ? kqGia(giaTruoc(gi)).thi + 'đ' : 'chưa thi'}).</p><p><button class="nut" id="bGiaTruoc">▶ Học giá ${GIA[giaTruoc(gi)] ? GIA[giaTruoc(gi)].ten : ''}</button></p><button class="nut phu" id="bVe">← Về trang chủ</button></div>`);
+  $('bVe').onclick = trangChu; if ($('bGiaTruoc')) $('bGiaTruoc').onclick = () => daMo(giaTruoc(gi)) ? trangGia(giaTruoc(gi)) : moKhoa(giaTruoc(gi));}
 function trangGia(gi) { const g = GIA[gi], k = kqGia(gi), xh = THU_NGHIEM || xongHet(gi);
   mhMan(`<div class="trang"><div class="k">GIÁO TRÌNH GIÁ</div><h1><span class="mau to" style="background:${g.ao}"></span> ${g.ten}</h1><p>Thánh ${laNam(gi) ? 'nam' : 'nữ'} · ${g.b.length} bước. Mỗi bước: Học → Kiến thức → Lề lối → Thực hành trước camera. Đạt ${DAT}đ mới mở bước sau.</p>
    <div class="ds">${g.b.map(([t], i) => { const d = k.b[i], mo = buocMo(gi, i); return `<button class="bai ${mo ? '' : 'khoa-dong'}" data-b="${i}"><span class="so">${i + 1}</span><b>${t}</b><small>${DO[loaiBuoc(t)] ? 'Hầu dâng: ' + DO[loaiBuoc(t)] : ''}</small><i>${d == null ? (mo ? '▶ Học' : '🔒') : (d >= DAT ? '✅ ' : '⚠️ ') + d + 'đ'}</i></button>`; }).join('')}</div>
