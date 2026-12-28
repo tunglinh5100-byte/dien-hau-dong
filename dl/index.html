@@ -470,12 +470,11 @@ let SU_DANG = null, suCu = '', tangToc = 0, tbXong = null;
 function thaTim(n, ai, avt) { n = Math.max(1, Math.min(200, n | 0)); if (ai) tk(ai, avt).xang += n; timChuyen += n; TIM_BAY.push({ n, t: performance.now(), x: 900 + Math.random() * 120, y: 1180 + Math.random() * 60 }); if (SU_DANG) { SU_DANG.tim += n; if (SU_DANG.tim >= SU_DANG.can) xongSu(false); } else tangToc = Math.min(V0 * .6, tangToc + n * 3);
   const moc = CO_DONG ? Math.floor(timChuyen / MOC_CD) : 0; if (moc > daMoc) { daMoc = moc; cdCho = true; noi('Cả nhà đã thả đủ ' + (moc * MOC_CD / 1000) + ' nghìn tim! Đền tới sẽ có ' + (moc % 2 ? 'cô đồng' : 'thầy lễ') + ' làm lễ cùng cả đoàn.'); } }
 function xongSu(tuXuLy) { if (!SU_DANG) return; const s = SU[SU_DANG.loai]; tbXong = { chu: (tuXuLy ? '🙏 Đoàn đã tự xử lý xong · ' : '❤️ ') + s.xong, t: 0 }; noi(s.xong); if (SU_DANG.loai !== 'lop') tangToc = 300; SU_DANG = null; }
-function chonSu(i, gio) { // sự cố cho chặng đến đền thứ i
-  const d = CH.den[i]; let ds = ['xang', 'lop', 'mua']; if (gio >= 17.5) ds.push('den', 'den');
-  if (MIEN_NUI.test(d.tinh) && Math.random() < .75) return 'doc';
-  if (Math.random() < .45) return null;
-  ds = ds.filter(x => x !== suCu); return ds[Math.floor(Math.random() * ds.length)];
-}
+function chonSu(i, gio) { // 28/12 20:53 anh Linh: chuyến nào cũng đủ loại sự cố – trời mưa, thủng lốp, hết xăng, lên dốc, hỏng đèn – xáo ngẫu nhiên, không lặp liền nhau
+  if (!CH.suTui || CH.suTui.so !== CH.so) { const t = ['mua', 'lop', 'xang', 'doc', 'den'].sort(() => Math.random() - .5); const k = ['mua', 'lop', 'xang'][Math.floor(Math.random() * 3)]; t.push(t[t.length - 1] === k ? 'mua' === k ? 'lop' : 'mua' : k); CH.suTui = { so: CH.so, ds: t }; }
+  let su = CH.suTui.ds[i % CH.suTui.ds.length]; const d = CH.den[i];
+  if (su === 'doc' && !MIEN_NUI.test(d.tinh)) { const j = CH.suTui.ds.findIndex((x, k) => k > i && MIEN_NUI.test((CH.den[k] || {}).tinh || '')); if (j > 0) { CH.suTui.ds[j] = 'doc'; CH.suTui.ds[i] = 'mua'; su = i > 0 && CH.suTui.ds[i - 1] === 'mua' ? 'lop' : 'mua'; } } // lên dốc để dành cho chặng tới đền vùng núi
+  return su; }
 /* giọng đọc: speechSynthesis tiếng Việt (ưu tiên giọng nữ online của Edge/Chrome nếu có) */
 let GIONG = null; function chonGiong() { try { const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)); GIONG = vs.find(v => /HoaiMy|Hoài My|Google/i.test(v.name)) || vs[0] || null; } catch (e) {} }
 try { chonGiong(); speechSynthesis.onvoiceschanged = chonGiong; } catch (e) {}
