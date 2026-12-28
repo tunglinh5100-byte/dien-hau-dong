@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Đi lễ cuối năm</title>
+<title>Lễ Tạ Cuối Năm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;800;900&family=Noto+Serif:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +16,7 @@ html,body{height:100%;background:#120806;overflow:hidden}
 <canvas id="c" width="1080" height="1920"></canvas>
 <script src="chuyen.js?v=3"></script><script src="../ship/mqtt.min.js"></script><script src="net.js?v=1"></script><script src="../bangtin.js?v=22"></script>
 <script>
-/* Đi lễ cuối năm – xe khách 29 chỗ chở đoàn đi lễ.
+/* Lễ Tạ Cuối Năm – xe khách 29 chỗ chở đoàn đi lễ.
    Luật (anh Linh 28/12/2026): mỗi chuyến bắt đầu ở BẾN KHỞI HÀNH, có 40 giây để khán giả bình luận tên ĐỀN / TỈNH / tên CÁC NGÀI.
    Ai bình luận đều được lên xe (29 chỗ). Tên được nhắc nhiều nhất quyết định chuyến đi: 6 đền liền nhau trên cùng tuyến đường.
    Tên đền / tỉnh chưa có trong danh sách được ghi vào "Sổ đề xuất" để kiểm tra sau phiên live (?dexuat=1 để xem).
@@ -83,7 +83,7 @@ const MAU_AO = ['#c0392b', '#1f6fb2', '#2e8b57', '#8e44ad', '#d35400', '#16a085'
 const GHE = 6, T_LUOT = 10;
 let soChuyen = 0, PHA = 'ben', tPha = 0, CH = null, phieu = {}, phieuSau = {}, khach = new Map(), moi = [], keoDai = false, luot = 0, tLuot = 0;
 const ANH = new Map(); // url -> Image
-function anh(url) { if (!url) return null; let im = ANH.get(url); if (!im) { im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; im.src = url; ANH.set(url, im); } return im.complete && im.naturalWidth ? im : null; }
+function anh(url) { if (!url) return null; let im = ANH.get(url); if (!im) { im = new Image(); im.referrerPolicy = 'no-referrer'; im.src = url; ANH.set(url, im); } return im.complete && im.naturalWidth ? im : null; }
 function datPha(p) { PHA = p; tPha = 0; }
 /* 10.000 tim trong 1 chuyến → đền kế tiếp có cô đồng / thầy lễ */
 let XU = null, TK = new Map(); // XU: người xuống lễ ở điểm dừng; TK: tổng kết chuyến
@@ -280,7 +280,7 @@ function veXe(g, quay, nay, C, KHACH, TRUONG) {
     x.fillStyle = '#d8b04a'; x.fillRect(wx, Y + 16, ww - 10, 9); // rèm
     x.restore(); }
   // chữ thân xe
-  chu('ĐI LỄ CUỐI NĂM', X + (cx - X) / 2 + 6, Y + 144, 26, '#ffe8a0', { f: SERIF, w: 900 });
+  chu('LỄ TẠ CUỐI NĂM', X + (cx - X) / 2 + 6, Y + 144, 26, '#ffe8a0', { f: SERIF, w: 900 });
   // đèn pha + gương
   const sang = dem > .3 && !(SU_DANG && SU_DANG.loai === 'den' && Math.sin(tg * 23) < .6); x.fillStyle = sang ? '#fff6c0' : '#9a9a90'; rr(X + L - 22, Y + 150, 18, 16, 5); x.fill();
   if (sang) { x.fillStyle = 'rgba(255,240,170,' + .35 * dem + ')'; x.beginPath(); x.moveTo(X + L - 6, Y + 152); x.lineTo(X + L + 260, Y + 120); x.lineTo(X + L + 260, Y + 230); x.closePath(); x.fill(); }
@@ -306,13 +306,13 @@ function veBen(cx, g) {
   x.strokeStyle = vang; x.lineWidth = 5; x.beginPath(); x.moveTo(X, day - 330); x.lineTo(X + w, day - 330); x.stroke();
   // biển tên bến
   x.fillStyle = '#7d1410'; rr(cx - 330, day - 520, 660, 96, 14); x.fill(); x.strokeStyle = vang; x.lineWidth = 5; rr(cx - 322, day - 512, 644, 80, 10); x.stroke();
-  chu('BẾN XE ĐI LỄ CUỐI NĂM', cx, day - 472, 42, '#ffe28a', { f: SERIF, w: 900 });
+  chu('BẾN XE LỄ TẠ CUỐI NĂM', cx, day - 472, 42, '#ffe28a', { f: SERIF, w: 900 });
   x.fillStyle = '#5a3a22'; x.fillRect(cx - 250, day - 426, 10, 8); x.fillRect(cx + 240, day - 426, 10, 8);
   // quầy vé + cửa
   for (let i = 0; i < 3; i++) { const qx = X + 110 + i * 150; x.fillStyle = lerpC('#2c4a66', '#0c1624', dem); rr(qx, day - 270, 110, 90, 8); x.fill(); x.fillStyle = dem > .3 ? 'rgba(255,214,140,.5)' : 'rgba(255,255,255,.18)'; rr(qx, day - 270, 110, 90, 8); x.fill(); x.fillStyle = '#b3201a'; x.fillRect(qx, day - 300, 110, 26); chu('QUẦY ' + (i + 1), qx + 55, day - 287, 15, '#ffe28a', { w: 900 }); }
   x.fillStyle = 'rgba(40,20,10,.85)'; rr(X + w - 300, day - 250, 150, 250, 12); x.fill(); chu('LỐI LÊN XE', X + w - 225, day - 270, 17, '#7d1410', { w: 900 });
   // băng rôn khởi hành
-  x.fillStyle = '#d42a1c'; x.fillRect(X + 60, day - 172, w - 120, 46); chu('🚩 KHỞI HÀNH · ĐI LỄ ĐẦU XUÂN · CẦU BÌNH AN 🚩', cx, day - 149, 22, '#ffe28a', { w: 900 });
+  x.fillStyle = '#d42a1c'; x.fillRect(X + 60, day - 172, w - 120, 46); chu('🚩 KHỞI HÀNH · LỄ TẠ CUỐI NĂM · CẦU BÌNH AN 🚩', cx, day - 149, 22, '#ffe28a', { w: 900 });
   // đèn lồng + cây quất, hoa đào hai bên
   for (const s of [-1, 1]) { const lx = cx + s * 300, ly = day - 410; x.strokeStyle = '#3a2410'; x.lineWidth = 2; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx, ly + 24); x.stroke(); x.fillStyle = '#e8301c'; x.beginPath(); x.ellipse(lx, ly + 46, 20, 26, 0, 0, 7); x.fill(); x.fillStyle = vang; x.fillRect(lx - 10, ly + 18, 20, 5); x.fillRect(lx - 10, ly + 70, 20, 5);
     if (dem > .3) { const rg = x.createRadialGradient(lx, ly + 46, 4, lx, ly + 46, 90); rg.addColorStop(0, 'rgba(255,170,80,' + .5 * dem + ')'); rg.addColorStop(1, 'rgba(255,150,60,0)'); x.fillStyle = rg; x.fillRect(lx - 90, ly - 44, 180, 180); }
@@ -332,7 +332,7 @@ function veTieuDe(st) {
   const X = AT.x, Y = AT.y, w = AT.w, h = 150;
   let gr = x.createLinearGradient(0, Y, 0, Y + h); gr.addColorStop(0, '#5a0d0a'); gr.addColorStop(1, '#2a0605'); x.fillStyle = gr; rr(X, Y, w, h, 16); x.fill();
   x.strokeStyle = '#e8b83a'; x.lineWidth = 3; rr(X + 5, Y + 5, w - 10, h - 10, 12); x.stroke();
-  chu('ĐI LỄ CUỐI NĂM', W / 2, Y + 44, 44, '#ffe28a', { f: SERIF, w: 900, vien: 5, vm: '#3a0806' });
+  chu('LỄ TẠ CUỐI NĂM', W / 2, Y + 44, 44, '#ffe28a', { f: SERIF, w: 900, vien: 5, vm: '#3a0806' });
   x.fillStyle = 'rgba(0,0,0,.4)'; rr(X + 16, Y + 22, 150, 36, 18); x.fill(); const dn = '👥 Đoàn ' + khach.size; chu(dn, X + 91, Y + 40, vuaChu(dn, 136, 18), '#ffe28a', { w: 800 });
   x.fillStyle = 'rgba(0,0,0,.4)'; rr(X + w - 136, Y + 22, 120, 36, 18); x.fill(); chu('🕒 ' + hh(Math.min(st.gio, 23.9)), X + w - 76, Y + 40, 19, '#fff', { w: 800 });
   // dòng 2: ở bến / chốt / hết = thông tin chuyến; đang đi = sự tích, ý nghĩa vị được thờ ở đền sắp đến (bảng tin Báo Nhân Dân)
@@ -509,11 +509,14 @@ function veMua(manh) { x.strokeStyle = 'rgba(200,220,255,' + .55 * manh + ')'; x
 const UI = { qua: 236, tl: 394, tieuDe: 640, cta: 1636 };
 let TIM_BAY = [];
 function chuTo(s, X, Y, size, mau, o = {}) { chu(s, X, Y, size, mau, { f: o.f || SANS, w: 900, vien: Math.max(4, size / 6), vm: o.vm || 'rgba(70,14,6,.9)', a: o.a }); }
+/* 28/12 anh Linh: icon quà lấy chuẩn hình quà TikTok. Ảnh quà TikFinity gửi kèm (giftPictureUrl) được nhớ trên máy live; chưa có thì dùng ảnh quà TikTok mặc định, ảnh lỗi thì vẽ tạm */
+const ANH_QUA = Object.assign({ rose: 'https://p19-webcast.tiktokcdn.com/img/maliva/webcast-va/eba3a9bb85c33e017f3648eaf88d7189~tplv-obj.png', 'finger heart': 'https://p19-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.png', 'ice cream cone': 'https://p19-webcast.tiktokcdn.com/img/maliva/webcast-va/968820bc85e274713c795a6aef3f7c67~tplv-obj.png', perfume: 'https://p19-webcast.tiktokcdn.com/img/maliva/webcast-va/20b8f61246c7b6032777bb81bf4ee055~tplv-obj.png' }, (() => { try { return JSON.parse(localStorage.getItem('dl_anh_qua') || '{}'); } catch (e) { return {}; } })());
+function hocAnhQua(ten, url) { if (!ten || !url || !/^https:/.test(url)) return; const k = String(ten).toLowerCase(); if (ANH_QUA[k] === url) return; ANH_QUA[k] = url; try { const o = JSON.parse(localStorage.getItem('dl_anh_qua') || '{}'); o[k] = url; localStorage.setItem('dl_anh_qua', JSON.stringify(o)); } catch (e) {} }
 function veHangQua() {
   const w = 236, h = 96, g = 12, x0 = (W - (4 * w + 3 * g)) / 2, Y = UI.qua;
   LE.forEach((l, i) => { const ox = x0 + i * (w + g);
     const gr = x.createLinearGradient(0, Y, 0, Y + h); gr.addColorStop(0, '#b3241a'); gr.addColorStop(1, '#6e0d08'); x.fillStyle = gr; rr(ox, Y, w, h, 18); x.fill(); x.strokeStyle = '#f0c24a'; x.lineWidth = 4; rr(ox, Y, w, h, 18); x.stroke();
-    veTimQua(l.qua, ox + 50, Y + 46); chu('→', ox + 100, Y + 46, 32, '#ffe28a', { w: 900 }); veLe(l.k, ox + 126, Y + 80, 96);
+    { const im = anh(ANH_QUA[String(l.qua).toLowerCase()]); if (im) x.drawImage(im, ox + 12, Y + 10, 76, 76); else veTimQua(l.qua, ox + 50, Y + 46); } chu('=', ox + 102, Y + 46, 40, '#ffe28a', { w: 900 }); veLe(l.k, ox + 126, Y + 80, 96);
     chu(l.ten, ox + w / 2, Y + h + 16, 17, '#fff6d8', { w: 800, vien: 4, vm: 'rgba(70,14,6,.85)' }); });
 }
 function veXeNho(px, py) { x.save(); x.translate(px, py); x.fillStyle = '#fbf4e2'; rr(-26, -14, 52, 24, 6); x.fill(); x.fillStyle = '#b3201a'; x.fillRect(-26, 0, 52, 6); x.fillStyle = '#5a8ab8'; for (let i = 0; i < 4; i++) x.fillRect(-21 + i * 11, -10, 8, 7); x.fillStyle = '#1b1b1f'; x.beginPath(); x.arc(-14, 11, 5, 0, 7); x.arc(14, 11, 5, 0, 7); x.fill(); x.fillStyle = '#e8b83a'; x.fillRect(-18, -20, 36, 6); x.restore(); }
@@ -575,7 +578,7 @@ if (window.DLNet) {
     else if (m.t === 'lai') { m.on ? batLai() : tatLai(); }
     else if (m.t === 'xoaycam') xoayCam(m.d);
     else if (m.t === 'hethau') { if (CHG && CHG.pha === 'hau') CHG.hauT = 0; }
-    else if (m.t === 'themhau') { if (CHG && CHG.pha === 'hau') CHG.hauT += 60; }
+    else if (m.t === 'themhau') { if (CHG && CHG.pha === 'hau' && isFinite(CHG.hauT)) CHG.hauT += 60; }
     else if (m.t === 'latcam') latCam();
     else if (m.t === 'tieng') { TAT_TIENG = !!m.tat; if (TAT_TIENG) try { speechSynthesis.cancel(); } catch (e) {} }
     guiTT(); });
@@ -588,7 +591,7 @@ function avtThu(ai) { let u = AVT_THU.get(ai); if (u) return u; const c = docume
 function guiTT() { if (!window.DLNet) return; try {
   const xep = Object.values(PHA === 'ben' ? phieu : phieuSau).filter(p => p.n > 0).sort((a, b) => b.n - a.n).slice(0, 5).map(p => ({ nhan: p.u.nhan, n: p.n }));
   const dx = Object.values(soDeXuat()).sort((a, b) => b.n - a.n).slice(0, 10).map(r => ({ ten: r.ten, n: r.n }));
-  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, xoay: LAI.xoay, guong: LAI.guong, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai(), loiTay: LAI.loiTay || '', nap: !!LAI.hl }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, hau: CH.hau ? { tram: CH.hau.i + 1, ten: CH.hau.ten, den: (CH.den[CH.hau.i] || {}).ten, khop: CH.hau.khop, da: !!CH.hau.da, con: PHA === 'chuyen' && CHG && CHG.pha === 'hau' ? Math.max(0, Math.ceil(CHG.hauT - CHG.t)) : 0 } : null, leVat: LE.map(l => ({ qua: l.qua, quaVi: l.quaVi, ten: l.ten })), tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
+  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, xoay: LAI.xoay, guong: LAI.guong, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai(), loiTay: LAI.loiTay || '', nap: !!LAI.hl }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, hau: CH.hau ? { tram: CH.hau.i + 1, ten: CH.hau.ten, den: (CH.den[CH.hau.i] || {}).ten, khop: CH.hau.khop, da: !!CH.hau.da, dang: PHA === 'chuyen' && CHG && CHG.pha === 'hau' ? Math.round(CHG.t) : 0, con: PHA === 'chuyen' && CHG && CHG.pha === 'hau' && isFinite(CHG.hauT) ? Math.max(0, Math.ceil(CHG.hauT - CHG.t)) : 0 } : null, leVat: LE.map(l => ({ qua: l.qua, quaVi: l.quaVi, ten: l.ten })), tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
 } catch (e) {} }
 
 function veMoc() { if (PHA === 'ben' || PHA === 'chot') return; const cur = timChuyen - daMoc * MOC_CD, k = Math.min(1, cur / MOC_CD), bw = 600, bx = (W - bw) / 2, by = UI.tl + 92, h = 34;
@@ -722,12 +725,16 @@ function chonHau() { const khop = CH.den.map((d, i) => ({ i, g: giaCuaDen(d) }))
   const rieng = khop.filter(o => o.g.id !== 'tamtoa'), ds = rieng.length ? rieng : khop; // ưu tiên giá riêng của đền (Ông, Cô, Cậu, Quan…) hơn Tam Tòa
   if (ds.length) { const o = ds[Math.floor(Math.random() * ds.length)]; return { i: o.i, id: o.g.id, ten: o.g.ten, khop: true }; }
   const g = GIA_HAU[Math.floor(Math.random() * GIA_HAU.length)]; return { i: Math.floor(Math.random() * CH.den.length), id: g[0], ten: g[1], khop: false }; }
-const T_HAU = +(Q.get('hau') || 120);
-let HAU_IF = null, HAU_BN = null;
+const T_HAU = Q.has('hau') ? +Q.get('hau') : Infinity; // mặc định hầu trọn giá tới xe giá như live
+let HAU_IF = null, HAU_BN = null, HAU_DOAN = [];
 function moHau() { dongHau(); const h = CH.hau; const f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen';
-  f.src = '../?live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=1&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&tt=0&dien=1&aomoi=1&ds=' + h.id + '&dau=' + h.id + '&dk=dl-hau-' + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
+  // 28/12 15:25 anh Linh: giao diện, bố cục như live hôm nay (/gd: web game trong đền, giao diện mới); người chơi vào chiếu nên không để cn=0; xa=0: không nhận lệnh trang /xa
+  f.src = '../?game=1&ds=' + h.id + '&dau=' + h.id + '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&caudoi=0&en=0&xem=1&ui2=1&ten=' + encodeURIComponent('Huyền Tâm') + '&xa=0&cho=0&dk=dl-hau-' + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
   f.style.cssText = 'position:absolute;border:0;background:#120806;z-index:5'; document.body.appendChild(f); HAU_IF = f;
   const vao = setInterval(() => { if (HAU_IF !== f) return clearInterval(vao); try { const d = f.contentDocument, sk = d && d.getElementById('ctSkip'); if (sk) { sk.click(); clearInterval(vao); } else if (d && d.readyState === 'complete' && !d.getElementById('choTai') && f.contentWindow.BATDAU !== false) clearInterval(vao); } catch (e) {} }, 300); // bỏ màn chờ tải của trang hầu, vào thẳng giá
+  // cả đoàn tự vào chiếu dự canh hầu (người xuống lễ trước, rồi tới cả xe)
+  const ds = [...new Set([...(HAU_DOAN || []), ...[...khach.values()].sort((a, b) => b.n - a.n).map(v => v.ai)])]; let k = 0;
+  const ngoi = setInterval(() => { if (HAU_IF !== f || k >= ds.length) return clearInterval(ngoi); try { const w = f.contentWindow; if (!w.__hd || !w.__hd.person || w.__dangTai || w.document.getElementById('choTai')) return; w.__hd.person(ds[k++], true); } catch (e) {} }, 400);
   const bn = document.createElement('div'); bn.style.cssText = 'position:absolute;z-index:6;left:50%;transform:translateX(-50%);background:rgba(120,14,8,.9);border:2px solid #f0c24a;border-radius:999px;color:#ffe9a0;font:800 15px "Be Vietnam Pro",system-ui,sans-serif;padding:6px 16px;white-space:nowrap;pointer-events:none';
   bn.textContent = (h.khop ? '🙏 Canh hầu ' : '🙏 Vô tình bắt gặp canh hầu ') + h.ten + ' · ' + CH.den[h.i].ten.replace(/^Quần thể di tích /, ''); document.body.appendChild(bn); HAU_BN = bn; datHau(); }
 function datHau() { if (!HAU_IF) return; const r = cv.getBoundingClientRect(); Object.assign(HAU_IF.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); if (HAU_BN) { HAU_BN.style.top = (r.top + r.height * .085) + 'px'; HAU_BN.style.fontSize = Math.max(11, r.width * .028) + 'px'; } }
@@ -854,8 +861,8 @@ function khung(now) {
     else if (c.pha === 'dung') { if (XU) { XU.t += dt; for (const n of XU.ng) if (n.le && !n.lay && XU.t >= n.tRa) { n.lay = true; NOC.pop(); daLe++; } }
       if (c.t >= T_DUNG) { c.pha = 'le'; c.t = 0; if (CD) CD.t = 0; noi('Cả đoàn vào sân ' + CH.den[c.i].ten + '. Thắp hương trước, rồi sắp lễ và hóa mã.'); } }
     else if (c.pha === 'le') { const T3 = T_LE / 3; if (c.t - dt < T3 && c.t >= T3) noi('Thắp hương xong, cả đoàn cùng sắp lễ dâng các Ngài.'); if (c.t - dt < 2 * T3 && c.t >= 2 * T3) noi('Sắp lễ xong, mời cả đoàn hóa mã.');
-      if (c.t >= T_LE) { XU = null; CD = null; if (CH.hau && CH.hau.i === c.i && !CH.hau.da) { CH.hau.da = true; c.pha = 'hau'; c.t = 0; c.hauT = T_HAU; noi((CH.hau.khop ? 'Đền đang có canh hầu ' : 'Cả đoàn vô tình bắt gặp canh hầu ') + CH.hau.ten + '. Mời cả nhà cùng xem hầu.'); moHau(); } else { c.pha = 'roi'; c.t = 0; noi('Lễ xong, mời cả đoàn lên xe đi tiếp.'); } } }
-    else if (c.pha === 'hau') { if (c.t >= c.hauT) { dongHau(); c.pha = 'roi'; c.t = 0; noi('Canh hầu đã xong, mời cả đoàn lên xe đi tiếp.'); } }
+      if (c.t >= T_LE) { HAU_DOAN = XU ? XU.ng.filter(n => n.v).map(n => n.v.ai) : []; XU = null; CD = null; if (CH.hau && CH.hau.i === c.i && !CH.hau.da) { CH.hau.da = true; c.pha = 'hau'; c.t = 0; c.hauT = T_HAU; noi((CH.hau.khop ? 'Đền đang có canh hầu ' : 'Cả đoàn vô tình bắt gặp canh hầu ') + CH.hau.ten + '. Mời cả nhà cùng xem hầu.'); moHau(); } else { c.pha = 'roi'; c.t = 0; noi('Lễ xong, mời cả đoàn lên xe đi tiếp.'); } } }
+    else if (c.pha === 'hau') { let xong = false; try { const w = HAU_IF && HAU_IF.contentWindow; xong = !!(w && w.__ggDung > 0 && w.performance.now() > w.__ggDung) && c.t > 20; if (xong && !c.xongT) c.xongT = c.t; } catch (e) {} if (c.t >= c.hauT || (c.xongT && c.t - c.xongT > 8)) { dongHau(); c.pha = 'roi'; c.t = 0; noi('Canh hầu đã xong, mời cả đoàn lên xe đi tiếp.'); } }
     else { const k = Math.min(1, c.t / T_ROI); v = V0 * .3 * k; if (k >= 1) { if (c.i + 1 < CH.den.length) moChang(c.i + 1); else { datPha('het'); noi('Hoàn thành chuyến xe số ' + CH.so + '. Cảm ơn cả nhà đã cùng đi lễ! Mời cả nhà xem tổng kết chuyến.'); } } }
   }
   S += v * dt; quay += v * dt / 44;
@@ -890,11 +897,11 @@ function khung(now) {
   xChay -= 170 * dt;
   requestAnimationFrame(khung);
 }
-setTimeout(() => noi('Mời cả nhà nhập tên đền, tỉnh hoặc tên các Ngài để lên xe đi lễ cuối năm!'), 1500);
+setTimeout(() => noi('Mời cả nhà nhập tên đền, tỉnh hoặc tên các Ngài để lên xe đi lễ tạ cuối năm!'), 1500);
 
 /* ---------- bình luận từ TikFinity ---------- */
 (function noiTikFinity() { let w; try { w = new WebSocket('ws://localhost:21213/'); } catch (e) { return setTimeout(noiTikFinity, 10000); }
-  w.onmessage = ev => { try { const j = JSON.parse(ev.data), t = String(j.event || j.type || '').toLowerCase(), d = j.data || j; const av = d.profilePictureUrl || (d.userDetails && d.userDetails.profilePictureUrls && d.userDetails.profilePictureUrls[0]) || ''; if (t.includes('like')) { thaTim(+(d.likeCount || d.count || 1), d.nickname || d.uniqueId, av); return; } if (t.includes('gift')) { if (+d.giftType === 1 && !d.repeatEnd) return; nhanQua(d.giftName || d.name || '', Math.max(1, +d.repeatCount || 1), d.nickname || d.uniqueId, av); return; } if (!(t.includes('chat') || t.includes('comment'))) return;
+  w.onmessage = ev => { try { const j = JSON.parse(ev.data), t = String(j.event || j.type || '').toLowerCase(), d = j.data || j; const av = d.profilePictureUrl || (d.userDetails && d.userDetails.profilePictureUrls && d.userDetails.profilePictureUrls[0]) || ''; if (t.includes('like')) { thaTim(+(d.likeCount || d.count || 1), d.nickname || d.uniqueId, av); return; } if (t.includes('gift')) { hocAnhQua(d.giftName || d.name, d.giftPictureUrl || (d.gift && d.gift.image && d.gift.image.url_list && d.gift.image.url_list[0])); if (+d.giftType === 1 && !d.repeatEnd) return; nhanQua(d.giftName || d.name || '', Math.max(1, +d.repeatCount || 1), d.nickname || d.uniqueId, av); return; } if (!(t.includes('chat') || t.includes('comment'))) return;
     const txt = d.comment || d.text || d.message || ''; if (txt) binhLuan(d.nickname || d.uniqueId, txt, d.profilePictureUrl || (d.userDetails && d.userDetails.profilePictureUrls && d.userDetails.profilePictureUrls[0]) || ''); } catch (e) {} };
   w.onclose = () => setTimeout(noiTikFinity, 10000); w.onerror = () => {}; })();
 
