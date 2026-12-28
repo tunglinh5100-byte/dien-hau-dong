@@ -736,7 +736,8 @@ function huongLai() { if (!LAI.on) return ''; if (PHA !== 'chuyen' || !CHG) retu
 // 28/12 18:00 anh Linh: nhạc nền thay phiên – hết "10 lời nguyện" thì sang văn thỉnh tráng bóng (van36.mp3, ~25 phút), rồi quay lại; không lặp mãi 1 bài kẻo TikTok tính phát lại
 const VAN_FULL = ['h10', 'q5', 'ctb', 'hbo', 'c2', 'clm', 'cobo', 'caube', 'c6', 'co2', 'q3', 'q2', 'co9', 'co6', 'cnh', 'cnp', 'cobe', 'c10', 'q1', 'q4'].map(k => '../vanfull/' + k + '.mp3').concat(['../van36.mp3']); // 28/12 18:03 anh Linh: ghép lần lượt ngẫu nhiên văn trọn giá
 let TUI_VAN = [], laNen = true;
-function baiSau() { laNen = !laNen; if (laNen) return { src: '../bd/nhac-nen.mp3?v=1', vol: .3 }; if (!TUI_VAN.length) TUI_VAN = VAN_FULL.slice().sort(() => Math.random() - .5); return { src: TUI_VAN.shift(), vol: .4 }; } // 10 lời nguyện xen giữa các bài văn, hết túi mới xáo lại
+function baiSau() { if (!TUI_VAN.length) TUI_VAN = ['../bd/nhac-nen.mp3?v=1'].concat(VAN_FULL.slice().sort(() => Math.random() - .5)); const src = TUI_VAN.shift(); return { src, vol: src.includes('nhac-nen') ? .3 : .4 }; } // 28/12 18:05 anh Linh: mỗi bài phát 1 lượt lần lượt (10 lời nguyện rồi các bài văn ngẫu nhiên), hết vòng mới quay lại
+TUI_VAN = VAN_FULL.slice().sort(() => Math.random() - .5); // đang phát 10 lời nguyện, tiếp theo là các bài văn
 const NHAC = new Audio('../bd/nhac-nen.mp3?v=1'); NHAC.loop = false; NHAC.volume = .3; NHAC.preload = 'auto';
 NHAC.addEventListener('ended', () => { const b = baiSau(); NHAC.src = b.src; NHAC.volume = b.vol; NHAC.currentTime = 0; nhacNen(); });
 NHAC.addEventListener('error', () => { if (!NHAC.src.includes('nhac-nen')) { const b = baiSau(); NHAC.src = b.src; NHAC.volume = b.vol; } }); // file lỗi thì bỏ qua bài đó
