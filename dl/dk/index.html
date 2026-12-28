@@ -53,6 +53,9 @@ ul{list-style:none;font-size:15px;line-height:1.7}
   <p class="mo" style="margin-top:8px">Giữ xe ở bến: đồng hồ đứng lại, xe chỉ chạy khi bấm Khởi hành ngay. Bỏ giữ thì đếm tiếp.</p>
 </div>
 
+<div class="the" id="hauBox"><h2>🙏 Canh hầu chuyến này</h2><div id="hauTT" class="mo">Chưa chọn chuyến</div>
+  <div class="hang" style="margin-top:8px"><button id="hetHau">⏭ Kết thúc canh hầu</button><button id="themHau">⏳ Thêm 1 phút</button></div></div>
+
 <div class="the" style="border-color:#3f7a46;background:#14281a"><h2>🧪 Chơi thử (người chơi giả – chỉ để test)</h2>
   <div class="hang" style="margin-bottom:8px"><input id="thuTen" value="Linh thử" style="flex:1;min-width:120px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid #3f7a46;background:#0e1a10;color:#fff"></div>
   <div class="hang" style="margin-bottom:8px"><input id="thuBl" placeholder="Gõ bình luận: tên đền / tỉnh / Ngài / xuống" style="flex:3;min-width:180px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid #3f7a46;background:#0e1a10;color:#fff"><button id="thuGui" style="flex:1;background:#2e7d32">💬 Gửi</button></div>
@@ -88,6 +91,7 @@ TUYEN.forEach((t, i) => { const b = document.createElement('button'); b.classNam
 $('bc').onclick = () => { gui({ t: 'tuyen', i: -1 }); danhDau(-1); };
 function danhDau(i) { document.querySelectorAll('.tuyen').forEach(b => b.classList.toggle('chon', b.id === 'bc' ? i < 0 : +b.dataset.i === i)); }
 $('kh').onclick = () => gui({ t: 'khoihanh' });
+$('hetHau').onclick = () => gui({ t: 'hethau' }); $('themHau').onclick = () => gui({ t: 'themhau' });
 /* chơi thử */
 const tenThu = () => ($('thuTen').value.trim() || 'Linh thử').slice(0, 18);
 const blThu = (txt, ai) => { if (txt) gui({ t: 'thu', ai: ai || tenThu(), bl: txt }); };
@@ -132,7 +136,7 @@ function ve() { const s = ST; if (!s) return;
   let h = '<b>' + (PHA[s.pha] || s.pha) + '</b> · Chuyến số ' + s.so + ' · Đoàn ' + s.khach + ' người · ' + s.le + ' lễ vật trên nóc';
   if (s.pha === 'ben') h += '<br>⏱ ' + (s.giu ? 'Đang giữ xe ở bến' : 'Còn ' + s.con + ' giây');
   if (s.chon) h += '<br>🛣 ' + esc(s.chon) + (s.cung ? ' (' + esc(s.cung) + ')' : '');
-  if (s.tram) h += '<br>📍 Trạm ' + s.tram + '/' + s.den.length + ': ' + esc(s.den[s.tram - 1] || '') + ({ dung: ' – xe dừng, khách xuống lễ (còn ' + s.dungT + ' giây) · ' + s.xuong + ' người xuống', le: ' – trong sân đền làm lễ (còn ' + s.leT + ' giây) · ' + s.xuong + ' người', roi: ' – lên xe đi tiếp', vao: ' – đang vào trạm' }[s.phaTram] || ' – đang chạy');
+  if (s.tram) h += '<br>📍 Trạm ' + s.tram + '/' + s.den.length + ': ' + esc(s.den[s.tram - 1] || '') + ({ dung: ' – xe dừng, khách xuống lễ (còn ' + s.dungT + ' giây) · ' + s.xuong + ' người xuống', le: ' – trong sân đền làm lễ (còn ' + s.leT + ' giây) · ' + s.xuong + ' người', roi: ' – lên xe đi tiếp', hau: ' – cả đoàn đang xem canh hầu', vao: ' – đang vào trạm' }[s.phaTram] || ' – đang chạy');
   if (s.su) h += '<br>⚠️ Sự cố: ' + (SUC[s.su.loai] || s.su.loai) + ' · ❤️ ' + s.su.tim + '/' + s.su.can;
   $('tt').innerHTML = h;
   $('kh').disabled = s.pha !== 'ben';
@@ -142,6 +146,7 @@ function ve() { const s = ST; if (!s) return;
   { const l = s.lai || {}; $('xoayCam').textContent = '🔄 Xoay camera 90° (đang ' + (l.xoay || 0) + '°)'; $('latCam').textContent = '↔️ Lật gương: ' + (l.guong === false ? 'tắt' : 'bật'); }
   $('tk').innerHTML = (s.tk || []).map(m => '<li>' + esc(m.ten) + ': ' + (m.ai ? '<b>' + esc(m.ai) + '</b> · ' + m.n + ' ' + m.dv : '<span class="mo">chưa có</span>') + '</li>').join('');
   $('tieng').textContent = s.tat ? '🔇 Giọng đọc: tắt' : '🔊 Giọng đọc: bật';
+  { const h = s.hau; $('hauTT').innerHTML = h ? 'Trạm ' + h.tram + ' · ' + esc(h.den || '') + ' → giá <b>' + esc(h.ten) + '</b>' + (h.khop ? ' (đúng Ngài thờ ở đền)' : ' (ngẫu nhiên – vô tình bắt gặp)') + (h.con ? '<br>🎬 Đang hầu, còn ' + h.con + ' giây' : h.da ? '<br>✅ Đã hầu xong' : '') : 'Chưa chọn chuyến'; $('hauTT').className = h ? '' : 'mo'; }
   danhDau(s.tuyen); veNhanh(s); veQua(s);
   $('phieu').innerHTML = s.phieu && s.phieu.length ? s.phieu.map(p => '<li>' + esc(p.nhan) + ' — <b>' + p.n + '</b> lượt</li>').join('') : '<li class="mo">Chưa có bình luận</li>';
   $('dx').innerHTML = s.dx && s.dx.length ? s.dx.map(p => '<li>' + esc(p.ten) + ' — ' + p.n + ' lượt</li>').join('') : '<li class="mo">Chưa có</li>';
