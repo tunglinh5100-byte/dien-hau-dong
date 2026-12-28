@@ -139,7 +139,11 @@ function ve(st) {
   than.traverse(o => { if (o.userData.den) o.material.emissiveIntensity = st.denTat ? 0 : .2 + dem * 2.5; });
   (st.ghe || []).concat(Array(NC).fill(null)).slice(0, NC).forEach((o, i) => veCua(CUA[i], o));
   datHang(st.noc || []);
-  R.render(sc, cam); return cv; }
+  R.render(sc, cam); tinhCua(); return cv; }
+/* 28/12 19:51: ảnh đại diện TikTok không đưa được vào 3D (ảnh khác tên miền làm WebGL báo lỗi), nên tính vị trí cửa sổ trên màn để trang vẽ ảnh 2D đè lên */
+const CUA_MESH = [[], [], []]; than.traverse(m => { if (m.userData.cua !== undefined) CUA_MESH[0][m.userData.cua] = m; }); XE_SAU.forEach((o, k) => o.g.traverse(m => { if (m.userData.cua !== undefined) CUA_MESH[k + 1][m.userData.cua] = m; }));
+const wp = new THREE.Vector3(), wp2 = new THREE.Vector3(); let CUA_POS = [[], [], []];
+function tinhCua() { CUA_POS = CUA_MESH.map(ds => ds.map(m => { m.getWorldPosition(wp); wp2.copy(wp); wp2.x += .56; const a = chieu(wp.x, wp.y, wp.z), b = chieu(wp2.x, wp2.y, wp2.z); return { x: a.x, y: a.y, r: Math.hypot(b.x - a.x, b.y - a.y) }; })); }
 const v3 = new THREE.Vector3(); function chieu(x, y, z) { v3.set(x, y, z).project(cam); return { x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H }; }
 function cua() { const d = chieu(3.95, .15, D / 2 + .1), l = chieu(3.95, 0, 7.8); return { x: d.x, y: d.y, le: l.y }; } // chân cửa xe đầu và mép cỏ phía trước
-window.XE3D = { ve, cv, THREE, cam, sc, chieu, cua };
+window.XE3D = { ve, cv, THREE, cam, sc, chieu, cua, get cuaPos() { return CUA_POS; } };

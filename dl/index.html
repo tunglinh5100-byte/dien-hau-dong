@@ -632,7 +632,7 @@ function themXuong(v) { if (!XU || (v && XU.ng.some(n => n.v === v))) return; if
 function moXuong(i) { XU = { ng: [], t: 0, tNext: .4, them: 0, leDS: [], leCon: Math.min(9, NOC.length), noc: NOC.slice(-9).reverse() };
   const ds = [...khach.values()].filter(v => hopDiem(v, i)).sort((a, b) => b.n - a.n); ds.forEach(themXuong);
   if (!ds.length) { themXuong(null); themXuong(null); } } // không ai tự xuống: 2 người trong đoàn đội lễ xuống trước, ai bình luận "xuống" sẽ thay chỗ
-let LA3D_ = false;
+let LA3D_ = false, GHE3 = null;
 function cuaXe() { if (LA3D_ && window.XE3D) { const c = XE3D.cua(); return { x: c.x, y0: c.y, le: c.le }; } return { x: CUA_X, y0: XE_Y + 150, le: Y_CO }; } // cửa xe và mép cỏ trên màn (3D tính theo góc máy quay)
 function choNgoi(j) { const c = cuaXe(); if (LA3D_) return j < 7 ? { x: c.x - 110 - j * 66, y: c.le } : { x: c.x - 143 - (j - 7) * 66, y: c.le - 24 }; return j < 7 ? { x: 290 + j * 68, y: Y_CO } : { x: 324 + (j - 7) * 68, y: Y_CO - 26 }; }
 function veKhach(px, py, ao, buoc, le, avt, s, tay) { // 28/12 anh Linh: người xuống lễ chính là ảnh đại diện tròn của người chơi (không vẽ hình người)
@@ -923,7 +923,9 @@ function khung(now) {
   else if (st.pha === 'chay' && CHG && CHG.d < 1500) { congX = DICH - 60 - CHG.d; if (st.i === 0) laBen = true; else cong = CH.den[st.i - 1]; }
   const gl = gheLuot(), truong = [...khach.values()].sort((a, b) => b.n - a.n)[0], loai = SU_DANG && SU_DANG.loai;
   if (LA3D) { const [tr, du] = troi(g); x.drawImage(XE3D.ve({ S, tg, quay, nay: v > 5 ? Math.sin(tg * 22) * 1.6 : 0, gio: g, dem: toi(g), troi: tr, troiDuoi: du, cong: congX !== null && congX > -900 && congX < W + 900 ? { x: congX, ben: laBen, ten: cong ? cong.ten : '' } : null,
-      ghe: gl.ds.map(k => ({ avt: k.avt, img: anh(k.avt), ao: k.ao })), ...(() => { const all = [...khach.values()].sort((a, b) => b.n - a.n || a.t0 - b.t0), o = {}; [2, 3].forEach(k => { o['ghe' + k] = all.length > GHE * (k - 1) ? Array.from({ length: Math.min(7, all.length) }, (_, j) => all[(luot * GHE + GHE * (k - 1) + j) % all.length]).map(v => ({ avt: v.avt, img: anh(v.avt), ao: v.ao })) : []; }); return o; })(), noc: NOC.map(n => n.k), nghieng: loai, denTat: loai === 'den' }), 0, 0); }
+      ghe: gl.ds.map(k => ({ avt: k.avt, img: null, ao: k.ao })), ...(() => { const all = [...khach.values()].sort((a, b) => b.n - a.n || a.t0 - b.t0), o = {}; [2, 3].forEach(k => { o['ghe' + k] = all.length > GHE * (k - 1) ? Array.from({ length: Math.min(7, all.length) }, (_, j) => all[(luot * GHE + GHE * (k - 1) + j) % all.length]).map(v => ({ avt: v.avt, img: null, ao: v.ao })) : []; }); GHE3 = o; return o; })(), noc: NOC.map(n => n.k), nghieng: loai, denTat: loai === 'den' }), 0, 0); }
+  if (LA3D) { const P = XE3D.cuaPos || [], ds = [gl.ds, (GHE3 && GHE3.ghe2) || [], (GHE3 && GHE3.ghe3) || []]; // ảnh đại diện khán giả vẽ 2D đè lên cửa sổ tròn của 3 xe
+    P.forEach((ps, k) => ps.forEach((q, i) => { const v = ds[k][i], im = v && anh(v.avt); if (!im || !q) return; const r = q.r * .96; x.save(); x.beginPath(); x.arc(q.x, q.y, r, 0, 7); x.clip(); x.drawImage(im, q.x - r, q.y - r, 2 * r, 2 * r); x.restore(); })); }
   else { if (congX !== null && congX > -800 && congX < W + 800) laBen ? veBen(congX, g) : veCong(congX, cong, g);
   veDuong(S, g); }
   if (!LA3D && cong && congX > -700 && congX < W + 900) veTram(congX, cong, st.pha === 'chay' ? st.i - 1 : st.i, g);
