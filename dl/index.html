@@ -14,7 +14,7 @@ html,body{height:100%;background:#120806;overflow:hidden}
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<script src="chuyen.js?v=3"></script><script src="../ship/mqtt.min.js"></script><script src="net.js?v=1"></script><script src="../bangtin.js?v=22"></script>
+<script>if (/[?&]3d=1/.test(location.search)) { const s = document.createElement('script'); s.type = 'module'; s.src = 'xe3d.js?v=1'; document.head.appendChild(s); }</script><script src="chuyen.js?v=3"></script><script src="../ship/mqtt.min.js"></script><script src="net.js?v=1"></script><script src="../bangtin.js?v=22"></script>
 <script>
 /* Lễ Tạ Cuối Năm – xe khách 29 chỗ chở đoàn đi lễ.
    Luật (anh Linh 28/12/2026): mỗi chuyến bắt đầu ở BẾN KHỞI HÀNH, có 40 giây để khán giả bình luận tên ĐỀN / TỈNH / tên CÁC NGÀI.
@@ -897,24 +897,25 @@ function khung(now) {
   const st = trangThai(), g = st.gio;
   muaManh += ((SU_DANG && SU_DANG.loai === 'mua' ? 1 : 0) - muaManh) * Math.min(1, dt * 1.5);
   if (st.pha === 'le') { veSanDen(CHG.t, CH.den[st.i]); veCamGoc(); veHangQua(); veTL(st); veMoc(); veCTA(st); veTimBay(); xChay -= 170 * dt; requestAnimationFrame(khung); return; }
-  veNen(S, g); veCayXa(S, g);
+  const LA3D = window.XE3D && Q.get('3d') === '1'; if (!LA3D) { veNen(S, g); veCayXa(S, g); }
   const DICH = 560; let congX = null, cong = null, laBen = false;
   if (st.ben) { congX = DICH; laBen = true; }
   else if (st.pha === 'vao') { congX = DICH + V0 * T_VAO / 3 * Math.pow(1 - st.k, 3); cong = CH.den[st.i]; }
   else if (st.pha === 'dung') { congX = DICH; cong = CH.den[st.i]; }
   else if (st.pha === 'roi') { congX = DICH - 160 * st.k * st.k; cong = CH.den[st.i]; }
   else if (st.pha === 'chay' && CHG && CHG.d < 1500) { congX = DICH - 60 - CHG.d; if (st.i === 0) laBen = true; else cong = CH.den[st.i - 1]; }
-  if (congX !== null && congX > -800 && congX < W + 800) laBen ? veBen(congX, g) : veCong(congX, cong, g);
-  veDuong(S, g);
-  if (cong && congX > -700 && congX < W + 900) veTram(congX, cong, st.pha === 'chay' ? st.i - 1 : st.i, g);
+  const gl = gheLuot(), truong = [...khach.values()].sort((a, b) => b.n - a.n)[0], loai = SU_DANG && SU_DANG.loai;
+  if (LA3D) { const [tr, du] = troi(g); x.drawImage(XE3D.ve({ S, tg, quay, nay: v > 5 ? Math.sin(tg * 22) * 1.6 : 0, gio: g, dem: toi(g), troi: tr, troiDuoi: du, cong: congX !== null && congX > -900 && congX < W + 900 ? { x: congX, ben: laBen, ten: cong ? cong.ten : '' } : null,
+      ghe: gl.ds.map(k => ({ avt: k.avt, img: anh(k.avt), ao: k.ao })), noc: NOC.map(n => n.k), nghieng: loai, denTat: loai === 'den' }), 0, 0); }
+  else { if (congX !== null && congX > -800 && congX < W + 800) laBen ? veBen(congX, g) : veCong(congX, cong, g);
+  veDuong(S, g); }
+  if (!LA3D && cong && congX > -700 && congX < W + 900) veTram(congX, cong, st.pha === 'chay' ? st.i - 1 : st.i, g);
   if (SU_DANG && SU_DANG.loai === 'den') { x.fillStyle = 'rgba(8,10,34,.62)'; x.fillRect(0, 660, W, 1260); }
-  const gl = gheLuot(), truong = [...khach.values()].sort((a, b) => b.n - a.n)[0];
   // xe: lên dốc thì nghiêng, thủng lốp thì xệ đuôi
-  x.save(); const loai = SU_DANG && SU_DANG.loai;
+  x.save();
   if (loai === 'doc') { x.translate(550, Y_DUONG + 140); x.rotate(-.06); x.translate(-550, -Y_DUONG - 140); }
   if (loai === 'lop') { x.translate(810, Y_DUONG + 260); x.rotate(-.035); x.translate(-810, -Y_DUONG - 260); }
-  veXe(g, quay, v > 5 ? Math.sin(tg * 22) * 1.6 : 0, CH, gl.ds, truong);
-  veThem(); x.restore();
+  if (!LA3D) { veXe(g, quay, v > 5 ? Math.sin(tg * 22) * 1.6 : 0, CH, gl.ds, truong); veThem(); } x.restore();
   // 28/12 anh Linh: cô đồng / thầy lễ đứng chờ ở thảm cỏ lề đường (phía trước xe), không đứng trên nóc xe
   if (CD && congX !== null && (st.pha === 'vao' || st.pha === 'dung')) if (!veAoDai(congX - 360, Y_CO, CD.loai === 'co' ? 'nu' : 'nam', CD.loai === 'co' ? '#c0201a' : '#3a2a1e', 'back', 1, false, 0)) veCoDong(congX - 360, Y_CO, CD.loai, CD.t, false);
   if (st.pha === 'dung') veXuongXe();
