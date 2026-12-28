@@ -170,7 +170,8 @@ module.exports = function buildTraCuu2027({ DOM, HL, ORG, THUC_THE, U, rel, esc,
 </section>
 
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px">
-  <a class="nut" href="${rel(tu, '/pl/')}?ngu=vi">Vào Sân Đền 3D Tương Tác →</a>
+  <a class="nut" href="${rel(tu, '/vi/van-khan/')}">📚 Kho Văn Khấn Đền Phủ 2027 →</a>
+  <a class="nut phu" href="${rel(tu, '/pl/')}?ngu=vi">Vào Sân Đền 3D Tương Tác</a>
   <a class="nut phu" href="${rel(tu, '/vi/di-le-dau-nam-2027/')}">Cẩm nang đi lễ 2027</a>
   <a class="nut phu" href="${rel(tu, U.map('vi'))}">Bản đồ 100 Đền Phủ</a>
   <a class="nut phu" href="${rel(tu, U.festivals('vi'))}">Lịch Tiệc 2026–2028</a>
