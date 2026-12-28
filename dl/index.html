@@ -907,7 +907,7 @@ function khung(now) {
   else if (st.pha === 'chay' && CHG && CHG.d < 1500) { congX = DICH - 60 - CHG.d; if (st.i === 0) laBen = true; else cong = CH.den[st.i - 1]; }
   const gl = gheLuot(), truong = [...khach.values()].sort((a, b) => b.n - a.n)[0], loai = SU_DANG && SU_DANG.loai;
   if (LA3D) { const [tr, du] = troi(g); x.drawImage(XE3D.ve({ S, tg, quay, nay: v > 5 ? Math.sin(tg * 22) * 1.6 : 0, gio: g, dem: toi(g), troi: tr, troiDuoi: du, cong: congX !== null && congX > -900 && congX < W + 900 ? { x: congX, ben: laBen, ten: cong ? cong.ten : '' } : null,
-      ghe: gl.ds.map(k => ({ avt: k.avt, img: anh(k.avt), ao: k.ao })), noc: NOC.map(n => n.k), nghieng: loai, denTat: loai === 'den' }), 0, 0); }
+      ghe: gl.ds.map(k => ({ avt: k.avt, img: anh(k.avt), ao: k.ao })), ...(() => { const all = [...khach.values()].sort((a, b) => b.n - a.n || a.t0 - b.t0), o = {}; [2, 3].forEach(k => { o['ghe' + k] = all.length > GHE * (k - 1) ? Array.from({ length: Math.min(7, all.length) }, (_, j) => all[(luot * GHE + GHE * (k - 1) + j) % all.length]).map(v => ({ avt: v.avt, img: anh(v.avt), ao: v.ao })) : []; }); return o; })(), noc: NOC.map(n => n.k), nghieng: loai, denTat: loai === 'den' }), 0, 0); }
   else { if (congX !== null && congX > -800 && congX < W + 800) laBen ? veBen(congX, g) : veCong(congX, cong, g);
   veDuong(S, g); }
   if (!LA3D && cong && congX > -700 && congX < W + 900) veTram(congX, cong, st.pha === 'chay' ? st.i - 1 : st.i, g);
