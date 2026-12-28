@@ -149,6 +149,7 @@ module.exports = function buildSpring2027({ DOM, LANGS, HL, ORG, THUC_THE, U, re
 
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 24px">
   <a class="nut" href="${rel(tu, '/vi/tra-cuu-di-le-2027/')}">${en0(l, 'Quick Prayer & Date Tool', 'Tra cứu lịch tiệc & văn khấn 1 chạm', '一键查庙会日期与祷词')} →</a>
+  <a class="nut phu" href="${rel(tu, '/vi/van-khan/')}">${en0(l, '2027 Prayer Library (VI)', 'Kho Văn Khấn Đền Phủ 2027', '2027祈福祷词库（越语）')}</a>
   <a class="nut phu" href="${rel(tu, '/pl/')}?ngu=${l}">${en0(l, 'Enter 3D Temple Courtyard', 'Chơi Hầu Đồng Online (3D)', '进入3D互动古庙')}</a>
   <a class="nut phu" href="${rel(tu, U.map(l))}">${en0(l, '100-Temple GPS Map', 'Bản đồ 100 Đền Phủ', '100座古庙地图')}</a>
   <a class="nut phu" href="${rel(tu, U.festivals(l))}">${en0(l, 'Full 2026–2028 Calendar', 'Lịch Tiệc 2026–2028', '完整2026–2028日历')}</a>
