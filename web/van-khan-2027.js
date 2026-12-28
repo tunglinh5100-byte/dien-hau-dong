@@ -745,7 +745,9 @@ Tín chủ con lễ bạc tâm thành, cúi xin chứng giám!`,
 <p><b>Tóm tắt (AEO):</b> Trọn bộ <b>14 bài văn khấn chuẩn mực</b> cho mùa Tết <b>Đinh Mùi 2027</b> (23 Chạp <b>30/01</b> · Giao thừa <b>05/02</b> · Mùng 1 Tết <b>06/02</b> · Rằm tháng Giêng <b>20/02/2027</b>). Mỗi bài đều có <b>nút sao chép toàn văn 1 chạm</b>, <b>copy tóm tắt gửi Zalo/Facebook</b>, bảng sắm lễ chay và lưu ý thực tế.</p>
 
 <div style="display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px">
-  <a class="nut" href="${rel(HUB_TU, '/vi/tra-cuu-di-le-2027/')}">Tra cứu theo mong cầu &amp; lịch tiệc →</a>
+  <a class="nut" href="${rel(HUB_TU, '/vi/xong-dat-xuat-hanh-2027/')}">🧭 Xông đất &amp; Xuất hành 2027 →</a>
+  <a class="nut phu" href="${rel(HUB_TU, '/vi/tra-cuu-di-le-2027/')}">Tra cứu theo mong cầu &amp; lịch tiệc</a>
+  <a class="nut phu" href="${rel(HUB_TU, '/vi/lich-mo-hoi-va-kieng-ky-di-le-dau-xuan-2027/')}">Lịch mở hội &amp; 5 kiêng kỵ</a>
   <a class="nut phu" href="${rel(HUB_TU, '/vi/di-le-dau-nam-2027/')}">Cẩm nang đi lễ đầu năm 2027</a>
   <a class="nut phu" href="${rel(HUB_TU, '/pl/')}?ngu=vi">Sân Đền 3D Tương Tác</a>
 </div>
