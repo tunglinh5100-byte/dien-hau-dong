@@ -676,10 +676,11 @@ const SAN = { nen: null, img: {}, meta: null, tint: new Map() };
 function aoDai(sx, hex) { const k = sx + hex; let c = SAN.tint.get(k); if (c) return c; const b = SAN.img[sx], a = SAN.img[sx + 'A']; c = document.createElement('canvas'); c.width = b.naturalWidth; c.height = b.naturalHeight; const q = c.getContext('2d'); q.drawImage(b, 0, 0);
   if (a) { const t = document.createElement('canvas'); t.width = a.naturalWidth; t.height = a.naturalHeight; const u = t.getContext('2d'); u.drawImage(a, 0, 0); u.globalCompositeOperation = 'multiply'; u.fillStyle = hex; u.fillRect(0, 0, t.width, t.height); u.globalCompositeOperation = 'destination-in'; u.drawImage(a, 0, 0); q.drawImage(t, 0, 0); }
   SAN.tint.set(k, c); return c; }
-function veAoDai(px, py, sx, hex, key, sc, mir, bob, avt) { const M = SAN.meta && SAN.meta[sx]; if (!M || !SAN.img[sx]) return 0; const r = M.rects[key] || M.rects.front, idx = SAN.meta.order.indexOf(M.rects[key] ? key : 'front'), dw = r[2] * sc, dh = r[3] * sc;
+function veAoDai(px, py, sx, hex, key, sc, mir, bob, avt, ten) { const M = SAN.meta && SAN.meta[sx]; if (!M || !SAN.img[sx]) return 0; const r = M.rects[key] || M.rects.front, idx = SAN.meta.order.indexOf(M.rects[key] ? key : 'front'), dw = r[2] * sc, dh = r[3] * sc;
   x.save(); x.translate(px, py); x.globalAlpha = .25; x.fillStyle = '#000'; x.beginPath(); x.ellipse(0, 0, dw * .4, dw * .12, 0, 0, 7); x.fill(); x.globalAlpha = 1; x.translate(0, -bob); if (mir) x.scale(-1, 1);
   x.drawImage(aoDai(sx, hex), idx * M.cw + r[0], r[1], r[2], r[3], -dw / 2, -dh, dw, dh); x.restore();
-  if (avt !== undefined) { const im = anh(avt), rr_ = 17, ay = py - dh - bob - 24; x.save(); x.beginPath(); x.arc(px, ay, rr_, 0, 7); x.clip(); if (im) x.drawImage(im, px - rr_, ay - rr_, 2 * rr_, 2 * rr_); else bongNguoi(px, ay, rr_, hex); x.restore(); x.strokeStyle = '#ffe9a0'; x.lineWidth = 3; x.beginPath(); x.arc(px, ay, rr_, 0, 7); x.stroke(); }
+  if (avt !== undefined) { const im = anh(avt), rr_ = 20, ay = py - dh - bob - 26; x.save(); x.beginPath(); x.arc(px, ay, rr_, 0, 7); x.clip(); if (im) x.drawImage(im, px - rr_, ay - rr_, 2 * rr_, 2 * rr_); else bongNguoi(px, ay, rr_, hex); x.restore(); x.strokeStyle = '#ffe9a0'; x.lineWidth = 3; x.beginPath(); x.arc(px, ay, rr_, 0, 7); x.stroke();
+    if (ten) { const t = String(ten).length > 12 ? String(ten).slice(0, 11) + '…' : String(ten); chu(t, px, ay - rr_ - 14, 19, '#fff', { w: 900, vien: 5, vm: 'rgba(40,8,4,.9)' }); } } // 28/12 19:56 anh Linh: hiện tên người chơi trên đầu ở sân đền
   return dh; }
 /* 28/12 16:11 anh Linh: SÂN ĐỀN TỰ DO 2 phút — ai bình luận gì làm nấy, không thứ tự, không ép:
    "thắp hương" → ra đỉnh thắp hương · "sắp lễ" → bê lễ lên bậc điện · "hóa mã" → ra lò hóa vàng · "lễ" → quỳ lạy trước điện.
@@ -726,9 +727,9 @@ function veSanDen(t, d) {
     if (o.dang) { key = 'w' + (Math.floor(tg * 8 + o.j) % 4); mir = o.trai; bob = Math.abs(Math.sin(tg * 8)) * 2; }
     else if (v && v.ph === 'lam') { if (v.k === 'le' || v.k === 'saple') key = Math.sin(tg * 1.6 + o.j * .5) > .3 ? 'bowB' : 'pray'; else if (v.k === 'hoama') key = 'left'; else { key = 'back'; bob = Math.sin(tg * 2 + o.j * .7) > .3 ? 3 : 0; } }
     else key = ['front', 'fr', 'back', 'fr'][(Math.floor(tg / 3) + o.j) % 4];
-    const dh = veAoDai(o.x, o.y, sx, o.n.ao, key, sc, mir, bob, o.n.v ? (o.n.v.avt || '') : undefined);
+    const dh = veAoDai(o.x, o.y, sx, o.n.ao, key, sc, mir, bob, o.n.v ? (o.n.v.avt || '') : undefined, o.n.v ? o.n.v.ai : '');
     if (v && v.k === 'huong' && v.ph === 'lam') { const hx = o.x + 6, hy = o.y - dh * .62 - bob; x.strokeStyle = '#8a3a1a'; x.lineWidth = 2; for (let q = -1; q <= 1; q++) { x.beginPath(); x.moveTo(hx + q * 2, hy); x.lineTo(hx + q * 4, hy - 34); x.stroke(); } x.fillStyle = '#ff5a1a'; for (let q = -1; q <= 1; q++) { x.beginPath(); x.arc(hx + q * 4, hy - 35, 2, 0, 7); x.fill(); } }
-    if (o.n.le && (!v || v.k !== 'saple' || !v.da)) veLe(o.n.le, o.x - 22, o.y - dh - bob - 4, 44); });
+    if (o.n.le && (!v || v.k !== 'saple' || !v.da)) veLe(o.n.le, o.x - 22, o.y - dh - bob - (o.n.v ? 90 : 4), 44); }); // có avatar + tên thì đội lễ cao hơn, không che tên
 }
 function tongKet() { const ds = [...TK.values()], top = f => ds.filter(r => r[f] > 0).sort((a, b) => b[f] - a[f])[0] || null;
   return [{ ten: 'Người mang lễ nhiều nhất', r: top('le'), f: 'le', dv: 'lễ vật', ic: '🎁' }, { ten: 'Người đi lễ nhiều nhất', r: top('di'), f: 'di', dv: 'đền', ic: '🙏' }, { ten: 'Người đổ xăng nhiều nhất', r: top('xang'), f: 'xang', dv: 'tim', ic: '⛽' }]; }
@@ -773,12 +774,12 @@ let HAU_IF = null, HAU_BN = null, HAU_DOAN = [];
 function moHau() { dongHau(); const h = CH.hau; const f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen';
   // 28/12 15:25 anh Linh: giao diện, bố cục như live hôm nay (/gd: web game trong đền, giao diện mới); người chơi vào chiếu nên không để cn=0; xa=0: không nhận lệnh trang /xa
   // 28/12 16:11 anh Linh: ở chiếu dẹp hết hoạt động game, người chơi chỉ vào chiếu, thay đồ theo ý thích, vái lạy, nhận lộc → chế độ live thường (không game=1), giao diện mới, không hoá mã
-  f.src = '../?ds=' + h.id + '&dau=' + h.id + '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&tt=0&dien=1&aomoi=1&xem=1&ui2=1&en=0&cho=0&zc=1.45&zy=515&dk=dl-hau-' /* 28/12 16:38 anh Linh: cảnh hầu 2/3 màn, chiếu 1/3 */ + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
+  f.src = '../?ds=' + h.id + '&dau=' + h.id + '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&dien=1&aomoi=1&xem=1&ui2=1&en=0&cho=0&zc=1.45&zy=515&dk=dl-hau-' /* 28/12 16:38 anh Linh: cảnh hầu 2/3 màn, chiếu 1/3 */ + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
   f.style.cssText = 'position:absolute;border:0;background:#120806;z-index:5'; document.body.appendChild(f); HAU_IF = f;
   const vao = setInterval(() => { if (HAU_IF !== f) return clearInterval(vao); try { const d = f.contentDocument, sk = d && d.getElementById('ctSkip'); if (sk) { sk.click(); clearInterval(vao); } else if (d && d.readyState === 'complete' && !d.getElementById('choTai') && f.contentWindow.BATDAU !== false) clearInterval(vao); } catch (e) {} }, 300); // bỏ màn chờ tải của trang hầu, vào thẳng giá
   // cả đoàn tự vào chiếu dự canh hầu (người xuống lễ trước, rồi tới cả xe)
   const ds = [...new Set([...(HAU_DOAN || []), ...[...khach.values()].sort((a, b) => b.n - a.n).map(v => v.ai)])]; let k = 0;
-  const ngoi = setInterval(() => { if (HAU_IF !== f || k >= ds.length) return clearInterval(ngoi); try { const w = f.contentWindow; if (!w.__hd || !w.__hd.person || w.__dangTai || w.document.getElementById('choTai')) return; w.__hd.person(ds[k++], true); } catch (e) {} }, 400);
+  const ngoi = setInterval(() => { if (HAU_IF !== f || k >= ds.length) return clearInterval(ngoi); try { const w = f.contentWindow; if (!w.__hd || !w.__hd.person || w.__dangTai || w.document.getElementById('choTai')) return; const nm = ds[k++]; try { if (w.__that) w.__that.add(nm); } catch (e) {} w.__hd.person(nm, true); /* __that: được coi là người xem thật nên hiện tên trên đầu */ } catch (e) {} }, 400);
   const bn = document.createElement('div'); bn.style.cssText = 'position:absolute;z-index:6;left:50%;transform:translateX(-50%);background:rgba(120,14,8,.9);border:2px solid #f0c24a;border-radius:999px;color:#ffe9a0;font:800 15px "Be Vietnam Pro",system-ui,sans-serif;padding:6px 16px;white-space:nowrap;pointer-events:none';
   bn.textContent = (h.khop ? '🙏 Canh hầu ' : '🙏 Vô tình bắt gặp canh hầu ') + h.ten + ' · ' + CH.den[h.i].ten.replace(/^Quần thể di tích /, ''); document.body.appendChild(bn); HAU_BN = bn; datHau(); }
 function datHau() { if (!HAU_IF) return; const r = cv.getBoundingClientRect(); Object.assign(HAU_IF.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); if (HAU_BN) { HAU_BN.style.top = (r.top + r.height * .085) + 'px'; HAU_BN.style.fontSize = Math.max(11, r.width * .028) + 'px'; } }
