@@ -551,7 +551,7 @@ function veCTA(st) { // thanh đỏ kêu gọi ở dưới
   if (PHA === 'ben') t = 'Nhập tên đền / tỉnh / các Ngài để lên xe';
   else if (PHA === 'chot') t = 'Cả nhà ngồi yên vị – xe khởi hành!';
   else if (PHA === 'het') t = 'Chúc mừng 3 người nổi bật của chuyến!';
-  else if (st.pha === 'le') t = '💬 Bình luận: thắp hương · sắp lễ · hóa mã · lễ';
+  else if (st.pha === 'le') t = '💬 Bình luận: thắp hương · sắp lễ · hóa mã';
   else if (st.pha === 'dung') t = 'Bình luận "xuống" để xuống lễ cùng đoàn';
   else if (SU_DANG) t = SU[SU_DANG.loai].cta;
   else if (st.pha === 'dung' || st.pha === 'vao') t = 'Thả tim đổ xăng để đi đền tiếp theo';
@@ -679,7 +679,7 @@ function moSan() { SAN_BAN = []; SAN_BAY = []; SAN_LUA = 0; SAN_NG = (XU ? XU.ng
 function vaoSan(v) { if (!v || SAN_NG.some(o => o.n.v === v)) return SAN_NG.find(o => o.n.v === v); if (SAN_NG.length >= 14) return null; const j = SAN_NG.length, o = { n: { v, ao: v.ao, le: null }, j, x: choNha(j).x, y: 1700, viec: null }; SAN_NG.push(o); if (v) tk(v.ai, v.avt).di++; return o; }
 function lamViec(o, k) { if (!o || !VIEC_SAN[k]) return; if (o.viec && o.viec.k === k && o.viec.ph !== 've') return; o.viec = { k, ph: 'di', t: 0, dich: VIEC_SAN[k].dich(o.j) }; }
 function caDoan(k) { SAN_NG.forEach((o, i) => setTimeout(() => lamViec(o, k), i * 250)); if (CD) CD.viec = k; noi('Cả đoàn cùng ' + VIEC_SAN[k].ten + '.'); }
-function viecTuCmt(txt) { const b = bo(txt); if (/thap huong|dang huong|\bhuong\b/.test(b)) return 'huong'; if (/sap le|bay le|dang le|dâng lễ/.test(b)) return 'saple'; if (/hoa ma|hoa vang|dot vang|dot ma/.test(b)) return 'hoama'; if (/^(le|lay|vai|lay lay|xin le)\b|\ble\b|\blay\b|\bvai\b/.test(b)) return 'le'; return null; }
+function viecTuCmt(txt) { const b = bo(txt); if (/thap huong|dang huong|\bhuong\b/.test(b)) return 'huong'; if (/sap le|bay le|dang le|dâng lễ/.test(b)) return 'saple'; if (/hoa ma|hoa vang|dot vang|dot ma/.test(b)) return 'hoama'; return null; } // 28/12 16:37 anh Linh: bỏ hoạt động "lễ"
 function capNhatSan(dt) { SAN_LUA = Math.max(0, SAN_LUA - dt);
   for (const o of SAN_NG) { const nha = choNha(o.j), v = o.viec, toc = 170 * dt; let dich = v ? (v.ph === 've' ? nha : v.dich) : nha;
     const dx = dich.x - o.x, dy = dich.y - o.y, d = Math.hypot(dx, dy); o.dang = d > 2; if (o.dang) { o.x += dx / d * Math.min(d, toc); o.y += dy / d * Math.min(d, toc); o.trai = dx < 0; }
