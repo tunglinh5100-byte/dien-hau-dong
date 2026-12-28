@@ -14,7 +14,7 @@ html,body{height:100%;background:#120806;overflow:hidden}
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<script src="chuyen.js?v=2"></script><script src="../bangtin.js?v=22"></script>
+<script src="chuyen.js?v=3"></script><script src="../ship/mqtt.min.js"></script><script src="net.js?v=1"></script><script src="../bangtin.js?v=22"></script>
 <script>
 /* Đi lễ cuối năm – xe khách 29 chỗ chở đoàn đi lễ.
    Luật (anh Linh 28/12/2026): mỗi chuyến bắt đầu ở BẾN KHỞI HÀNH, có 40 giây để khán giả bình luận tên ĐỀN / TỈNH / tên CÁC NGÀI.
@@ -101,11 +101,13 @@ function gheLuot() { // xếp theo số lần bình luận, chia lượt 12 gh�
   const ds = [...khach.values()].sort((a, b) => b.n - a.n || a.t0 - b.t0), so = Math.max(1, Math.ceil(ds.length / GHE));
   return { ds: ds.slice((luot % so) * GHE, (luot % so) * GHE + GHE), so, tong: ds.length };
 }
+let CHON_TUYEN = -1, GIU_BEN = false, TAT_TIENG = false;
 function chotChuyen() {
   const xep = Object.values(phieu).filter(p => p.n > 0).sort((a, b) => b.n - a.n);
   let ung = xep.length ? xep[0].u : null;
   if (!ung) { const s = ((soChuyen - 1) * SO_DEN) % (DEN.length - SO_DEN); ung = { loai: 'mac', d: [s + 2], nhan: DEN[s + 2].ten }; }
-  const ds = dungChuyen(ung);
+  let ds = dungChuyen(ung);
+  if (CHON_TUYEN >= 0 && TUYEN[CHON_TUYEN]) { const tu = TUYEN[CHON_TUYEN]; ds = tu.d; ung = { loai: 'tuyen', nhan: 'Tuyến ' + tu.so + ' · ' + tu.ten, d: tu.d }; CHON_TUYEN = -1; }
   CH.den = ds.map(i => DEN[i]); CH.cung = tenCung(ds); CH.chon = ung; CH.phieu = xep.length ? xep[0].n : 0; CH.xep = xep.slice(0, 3);
   datPha('chot');
 }
@@ -317,7 +319,7 @@ function veBen(cx, g) {
 const AT = { y: 232, x: 70, w: 940 };
 const TICH = (() => { const b = window.BANG_TIN || {}, K = [[/hoang bay|hoang bay/, 'ongbay'], [/hoang muoi/, 'ongmuoi'], [/hoang bo/, 'ongbo'], [/chau be|be bac le/, 'chaube'], [/chau luc/, 'chaulu'], [/chau de nhi/, 'chaudn'], [/co doi|doi co/, 'codoi'], [/co bo/, 'cobo'], [/co chin/, 'cochin'], [/co sau/, 'cosau'], [/co be/, 'cobe2'], [/cau be/, 'caube'], [/nguyet ho/, 'chuanh'], [/nam phuong/, 'chuanp'], [/le mai/, 'chualm'], [/thac bo/, 'chuatb'], [/de nhat/, 'quannhat'], [/de nhi|giam sat/, 'quannhi'], [/de tu/, 'quantu'], [/quan lon de tam/, 'quantam'], [/de ngu|tuan tranh/, 'quanngu'], [/lieu hanh|thuong thien|cuu trung|than chu|tam toa|mau thuong|thuong ngan|mau thoai|mau de tam|thoai cung|que hoa/, 'tamtoa']];
   return d => { const t = bo(d.tho); for (const [re, k] of K) if (re.test(t) && b[k]) return b[k]; return null; }; })();
-function cauTich(d, tt) { const ds = TICH(d); if (ds) return ds[Math.floor(tt / 9) % ds.length]; const c = (window.BANG_TIN && BANG_TIN.chung) || []; return d.ten + ' (' + d.tinh + ') thờ ' + d.tho + (c.length ? ' · ' + c[Math.floor(tt / 9) % c.length] : ''); }
+function cauTich(d, tt) { const ds = TICH(d); if (ds) return ds[Math.floor(tt / 9) % ds.length]; const c = (window.BANG_TIN && BANG_TIN.chung) || []; const ds2 = ['Nơi thờ ' + d.tho + ' · ' + d.tinh].concat(c); return ds2[Math.floor(tt / 9) % ds2.length]; }
 
 function veTieuDe(st) {
   const X = AT.x, Y = AT.y, w = AT.w, h = 150;
@@ -445,14 +447,14 @@ function veBangQua() { // 4 ô 1 hàng: quà TikTok = lễ vật
 /* ---------- sự cố dọc đường + thả tim (anh Linh 28/12) ----------
    Xe chạy theo quãng đường: thả tim = đổ xăng, xe chạy nhanh hơn. Thỉnh thoảng gặp sự cố, cả nhà thả tim đủ số thì xe đi tiếp.
    Sự cố quá 30 giây mà chưa đủ tim thì đoàn tự xử lý để game không bị đứng. Mỗi lần đổi cảnh có giọng đọc. */
-const TIM_CAN = +(Q.get('tim') || 30), D_CHANG = 4400, V0 = 420, T_SU = 30;
+const TIM_X = +(Q.get('timx') || 1), D_CHANG = 4400, V0 = 420; // ?timx=0.01 để thử với ít tim
 const MIEN_NUI = /Lào Cai|Hà Giang|Cao Bằng|Lạng Sơn|Yên Bái|Tuyên Quang|Hòa Bình|Bắc Giang|Vĩnh Phúc|Phú Thọ|Thái Nguyên/;
 const SU = {
-  doc: { to: 'LÊN DỐC!', phu: 'Thả tim tăng tốc giúp xe lên dốc', cta: 'Cả nhà cùng thả tim đẩy xe lên dốc nào!', v: 110, chu: '⛰️ Đường đèo dốc – thả tim giúp xe lên dốc!', noi: 'Đường đèo dốc quá, cả nhà thả tim tăng tốc giúp xe lên dốc nào!', xong: 'Xe đã lên tới đỉnh dốc rồi, cảm ơn cả nhà!' },
-  xang: { to: 'HẾT XĂNG!', phu: 'Thả tim đổ xăng cho xe đi tiếp', cta: 'Cả nhà cùng đổ xăng cho xe nào!', v: 45, chu: '⛽ Hết xăng – thả tim đổ xăng cho xe đi tiếp!', noi: 'Ôi, xe sắp hết xăng rồi, cả nhà thả tim đổ xăng cho xe đi tiếp nào!', xong: 'Đã đổ đầy bình xăng, xe đi tiếp thôi!' },
-  lop: { to: 'THỦNG LỐP!', phu: 'Thả tim để bơm lốp cho xe', cta: 'Cả nhà cùng bơm xe nào!', v: 0, chu: '🛞 Thủng lốp – cả nhà cùng bơm xe nào!', noi: 'Xe bị thủng xăm thủng lốp rồi, cả nhà cùng bơm xe nào!', xong: 'Bơm xong lốp rồi, đoàn đi tiếp nhé!' },
-  den: { to: 'HỎNG ĐÈN!', phu: 'Thả tim để sửa đèn xe', cta: 'Cả nhà cùng sửa đèn xe nào!', v: 150, chu: '💡 Hỏng đèn – cả nhà cùng sửa đèn xe nào!', noi: 'Trời tối mà xe lại hỏng đèn, cả nhà cùng sửa đèn xe nào!', xong: 'Đèn sáng rồi, xe chạy tiếp thôi!' },
-  mua: { to: 'TRỜI MƯA!', phu: 'Thả tim để trời mau hết mưa', cta: 'Cả nhà thả tim xua mưa nào!', v: 190, chu: '🌧️ Trời mưa – thả tim để trời mau hết mưa!', noi: 'Trời đổ mưa rồi, xe phải đi chậm, cả nhà thả tim để trời mau hết mưa nhé!', xong: 'Trời tạnh mưa rồi, xe chạy nhanh thôi!' },
+  doc: { to: 'LÊN DỐC!', phu: 'Thả tim tăng tốc giúp xe lên dốc', cta: 'Cả nhà cùng thả tim đẩy xe lên dốc nào!', can: 2000, v: 60, chu: '⛰️ Đường đèo dốc – thả tim giúp xe lên dốc!', noi: 'Đường đèo dốc quá, cả nhà thả tim tăng tốc giúp xe lên dốc nào!', xong: 'Xe đã lên tới đỉnh dốc rồi, cảm ơn cả nhà!' },
+  xang: { to: 'HẾT XĂNG!', phu: 'Thả tim đổ xăng cho xe đi tiếp', cta: 'Cả nhà cùng đổ xăng cho xe nào!', can: 1000, v: 40, chu: '⛽ Hết xăng – thả tim đổ xăng cho xe đi tiếp!', noi: 'Ôi, xe sắp hết xăng rồi, cả nhà thả tim đổ xăng cho xe đi tiếp nào!', xong: 'Đã đổ đầy bình xăng, xe đi tiếp thôi!' },
+  lop: { to: 'THỦNG LỐP!', phu: 'Thả tim để bơm lốp cho xe', cta: 'Cả nhà cùng bơm xe nào!', can: 1500, v: 22, chu: '🛞 Thủng lốp – cả nhà cùng bơm xe nào!', noi: 'Xe bị thủng xăm thủng lốp rồi, cả nhà cùng bơm xe nào!', xong: 'Bơm xong lốp rồi, đoàn đi tiếp nhé!' },
+  den: { to: 'HỎNG ĐÈN!', phu: 'Thả tim để sửa đèn xe', cta: 'Cả nhà cùng sửa đèn xe nào!', can: 1000, v: 70, chu: '💡 Hỏng đèn – cả nhà cùng sửa đèn xe nào!', noi: 'Trời tối mà xe lại hỏng đèn, cả nhà cùng sửa đèn xe nào!', xong: 'Đèn sáng rồi, xe chạy tiếp thôi!' },
+  mua: { to: 'TRỜI MƯA!', phu: 'Thả tim để trời mau hết mưa', cta: 'Cả nhà thả tim xua mưa nào!', can: 1500, v: 80, chu: '🌧️ Trời mưa – thả tim để trời mau hết mưa!', noi: 'Trời đổ mưa rồi, xe phải đi chậm, cả nhà thả tim để trời mau hết mưa nhé!', xong: 'Trời tạnh mưa rồi, xe chạy nhanh thôi!' },
 };
 let SU_DANG = null, suCu = '', timChuyen = 0, tangToc = 0, tbXong = null;
 function thaTim(n) { n = Math.max(1, Math.min(200, n | 0)); timChuyen += n; TIM_BAY.push({ n, t: performance.now(), x: 900 + Math.random() * 120, y: 1180 + Math.random() * 60 }); if (SU_DANG) { SU_DANG.tim += n; if (SU_DANG.tim >= SU_DANG.can) xongSu(false); } else tangToc = Math.min(520, tangToc + n * 22); }
@@ -466,7 +468,7 @@ function chonSu(i, gio) { // sự cố cho chặng đến đền thứ i
 /* giọng đọc: speechSynthesis tiếng Việt (ưu tiên giọng nữ online của Edge/Chrome nếu có) */
 let GIONG = null; function chonGiong() { try { const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)); GIONG = vs.find(v => /HoaiMy|Hoài My|Google/i.test(v.name)) || vs[0] || null; } catch (e) {} }
 try { chonGiong(); speechSynthesis.onvoiceschanged = chonGiong; } catch (e) {}
-function noi(t) { if (Q.get('tieng') === '0') return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = 1.05; if (GIONG) u.voice = GIONG; speechSynthesis.speak(u); } catch (e) {} }
+function noi(t) { if (Q.get('tieng') === '0' || TAT_TIENG) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = 1.05; if (GIONG) u.voice = GIONG; speechSynthesis.speak(u); } catch (e) {} }
 
 /* ---------- thanh chữ chạy ngang ---------- */
 let chuChay = '', xChay = W;
@@ -519,17 +521,17 @@ function veTL(st) {
 }
 function veGiua(st) { // chữ to giữa màn hình theo cảnh
   let nho = '', to = '', phu = '', Y = UI.tieuDe;
-  if (PHA === 'ben') { nho = 'CHUYẾN XE SỐ ' + CH.so; to = 'BẾN KHỞI HÀNH'; phu = 'Xe chạy sau ' + Math.max(0, Math.ceil(st.con)) + ' giây'; }
-  else if (PHA === 'chot') { to = 'XE KHỞI HÀNH!'; phu = (CH.chon.loai === 'mac' ? 'Chuyến ' + CH.cung : 'Về ' + (CH.chon.loai === 'tinh' ? 'tỉnh ' : CH.chon.loai === 'ngai' ? 'với ' : '') + CH.chon.nhan) + ' · ' + CH.den.length + ' đền'; }
+  if (PHA === 'ben') { nho = 'CHUYẾN XE SỐ ' + CH.so; to = 'BẾN KHỞI HÀNH'; phu = GIU_BEN ? 'Mời cả nhà lên xe – chờ chủ xe khởi hành' : 'Xe chạy sau ' + Math.max(0, Math.ceil(st.con)) + ' giây'; }
+  else if (PHA === 'chot') { to = 'XE KHỞI HÀNH!'; phu = CH.chon.loai === 'tuyen' ? CH.chon.nhan : (CH.chon.loai === 'mac' ? 'Chuyến ' + CH.cung : 'Về ' + (CH.chon.loai === 'tinh' ? 'tỉnh ' : CH.chon.loai === 'ngai' ? 'với ' : '') + CH.chon.nhan) + ' · ' + CH.den.length + ' đền'; }
   else if (PHA === 'het') { to = 'VỀ BẾN!'; phu = 'Hoàn thành chuyến xe số ' + CH.so + ' · ' + khach.size + ' người đi lễ'; }
   else if (SU_DANG) { const s = SU[SU_DANG.loai]; to = s.to; phu = s.phu; }
   else if (tbXong && tbXong.t < 3) { to = 'TUYỆT VỜI!'; phu = tbXong.chu.replace(/^[^ ]+ /, ''); }
-  else if (st.pha === 'vao' || st.pha === 'dung' || (st.pha === 'chay' && st.k > .55)) { const d = CH.den[st.i]; nho = st.pha === 'chay' ? 'SẮP ĐẾN' : 'TRẠM ' + String(st.i + 1).padStart(2, '0') + ' · ' + d.tinh.toUpperCase(); to = d.ten.toUpperCase(); phu = cauTich(d, tg); }
+  else if (st.pha === 'chay' && st.k > .12) { const d = CH.den[st.i]; nho = 'TRÊN ĐƯỜNG ĐẾN · TRẠM ' + String(st.i + 1).padStart(2, '0'); to = d.ten.toUpperCase(); phu = cauTich(d, tg); }
   if (!to) return;
   if (nho) chuTo(nho, W / 2, Y - 66, 28, '#ffd34a');
   chuTo(to, W / 2, Y, vuaChu(to, W - 120, 78, { w: 900 }), '#ffe9a0');
-  if (phu) ngat(phu, W - 140, 28, { w: 900 }).slice(0, 3).forEach((s, j) => chuTo(s, W / 2, Y + 66 + j * 36, 28, '#ffffff'));
-  if (SU_DANG) { const k = Math.min(1, SU_DANG.tim / SU_DANG.can), bw = 520, bx = (W - bw) / 2, by = Y + 112; x.fillStyle = 'rgba(40,8,4,.7)'; rr(bx, by, bw, 40, 20); x.fill(); x.fillStyle = '#ff4f86'; rr(bx, by, Math.max(40, bw * k), 40, 20); x.fill(); x.strokeStyle = '#ffe28a'; x.lineWidth = 3; rr(bx, by, bw, 40, 20); x.stroke(); chu('❤️ ' + Math.min(SU_DANG.tim, SU_DANG.can) + ' / ' + SU_DANG.can, W / 2, by + 21, 22, '#fff', { w: 900 }); }
+  if (phu) { const ls = ngat(phu, W - 180, 28, { w: 900 }).slice(0, 3); let mw = 0; x.font = '900 28px ' + SANS; ls.forEach(l => mw = Math.max(mw, x.measureText(l).width)); x.fillStyle = 'rgba(40,8,4,.62)'; rr(W / 2 - mw / 2 - 26, Y + 44, mw + 52, ls.length * 38 + 10, 18); x.fill(); ls.forEach((l, j) => chuTo(l, W / 2, Y + 66 + j * 38, 28, '#ffffff')); }
+  if (SU_DANG) { const k = Math.min(1, SU_DANG.tim / SU_DANG.can), bw = 520, bx = (W - bw) / 2, by = Y + 104; x.fillStyle = 'rgba(40,8,4,.7)'; rr(bx, by, bw, 40, 20); x.fill(); x.fillStyle = '#ff4f86'; rr(bx, by, Math.max(40, bw * k), 40, 20); x.fill(); x.strokeStyle = '#ffe28a'; x.lineWidth = 3; rr(bx, by, bw, 40, 20); x.stroke(); chu('❤️ ' + Math.min(SU_DANG.tim, SU_DANG.can) + ' / ' + SU_DANG.can, W / 2, by + 21, 22, '#fff', { w: 900 }); }
 }
 function veCTA(st) { // thanh đỏ kêu gọi ở dưới
   let t;
@@ -545,6 +547,26 @@ function veCTA(st) { // thanh đỏ kêu gọi ở dưới
 function veTimBay() { const now = performance.now(); TIM_BAY = TIM_BAY.filter(b => now - b.t < 1600); for (const b of TIM_BAY) { const k = (now - b.t) / 1600; x.globalAlpha = 1 - k; chuTo('❤️ +' + b.n, b.x, b.y - k * 220, 34, '#ffd0dc'); } x.globalAlpha = 1; }
 function veThem() { const n = khach.size - GHE; if (n <= 0) return; const t = 'và ' + n + ' người nữa'; x.fillStyle = '#ffe28a'; rr(XE_X + 236, XE_Y + 172, 220, 34, 17); x.fill(); chu(t, XE_X + 346, XE_Y + 190, 19, '#7d1410', { w: 900 }); }
 
+function khoiHanh() { if (PHA !== 'ben') return; chotChuyen(); noi('Xe chuẩn bị khởi hành, ' + (CH.chon.loai === 'tuyen' ? CH.chon.nhan.replace(/·/g, ',') : CH.chon.loai === 'mac' ? 'chuyến ' + CH.cung : 'về ' + CH.chon.nhan) + '. Cả nhà ngồi yên vị nhé!'); }
+/* ---------- bảng điều khiển chủ live (/dl/dk) qua MQTT ---------- */
+if (window.DLNet) {
+  DLNet.onCmd(m => { if (!m || !m.t) return;
+    if (m.t === 'khoihanh') khoiHanh();
+    else if (m.t === 'tuyen') CHON_TUYEN = (m.i >= 0 && m.i < TUYEN.length) ? m.i : -1;
+    else if (m.t === 'giu') GIU_BEN = !!m.on;
+    else if (m.t === 'them') tPha = Math.max(0, tPha - 20);
+    else if (m.t === 'veben') { SU_DANG = null; XUONG = null; moBen(); }
+    else if (m.t === 'tieng') { TAT_TIENG = !!m.tat; if (TAT_TIENG) try { speechSynthesis.cancel(); } catch (e) {} }
+    guiTT(); });
+  DLNet.listenNtfy();
+  setInterval(guiTT, 1000);
+}
+function guiTT() { if (!window.DLNet) return; try {
+  const xep = Object.values(PHA === 'ben' ? phieu : phieuSau).filter(p => p.n > 0).sort((a, b) => b.n - a.n).slice(0, 5).map(p => ({ nhan: p.u.nhan, n: p.n }));
+  const dx = Object.values(soDeXuat()).sort((a, b) => b.n - a.n).slice(0, 10).map(r => ({ ten: r.ten, n: r.n }));
+  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, dx, t: Date.now() });
+} catch (e) {} }
+
 /* ---------- vòng lặp ---------- */
 let S = 0, quay = 0, tg = 0, last = performance.now(), CHG = null, muaManh = 0;
 function moChang(i) { const n = CH.den.length, g0 = i ? gioDiem(i - 1, n) + .4 : GIO_DAU - .5; CHG = { i, d: 0, pha: 'chay', t: 0, g0, g1: gioDiem(i, n), su: null, suDa: false }; CHG.su = chonSu(i, CHG.g1); }
@@ -558,21 +580,21 @@ function trangThai() {
   return { pha: 'dung', i: c.i, k: Math.min(1, c.t / T_DUNG), gio: c.g1 + .4 * Math.min(1, c.t / T_DUNG) };
 }
 function khung(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; tg += dt; tPha += dt;
+  const dt = Math.min(.05, (now - last) / 1000); last = now; tg += dt; tPha += (PHA === 'ben' && GIU_BEN) ? 0 : dt;
   tLuot += dt; if (tLuot >= T_LUOT) { tLuot = 0; luot++; }
   if (tbXong) tbXong.t += dt; if (XUONG) XUONG.t += dt;
   tangToc = Math.max(0, tangToc - 90 * dt);
   // chuyển pha
-  if (PHA === 'ben' && tPha >= (keoDai ? T_BEN + 20 : T_BEN)) { if (!Object.values(phieu).some(p => p.n > 0) && !keoDai) keoDai = true; else { chotChuyen(); noi('Xe chuẩn bị khởi hành, ' + (CH.chon.loai === 'mac' ? 'chuyến ' + CH.cung : 'về ' + CH.chon.nhan) + '. Cả nhà ngồi yên vị nhé!'); } }
+  if (PHA === 'ben' && tPha >= (keoDai ? T_BEN + 20 : T_BEN)) { if (!Object.values(phieu).some(p => p.n > 0) && !keoDai) keoDai = true; else khoiHanh(); }
   else if (PHA === 'chot' && tPha >= T_CHOT) { datPha('chuyen'); moChang(0); }
   else if (PHA === 'het' && tPha >= 6) { moBen(); SU_DANG = null; noi('Xe đã về bến. Mời cả nhà nhập tên đền, tỉnh hoặc tên các Ngài để lên xe chuyến tiếp theo!'); }
   let v = 0;
   if (PHA === 'chuyen') {
     const c = CHG; c.t += dt;
     if (c.pha === 'chay') {
-      if (c.su && !c.suDa && c.d > D_CHANG * .35) { c.suDa = true; suCu = c.su; SU_DANG = { loai: c.su, tim: 0, can: TIM_CAN, t: 0 }; noi(SU[c.su].noi); }
-      if (SU_DANG) { SU_DANG.t += dt; if (SU_DANG.t > T_SU) xongSu(true); }
-      const vMuc = SU_DANG ? SU[SU_DANG.loai].v + (SU_DANG.loai === 'doc' ? Math.min(160, SU_DANG.tim * 5) : 0) : V0 + tangToc;
+      if (c.su && !c.suDa && c.d > D_CHANG * .35) { c.suDa = true; suCu = c.su; SU_DANG = { loai: c.su, tim: 0, can: Math.max(1, Math.round(SU[c.su].can * TIM_X)), t: 0 }; noi(SU[c.su].noi); }
+      if (SU_DANG) SU_DANG.t += dt; // không tự hết: chưa đủ tim thì xe bò rất chậm (anh Linh 28/12)
+      const vMuc = SU_DANG ? SU[SU_DANG.loai].v + 60 * Math.min(1, SU_DANG.tim / SU_DANG.can) : V0 + tangToc;
       c.v = (c.v || 0) + (vMuc - (c.v || 0)) * Math.min(1, dt * (SU_DANG ? 2.5 : 1.2)); v = c.v;
       c.d += v * dt;
       if (c.d >= D_CHANG) { c.pha = 'vao'; c.t = 0; c.vVao = v; if (SU_DANG) xongSu(true); }

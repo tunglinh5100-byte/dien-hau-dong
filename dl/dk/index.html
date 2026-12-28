@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Bảng điều khiển · Đi lễ cuối năm</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Be Vietnam Pro",system-ui,sans-serif;background:#1a0806;color:#fff2d2;padding:12px 12px 40px;max-width:760px;margin:auto}
+h1{font-size:22px;color:#ffe28a;text-align:center;margin:4px 0 10px}
+.the{background:#2c0e0a;border:2px solid #6a2a18;border-radius:16px;padding:12px;margin-bottom:12px}
+.the h2{font-size:16px;color:#ffcf4a;margin-bottom:8px}
+#tt{font-size:15px;line-height:1.6}
+#tt b{color:#ffe28a}
+.noi{display:inline-block;width:12px;height:12px;border-radius:50%;background:#c0392b;margin-right:6px;vertical-align:middle}
+.noi.ok{background:#2ecc71}
+button{font-family:inherit;font-weight:800;border:0;border-radius:14px;cursor:pointer;color:#fff;padding:14px 12px;font-size:16px}
+#kh{width:100%;font-size:24px;padding:20px;background:linear-gradient(#e0301e,#8a120c);border:3px solid #f0c24a;margin-bottom:10px}
+#kh:disabled{opacity:.45}
+.hang{display:flex;gap:8px;flex-wrap:wrap}
+.hang button{flex:1;min-width:140px;background:#5a1a10;border:2px solid #8a3a20}
+.hang button.bat{background:#2e7d32;border-color:#66bb6a}
+#ds{display:grid;gap:8px}
+.tuyen{text-align:left;background:#3a120c;border:2px solid #6a2a18;border-radius:14px;padding:10px 12px;color:#fff2d2;font-weight:700}
+.tuyen b{color:#ffcf4a;font-size:16px}
+.tuyen small{display:block;font-weight:500;font-size:13px;opacity:.85;margin-top:3px;line-height:1.45}
+.tuyen.chon{background:#7d1410;border-color:#ffcf4a;box-shadow:0 0 0 2px #ffcf4a}
+#bc{background:#24402a;border-color:#3f7a46;text-align:center}
+#bc.chon{background:#2e7d32;border-color:#a5d6a7;box-shadow:0 0 0 2px #a5d6a7}
+ul{list-style:none;font-size:15px;line-height:1.7}
+.mo{opacity:.7;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>🚌 Đi lễ cuối năm · Bảng điều khiển</h1>
+
+<div class="the"><h2><span class="noi" id="noi"></span>Màn live</h2><div id="tt">Đang chờ màn live…</div></div>
+
+<button id="kh">🚌 KHỞI HÀNH NGAY</button>
+<div class="the">
+  <div class="hang">
+    <button id="giu">⏸ Giữ xe ở bến</button>
+    <button id="them">⏳ Thêm 20 giây</button>
+    <button id="veben">↩ Về bến (huỷ chuyến)</button>
+    <button id="tieng">🔊 Giọng đọc: bật</button>
+  </div>
+  <p class="mo" style="margin-top:8px">Giữ xe ở bến: đồng hồ đứng lại, xe chỉ chạy khi bấm Khởi hành ngay. Bỏ giữ thì đếm tiếp.</p>
+</div>
+
+<div class="the"><h2>🗳 Khán giả đang chọn</h2><ul id="phieu"><li class="mo">Chưa có bình luận</li></ul></div>
+
+<div class="the"><h2>🛣 Chọn tuyến cho chuyến tới</h2>
+  <p class="mo" style="margin-bottom:8px">Mỗi tuyến 6 đền liền đường; tỉnh ít đền đã ghép với tỉnh lân cận. Không chọn tuyến thì xe đi theo nơi khán giả nhắc nhiều nhất.</p>
+  <div id="ds"><button class="tuyen chon" id="bc">🗳 Theo bình chọn khán giả</button></div>
+</div>
+
+<div class="the"><h2>📒 Sổ đề xuất đền (tên khán giả gõ chưa có trong danh sách)</h2><ul id="dx"><li class="mo">Chưa có</li></ul></div>
+
+<p class="mo">Màn live: tunglinh5100-byte.github.io/dien-hau-dong/dl/ · Bảng này mở trên điện thoại hay máy khác đều được. Nếu màn live dùng mã kênh riêng (?dk=…), mở bảng này với cùng ?dk=…</p>
+
+<script src="../chuyen.js?v=3"></script>
+<script src="../../ship/mqtt.min.js"></script>
+<script src="../net.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let ST = null, lastT = 0;
+function gui(m) { if (window.DLNet) DLNet.pubCmd(m); }
+TUYEN.forEach((t, i) => { const b = document.createElement('button'); b.className = 'tuyen'; b.dataset.i = i;
+  b.innerHTML = '<b>Tuyến ' + t.so + ' · ' + esc(t.ten) + '</b><small>' + t.d.map((k, j) => (j + 1) + '. ' + esc(DEN[k].ten)).join(' · ') + '</small>';
+  b.onclick = () => { gui({ t: 'tuyen', i }); danhDau(i); }; $('ds').appendChild(b); });
+$('bc').onclick = () => { gui({ t: 'tuyen', i: -1 }); danhDau(-1); };
+function danhDau(i) { document.querySelectorAll('.tuyen').forEach(b => b.classList.toggle('chon', b.id === 'bc' ? i < 0 : +b.dataset.i === i)); }
+$('kh').onclick = () => gui({ t: 'khoihanh' });
+$('them').onclick = () => gui({ t: 'them' });
+$('veben').onclick = () => { if (confirm('Huỷ chuyến đang chạy và về bến?')) gui({ t: 'veben' }); };
+$('giu').onclick = () => gui({ t: 'giu', on: !(ST && ST.giu) });
+$('tieng').onclick = () => gui({ t: 'tieng', tat: !(ST && ST.tat) });
+const PHA = { ben: 'Ở bến – đang nhận khách', chot: 'Xe chuẩn bị khởi hành', chuyen: 'Xe đang đi lễ', het: 'Hoàn thành chuyến' };
+const SUC = { doc: 'Lên dốc', xang: 'Hết xăng', lop: 'Thủng lốp', den: 'Hỏng đèn', mua: 'Trời mưa' };
+if (window.DLNet) DLNet.onState(s => { ST = s; lastT = Date.now(); ve(); });
+function ve() { const s = ST; if (!s) return;
+  let h = '<b>' + (PHA[s.pha] || s.pha) + '</b> · Chuyến số ' + s.so + ' · Đoàn ' + s.khach + ' người · ' + s.le + ' lễ vật trên nóc';
+  if (s.pha === 'ben') h += '<br>⏱ ' + (s.giu ? 'Đang giữ xe ở bến' : 'Còn ' + s.con + ' giây');
+  if (s.chon) h += '<br>🛣 ' + esc(s.chon) + (s.cung ? ' (' + esc(s.cung) + ')' : '');
+  if (s.tram) h += '<br>📍 Trạm ' + s.tram + '/' + s.den.length + ': ' + esc(s.den[s.tram - 1] || '') + (s.phaTram === 'dung' ? ' – đang dừng lễ' : ' – đang chạy');
+  if (s.su) h += '<br>⚠️ Sự cố: ' + (SUC[s.su.loai] || s.su.loai) + ' · ❤️ ' + s.su.tim + '/' + s.su.can;
+  $('tt').innerHTML = h;
+  $('kh').disabled = s.pha !== 'ben';
+  $('giu').textContent = s.giu ? '▶ Bỏ giữ – đếm tiếp' : '⏸ Giữ xe ở bến'; $('giu').classList.toggle('bat', !!s.giu);
+  $('tieng').textContent = s.tat ? '🔇 Giọng đọc: tắt' : '🔊 Giọng đọc: bật';
+  danhDau(s.tuyen);
+  $('phieu').innerHTML = s.phieu && s.phieu.length ? s.phieu.map(p => '<li>' + esc(p.nhan) + ' — <b>' + p.n + '</b> lượt</li>').join('') : '<li class="mo">Chưa có bình luận</li>';
+  $('dx').innerHTML = s.dx && s.dx.length ? s.dx.map(p => '<li>' + esc(p.ten) + ' — ' + p.n + ' lượt</li>').join('') : '<li class="mo">Chưa có</li>';
+}
+setInterval(() => { const ok = window.DLNet && DLNet.connected() && Date.now() - lastT < 5000; $('noi').classList.toggle('ok', ok); if (!ok && Date.now() - lastT > 5000) $('tt').innerHTML = window.DLNet && DLNet.connected() ? 'Đã nối máy chủ, chưa thấy màn live – mở màn live /dl/ trước nhé.' : 'Đang nối máy chủ…'; }, 1000);
+</script>
+</body>
+</html>
