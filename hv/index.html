@@ -41,7 +41,7 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 #tg{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:8;font:800 12.5px "Be Vietnam Pro",sans-serif;color:#ffe9b8;background:rgba(40,6,6,.85);border:1px solid #d4a64a;border-radius:10px;padding:5px 9px;display:none;cursor:pointer;max-width:70vw}#tg.loi{color:#ffd0a0;border-color:#ff7a5a}
 </style>
 </head>
-<body><div id="banVer">Học viện · bản 28/12 · 3</div>
+<body><div id="banVer">Học viện · bản 28/12 · 4</div>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <button class="nc" id="bTruoc"></button><button class="nc" id="bSau"></button><button class="nc" id="bAn"></button>
@@ -644,8 +644,9 @@ async function taiSheet() { if (!SHEET_ID || SHEET_ID.startsWith('__')) return; 
   if (Object.keys(m).length) { SQ = m; try { localStorage.setItem('hv_sq', JSON.stringify(m)); } catch (e) {} } } catch (e) {} }
 taiSheet();
 function cauBuoc(gi, bi, loai) { const k = GIA[gi].ten + '|' + (bi + 1), bh = baiHoc(gi, bi); const ds = SQ && SQ[k] && SQ[k][loai] && SQ[k][loai].length ? SQ[k][loai] : (loai === 'kt' ? bh.k : bh.ll) || []; return ds; }
-function cauKienThuc(gi, bi, seed) { const r = rng(seed); return tron(cauBuoc(gi, bi, 'kt').slice(), r).slice(0, 2).map(q => xao(q, r)); }
-function cauLeLoi(gi, bi, seed) { const r = rng(seed + 7); return tron(cauBuoc(gi, bi, 'll').slice(), r).slice(0, 2).map(q => xao(q, r)); }
+/* 28/12 anh Linh: tinh gọn — mỗi bước đúng 2 câu: 1 câu kiến thức + 1 câu lề lối, hỏi đúng điều vừa học (câu đầu tiên còn bật trong sheet) */
+function cauKienThuc(gi, bi, seed) { const r = rng(seed); return cauBuoc(gi, bi, 'kt').slice(0, 1).map(q => xao(q, r)); }
+function cauLeLoi(gi, bi, seed) { const r = rng(seed + 7); return cauBuoc(gi, bi, 'll').slice(0, 1).map(q => xao(q, r)); }
 /* ---------- nhận động tác từ dáng người (toạ độ chuẩn hoá theo bề rộng vai) ---------- */
 let LAST_P = null, TRUOC_D = null, GIA_LAP = false;
 var ROT_LUC = 0;
