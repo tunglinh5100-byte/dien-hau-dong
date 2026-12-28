@@ -9,6 +9,8 @@ h1{font-size:19px;color:#ffe39a;margin:6px 0 2px}.nho{font-size:12.5px;color:#d9
 .dang b{color:#ffe39a;font-size:17px}#tt{font-size:12px;color:#9fe0a8}
 .hang{display:flex;gap:8px;margin:8px 0}.hang button{flex:1}
 button{border:0;border-radius:12px;padding:12px 10px;font:800 15px -apple-system,"Segoe UI",sans-serif;cursor:pointer;color:#3a0c07;background:linear-gradient(#f2cf72,#c99a45)}
+.chieu{display:flex;align-items:center;gap:10px;background:rgba(60,12,8,.85);border:1px solid #c99a45;border-radius:14px;padding:10px 12px;margin:10px 0}.chieu div{flex:1;font-size:13px;line-height:1.4}.chieu b{font-size:15px}
+#btChieu{flex:0 0 150px;font-size:16px}#btChieu.tat{background:linear-gradient(#ff8f7a,#c9392a);color:#fff}
 .ds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ds button{background:rgba(90,20,12,.9);color:#ffe39a;border:1.5px solid #c99a45;text-align:left;font-size:14px;line-height:1.25}
 .ds button.on{background:linear-gradient(#f2cf72,#c99a45);color:#3a0c07}
@@ -18,6 +20,7 @@ button{border:0;border-radius:12px;padding:12px 10px;font:800 15px -apple-system
 <div class="nho">Bấm vào giá nào thì game trên máy live chuyển ngay sang giá đó, bắt đầu từ văn thỉnh.</div>
 <div class="dang"><div id="tt">⏳ Đang kết nối với game…</div><b id="ten">—</b><div class="nho" id="phu"></div>
 <div class="hang"><button id="truoc">⏮ Giá trước</button><button id="sau">Giá tiếp ⏭</button></div></div>
+<div class="chieu"><div><b>👥 Người chơi vào chiếu</b><br><span id="ttChieu" class="nho">Đang chờ game…</span></div><button id="btChieu">…</button></div>
 <div class="ds" id="ds"></div>
 </div>
 <script src="../../ship/mqtt.min.js"></script>
@@ -28,10 +31,12 @@ let DS = MAC_DINH, cur = '', cl = null;
 function ve() { $('ds').innerHTML = DS.map(([id, ten], i) => `<button data-id="${id}" class="${id === cur ? 'on' : ''}"><i>Ải ${i + 1}</i>${ten}</button>`).join(''); $('ds').querySelectorAll('button').forEach(b => b.onclick = () => gui('gia:' + b.dataset.id)); }
 function gui(m) { const s = m + '|' + Math.random().toString(36).slice(2, 9); let ok = false; try { if (cl && cl.connected) { cl.publish(T_LENH, s, { qos: 1 }); ok = true; } } catch (e) {}
   if (!ok) fetch('https://ntfy.sh/' + KENH, { method: 'POST', body: s }).catch(() => {}); $('tt').textContent = '📨 Đã gửi lệnh…'; }
+let chieuOn = null; function veChieu() { const b = $('btChieu'); if (chieuOn === null) { b.textContent = '…'; return; } b.textContent = chieuOn ? '⛔ Đóng chiếu' : '🟢 Mở chiếu'; b.className = chieuOn ? 'tat' : ''; }
+$('btChieu').onclick = () => { if (chieuOn === null) return; gui('chieu:' + (chieuOn ? 0 : 1)); $('ttChieu').textContent = '📨 Đang gửi…'; };
 $('truoc').onclick = () => gui('truoc'); $('sau').onclick = () => gui('sau'); ve();
 try { cl = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { clientId: 'bvch-dk-' + Math.random().toString(36).slice(2, 8), reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30, clean: true });
   cl.on('connect', () => { cl.subscribe(T_TT, { qos: 0 }); $('tt').textContent = '✅ Đã nối máy chủ — chờ game…'; });
-  cl.on('message', (t, b) => { try { const o = JSON.parse(String(b)), moi = Date.now() - (o.at || 0) < 15000; if (o.ds && o.ds.length) DS = o.ds; cur = o.gia; ve();
+  cl.on('message', (t, b) => { try { const o = JSON.parse(String(b)), moi = Date.now() - (o.at || 0) < 15000; if (o.ds && o.ds.length) DS = o.ds; if (o.chieu != null) { chieuOn = !!o.chieu; veChieu(); $('ttChieu').textContent = chieuOn ? `Đang MỞ — ${o.khach || 0} người trong chiếu` : 'Đang ĐÓNG — không ai vào được chiếu'; } cur = o.gia; ve();
     $('ten').textContent = `Ải ${o.i + 1} · ${o.ten}`; $('phu').textContent = `${o.buoc || ''} · còn ${Math.floor(o.con / 60)}:${String(o.con % 60).padStart(2, '0')} · ${o.ma} mã · điểm ${o.diem}`; $('tt').textContent = moi ? (o.st === 'choi' ? '🟢 Game đang chạy trên máy live' : '🟡 Game đang ở màn bắt đầu') : '⚪ Chưa thấy game mở (tin cũ)'; } catch (e) {} });
 } catch (e) { $('tt').textContent = '⚠️ Không nối được máy chủ, lệnh sẽ gửi qua đường dự phòng'; }
 </script></body></html>
