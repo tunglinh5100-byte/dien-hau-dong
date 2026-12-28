@@ -37,6 +37,8 @@ ul{list-style:none;font-size:15px;line-height:1.7}
 
 <div class="the"><h2><span class="noi" id="noi"></span>Màn live</h2><div id="tt">Đang chờ màn live…</div></div>
 
+<div class="the" id="hdBox" style="display:none;border-color:#f0c24a;background:#3a1a06"><h2>🚌 Hướng dẫn tài xế (chỉ chủ live thấy)</h2><div id="hd" style="font-size:26px;font-weight:900;color:#ffe28a;text-align:center;padding:6px 0"></div></div>
+
 <button id="kh">🚌 KHỞI HÀNH NGAY</button>
 <div class="the">
   <div class="hang">
@@ -48,6 +50,8 @@ ul{list-style:none;font-size:15px;line-height:1.7}
   </div>
   <p class="mo" style="margin-top:8px">Giữ xe ở bến: đồng hồ đứng lại, xe chỉ chạy khi bấm Khởi hành ngay. Bỏ giữ thì đếm tiếp.</p>
 </div>
+
+<div class="the"><h2>🏆 Tổng kết chuyến (cập nhật liên tục)</h2><ul id="tk"><li class="mo">Chưa có</li></ul></div>
 
 <div class="the"><h2>🗳 Khán giả đang chọn</h2><ul id="phieu"><li class="mo">Chưa có bình luận</li></ul></div>
 
@@ -85,12 +89,14 @@ function ve() { const s = ST; if (!s) return;
   let h = '<b>' + (PHA[s.pha] || s.pha) + '</b> · Chuyến số ' + s.so + ' · Đoàn ' + s.khach + ' người · ' + s.le + ' lễ vật trên nóc';
   if (s.pha === 'ben') h += '<br>⏱ ' + (s.giu ? 'Đang giữ xe ở bến' : 'Còn ' + s.con + ' giây');
   if (s.chon) h += '<br>🛣 ' + esc(s.chon) + (s.cung ? ' (' + esc(s.cung) + ')' : '');
-  if (s.tram) h += '<br>📍 Trạm ' + s.tram + '/' + s.den.length + ': ' + esc(s.den[s.tram - 1] || '') + (s.phaTram === 'dung' ? ' – đang dừng lễ' : ' – đang chạy');
+  if (s.tram) h += '<br>📍 Trạm ' + s.tram + '/' + s.den.length + ': ' + esc(s.den[s.tram - 1] || '') + ({ dung: ' – xe dừng, khách xuống lễ (còn ' + s.dungT + ' giây) · ' + s.xuong + ' người xuống', le: ' – trong sân đền làm lễ (còn ' + s.leT + ' giây) · ' + s.xuong + ' người', roi: ' – lên xe đi tiếp', vao: ' – đang vào trạm' }[s.phaTram] || ' – đang chạy');
   if (s.su) h += '<br>⚠️ Sự cố: ' + (SUC[s.su.loai] || s.su.loai) + ' · ❤️ ' + s.su.tim + '/' + s.su.can;
   $('tt').innerHTML = h;
   $('kh').disabled = s.pha !== 'ben';
   $('giu').textContent = s.giu ? '▶ Bỏ giữ – đếm tiếp' : '⏸ Giữ xe ở bến'; $('giu').classList.toggle('bat', !!s.giu);
   { const l = s.lai || {}; $('lai').textContent = l.on ? ('🎥 Camera tài xế: bật · ' + (l.tay ? (l.goc > 12 ? 'đang lái ↪️' : 'tay thẳng') : 'chưa thấy 2 tay')) : (l.loi ? '🎥 Camera lỗi: ' + l.loi : '🎥 Camera tài xế: tắt'); }
+  { const l = s.lai || {}; $('hdBox').style.display = l.on ? '' : 'none'; $('hd').textContent = l.hd || ''; }
+  $('tk').innerHTML = (s.tk || []).map(m => '<li>' + esc(m.ten) + ': ' + (m.ai ? '<b>' + esc(m.ai) + '</b> · ' + m.n + ' ' + m.dv : '<span class="mo">chưa có</span>') + '</li>').join('');
   $('tieng').textContent = s.tat ? '🔇 Giọng đọc: tắt' : '🔊 Giọng đọc: bật';
   danhDau(s.tuyen);
   $('phieu').innerHTML = s.phieu && s.phieu.length ? s.phieu.map(p => '<li>' + esc(p.nhan) + ' — <b>' + p.n + '</b> lượt</li>').join('') : '<li class="mo">Chưa có bình luận</li>';
