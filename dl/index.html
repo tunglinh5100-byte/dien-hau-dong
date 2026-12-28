@@ -709,7 +709,7 @@ function huongLai() { if (!LAI.on) return ''; if (PHA !== 'chuyen' || !CHG) retu
    Đến trạm: trả lái thẳng để đỗ xe (quá 6 giây vẫn tự đỗ). Không thấy 2 tay quá 2 giây => xe tự chạy như cũ cho live không bị đứng.
    Bật: ?lai=1, phím C, hoặc nút "Camera tài xế" trên bảng điều khiển /dl/dk. */
 const LAI = { on: false, mo: false, hl: null, vid: null, goc: 0, gocTho: 0, thay: 0, loi: '', tLast: -1,
-  xoay: (Q.has('xoay') ? +Q.get('xoay') : +(localStorage.getItem('dl_xoay') || 0)) % 360, guong: localStorage.getItem('dl_guong') !== '0' }; // 28/12 anh Linh: camera bị ngược → nút xoay 90° + lật gương (nhớ trên máy live)
+  xoay: (Q.has('xoay') ? +Q.get('xoay') : +(['dl_xoay', 'tron_xoay', 'roi_xoay', 'ho_xoay', 'tran_xoay', 'sap_xoay', 'bvch_xoay', 'tray_tay_xoay', 'xa_tay_xoay'].map(k => localStorage.getItem(k)).find(v => v != null) || 0)) % 360, /* chưa chỉnh ở đây thì lấy góc xoay camera đã chỉnh ở các game camera khác trên cùng máy */ guong: localStorage.getItem('dl_guong') !== '0' }; // 28/12 anh Linh: camera bị ngược → nút xoay 90° + lật gương (nhớ trên máy live)
 const CAMC = document.createElement('canvas'), camx = CAMC.getContext('2d'); let camT = -1;
 function nguonCam() { const v = LAI.vid; if (!v || v.readyState < 2) return null; if (camT === v.currentTime && CAMC.width) return CAMC; camT = v.currentTime;
   const vw = v.videoWidth, vh = v.videoHeight, doc = LAI.xoay % 180 !== 0, w = doc ? vh : vw, h = doc ? vw : vh; if (CAMC.width !== w || CAMC.height !== h) { CAMC.width = w; CAMC.height = h; }
