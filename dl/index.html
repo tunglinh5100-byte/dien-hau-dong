@@ -724,8 +724,19 @@ async function batLai() { if (LAI.on || LAI.mo) return; LAI.mo = true; LAI.loi =
   LAI.mo = false;
   try { if (!LAI.hl) { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
       const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
-      try { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
+      try { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); }
+      try { const op = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: d }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5 });
+        try { LAI.pl = await V.PoseLandmarker.createFromOptions(fs, op('GPU')); } catch (e) { LAI.pl = await V.PoseLandmarker.createFromOptions(fs, op('CPU')); } } catch (e) { console.warn('bộ nhận dáng', e); } }
   } catch (e) { LAI.loi = 'nhận tay: ' + String(e && e.message || e); console.warn('bộ nhận tay', e); } }
+function veXuongTay(mx, my, nho) { // 28/12 anh Linh: khung xương tay nối như game bảo vệ canh hầu, vẽ cả ở khung camera và chỗ tài xế trên xe
+  if (!LAI.on || performance.now() - (LAI.thayTay || 0) > 800 && !LAI.dang) return; const co = laiCo(), mau = co ? 'rgba(111,224,138,.92)' : 'rgba(255,224,138,.92)', s = nho ? .55 : 1, D = LAI.dang;
+  x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = mau; x.lineWidth = 6 * s;
+  if (D) { for (const [a, b] of [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16]]) { if (D[a].v < .3 || D[b].v < .3) continue; x.beginPath(); x.moveTo(mx(D[a]), my(D[a])); x.lineTo(mx(D[b]), my(D[b])); x.stroke(); }
+    x.fillStyle = '#ffe08a'; for (const i of [11, 12, 13, 14]) if (D[i].v >= .3) { x.beginPath(); x.arc(mx(D[i]), my(D[i]), 7 * s, 0, 7); x.fill(); } }
+  const H = performance.now() - (LAI.thayTay || 0) < 800 ? (LAI.diem || []) : [];
+  if (D) H.forEach(h => { const w = [D[15], D[16]].filter(q => q.v >= .3).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]; if (w) { x.beginPath(); x.moveTo(mx(w), my(w)); x.lineTo(mx(h), my(h)); x.stroke(); } }); // cổ tay nối vào nắm tay
+  H.forEach((h, k) => { x.fillStyle = LAI.nam && LAI.nam[k] ? '#3ee06a' : '#ffd34a'; x.beginPath(); x.arc(mx(h), my(h), 11 * s, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 2; x.stroke(); });
+  x.restore(); }
 function veCamGoc() { // 28/12 anh Linh: khung camera chủ live ở góc trên đầu xe (phía trước bên phải), luôn hiện khi bật camera
   const cs = LAI.on && nguonCam(); if (!cs) return; const doc = cs.height > cs.width, bw = doc ? 180 : 250, bh = doc ? 240 : 200, bx = W - 46 - bw, by = 1200 - bh, vw = cs.width, vh = cs.height, sw = Math.min(vw, vh * bw / bh), sh = sw * bh / bw;
   x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 16; x.fillStyle = '#1a0806'; rr(bx - 6, by - 6, bw + 12, bh + 12, 22); x.fill(); x.restore();
@@ -734,7 +745,7 @@ function veCamGoc() { // 28/12 anh Linh: khung camera chủ live ở góc trên 
   x.fillStyle = '#b3201a'; rr(bx + 12, by - 16, 112, 32, 16); x.fill(); x.strokeStyle = '#f0c24a'; x.lineWidth = 2.5; rr(bx + 12, by - 16, 112, 32, 16); x.stroke(); chu('🚌 TÀI XẾ', bx + 68, by, 18, '#ffe9a0', { w: 900 });
   { const mx = p => bx + (p.x * vw - (vw - sw) / 2) / sw * bw, my = p => by + (p.y * vh - (vh - sh) / 2) / sh * bh, co = laiCo(), D = co ? (LAI.diem || []) : [];
     x.save(); rr(bx, by, bw, bh, 16); x.clip();
-    (performance.now() - (LAI.thayTay || 0) < 600 ? (LAI.xuong || []) : []).forEach((h, k) => { x.fillStyle = LAI.nam && LAI.nam[k] ? 'rgba(60,230,90,.95)' : 'rgba(255,220,80,.95)'; for (const i of [0, 4, 8, 12, 16, 20]) { x.beginPath(); x.arc(mx(h[i]), my(h[i]), 3.5, 0, 7); x.fill(); } });
+    veXuongTay(mx, my, false);
     if (D.length === 2) { const a = { x: mx(D[0]), y: my(D[0]) }, b = { x: mx(D[1]), y: my(D[1]) }, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, r = Math.max(26, Math.hypot(b.x - a.x, b.y - a.y) / 2);
       x.translate(cx, cy); x.rotate(LAI.goc * Math.PI / 180); x.strokeStyle = laiPhai() ? 'rgba(60,220,90,.95)' : 'rgba(255,210,60,.95)'; x.lineWidth = 8; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); x.lineWidth = 5; x.beginPath(); x.moveTo(-r, 0); x.lineTo(r, 0); x.moveTo(0, 0); x.lineTo(0, r); x.stroke(); x.fillStyle = '#b3201a'; x.beginPath(); x.arc(0, 0, 9, 0, 7); x.fill(); }
     x.restore();
@@ -751,6 +762,7 @@ function nhanTay() { if (!LAI.on || !LAI.hl || !LAI.vid || LAI.vid.readyState < 
     const kc = (p, q) => Math.hypot((p.x - q.x) * W_, (p.y - q.y) * H_), nam = h => [[8, 5], [12, 9], [16, 13], [20, 17]].filter(([t, m]) => kc(h[t], h[0]) < kc(h[m], h[0]) * 1.3).length >= 3;
     LAI.diem = L.slice(0, 2).map(tam); LAI.xuong = L.slice(0, 2); LAI.nam = L.slice(0, 2).map(nam); if (L.length) LAI.thayTay = performance.now();
     if (L.length >= 2 && LAI.nam[0] && LAI.nam[1]) { let [a, b] = LAI.diem; if (a.x > b.x) [a, b] = [b, a]; LAI.gocTho = Math.atan2((b.y - a.y) * H_, (b.x - a.x) * W_) * 180 / Math.PI; LAI.thay = performance.now(); }
+    if (LAI.pl) { const P = (LAI.pl.detectForVideo(src, performance.now() + .5).landmarks || [])[0]; LAI.dang = P ? [11, 12, 13, 14, 15, 16].reduce((o, i) => (o[i] = { x: P[i].x, y: P[i].y, v: P[i].visibility == null ? 1 : P[i].visibility }, o), {}) : null; }
     LAI.loiTay = '';
   } catch (e) { LAI.loiTay = String(e && e.message || e).slice(0, 80); } }
 function laiCo() { return LAI.on && performance.now() - LAI.thay < 2000; }
@@ -761,7 +773,8 @@ function veTaiXe(X, Y, L) { // hình camera chủ live ngồi ghế lái + vô l
   const v = LAI.vid; x.save(); x.beginPath(); x.moveTo(X + L - 124, Y + 12); x.quadraticCurveTo(X + L - 50, Y + 14, X + L - 26, Y + 76); x.lineTo(X + L - 22, Y + 120); x.lineTo(X + L - 124, Y + 120); x.closePath(); x.clip();
   x.fillStyle = '#1b2633'; x.fillRect(X + L - 130, Y + 8, 112, 116);
   const cs = nguonCam(); if (cs) { const vw = cs.width, vh = cs.height, dw = 106, dh = 112, sh = Math.min(vh * .8, vw * dh / dw), sw = sh * dw / dh, sx = (vw - sw) / 2;
-    x.drawImage(cs, sx, 0, sw, sh, X + L - 126, Y + 10, dw, dh); }
+    x.drawImage(cs, sx, 0, sw, sh, X + L - 126, Y + 10, dw, dh);
+    veXuongTay(p => X + L - 126 + (p.x * vw - sx) / sw * dw, p => Y + 10 + p.y * vh / sh * dh, true); }
   x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(X + L - 110, Y + 14); x.lineTo(X + L - 94, Y + 14); x.lineTo(X + L - 118, Y + 70); x.lineTo(X + L - 122, Y + 70); x.closePath(); x.fill();
   // vô lăng
   const vx = X + L - 72, vy = Y + 112; x.translate(vx, vy); x.rotate(LAI.goc * Math.PI / 180);
