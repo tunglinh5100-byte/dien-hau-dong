@@ -51,6 +51,15 @@ ul{list-style:none;font-size:15px;line-height:1.7}
   <p class="mo" style="margin-top:8px">Giữ xe ở bến: đồng hồ đứng lại, xe chỉ chạy khi bấm Khởi hành ngay. Bỏ giữ thì đếm tiếp.</p>
 </div>
 
+<div class="the" style="border-color:#3f7a46;background:#14281a"><h2>🧪 Chơi thử (người chơi giả – chỉ để test)</h2>
+  <div class="hang" style="margin-bottom:8px"><input id="thuTen" value="Linh thử" style="flex:1;min-width:120px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid #3f7a46;background:#0e1a10;color:#fff"></div>
+  <div class="hang" style="margin-bottom:8px"><input id="thuBl" placeholder="Gõ bình luận: tên đền / tỉnh / Ngài / xuống" style="flex:3;min-width:180px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid #3f7a46;background:#0e1a10;color:#fff"><button id="thuGui" style="flex:1;background:#2e7d32">💬 Gửi</button></div>
+  <div id="thuNhanh" class="hang" style="margin-bottom:8px"></div>
+  <div class="hang" style="margin-bottom:8px"><button data-tim="10">❤️ +10 tim</button><button data-tim="100">❤️ +100</button><button data-tim="1000">❤️ +1.000</button><button data-tim="10000">❤️ +10.000</button></div>
+  <div id="thuQua" class="hang" style="margin-bottom:8px"></div>
+  <div class="hang"><button id="thuBot">👥 Thêm 5 khán giả ảo</button><button id="thuTu">🤖 Khán giả ảo tự chơi: tắt</button></div>
+  <p class="mo" style="margin-top:8px">Mỗi tên ở ô trên là 1 người chơi (avatar tự tạo theo chữ cái đầu). Đổi tên để đóng vai người khác. Khán giả ảo tự chơi: cứ 2 giây có người ảo bình luận, thả tim, thỉnh thoảng tặng quà. Tắt trước khi live thật.</p></div>
+
 <div class="the"><h2>🏆 Tổng kết chuyến (cập nhật liên tục)</h2><ul id="tk"><li class="mo">Chưa có</li></ul></div>
 
 <div class="the"><h2>🗳 Khán giả đang chọn</h2><ul id="phieu"><li class="mo">Chưa có bình luận</li></ul></div>
@@ -77,6 +86,36 @@ TUYEN.forEach((t, i) => { const b = document.createElement('button'); b.classNam
 $('bc').onclick = () => { gui({ t: 'tuyen', i: -1 }); danhDau(-1); };
 function danhDau(i) { document.querySelectorAll('.tuyen').forEach(b => b.classList.toggle('chon', b.id === 'bc' ? i < 0 : +b.dataset.i === i)); }
 $('kh').onclick = () => gui({ t: 'khoihanh' });
+/* chơi thử */
+const tenThu = () => ($('thuTen').value.trim() || 'Linh thử').slice(0, 18);
+const blThu = (txt, ai) => { if (txt) gui({ t: 'thu', ai: ai || tenThu(), bl: txt }); };
+$('thuGui').onclick = () => { blThu($('thuBl').value.trim()); $('thuBl').value = ''; };
+$('thuBl').onkeydown = e => { if (e.key === 'Enter') $('thuGui').click(); };
+document.querySelectorAll('[data-tim]').forEach(b => b.onclick = () => gui({ t: 'thu', ai: tenThu(), tim: +b.dataset.tim }));
+const NGAI_NHANH = ['Ông Hoàng Bảy', 'Cô Chín', 'Mẫu Thượng Ngàn', 'Đức Thánh Trần', 'Lạng Sơn', 'Phú Thọ'];
+let nhanhKey = '';
+function veNhanh(s) { const ds = (s && s.den && s.den.length ? s.den.slice(0, 6) : []).concat(NGAI_NHANH), k = ds.join('|') + (s && s.phaTram);
+  if (k === nhanhKey) return; nhanhKey = k;
+  $('thuNhanh').innerHTML = ''; const xb = document.createElement('button'); xb.textContent = '⬇️ xuống'; xb.style.background = '#8a5a10'; xb.onclick = () => blThu('xuống'); $('thuNhanh').appendChild(xb);
+  ds.forEach(t => { const b = document.createElement('button'); b.textContent = t.replace(/^Quần thể di tích /, ''); b.style.cssText = 'flex:0 1 auto;min-width:0;font-size:13px;padding:8px 10px;background:#24402a;border-color:#3f7a46'; b.onclick = () => blThu(t); $('thuNhanh').appendChild(b); }); }
+veNhanh(null);
+let quaKey = '';
+function veQua(s) { const L = (s && s.leVat) || [{ qua: 'Rose', quaVi: 'Hoa hồng', ten: 'Mâm ngũ quả' }, { qua: 'Finger Heart', quaVi: 'Trái tim', ten: 'Hoa tươi' }, { qua: 'Ice Cream Cone', quaVi: 'Kem', ten: 'Vàng mã' }, { qua: 'Perfume', quaVi: 'Nước hoa', ten: 'Trầu cau' }], k = L.map(l => l.qua).join('|');
+  if (k === quaKey) return; quaKey = k; $('thuQua').innerHTML = '';
+  L.forEach(l => { const b = document.createElement('button'); b.innerHTML = '🎁 ' + esc(l.quaVi) + '<br><small style="font-weight:600">= ' + esc(l.ten) + '</small>'; b.onclick = () => gui({ t: 'thu', ai: tenThu(), qua: l.qua, n: 1 }); $('thuQua').appendChild(b); }); }
+veQua(null);
+const HO = ['Lan', 'Hoa', 'Minh', 'Tuấn', 'Hằng', 'Phương', 'Đức', 'Mai', 'Hùng', 'Thảo', 'Nga', 'Sơn', 'Hà', 'Trang', 'Long', 'Yến', 'Bình', 'Châu', 'Dũng', 'Vy'];
+let soBot = 0; const BOT = [];
+function themBot(n) { for (let i = 0; i < n; i++) { const ai = HO[soBot % HO.length] + ' ảo ' + (Math.floor(soBot / HO.length) + 1); soBot++; BOT.push(ai); botNoi(ai); } }
+function botNoi(ai) { const s = ST || {}, pool = (s.den && s.den.length ? s.den : DEN.slice(0, 30).map(d => d.ten)).concat(NGAI_NHANH); blThu(pool[Math.floor(Math.random() * pool.length)], ai); }
+$('thuBot').onclick = () => themBot(5);
+let tuChoi = null;
+$('thuTu').onclick = () => { if (tuChoi) { clearInterval(tuChoi); tuChoi = null; } else { if (BOT.length < 5) themBot(5);
+    tuChoi = setInterval(() => { const ai = BOT[Math.floor(Math.random() * BOT.length)], s = ST || {};
+      if (s.phaTram === 'dung' && Math.random() < .4) blThu('xuống', ai); else if (Math.random() < .5) botNoi(ai);
+      gui({ t: 'thu', ai, tim: 20 + Math.floor(Math.random() * 120) });
+      if (Math.random() < .15) { const L = s.leVat || []; if (L.length) gui({ t: 'thu', ai, qua: L[Math.floor(Math.random() * L.length)].qua, n: 1 + Math.floor(Math.random() * 3) }); } }, 2000); }
+  $('thuTu').textContent = tuChoi ? '🤖 Khán giả ảo tự chơi: BẬT' : '🤖 Khán giả ảo tự chơi: tắt'; $('thuTu').classList.toggle('bat', !!tuChoi); };
 $('them').onclick = () => gui({ t: 'them' });
 $('veben').onclick = () => { if (confirm('Huỷ chuyến đang chạy và về bến?')) gui({ t: 'veben' }); };
 $('giu').onclick = () => gui({ t: 'giu', on: !(ST && ST.giu) });
@@ -98,7 +137,7 @@ function ve() { const s = ST; if (!s) return;
   { const l = s.lai || {}; $('hdBox').style.display = l.on ? '' : 'none'; $('hd').textContent = l.hd || ''; }
   $('tk').innerHTML = (s.tk || []).map(m => '<li>' + esc(m.ten) + ': ' + (m.ai ? '<b>' + esc(m.ai) + '</b> · ' + m.n + ' ' + m.dv : '<span class="mo">chưa có</span>') + '</li>').join('');
   $('tieng').textContent = s.tat ? '🔇 Giọng đọc: tắt' : '🔊 Giọng đọc: bật';
-  danhDau(s.tuyen);
+  danhDau(s.tuyen); veNhanh(s); veQua(s);
   $('phieu').innerHTML = s.phieu && s.phieu.length ? s.phieu.map(p => '<li>' + esc(p.nhan) + ' — <b>' + p.n + '</b> lượt</li>').join('') : '<li class="mo">Chưa có bình luận</li>';
   $('dx').innerHTML = s.dx && s.dx.length ? s.dx.map(p => '<li>' + esc(p.ten) + ' — ' + p.n + ' lượt</li>').join('') : '<li class="mo">Chưa có</li>';
 }

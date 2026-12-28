@@ -566,16 +566,24 @@ if (window.DLNet) {
     else if (m.t === 'giu') GIU_BEN = !!m.on;
     else if (m.t === 'them') tPha = Math.max(0, tPha - 20);
     else if (m.t === 'veben') { SU_DANG = null; XUONG = null; moBen(); }
+    else if (m.t === 'thu') { // 28/12 anh Linh: chơi thử từ bảng điều khiển (người chơi giả)
+      const ai = String(m.ai || 'Người thử').slice(0, 18), avt = avtThu(ai);
+      if (m.bl) binhLuan(ai, String(m.bl).slice(0, 120), avt);
+      if (m.tim) for (let r = Math.min(20000, +m.tim | 0); r > 0; r -= 200) thaTim(Math.min(200, r), ai, avt);
+      if (m.qua) nhanQua(m.qua, Math.min(30, +m.n || 1), ai, avt); }
     else if (m.t === 'lai') { m.on ? batLai() : tatLai(); }
     else if (m.t === 'tieng') { TAT_TIENG = !!m.tat; if (TAT_TIENG) try { speechSynthesis.cancel(); } catch (e) {} }
     guiTT(); });
   DLNet.listenNtfy();
   setInterval(guiTT, 1000);
 }
+const AVT_THU = new Map();
+function avtThu(ai) { let u = AVT_THU.get(ai); if (u) return u; const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), h = [...ai].reduce((a, ch) => a * 31 + ch.charCodeAt(0) >>> 0, 7) % 360;
+  g.fillStyle = 'hsl(' + h + ',62%,52%)'; g.fillRect(0, 0, 96, 96); g.fillStyle = '#fff'; g.font = '900 52px ' + SANS; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((ai.trim()[0] || '?').toUpperCase(), 48, 52); u = c.toDataURL(); AVT_THU.set(ai, u); return u; }
 function guiTT() { if (!window.DLNet) return; try {
   const xep = Object.values(PHA === 'ben' ? phieu : phieuSau).filter(p => p.n > 0).sort((a, b) => b.n - a.n).slice(0, 5).map(p => ({ nhan: p.u.nhan, n: p.n }));
   const dx = Object.values(soDeXuat()).sort((a, b) => b.n - a.n).slice(0, 10).map(r => ({ ten: r.ten, n: r.n }));
-  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai() }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
+  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai() }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, leVat: LE.map(l => ({ qua: l.qua, quaVi: l.quaVi, ten: l.ten })), tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
 } catch (e) {} }
 
 function veMoc() { if (PHA === 'ben' || PHA === 'chot') return; const cur = timChuyen - daMoc * MOC_CD, k = Math.min(1, cur / MOC_CD), bw = 600, bx = (W - bw) / 2, by = UI.tl + 92, h = 34;
