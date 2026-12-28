@@ -41,7 +41,7 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 #tg{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:8;font:800 12.5px "Be Vietnam Pro",sans-serif;color:#ffe9b8;background:rgba(40,6,6,.85);border:1px solid #d4a64a;border-radius:10px;padding:5px 9px;display:none;cursor:pointer;max-width:70vw}#tg.loi{color:#ffd0a0;border-color:#ff7a5a}
 </style>
 </head>
-<body><div id="banVer">Học viện · bản 28/12</div>
+<body><div id="banVer">Học viện · bản 28/12 · 2</div>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <button class="nc" id="bTruoc"></button><button class="nc" id="bSau"></button><button class="nc" id="bAn"></button>
@@ -600,7 +600,10 @@ const NOI_DUNG = {
     ll: [q3('Thanh đồng ra dấu cho hầu dâng trùm khăn phủ diện bằng động tác nào?', 'Hai tay chắp đưa lên trước trán như đa tạ', 'Vẫy tay phải', 'Vỗ tay xuống sập'), q3('Động tác xe giá sau khi trùm khăn là gì?', 'Đưa 2 tay ra ngoài khăn, tay trên tay dưới, từ nắm tròn từ từ mở ra', 'Bắt chéo hai tay sau gáy', 'Giơ hai tay thẳng lên trời')] }) };
 function baiHoc0(gi, bi) { const ten = GIA[gi].b[bi][0], l = loaiBuoc(ten), nh = nhomBuoc(ten, gi, bi), f = NOI_DUNG[nh] || NOI_DUNG.mua; return f(laNam(gi), doUong(gi, ten), DO[l] || 'đạo cụ', gi); }
 /* 18/12 Quỳnh — mô tuýp giá Thánh nam: thêm bước chứng hương vào lời hướng dẫn mọi bước nhận đồ */
-function baiHoc(gi, bi) { const bh = baiHoc0(gi, bi); if (!laNam(gi)) return bh; const ten = GIA[gi].b[bi][0], l = loaiBuoc(ten), nh = nhomBuoc(ten, gi, bi), doN = DO[l] || 'đồ'; const d = bh.d.slice(), coChung = d.some(x => /chứng/.test(x));
+function baiHoc(gi, bi) { const bh = baiHoc0(gi, bi);
+  if (GIA[gi].mau && nhomBuoc(GIA[gi].b[bi][0], gi, bi) === 'thinh') return { ...bh, y: bh.y.replace('trùm khăn phủ diện đỏ chờ Thánh giáng bóng ngự đồng.', 'trùm khăn phủ diện đỏ chờ Mẫu giáng. Giá Mẫu chỉ thỉnh mời, Mẫu giáng dưới khăn phủ diện — không tung khăn.'),
+    l: bh.l.map(x => /tung khăn/.test(x) ? 'Mẫu giáng: thanh đồng ngồi yên dưới khăn phủ diện, hai tay đặt trên gối — KHÔNG tung khăn.' : x), d: bh.d.map(x => /tung khăn/.test(x) ? 'Ngồi yên dưới khăn phủ diện, hai tay đặt trên đầu gối — không tung khăn.' : x) };
+  if (!laNam(gi)) return bh; const ten = GIA[gi].b[bi][0], l = loaiBuoc(ten), nh = nhomBuoc(ten, gi, bi), doN = DO[l] || 'đồ'; const d = bh.d.slice(), coChung = d.some(x => /chứng/.test(x));
   if (nh === 'huong') { const i = d.findIndex(x => /nhận hương/.test(x)); d.splice(i + 1, 0, 'Tay trái cầm 3 nén hương, tay phải cầm hương chứng (đưa hương về phía bó hương) — chứng hương xong mới tấu.'); const j = d.findIndex(x => /^\(Luyện/.test(x)), cau = laCau(gi);
     if (cau) { const t = d.findIndex(x => /^Tiến 3 bước/.test(x)); if (t >= 0) d[t] = 'Đi xuống phía trước (Cậu đi nhanh, tinh nghịch), 2 tay cầm hương giơ ra trước, rồi quỳ hẳn xuống.'; }
     if (j >= 0) d[j] = cau ? 'Lặp lại đủ 5 lần, chậm rãi, dứt khoát từng động tác: đi xuống → quỳ hẳn xuống → vái 5 vái → lùi về.' : 'Lặp lại đủ 4 lần (Tứ phủ), chậm rãi, dứt khoát từng động tác: tiến 3 bước → quỳ vái 5 vái → lùi 2 bước.';
@@ -611,7 +614,9 @@ function baiHoc(gi, bi) { const bh = baiHoc0(gi, bi); if (!laNam(gi)) return bh;
   if (nh === 'loc') { const i = d.findIndex(x => /cầm lộc/.test(x)); d.splice(i + 1, 0, 'Cầm hương chứng lộc (đưa hương về phía cọc tiền) rồi mới phát.'); return { ...bh, d }; }
   if (/^m_|^(tung|mua)$/.test(nh) && !coChung) { const ii = d.findIndex(x => /nhận/i.test(x)); if (ii >= 0) d.splice(ii + 1, 0, `Cầm hương chứng ${doN} (đưa hương về phía ${doN}) rồi mới múa.`); else d.unshift(`Nhận ${doN} từ tay hương, cầm hương chứng ${doN} rồi mới múa.`); return { ...bh, d }; }
   return bh; }
-function viecBuoc(gi, bi) { const ds = viecBuoc0(gi, bi), nh = nhomBuoc(GIA[gi].b[bi][0], gi, bi); if (!laNam(gi)) return ds;
+function viecBuoc(gi, bi) { const ds = viecBuoc0(gi, bi), nh = nhomBuoc(GIA[gi].b[bi][0], gi, bi);
+  if (GIA[gi].mau && nh === 'thinh') return ds.map(k => k === 'tungkhan' ? 'mau_giang' : k);   /* 28/12: Tam Tòa Thánh Mẫu chỉ thỉnh mời, Mẫu giáng dưới khăn phủ diện — không tung khăn */
+  if (!laNam(gi)) return ds;
   /* 18/12 Quỳnh — mô tuýp giá Thánh nam: mọi đồ hầu dâng đưa, việc đầu tiên là chứng hương rồi mới dùng */
   if (nh === 'huong') { const cau = laCau(gi), o = ['dung', 'nhan', 'tau_chung']; for (let r = 0; r < (cau ? 5 : 4); r++) o.push(...(cau ? ['tien', 'quy', 'vai5', 'lui'] : ['tien', 'vai5', 'lui'])); return o; }   /* 18/12 Quỳnh: Quan, Hoàng tấu đủ 4 lần; Cậu 5 lần, đi xuống thì tinh nghịch quỳ hẳn xuống */
   const o = []; ds.forEach((v, i) => { o.push(v); if ((v === 'nhan' || v === 'camloc') && ds[i + 1] !== 'chung') o.push('chungdo'); }); return o; }
@@ -681,6 +686,7 @@ const KT = {
   trao: { ten: 'Đưa lộc cho hầu dâng phát bách gia', can: .6, cho: 'mot', ok: veBen },
   loc: { ten: 'Vung tay tung lộc (5 lần)', dem: 5, buoc: (s, st, now) => { if (TRUOC_D && st.dt) { const v = Math.max(kc(s.D[15], TRUOC_D[0]), kc(s.D[16], TRUOC_D[1])) / s.sw / st.dt; if (v > 5 && now - (st.luc || 0) > 350) { st.luc = now; st.n = (st.n || 0) + 1; } } return st.n || 0; } },
   mua: { ten: 'Múa: giơ tay cao quá đầu (4 lần)', dem: 4, buoc: (s, st) => { const cao = [15, 16].some(i => s.D[i].y < s.mui.y - .1 * s.sw); if (cao && !st.cao) { st.cao = true; st.n = (st.n || 0) + 1; } if ([15, 16].every(i => s.D[i].y > s.vai.y)) st.cao = false; return st.n || 0; } },
+  mau_giang: { ten: 'Ngồi yên dưới khăn phủ diện, hai tay đặt trên gối — không tung khăn', can: 2, ok: s => [15, 16].every(i => s.D[i].y > s.vai.y + .8 * s.sw) },
   tungkhan: { ten: 'Luồn 2 tay vào trong khăn, tung khăn phủ diện từ trước ra sau', can: .5, ok: s => s.D[15].y < s.mui.y && s.D[16].y < s.mui.y },
   kiem_len: { ten: 'Tay phải nâng kiếm ngang vai, tay trái đặt trên hông', can: 1, ok: s => Math.abs(s.D[16].y - s.vai.y) < .6 * s.sw && Math.abs(s.D[16].x - s.vai.x) > .9 * s.sw && Math.abs(s.D[15].y - s.hong.y) < .7 * s.sw },
   vongkiem: { ten: 'Vung kiếm vẽ vòng tròn lớn trước mặt (2 vòng)', dem: 2, buoc: (s, st) => quayVong(16, 14, s, st) },
@@ -829,7 +835,7 @@ function dangViec(k, t, ben) { const p = dangCho(t), c = 2 / 3, s = (i, x, y) =>
     case 'vongco': { const a = t * 3, m = Math.sin(a * 2) * .06; tay(0, -.1 + Math.cos(a) * .08, .32, -.04 + Math.cos(a) * .12, .3 + m); tay(1, .1 + Math.cos(a) * .08, .32, .04 + Math.cos(a) * .12, .27 + m); break; }
     case 'viet': tay(0, -.13, .32, -.08, .27); tay(1, .13, .32, .02 + Math.sin(t * 4) * .02, .27); break;
     case 'dilai': dich(Math.sin(t * 1.2) * .07); tay(0, -.13, .32, -.08, .27); tay(1, .13, .32, .02, .27); break;
-    case 'yen': ngoi(); lap(); break;
+    case 'yen': case 'mau_giang': ngoi(); lap(); break;
     case 'quaydau': ngoi(); lap(); for (const i of [0, 2, 5]) p[i].x += Math.sin(t * 1.5) * .05; break;
     case 'xegia': ngoi(); tay(0, -.1, .3, -.02, .25); tay(1, .1, .3, .02, .17); break; }
   return p; }
