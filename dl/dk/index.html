@@ -47,6 +47,8 @@ ul{list-style:none;font-size:15px;line-height:1.7}
     <button id="veben">↩ Về bến (huỷ chuyến)</button>
     <button id="tieng">🔊 Giọng đọc: bật</button>
     <button id="lai">🎥 Camera tài xế: tắt</button>
+    <button id="xoayCam">🔄 Xoay camera 90°</button>
+    <button id="latCam">↔️ Lật gương</button>
   </div>
   <p class="mo" style="margin-top:8px">Giữ xe ở bến: đồng hồ đứng lại, xe chỉ chạy khi bấm Khởi hành ngay. Bỏ giữ thì đếm tiếp.</p>
 </div>
@@ -119,6 +121,8 @@ $('thuTu').onclick = () => { if (tuChoi) { clearInterval(tuChoi); tuChoi = null;
 $('them').onclick = () => gui({ t: 'them' });
 $('veben').onclick = () => { if (confirm('Huỷ chuyến đang chạy và về bến?')) gui({ t: 'veben' }); };
 $('giu').onclick = () => gui({ t: 'giu', on: !(ST && ST.giu) });
+$('xoayCam').onclick = () => gui({ t: 'xoaycam', d: 90 });
+$('latCam').onclick = () => gui({ t: 'latcam' });
 $('lai').onclick = () => gui({ t: 'lai', on: !(ST && ST.lai && ST.lai.on) });
 $('tieng').onclick = () => gui({ t: 'tieng', tat: !(ST && ST.tat) });
 const PHA = { ben: 'Ở bến – đang nhận khách', chot: 'Xe chuẩn bị khởi hành', chuyen: 'Xe đang đi lễ', het: 'Hoàn thành chuyến' };
@@ -135,6 +139,7 @@ function ve() { const s = ST; if (!s) return;
   $('giu').textContent = s.giu ? '▶ Bỏ giữ – đếm tiếp' : '⏸ Giữ xe ở bến'; $('giu').classList.toggle('bat', !!s.giu);
   { const l = s.lai || {}; $('lai').textContent = l.on ? ('🎥 Camera tài xế: bật · ' + (l.tay ? (l.goc > 12 ? 'đang lái ↪️' : 'tay thẳng') : 'chưa thấy 2 tay')) : (l.loi ? '🎥 Camera lỗi: ' + l.loi : '🎥 Camera tài xế: tắt'); }
   { const l = s.lai || {}; $('hdBox').style.display = l.on ? '' : 'none'; $('hd').textContent = l.hd || ''; }
+  { const l = s.lai || {}; $('xoayCam').textContent = '🔄 Xoay camera 90° (đang ' + (l.xoay || 0) + '°)'; $('latCam').textContent = '↔️ Lật gương: ' + (l.guong === false ? 'tắt' : 'bật'); }
   $('tk').innerHTML = (s.tk || []).map(m => '<li>' + esc(m.ten) + ': ' + (m.ai ? '<b>' + esc(m.ai) + '</b> · ' + m.n + ' ' + m.dv : '<span class="mo">chưa có</span>') + '</li>').join('');
   $('tieng').textContent = s.tat ? '🔇 Giọng đọc: tắt' : '🔊 Giọng đọc: bật';
   danhDau(s.tuyen); veNhanh(s); veQua(s);

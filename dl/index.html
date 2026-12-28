@@ -104,7 +104,8 @@ function binhLuan(ai, txt, avt) {
 }
 function gheLuot() { // xếp theo số lần bình luận, chia lượt 12 ghế
   const ds = [...khach.values()].sort((a, b) => b.n - a.n || a.t0 - b.t0), so = Math.max(1, Math.ceil(ds.length / GHE));
-  return { ds: ds.slice((luot % so) * GHE, (luot % so) * GHE + GHE), so, tong: ds.length };
+  const n = Math.min(GHE, ds.length), dau = ds.length ? (luot * GHE) % ds.length : 0; // xoay vòng, lượt cuối không bỏ trống ghế
+  return { ds: Array.from({ length: n }, (_, k) => ds[(dau + k) % ds.length]), so, tong: ds.length };
 }
 let CHON_TUYEN = -1, GIU_BEN = false, TAT_TIENG = false;
 function chotChuyen() {
@@ -572,6 +573,8 @@ if (window.DLNet) {
       if (m.tim) for (let r = Math.min(20000, +m.tim | 0); r > 0; r -= 200) thaTim(Math.min(200, r), ai, avt);
       if (m.qua) nhanQua(m.qua, Math.min(30, +m.n || 1), ai, avt); }
     else if (m.t === 'lai') { m.on ? batLai() : tatLai(); }
+    else if (m.t === 'xoaycam') xoayCam(m.d);
+    else if (m.t === 'latcam') latCam();
     else if (m.t === 'tieng') { TAT_TIENG = !!m.tat; if (TAT_TIENG) try { speechSynthesis.cancel(); } catch (e) {} }
     guiTT(); });
   DLNet.listenNtfy();
@@ -583,7 +586,7 @@ function avtThu(ai) { let u = AVT_THU.get(ai); if (u) return u; const c = docume
 function guiTT() { if (!window.DLNet) return; try {
   const xep = Object.values(PHA === 'ben' ? phieu : phieuSau).filter(p => p.n > 0).sort((a, b) => b.n - a.n).slice(0, 5).map(p => ({ nhan: p.u.nhan, n: p.n }));
   const dx = Object.values(soDeXuat()).sort((a, b) => b.n - a.n).slice(0, 10).map(r => ({ ten: r.ten, n: r.n }));
-  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai() }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, leVat: LE.map(l => ({ qua: l.qua, quaVi: l.quaVi, ten: l.ten })), tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
+  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, xoay: LAI.xoay, guong: LAI.guong, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai() }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, leVat: LE.map(l => ({ qua: l.qua, quaVi: l.quaVi, ten: l.ten })), tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
 } catch (e) {} }
 
 function veMoc() { if (PHA === 'ben' || PHA === 'chot') return; const cur = timChuyen - daMoc * MOC_CD, k = Math.min(1, cur / MOC_CD), bw = 600, bx = (W - bw) / 2, by = UI.tl + 92, h = 34;
@@ -616,11 +619,12 @@ function tk(ai, avt) { ai = String(ai || 'khách').slice(0, 18); let r = TK.get(
 function hopDiem(v, i) { const D = CH.den[i]; if (!v.muon) return false; for (const j of v.muon) if (DEN[j] === D || DEN[j].tinh === D.tinh) return true; return false; }
 function themXuong(v) { if (!XU || (v && XU.ng.some(n => n.v === v))) return; if (v) tk(v.ai, v.avt).di++;
   if (XU.ng.length >= 12) { XU.them++; return; }
-  const tRa = Math.max(XU.tNext, XU.t); XU.tNext = tRa + .5; XU.ng.push({ v, ao: v ? v.ao : MAU_AO[XU.ng.length % MAU_AO.length], tRa, le: null, j: XU.ng.length }); }
-function moXuong(i) { XU = { ng: [], t: 0, tNext: .4, them: 0 };
-  [...khach.values()].filter(v => hopDiem(v, i)).sort((a, b) => b.n - a.n).forEach(themXuong);
-  const nl = Math.min(9, NOC.length); while (XU.ng.length < Math.max(nl, 3)) themXuong(null);
-  XU.ng.slice(0, nl).forEach((n, k) => { n.le = NOC[NOC.length - 1 - k].k; }); XU.leDS = XU.ng.filter(n => n.le).map(n => n.le); }
+  if (v) { const gia = XU.ng.findIndex(n => !n.v && XU.t < n.tRa); if (gia >= 0) { XU.ng[gia].v = v; XU.ng[gia].ao = v.ao; return; } } // người chơi thật thay chỗ người trong đoàn chưa kịp xuống
+  const tRa = Math.max(XU.tNext, XU.t); XU.tNext = tRa + .5; const n = { v, ao: v ? v.ao : MAU_AO[XU.ng.length % MAU_AO.length], tRa, le: null, j: XU.ng.length };
+  if (XU.leCon > 0) { XU.leCon--; n.le = XU.noc[XU.leDS.length].k; XU.leDS.push(n.le); } XU.ng.push(n); }
+function moXuong(i) { XU = { ng: [], t: 0, tNext: .4, them: 0, leDS: [], leCon: Math.min(9, NOC.length), noc: NOC.slice(-9).reverse() };
+  const ds = [...khach.values()].filter(v => hopDiem(v, i)).sort((a, b) => b.n - a.n); ds.forEach(themXuong);
+  if (!ds.length) { themXuong(null); themXuong(null); } } // không ai tự xuống: 2 người trong đoàn đội lễ xuống trước, ai bình luận "xuống" sẽ thay chỗ
 function choNgoi(j) { return j < 7 ? { x: 290 + j * 68, y: Y_CO } : { x: 324 + (j - 7) * 68, y: Y_CO - 26 }; }
 function veKhach(px, py, ao, buoc, le, avt, s, tay) { // 28/12 anh Linh: người xuống lễ chính là ảnh đại diện tròn của người chơi (không vẽ hình người)
   const r = 30, nay = buoc ? Math.abs(Math.sin(buoc)) * 7 : 0; x.save(); x.translate(px, py); x.scale(s, s);
@@ -704,7 +708,14 @@ function huongLai() { if (!LAI.on) return ''; if (PHA !== 'chuyen' || !CHG) retu
    2 tay giơ như cầm vô lăng: nghiêng vô lăng sang PHẢI => xe chạy bình thường; tay thẳng / cân bằng => xe phanh dần.
    Đến trạm: trả lái thẳng để đỗ xe (quá 6 giây vẫn tự đỗ). Không thấy 2 tay quá 2 giây => xe tự chạy như cũ cho live không bị đứng.
    Bật: ?lai=1, phím C, hoặc nút "Camera tài xế" trên bảng điều khiển /dl/dk. */
-const LAI = { on: false, mo: false, hl: null, vid: null, goc: 0, gocTho: 0, thay: 0, loi: '', tLast: -1 };
+const LAI = { on: false, mo: false, hl: null, vid: null, goc: 0, gocTho: 0, thay: 0, loi: '', tLast: -1,
+  xoay: (Q.has('xoay') ? +Q.get('xoay') : +(localStorage.getItem('dl_xoay') || 0)) % 360, guong: localStorage.getItem('dl_guong') !== '0' }; // 28/12 anh Linh: camera bị ngược → nút xoay 90° + lật gương (nhớ trên máy live)
+const CAMC = document.createElement('canvas'), camx = CAMC.getContext('2d'); let camT = -1;
+function nguonCam() { const v = LAI.vid; if (!v || v.readyState < 2) return null; if (camT === v.currentTime && CAMC.width) return CAMC; camT = v.currentTime;
+  const vw = v.videoWidth, vh = v.videoHeight, doc = LAI.xoay % 180 !== 0, w = doc ? vh : vw, h = doc ? vw : vh; if (CAMC.width !== w || CAMC.height !== h) { CAMC.width = w; CAMC.height = h; }
+  camx.setTransform(1, 0, 0, 1, 0, 0); camx.translate(w / 2, h / 2); camx.rotate(LAI.xoay * Math.PI / 180); if (LAI.guong) camx.scale(-1, 1); camx.drawImage(v, -vw / 2, -vh / 2); return CAMC; }
+function xoayCam(d) { LAI.xoay = ((LAI.xoay + (d == null ? 90 : d)) % 360 + 360) % 360; camT = -1; try { localStorage.setItem('dl_xoay', LAI.xoay); } catch (e) {} }
+function latCam() { LAI.guong = !LAI.guong; camT = -1; try { localStorage.setItem('dl_guong', LAI.guong ? '1' : '0'); } catch (e) {} }
 async function batLai() { if (LAI.on || LAI.mo) return; LAI.mo = true; LAI.loi = '';
   try { // 28/12 anh Linh: mở camera trước cho hình chủ live hiện ngay, bộ nhận tay tải sau
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
@@ -716,17 +727,17 @@ async function batLai() { if (LAI.on || LAI.mo) return; LAI.mo = true; LAI.loi =
       try { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
   } catch (e) { LAI.loi = 'nhận tay: ' + String(e && e.message || e); console.warn('bộ nhận tay', e); } }
 function veCamGoc() { // 28/12 anh Linh: khung camera chủ live ở góc trên đầu xe (phía trước bên phải), luôn hiện khi bật camera
-  if (!LAI.on || !LAI.vid || LAI.vid.readyState < 2) return; const v = LAI.vid, bw = 250, bh = 200, bx = W - 46 - bw, by = 1000, vw = v.videoWidth, vh = v.videoHeight, sw = Math.min(vw, vh * bw / bh), sh = sw * bh / bw;
+  const cs = LAI.on && nguonCam(); if (!cs) return; const doc = cs.height > cs.width, bw = doc ? 180 : 250, bh = doc ? 240 : 200, bx = W - 46 - bw, by = 1200 - bh, vw = cs.width, vh = cs.height, sw = Math.min(vw, vh * bw / bh), sh = sw * bh / bw;
   x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 16; x.fillStyle = '#1a0806'; rr(bx - 6, by - 6, bw + 12, bh + 12, 22); x.fill(); x.restore();
-  x.save(); rr(bx, by, bw, bh, 16); x.clip(); x.translate(bx + bw, by); x.scale(-1, 1); x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, bw, bh); x.restore();
+  x.save(); rr(bx, by, bw, bh, 16); x.clip(); x.drawImage(cs, (vw - sw) / 2, (vh - sh) / 2, sw, sh, bx, by, bw, bh); x.restore();
   x.strokeStyle = '#f0c24a'; x.lineWidth = 5; rr(bx, by, bw, bh, 16); x.stroke();
   x.fillStyle = '#b3201a'; rr(bx + 12, by - 16, 112, 32, 16); x.fill(); x.strokeStyle = '#f0c24a'; x.lineWidth = 2.5; rr(bx + 12, by - 16, 112, 32, 16); x.stroke(); chu('🚌 TÀI XẾ', bx + 68, by, 18, '#ffe9a0', { w: 900 });
   // vô lăng nhỏ xoay theo tay ở góc dưới khung
   x.save(); x.translate(bx + bw - 40, by + bh - 40); x.rotate(LAI.goc * Math.PI / 180); x.strokeStyle = 'rgba(20,20,24,.85)'; x.lineWidth = 7; x.beginPath(); x.arc(0, 0, 24, 0, 7); x.stroke(); x.lineWidth = 5; x.beginPath(); x.moveTo(-24, 0); x.lineTo(24, 0); x.moveTo(0, 0); x.lineTo(0, 24); x.stroke(); x.fillStyle = '#b3201a'; x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill(); x.restore(); }
 function tatLai() { LAI.on = false; try { LAI.vid.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {} }
 function nhanTay() { if (!LAI.on || !LAI.hl || !LAI.vid || LAI.vid.readyState < 2 || LAI.vid.currentTime === LAI.tLast) return; LAI.tLast = LAI.vid.currentTime;
-  try { const L = LAI.hl.detectForVideo(LAI.vid, performance.now()).landmarks || [];
-    if (L.length >= 2) { const tam = h => { let sx = 0, sy = 0; for (const i of [0, 5, 9, 13, 17]) { sx += 1 - h[i].x; sy += h[i].y; } return { x: sx / 5 * 640, y: sy / 5 * 480 }; }; // lật gương: tay phải của chủ live ở bên phải màn hình
+  try { const src = nguonCam(); if (!src) return; const L = LAI.hl.detectForVideo(src, performance.now()).landmarks || [];
+    if (L.length >= 2) { const tam = h => { let sx = 0, sy = 0; for (const i of [0, 5, 9, 13, 17]) { sx += h[i].x; sy += h[i].y; } return { x: sx / 5 * src.width, y: sy / 5 * src.height }; }; // khung đã xoay + lật như màn hình
       let a = tam(L[0]), b = tam(L[1]); if (a.x > b.x) [a, b] = [b, a];
       LAI.gocTho = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; LAI.thay = performance.now(); }
   } catch (e) {} }
@@ -737,8 +748,8 @@ function heSoLai() { return !laiCo() ? 1 : laiPhai() ? 1 : LAI.goc < -12 ? .3 : 
 function veTaiXe(X, Y, L) { // hình camera chủ live ngồi ghế lái + vô lăng xoay theo tay
   const v = LAI.vid; x.save(); x.beginPath(); x.moveTo(X + L - 124, Y + 12); x.quadraticCurveTo(X + L - 50, Y + 14, X + L - 26, Y + 76); x.lineTo(X + L - 22, Y + 120); x.lineTo(X + L - 124, Y + 120); x.closePath(); x.clip();
   x.fillStyle = '#1b2633'; x.fillRect(X + L - 130, Y + 8, 112, 116);
-  if (v && v.readyState >= 2) { const vw = v.videoWidth, vh = v.videoHeight, dw = 106, dh = 112, sh = vh * .8, sw = sh * dw / dh, sx = (vw - sw) / 2;
-    x.save(); x.translate(X + L - 20, Y + 10); x.scale(-1, 1); x.drawImage(v, sx, 0, sw, sh, 0, 0, dw, dh); x.restore(); }
+  const cs = nguonCam(); if (cs) { const vw = cs.width, vh = cs.height, dw = 106, dh = 112, sh = Math.min(vh * .8, vw * dh / dw), sw = sh * dw / dh, sx = (vw - sw) / 2;
+    x.drawImage(cs, sx, 0, sw, sh, X + L - 126, Y + 10, dw, dh); }
   x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(X + L - 110, Y + 14); x.lineTo(X + L - 94, Y + 14); x.lineTo(X + L - 118, Y + 70); x.lineTo(X + L - 122, Y + 70); x.closePath(); x.fill();
   // vô lăng
   const vx = X + L - 72, vy = Y + 112; x.translate(vx, vy); x.rotate(LAI.goc * Math.PI / 180);
@@ -746,7 +757,7 @@ function veTaiXe(X, Y, L) { // hình camera chủ live ngồi ghế lái + vô l
   x.lineWidth = 6; x.beginPath(); x.moveTo(-30, 0); x.lineTo(30, 0); x.moveTo(0, 0); x.lineTo(0, 30); x.stroke(); x.fillStyle = '#b3201a'; x.beginPath(); x.arc(0, 0, 8, 0, 7); x.fill();
   x.restore(); }
 if (Q.get('lai') !== '0') batLai(); // bật camera luôn khi mở màn live (?lai=0 để không bật)
-addEventListener('keydown', e => { if (e.key === 'c' || e.key === 'C') LAI.on ? tatLai() : batLai(); });
+addEventListener('keydown', e => { if (e.key === 'c' || e.key === 'C') LAI.on ? tatLai() : batLai(); if (e.key === 'r' || e.key === 'R') xoayCam(90); if (e.key === 'm' || e.key === 'M') latCam(); });
 
 /* ---------- vòng lặp ---------- */
 let S = 0, quay = 0, tg = 0, last = performance.now(), CHG = null, muaManh = 0;
