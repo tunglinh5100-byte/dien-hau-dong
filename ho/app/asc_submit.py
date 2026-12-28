@@ -41,6 +41,9 @@ if not v and VER:   # tạo phiên bản cập nhật mới (Apple tự chép m�
 if not v: sys.exit('không có phiên bản để sửa')
 MOI = {'vi': 'Tường Vy có diện mạo mới: vui, buồn, lêu lêu, chớp mắt sinh động hơn khi hô và ra tay.\nChọn ngôn ngữ ngay trên màn hình bằng lá cờ Việt Nam / Mỹ.\nCamera ổn định hơn, giọng đọc tự nhiên hơn.',
        'en': 'Tuong Vy has a brand-new look: happy, sad, teasing and winking expressions as she calls and shows her hand.\nPick the language right on the game screen with the Vietnam / US flags.\nSmoother camera and more natural voice.'}
+if VER == '1.2':
+    MOI = {'vi': 'Thêm hướng dẫn chơi 4 bước khi mở game lần đầu, có Tường Vy đọc và hình minh hoạ.\nChỉ rõ LÚC NÀO HÔ: đếm 5-4-3-2-1 thì im lặng, vòng tròn chuyển xanh mới hô và giơ tay.\nHô sớm sẽ được Tường Vy nhắc và chơi lại lượt, không bị tính thua.\nXem lại hướng dẫn bất cứ lúc nào ở nút "?".',
+           'en': 'New 4-step tutorial the first time you play, narrated by Tuong Vy.\nClear timing: stay quiet during the 5-4-3-2-1 count, call and show your hand when the circle turns green.\nCalled too early? Tuong Vy reminds you and the round is replayed, no penalty.\nRewatch the tutorial anytime from the "?" button.'}
 VID = v['id']; print('phiên bản', v['attributes']['versionString'], v['attributes']['appStoreState'])
 if VER and VER != '1.0':
     for loc in api(f'/v1/appStoreVersions/{VID}/appStoreVersionLocalizations')['data']:
