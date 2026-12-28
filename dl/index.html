@@ -674,11 +674,15 @@ const VIEC_SAN = { huong: { ten: 'thắp hương', dich: j => ({ x: SAN_DINH.x -
   hoama: { ten: 'hóa mã', dich: j => ({ x: SAN_LO.x + 120 + (j % 3) * 46, y: SAN_LO.y - 10 + ((j / 3 | 0) % 3) * 22 }), lam: 6 },
   le: { ten: 'lễ', dich: j => ({ x: 380 + (j % 6) * 64, y: 1000 + ((j / 6 | 0) % 2) * 60 }), lam: 7 } };
 let SAN_NG = [], SAN_BAN = [], SAN_BAY = [], SAN_LUA = 0;
-function choNha(j) { return { x: 300 + (j % 6) * 92 + (((j / 6) | 0) % 2) * 46, y: 1130 + ((j / 6) | 0) * 95 }; }
-function moSan() { SAN_BAN = []; SAN_BAY = []; SAN_LUA = 0; SAN_NG = (XU ? XU.ng : []).slice(0, 12).map((n, j) => ({ n, j, x: choNha(j).x + (Math.random() - .5) * 40, y: 1700, viec: null })); }
+function choNha(j) { if (j === 13) return { x: 540, y: 1250 }; return choNha0(j); }
+function choNha0(j) { return { x: 300 + (j % 6) * 92 + (((j / 6) | 0) % 2) * 46, y: 1130 + ((j / 6) | 0) * 95 }; }
+const AVT_CHU = (() => { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 96); gr.addColorStop(0, '#ffd34a'); gr.addColorStop(1, '#c8861a'); g.fillStyle = gr; g.fillRect(0, 0, 96, 96); g.fillStyle = '#6a1208'; g.font = '900 30px ' + SANS; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CHỦ', 48, 40); g.font = '900 24px ' + SANS; g.fillText('XE', 48, 68); return c.toDataURL(); })();
+function moSan() { SAN_BAN = []; SAN_BAY = []; SAN_LUA = 0; SAN_NG = (XU ? XU.ng : []).slice(0, 12).map((n, j) => ({ n, j, x: choNha(j).x + (Math.random() - .5) * 40, y: 1700, viec: null }));
+  SAN_CHU = { chu: true, n: { v: { ai: 'Chủ xe', avt: AVT_CHU }, ao: '#b3201a', le: 'qua' }, j: 13, x: 540, y: 1700, viec: null }; SAN_NG.push(SAN_CHU); } // 28/12 16:39 anh Linh: chủ live có 1 nhân vật riêng trong sân, giơ ngón tay để nhân vật này làm lễ
+let SAN_CHU = null;
 function vaoSan(v) { if (!v || SAN_NG.some(o => o.n.v === v)) return SAN_NG.find(o => o.n.v === v); if (SAN_NG.length >= 14) return null; const j = SAN_NG.length, o = { n: { v, ao: v.ao, le: null }, j, x: choNha(j).x, y: 1700, viec: null }; SAN_NG.push(o); if (v) tk(v.ai, v.avt).di++; return o; }
 function lamViec(o, k) { if (!o || !VIEC_SAN[k]) return; if (o.viec && o.viec.k === k && o.viec.ph !== 've') return; o.viec = { k, ph: 'di', t: 0, dich: VIEC_SAN[k].dich(o.j) }; }
-function caDoan(k) { SAN_NG.forEach((o, i) => setTimeout(() => lamViec(o, k), i * 250)); if (CD) CD.viec = k; noi('Cả đoàn cùng ' + VIEC_SAN[k].ten + '.'); }
+function caDoan(k) { if (!SAN_CHU) return; lamViec(SAN_CHU, k); if (k === 'saple' && !SAN_CHU.n.le) SAN_CHU.n.le = ['qua', 'hoa', 'trau'][Math.floor(Math.random() * 3)]; }
 function viecTuCmt(txt) { const b = bo(txt); if (/thap huong|dang huong|\bhuong\b/.test(b)) return 'huong'; if (/sap le|bay le|dang le|dâng lễ/.test(b)) return 'saple'; if (/hoa ma|hoa vang|dot vang|dot ma/.test(b)) return 'hoama'; return null; } // 28/12 16:37 anh Linh: bỏ hoạt động "lễ"
 function capNhatSan(dt) { SAN_LUA = Math.max(0, SAN_LUA - dt);
   for (const o of SAN_NG) { const nha = choNha(o.j), v = o.viec, toc = 170 * dt; let dich = v ? (v.ph === 've' ? nha : v.dich) : nha;
@@ -722,7 +726,7 @@ function veTongKet() { const bw = 860, bx = (W - bw) / 2, by = 600, rh = 150, L 
 function huongLai() { if (!LAI.on) return ''; if (PHA !== 'chuyen' || !CHG) return 'Xe đang ở bến'; const c = CHG;
   if (c.pha === 'chay') return !laiCo() ? 'Giơ 2 tay lên, nắm lại như cầm vô lăng' : !laiPhai() ? 'Nghiêng vô lăng sang phải để xe chạy' : 'Đang chạy – giữ lái sang phải';
   if (c.pha === 'vao') return c.choLai ? 'Trả lái thẳng để đỗ xe vào trạm' : 'Xe sắp vào trạm – chuẩn bị trả lái thẳng';
-  if (c.pha === 'le') return 'Sân đền: giơ 1 ngón thắp hương · 2 ngón sắp lễ · 3 ngón hóa mã'; return 'Xe đang đỗ – giữ tay thẳng'; }
+  if (c.pha === 'le') return 'Nhân vật Chủ xe: giơ 1 ngón thắp hương · 2 ngón sắp lễ · 3 ngón hóa mã'; return 'Xe đang đỗ – giữ tay thẳng'; }
 
 /* ---------- NHẠC NỀN + CANH HẦU (anh Linh 28/12 15:13) ----------
    Nhạc nền "10 lời nguyện" (bd/nhac-nen.mp3, như sân đền /lua) phát lặp nhỏ tiếng. ?tieng=0 hoặc nút Giọng đọc tắt thì tắt luôn nhạc.
@@ -746,7 +750,7 @@ let HAU_IF = null, HAU_BN = null, HAU_DOAN = [];
 function moHau() { dongHau(); const h = CH.hau; const f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen';
   // 28/12 15:25 anh Linh: giao diện, bố cục như live hôm nay (/gd: web game trong đền, giao diện mới); người chơi vào chiếu nên không để cn=0; xa=0: không nhận lệnh trang /xa
   // 28/12 16:11 anh Linh: ở chiếu dẹp hết hoạt động game, người chơi chỉ vào chiếu, thay đồ theo ý thích, vái lạy, nhận lộc → chế độ live thường (không game=1), giao diện mới, không hoá mã
-  f.src = '../?ds=' + h.id + '&dau=' + h.id + '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&tt=0&dien=1&aomoi=1&xem=1&ui2=1&en=0&cho=0&dk=dl-hau-' + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
+  f.src = '../?ds=' + h.id + '&dau=' + h.id + '&live=1&sim=0&cc=1&cl=1&bo=2&eu=0&hm=0&cd2=1&qg=1&chua=1&mau=1&gia=0&cnm=1&cmd=2&ra=60&tt=0&dien=1&aomoi=1&xem=1&ui2=1&en=0&cho=0&zc=1.45&zy=515&dk=dl-hau-' /* 28/12 16:38 anh Linh: cảnh hầu 2/3 màn, chiếu 1/3 */ + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
   f.style.cssText = 'position:absolute;border:0;background:#120806;z-index:5'; document.body.appendChild(f); HAU_IF = f;
   const vao = setInterval(() => { if (HAU_IF !== f) return clearInterval(vao); try { const d = f.contentDocument, sk = d && d.getElementById('ctSkip'); if (sk) { sk.click(); clearInterval(vao); } else if (d && d.readyState === 'complete' && !d.getElementById('choTai') && f.contentWindow.BATDAU !== false) clearInterval(vao); } catch (e) {} }, 300); // bỏ màn chờ tải của trang hầu, vào thẳng giá
   // cả đoàn tự vào chiếu dự canh hầu (người xuống lễ trước, rồi tới cả xe)
@@ -886,7 +890,7 @@ function khung(now) {
     else if (c.pha === 'hau') { try { const w = HAU_IF && HAU_IF.contentWindow, bg = w && w.__hdBuoc ? w.__hdBuoc() : null; // [các bước, bước hiện tại]
         if (bg && bg[0] && bg[0].length) { const cuoi = bg[0].length - 1; if (bg[1] >= cuoi) c.toiXe = true; else if (c.toiXe && bg[1] < cuoi && !c.xongT) c.xongT = c.t; c.buoc = (bg[0][bg[1]] || '') + ' (' + (bg[1] + 1) + '/' + bg[0].length + ')'; }
         else if (c.toiXe && !c.xongT && c.t > 20) c.xongT = c.t; // xe giá xong, trang hầu chuyển cảnh
-      } catch (e) {} if (c.t >= c.hauT || (c.xongT && c.t - c.xongT > 3)) { dongHau(); c.pha = 'roi'; c.t = 0; noi('Canh hầu đã xong, mời cả đoàn lên xe đi tiếp.'); } }
+      } catch (e) {} if (c.t >= c.hauT || c.xongT) { dongHau(); c.pha = 'roi'; c.t = 0; noi('Canh hầu đã xong, mời cả đoàn lên xe đi tiếp.'); } }
     else { const k = Math.min(1, c.t / T_ROI); v = V0 * .3 * k; if (k >= 1) { if (c.i + 1 < CH.den.length) moChang(c.i + 1); else { datPha('het'); noi('Hoàn thành chuyến xe số ' + CH.so + '. Cảm ơn cả nhà đã cùng đi lễ! Mời cả nhà xem tổng kết chuyến.'); } } }
   }
   S += v * dt; quay += v * dt / 44;
