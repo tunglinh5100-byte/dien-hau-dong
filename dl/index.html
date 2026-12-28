@@ -613,22 +613,19 @@ function moXuong(i) { XU = { ng: [], t: 0, tNext: .4, them: 0 };
   [...khach.values()].filter(v => hopDiem(v, i)).sort((a, b) => b.n - a.n).forEach(themXuong);
   const nl = Math.min(9, NOC.length); while (XU.ng.length < Math.max(nl, 3)) themXuong(null);
   XU.ng.slice(0, nl).forEach((n, k) => { n.le = NOC[NOC.length - 1 - k].k; }); XU.leDS = XU.ng.filter(n => n.le).map(n => n.le); }
-function choNgoi(j) { return j < 9 ? { x: 300 + j * 52, y: Y_CO } : { x: 326 + (j - 9) * 52, y: Y_CO - 20 }; }
-function veKhach(px, py, ao, buoc, le, avt, s, tay) { // người trong đoàn, quay lưng ra ngoài; đầu là ảnh đại diện khán giả
-  x.save(); x.translate(px, py); x.scale(s, s);
-  x.fillStyle = 'rgba(0,0,0,.22)'; x.beginPath(); x.ellipse(0, 0, 16, 4, 0, 0, 7); x.fill();
-  x.strokeStyle = '#3a2a20'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(-4, -26); x.lineTo(-4 + Math.sin(buoc) * 7, 0); x.moveTo(4, -26); x.lineTo(4 - Math.sin(buoc) * 7, 0); x.stroke();
-  x.fillStyle = ao; x.beginPath(); x.moveTo(-14, -26); x.lineTo(14, -26); x.lineTo(10, -62); x.lineTo(-10, -62); x.closePath(); x.fill();
-  x.strokeStyle = ao; x.lineWidth = 6;
-  if (le) { x.beginPath(); x.moveTo(-9, -58); x.lineTo(-12, -84); x.moveTo(9, -58); x.lineTo(12, -84); x.stroke(); }
-  else if (tay === 'huong') { x.beginPath(); x.moveTo(-9, -58); x.lineTo(-2, -76); x.moveTo(9, -58); x.lineTo(2, -76); x.stroke(); x.strokeStyle = '#8a3a1a'; x.lineWidth = 1.6; for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(k * 2, -74); x.lineTo(k * 4, -104); x.stroke(); } x.fillStyle = '#ff5a1a'; for (let k = -1; k <= 1; k++) { x.beginPath(); x.arc(k * 4, -105, 1.8, 0, 7); x.fill(); } }
-  else { x.beginPath(); x.moveTo(-11, -58); x.lineTo(-13, -32); x.moveTo(11, -58); x.lineTo(13, -32); x.stroke(); }
-  const im = anh(avt), r = 15; x.save(); x.beginPath(); x.arc(0, -78, r, 0, 7); x.clip(); if (im) x.drawImage(im, -r, -78 - r, 2 * r, 2 * r); else { x.fillStyle = '#2b1a12'; x.fillRect(-r, -78 - r, 2 * r, 2 * r); } x.restore();
-  if (im) { x.strokeStyle = '#fff3c4'; x.lineWidth = 2.5; x.beginPath(); x.arc(0, -78, r, 0, 7); x.stroke(); }
-  if (le) veLe(le, -26, -94, 52);
+function choNgoi(j) { return j < 7 ? { x: 290 + j * 68, y: Y_CO } : { x: 324 + (j - 7) * 68, y: Y_CO - 26 }; }
+function veKhach(px, py, ao, buoc, le, avt, s, tay) { // 28/12 anh Linh: người xuống lễ chính là ảnh đại diện tròn của người chơi (không vẽ hình người)
+  const r = 30, nay = buoc ? Math.abs(Math.sin(buoc)) * 7 : 0; x.save(); x.translate(px, py); x.scale(s, s);
+  x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(0, 0, r * .8, 6, 0, 0, 7); x.fill();
+  const cy = -r - 4 - nay, im = anh(avt);
+  x.save(); x.beginPath(); x.arc(0, cy, r, 0, 7); x.clip(); if (im) x.drawImage(im, -r, cy - r, 2 * r, 2 * r); else bongNguoi(0, cy, r, ao); x.restore();
+  x.strokeStyle = ao; x.lineWidth = 7; x.beginPath(); x.arc(0, cy, r, 0, 7); x.stroke(); x.strokeStyle = '#ffe9a0'; x.lineWidth = 2.5; x.beginPath(); x.arc(0, cy, r + 3.5, 0, 7); x.stroke();
+  if (tay === 'huong') { x.strokeStyle = '#8a3a1a'; x.lineWidth = 2; for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(r * .7 + k * 3, cy + 6); x.lineTo(r * .7 + k * 6, cy - r - 14); x.stroke(); } x.fillStyle = '#ff5a1a'; for (let k = -1; k <= 1; k++) { x.beginPath(); x.arc(r * .7 + k * 6, cy - r - 15, 2.2, 0, 7); x.fill(); }
+    x.strokeStyle = 'rgba(240,240,240,.5)'; x.lineWidth = 1.5; x.beginPath(); for (let j = 0; j < 12; j++) { const yy = cy - r - 18 - j * 4, xx = r * .7 + Math.sin(j * .6 + tg * 3) * 4; j ? x.lineTo(xx, yy) : x.moveTo(xx, yy); } x.stroke(); }
+  if (le) veLe(le, -28, cy - r - 4, 56);
   x.restore(); }
 function veXuongXe() { if (!XU) return; // cảnh 10 giây: ra cửa xe, xuống thảm cỏ lề đường, đứng chờ
-  for (const n of XU.ng) { const tt = XU.t - n.tRa; if (tt < 0) continue; const ch = choNgoi(n.j); let px, py, buoc = 0;
+  for (const n of XU.ng.slice().sort((p, q) => choNgoi(p.j).y - choNgoi(q.j).y)) { const tt = XU.t - n.tRa; if (tt < 0) continue; const ch = choNgoi(n.j); let px, py, buoc = 0;
     if (tt < .5) { px = CUA_X; py = XE_Y + 150 + (Y_CO - XE_Y - 150) * (tt / .5); buoc = tt * 9; }
     else { const di = Math.min(1, (tt - .5) * 170 / Math.max(1, CUA_X - ch.x)); px = CUA_X - (CUA_X - ch.x) * di; py = Y_CO + (ch.y - Y_CO) * di; buoc = di < 1 ? tt * 9 : 0; }
     veKhach(px, py, n.ao, buoc, n.le, n.v && n.v.avt, 1, ''); }
