@@ -632,6 +632,14 @@ https://:version.dien-hau-dong.pages.dev/*
   X-Robots-Tag: noindex, nofollow
 
 /web/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/favicon.svg
+  Cache-Control: public, max-age=604800
+/favicon-*.png
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
   Cache-Control: public, max-age=604800
 /llms.txt
   Content-Type: text/plain; charset=utf-8
