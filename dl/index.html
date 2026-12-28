@@ -87,6 +87,7 @@ function anh(url) { if (!url) return null; let im = ANH.get(url); if (!im) { im 
 function datPha(p) { PHA = p; tPha = 0; }
 /* 10.000 tim trong 1 chuyến → đền kế tiếp có cô đồng / thầy lễ */
 let XU = null, TK = new Map(); // XU: người xuống lễ ở điểm dừng; TK: tổng kết chuyến
+const CO_DONG = false; // 28/12 17:30 anh Linh: bỏ hẳn cô đồng / thầy lễ (không còn mốc 10.000 tim)
 const MOC_CD = +(Q.get('moc') || 10000); let daMoc = 0, cdCho = false, CD = null, timChuyen = 0;
 function moBen() { TK = new Map(); XU = null; timChuyen = 0; daMoc = 0; cdCho = false; CD = null; soChuyen++; datPha('ben'); phieu = phieuSau; phieuSau = {}; keoDai = false; moi = []; luot = 0; tLuot = 0;
   for (const v of khach.values()) v.moi = false; CH = { so: soChuyen, den: [], cung: '', ghe: [] }; }
@@ -467,7 +468,7 @@ const SU = {
 let SU_DANG = null, suCu = '', tangToc = 0, tbXong = null;
 /* 10.000 tim trong 1 chuyến → đền kế tiếp có cô đồng / thầy lễ làm lễ cùng cả đoàn (anh Linh 28/12) */
 function thaTim(n, ai, avt) { n = Math.max(1, Math.min(200, n | 0)); if (ai) tk(ai, avt).xang += n; timChuyen += n; TIM_BAY.push({ n, t: performance.now(), x: 900 + Math.random() * 120, y: 1180 + Math.random() * 60 }); if (SU_DANG) { SU_DANG.tim += n; if (SU_DANG.tim >= SU_DANG.can) xongSu(false); } else tangToc = Math.min(V0 * .6, tangToc + n * 3);
-  const moc = Math.floor(timChuyen / MOC_CD); if (moc > daMoc) { daMoc = moc; cdCho = true; noi('Cả nhà đã thả đủ ' + (moc * MOC_CD / 1000) + ' nghìn tim! Đền tới sẽ có ' + (moc % 2 ? 'cô đồng' : 'thầy lễ') + ' làm lễ cùng cả đoàn.'); } }
+  const moc = CO_DONG ? Math.floor(timChuyen / MOC_CD) : 0; if (moc > daMoc) { daMoc = moc; cdCho = true; noi('Cả nhà đã thả đủ ' + (moc * MOC_CD / 1000) + ' nghìn tim! Đền tới sẽ có ' + (moc % 2 ? 'cô đồng' : 'thầy lễ') + ' làm lễ cùng cả đoàn.'); } }
 function xongSu(tuXuLy) { if (!SU_DANG) return; const s = SU[SU_DANG.loai]; tbXong = { chu: (tuXuLy ? '🙏 Đoàn đã tự xử lý xong · ' : '❤️ ') + s.xong, t: 0 }; noi(s.xong); if (SU_DANG.loai !== 'lop') tangToc = 300; SU_DANG = null; }
 function chonSu(i, gio) { // sự cố cho chặng đến đền thứ i
   const d = CH.den[i]; let ds = ['xang', 'lop', 'mua']; if (gio >= 17.5) ds.push('den', 'den');
@@ -595,7 +596,7 @@ function guiTT() { if (!window.DLNet) return; try {
   DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, xoay: LAI.xoay, guong: LAI.guong, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai(), loiTay: LAI.loiTay || '', nap: !!LAI.hl }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, hau: CH.hau ? { tram: CH.hau.i + 1, ten: CH.hau.ten, den: (CH.den[CH.hau.i] || {}).ten, khop: CH.hau.khop, da: !!CH.hau.da, dang: PHA === 'chuyen' && CHG && CHG.pha === 'hau' ? Math.round(CHG.t) : 0, buoc: PHA === 'chuyen' && CHG && CHG.pha === 'hau' ? CHG.buoc || '' : '', con: PHA === 'chuyen' && CHG && CHG.pha === 'hau' && isFinite(CHG.hauT) ? Math.max(0, Math.ceil(CHG.hauT - CHG.t)) : 0 } : null, leVat: LE.map(l => ({ qua: l.qua, quaVi: l.quaVi, ten: l.ten })), tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
 } catch (e) {} }
 
-function veMoc() { if (PHA === 'ben' || PHA === 'chot') return; const cur = timChuyen - daMoc * MOC_CD, k = Math.min(1, cur / MOC_CD), bw = 600, bx = (W - bw) / 2, by = UI.tl + 92, h = 34;
+function veMoc() { if (!CO_DONG || PHA === 'ben' || PHA === 'chot') return; const cur = timChuyen - daMoc * MOC_CD, k = Math.min(1, cur / MOC_CD), bw = 600, bx = (W - bw) / 2, by = UI.tl + 92, h = 34;
   x.fillStyle = 'rgba(40,8,4,.7)'; rr(bx, by, bw, h, 17); x.fill(); x.fillStyle = cdCho ? '#ffcf4a' : '#ff4f86'; rr(bx, by, cdCho ? bw : Math.max(34, bw * k), h, 17); x.fill(); x.strokeStyle = '#ffe28a'; x.lineWidth = 2; rr(bx, by, bw, h, 17); x.stroke();
   const t = cdCho ? '✨ Đủ tim! Đền tới có ' + (daMoc % 2 ? 'cô đồng' : 'thầy lễ') + ' làm lễ cùng cả đoàn' : '❤️ ' + cur.toLocaleString('vi-VN') + ' / ' + MOC_CD.toLocaleString('vi-VN') + ' tim · mời cô đồng làm lễ cùng đoàn';
   chu(t, W / 2, by + h / 2 + 1, vuaChu(t, bw - 30, 18, { w: 800 }), cdCho ? '#5a0d0a' : '#fff', { w: 800 }); }
