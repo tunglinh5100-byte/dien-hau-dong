@@ -479,7 +479,19 @@ function chonSu(i, gio) { // sự cố cho chặng đến đền thứ i
 /* giọng đọc: speechSynthesis tiếng Việt (ưu tiên giọng nữ online của Edge/Chrome nếu có) */
 let GIONG = null; function chonGiong() { try { const vs = speechSynthesis.getVoices().filter(v => /^vi/i.test(v.lang)); GIONG = vs.find(v => /HoaiMy|Hoài My|Google/i.test(v.name)) || vs[0] || null; } catch (e) {} }
 try { chonGiong(); speechSynthesis.onvoiceschanged = chonGiong; } catch (e) {}
-function noi(t) { if (Q.get('tieng') === '0' || TAT_TIENG) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = 1.05; if (GIONG) u.voice = GIONG; speechSynthesis.speak(u); } catch (e) {} }
+function noiMay(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = 1.05; if (GIONG) u.voice = GIONG; speechSynthesis.speak(u); } catch (e) {} }
+/* 28/12 19:53 anh Linh: live không nghe giọng – LIVE Studio không có giọng máy tiếng Việt. Đọc bằng giọng Google (âm thanh của trang, LIVE Studio thu được) như trang hầu; Google không phát được thì mới dùng giọng máy */
+let GIONG_A = null;
+function noi(t) { if (Q.get('tieng') === '0' || TAT_TIENG || (CHG && CHG.pha === 'hau')) return; t = String(t).slice(0, 190);
+  try { if (GIONG_A) { GIONG_A.pause(); GIONG_A = null; } const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=' + encodeURIComponent(t)); a.volume = 1; a.playbackRate = 1.25; a.preservesPitch = true; GIONG_A = a;
+    let chay = false, da = false; a.onplaying = () => { chay = true; try { speechSynthesis.cancel(); } catch (e) {} }; const du = () => { if (da || chay || GIONG_A !== a) return; da = true; noiMay(t); };
+    a.onerror = () => setTimeout(du, 200); setTimeout(du, 3500); const p = a.play(); if (p && p.catch) p.catch(() => setTimeout(du, 200)); } catch (e) { noiMay(t); } }
+/* giọng kêu gọi thả tim nhắc lại đều đặn: lúc sự cố cứ ~12 giây, lúc xe chạy ~35 giây */
+const GOI_TIM = ['Cả nhà ơi thả tim đổ xăng cho xe chạy nhanh hơn nào!', 'Thả tim thật nhiều để đoàn xe mau tới đền nhé cả nhà!', 'Mỗi tim là một giọt xăng, cả nhà thả tim tiếp sức cho đoàn xe nào!', 'Ai chưa lên xe thì bình luận tên đền, tên tỉnh hoặc tên các Ngài nhé, và thả tim cho xe chạy nào!'];
+let goiT = 0, goiI = 0;
+setInterval(() => { if (PHA !== 'chuyen' || !CHG || CHG.pha !== 'chay') return; goiT++; const su = SU_DANG;
+  if (su && goiT >= 12) { goiT = 0; const con = Math.max(0, su.can - su.tim); if (con > 0) noi(SU[su.loai].cta + ' Còn ' + con.toLocaleString('vi-VN') + ' tim nữa thôi!'); }
+  else if (!su && goiT >= 35) { goiT = 0; noi(GOI_TIM[goiI++ % GOI_TIM.length]); } }, 1000);
 
 /* ---------- thanh chữ chạy ngang ---------- */
 let chuChay = '', xChay = W;
