@@ -699,7 +699,7 @@ function veTongKet() { const bw = 860, bx = (W - bw) / 2, by = 600, rh = 150, L 
     chu(m.ic + ' ' + m.ten, bx + 170, ay - 24, 26, '#ffd34a', { a: 'left', w: 900 });
     const ten = m.r ? m.r.ai + ' · ' + m.r[m.f].toLocaleString('vi-VN') + ' ' + m.dv : 'Chưa có'; chu(ten, bx + 170, ay + 22, vuaChu(ten, bw - 230, 34, { w: 900 }), '#fff', { a: 'left', w: 900 }); }); }
 function huongLai() { if (!LAI.on) return ''; if (PHA !== 'chuyen' || !CHG) return 'Xe đang ở bến'; const c = CHG;
-  if (c.pha === 'chay') return !laiCo() ? 'Đưa 2 tay lên cầm vô lăng' : !laiPhai() ? 'Nghiêng vô lăng sang phải để xe chạy' : 'Đang chạy – giữ lái sang phải';
+  if (c.pha === 'chay') return !laiCo() ? 'Giơ 2 tay lên, nắm lại như cầm vô lăng' : !laiPhai() ? 'Nghiêng vô lăng sang phải để xe chạy' : 'Đang chạy – giữ lái sang phải';
   if (c.pha === 'vao') return c.choLai ? 'Trả lái thẳng để đỗ xe vào trạm' : 'Xe sắp vào trạm – chuẩn bị trả lái thẳng';
   return 'Xe đang đỗ – giữ tay thẳng'; }
 
@@ -734,11 +734,11 @@ function veCamGoc() { // 28/12 anh Linh: khung camera chủ live ở góc trên 
   x.fillStyle = '#b3201a'; rr(bx + 12, by - 16, 112, 32, 16); x.fill(); x.strokeStyle = '#f0c24a'; x.lineWidth = 2.5; rr(bx + 12, by - 16, 112, 32, 16); x.stroke(); chu('🚌 TÀI XẾ', bx + 68, by, 18, '#ffe9a0', { w: 900 });
   { const mx = p => bx + (p.x * vw - (vw - sw) / 2) / sw * bw, my = p => by + (p.y * vh - (vh - sh) / 2) / sh * bh, co = laiCo(), D = co ? (LAI.diem || []) : [];
     x.save(); rr(bx, by, bw, bh, 16); x.clip();
-    (co ? (LAI.xuong || []) : []).forEach(h => { x.fillStyle = 'rgba(255,220,80,.9)'; for (const i of [0, 4, 8, 12, 16, 20]) { x.beginPath(); x.arc(mx(h[i]), my(h[i]), 3, 0, 7); x.fill(); } });
+    (performance.now() - (LAI.thayTay || 0) < 600 ? (LAI.xuong || []) : []).forEach((h, k) => { x.fillStyle = LAI.nam && LAI.nam[k] ? 'rgba(60,230,90,.95)' : 'rgba(255,220,80,.95)'; for (const i of [0, 4, 8, 12, 16, 20]) { x.beginPath(); x.arc(mx(h[i]), my(h[i]), 3.5, 0, 7); x.fill(); } });
     if (D.length === 2) { const a = { x: mx(D[0]), y: my(D[0]) }, b = { x: mx(D[1]), y: my(D[1]) }, cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, r = Math.max(26, Math.hypot(b.x - a.x, b.y - a.y) / 2);
       x.translate(cx, cy); x.rotate(LAI.goc * Math.PI / 180); x.strokeStyle = laiPhai() ? 'rgba(60,220,90,.95)' : 'rgba(255,210,60,.95)'; x.lineWidth = 8; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); x.lineWidth = 5; x.beginPath(); x.moveTo(-r, 0); x.lineTo(r, 0); x.moveTo(0, 0); x.lineTo(0, r); x.stroke(); x.fillStyle = '#b3201a'; x.beginPath(); x.arc(0, 0, 9, 0, 7); x.fill(); }
     x.restore();
-    const tt = !LAI.hl ? (LAI.loi ? '⚠️ chưa tải được nhận tay' : '⏳ đang tải nhận tay…') : LAI.loiTay ? '⚠️ ' + LAI.loiTay : !co ? '✋ giơ 2 tay cầm vô lăng' : laiPhai() ? '↪️ đang lái' : '⏸ tay thẳng';
+    const tt = !LAI.hl ? (LAI.loi ? '⚠️ chưa tải được nhận tay' : '⏳ đang tải nhận tay…') : LAI.loiTay ? '⚠️ ' + LAI.loiTay : !co ? (performance.now() - (LAI.thayTay || 0) < 600 ? '✊ nắm 2 tay lại cầm vô lăng' : '✋ giơ 2 tay cầm vô lăng') : laiPhai() ? '↪️ đang lái' : '⏸ tay thẳng';
     x.font = '800 17px ' + SANS; const tw = x.measureText(tt).width + 20; x.fillStyle = 'rgba(20,6,4,.75)'; rr(bx + (bw - tw) / 2, by + bh - 34, tw, 26, 13); x.fill(); chu(tt, bx + bw / 2, by + bh - 21, 17, '#fff', { w: 800 }); }
   if (laiCo() && (LAI.diem || []).length === 2) return;
   // vô lăng nhỏ xoay theo tay ở góc dưới khung (khi chưa thấy đủ 2 tay)
@@ -747,15 +747,16 @@ function tatLai() { LAI.on = false; try { LAI.vid.srcObject.getTracks().forEach(
 function nhanTay() { if (!LAI.on || !LAI.hl || !LAI.vid || LAI.vid.readyState < 2 || LAI.vid.currentTime === LAI.tLast) return; LAI.tLast = LAI.vid.currentTime;
   try { const src = nguonCam(); if (!src) return; const L = LAI.hl.detectForVideo(src, performance.now()).landmarks || [], W_ = src.width, H_ = src.height;
     const tam = h => { let sx = 0, sy = 0; for (const i of [0, 5, 9, 13, 17]) { sx += h[i].x; sy += h[i].y; } return { x: sx / 5, y: sy / 5 }; }; // toạ độ 0..1 trong khung đã xoay + lật như màn hình
-    LAI.diem = L.slice(0, 2).map(tam); LAI.xuong = L.slice(0, 2);
-    if (L.length >= 2) { let [a, b] = LAI.diem; if (a.x > b.x) [a, b] = [b, a]; LAI.gocTho = Math.atan2((b.y - a.y) * H_, (b.x - a.x) * W_) * 180 / Math.PI; LAI.thay = performance.now(); LAI.mot = false; }
-    else if (L.length === 1) { const h = L[0], dx = (h[9].x - h[0].x) * W_, dy = (h[9].y - h[0].y) * H_; LAI.gocTho = Math.max(-60, Math.min(60, Math.atan2(dx, -dy) * 180 / Math.PI)); LAI.thay = performance.now(); LAI.mot = true; } // 1 tay: nghiêng bàn tay sang phải = lái phải
+    // 28/12 15:03 anh Linh: lái bằng 2 tay giơ lên, BÀN TAY NẮM LẠI như cầm vô lăng ô tô
+    const kc = (p, q) => Math.hypot((p.x - q.x) * W_, (p.y - q.y) * H_), nam = h => [[8, 5], [12, 9], [16, 13], [20, 17]].filter(([t, m]) => kc(h[t], h[0]) < kc(h[m], h[0]) * 1.3).length >= 3;
+    LAI.diem = L.slice(0, 2).map(tam); LAI.xuong = L.slice(0, 2); LAI.nam = L.slice(0, 2).map(nam); if (L.length) LAI.thayTay = performance.now();
+    if (L.length >= 2 && LAI.nam[0] && LAI.nam[1]) { let [a, b] = LAI.diem; if (a.x > b.x) [a, b] = [b, a]; LAI.gocTho = Math.atan2((b.y - a.y) * H_, (b.x - a.x) * W_) * 180 / Math.PI; LAI.thay = performance.now(); }
     LAI.loiTay = '';
   } catch (e) { LAI.loiTay = String(e && e.message || e).slice(0, 80); } }
 function laiCo() { return LAI.on && performance.now() - LAI.thay < 2000; }
 function laiPhai() { return LAI.goc > 12; }
 function laiThang() { return Math.abs(LAI.goc) <= 10; }
-function heSoLai() { return !laiCo() ? 1 : laiPhai() ? 1 : LAI.goc < -12 ? .3 : .12; }
+function heSoLai() { if (!laiCo()) return LAI.on && performance.now() - (LAI.thayTay || 0) < 2000 ? .12 : 1; return laiPhai() ? 1 : LAI.goc < -12 ? .3 : .12; } // thấy tay nhưng chưa nắm 2 tay = chưa cầm lái, xe chậm; không thấy ai thì xe tự chạy cho live không đứng
 function veTaiXe(X, Y, L) { // hình camera chủ live ngồi ghế lái + vô lăng xoay theo tay
   const v = LAI.vid; x.save(); x.beginPath(); x.moveTo(X + L - 124, Y + 12); x.quadraticCurveTo(X + L - 50, Y + 14, X + L - 26, Y + 76); x.lineTo(X + L - 22, Y + 120); x.lineTo(X + L - 124, Y + 120); x.closePath(); x.clip();
   x.fillStyle = '#1b2633'; x.fillRect(X + L - 130, Y + 8, 112, 116);
