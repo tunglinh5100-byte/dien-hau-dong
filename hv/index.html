@@ -41,7 +41,7 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 #tg{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:8;font:800 12.5px "Be Vietnam Pro",sans-serif;color:#ffe9b8;background:rgba(40,6,6,.85);border:1px solid #d4a64a;border-radius:10px;padding:5px 9px;display:none;cursor:pointer;max-width:70vw}#tg.loi{color:#ffd0a0;border-color:#ff7a5a}
 </style>
 </head>
-<body><div id="banVer">Học viện · bản 28/12 · 7</div>
+<body><div id="banVer">Học viện · bản 28/12 · 8</div>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <button class="nc" id="bTruoc"></button><button class="nc" id="bSau"></button><button class="nc" id="bAn"></button>
@@ -260,7 +260,7 @@ const toi = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g =
 function trangPhuc() { const g = giaNay(); if (!G.thayXong) return { ao: '#f1ede2', ao2: '#c9c0b0', vay: '#f1ede2', khan: '#f1ede2', vien: '#d4a64a', dai: '#c4241e', k: g.k }; return { ao: g.ao, ao2: toi(g.ao, .62), vay: g.vay, khan: g.khan, vien: g.vien, dai: g.dai, k: g.k }; }
 /* 28/12 anh Linh: nhân vật 2D xấu → trên sập dùng luôn nhân vật 3D Tú làm (đúng clip, đúng động tác đang dạy); chỉ khi chưa có clip mới vẽ 2D */
 /* 28/12 anh Linh: thay nhân vật 2D bằng ảnh nhân vật thật Tú làm (ảnh quay mặt), tách thân + 2 tay để tay cử động theo động tác */
-const NV = { 'Chầu Bé Bắc Lệ': 'cbbl' }, NVA = {};
+const NV = {}, NVA = {};
 function taiNV(k) { if (NVA[k]) return NVA[k]; const o = NVA[k] = { ok: 0 }; fetch(`nv/${k}/meta.json`).then(r => r.json()).then(m => { o.m = m; let n = 0; for (const t of ['than', 'tay_trai', 'tay_phai']) { const im = new Image(); im.onload = () => { if (++n === 3) o.ok = 1; }; im.src = `nv/${k}/${t}.png`; o[t] = im; } }).catch(() => {}); return o; }
 function veAnh(P) { const g = GIA[G.gia], k = g && NV[g.ten]; if (!k) return false; const o = taiNV(k); if (!o.ok) return false; const m = o.m, s = m.k;
   const trai = P[11].x < P[12].x, SL = trai ? P[11] : P[12], SR = trai ? P[12] : P[11], WL = trai ? P[15] : P[16], WR = trai ? P[16] : P[15];
