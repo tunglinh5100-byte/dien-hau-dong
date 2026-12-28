@@ -41,7 +41,7 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 #tg{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:8;font:800 12.5px "Be Vietnam Pro",sans-serif;color:#ffe9b8;background:rgba(40,6,6,.85);border:1px solid #d4a64a;border-radius:10px;padding:5px 9px;display:none;cursor:pointer;max-width:70vw}#tg.loi{color:#ffd0a0;border-color:#ff7a5a}
 </style>
 </head>
-<body><div id="banVer">Học viện · bản 28/12 · 5</div>
+<body><div id="banVer">Học viện · bản 28/12 · 6</div>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <button class="nc" id="bTruoc"></button><button class="nc" id="bSau"></button><button class="nc" id="bAn"></button>
@@ -258,6 +258,9 @@ function quyDoi(L) { const vai = md(L[11], L[12]), hongThay = (L[23].v + L[24].v
 /* ---------- vẽ cô đồng: trang phục theo giá (trước Thay khăn áo là áo trắng + phủ diện) ---------- */
 const toi = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`; };
 function trangPhuc() { const g = giaNay(); if (!G.thayXong) return { ao: '#f1ede2', ao2: '#c9c0b0', vay: '#f1ede2', khan: '#f1ede2', vien: '#d4a64a', dai: '#c4241e', k: g.k }; return { ao: g.ao, ao2: toi(g.ao, .62), vay: g.vay, khan: g.khan, vien: g.vien, dai: g.dai, k: g.k }; }
+/* 28/12 anh Linh: nhân vật 2D xấu → trên sập dùng luôn nhân vật 3D Tú làm (đúng clip, đúng động tác đang dạy); chỉ khi chưa có clip mới vẽ 2D */
+function ve3D() { const c = $('clipCv'); if (!c || !CLIPV || CLIPV.readyState < 2 || !document.body.contains(c)) return false; const h = U * 6.2, w = h * c.width / c.height;
+  cx.drawImage(c, ST.w / 2 - w / 2, FEET - h * .93, w, h); return true; }
 function veNguoi(P, t) { const C = trangPhuc(), m1 = C.ao, m2 = C.ao2, vang = '#e8b84a', da = '#e6bb92', L = P[11], R = P[12], LH = P[23], RH = P[24], nv = md(L, R), hip = md(LH, RH), ngoi = TT.ngoi > .5;
   cx.lineCap = 'round'; cx.lineJoin = 'round';
   if (!ngoi) { if (C.k === 'van') { const a1 = P[27], a2 = P[28]; cx.fillStyle = C.vay; cx.beginPath(); cx.moveTo(hip.x - U * .3, hip.y); cx.lineTo(hip.x + U * .3, hip.y); cx.lineTo(Math.max(a1.x, a2.x) + U * .22, Math.max(a1.y, a2.y) - U * .08); cx.lineTo(Math.min(a1.x, a2.x) - U * .22, Math.max(a1.y, a2.y) - U * .08); cx.fill(); }
@@ -1055,7 +1058,7 @@ function khung(now) { requestAnimationFrame(khung); const dt = Math.min(.05, (no
   const P = quyDoi(L), tam = md(P[23], P[24]); LAST_P = P; if (viTruoc != null) TT.vh = TT.vh * .8 + (tam.x - viTruoc) * .6; viTruoc = tam.x; capNhatHD(dt, P); chamTH(now, dt);
   cx.globalCompositeOperation = 'lighter'; const sp = cx.createRadialGradient(tam.x, FEET - U, U * .5, tam.x, FEET - U, U * 3.2); sp.addColorStop(0, 'rgba(255,200,120,.22)'); sp.addColorStop(1, 'rgba(255,170,80,0)'); cx.fillStyle = sp; cx.fillRect(0, 0, ST.w, ST.h); cx.globalCompositeOperation = 'source-over';
   cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.ellipse(tam.x, FEET - 2, U * (TT.ngoi > .5 ? 1.3 : .8), U * .1, 0, 0, 7); cx.fill();
-  HD.filter(h => h.y < FEET - 2).forEach(h => veHD(h, T)); veNguoi(P, T); HD.filter(h => h.y >= FEET - 2).forEach(h => veHD(h, T));
+  HD.filter(h => h.y < FEET - 2).forEach(h => veHD(h, T)); if (!ve3D()) veNguoi(P, T); HD.filter(h => h.y >= FEET - 2).forEach(h => veHD(h, T));
   const che = HD.every(h => h.do === 'thayao' && h.tt === 'dang') ? Math.min(1, HD[0].t * 2.5) * (TH ? .35 : 1) : 0;
   if (che > 0) { cx.globalAlpha = che * .85; cx.fillStyle = '#b8141a'; const x1 = HD[0].x + U * .3, x2 = HD[1].x - U * .3, yt = FEET - U * 3.1; cx.beginPath(); cx.moveTo(x1, yt); cx.quadraticCurveTo((x1 + x2) / 2, yt + U * .15, x2, yt); cx.lineTo(x2, FEET - U * .5); cx.quadraticCurveTo((x1 + x2) / 2, FEET - U * .35, x1, FEET - U * .5); cx.fill(); cx.globalAlpha = 1; }
   if (G.cam === 'loc' && TT.tc[1]) { const p = TT.tc[1].p; if (tayTruoc) { const v = kc(p, tayTruoc) / Math.max(dt, .001); if (v > U * 9 && Math.random() < .7) for (let i = 0; i < 3; i++) LOC.push({ x: p.x, y: p.y, vx: (p.x - tayTruoc.x) / dt * .5 + (Math.random() - .5) * U * 2, vy: (p.y - tayTruoc.y) / dt * .5 - U * (2 + Math.random() * 2), t: 0, m: ['#d0141a', '#f2c84a', '#e86a20', '#ff8aa0'][i % 4], r: Math.random() * 6 }); } tayTruoc = { ...p }; } else tayTruoc = null;
