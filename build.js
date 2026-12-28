@@ -100,9 +100,10 @@ const CHU = {
     giaTitle: 'Choose a ritual', giaSub: '22 spirits, grouped as they sit on the altar, from the Holy Mothers to the Holy Boy.',
     luuY: '<b>Please note:</b> this site introduces Đạo Mẫu as cultural heritage. We do not accept gifts or donations, do not tell fortunes and do not offer spiritual services.',
     privacy: 'Privacy', terms: 'Terms', vao: 'Enter the ritual', tatca: 'All spirits', legend: 'Legend', about: 'About',
-    choiTitle: 'Play at the temple', choiSub: 'Two interactive spaces to explore the temple with your own character.',
+    choiTitle: 'Play & learn at the temple', choiSub: 'Explore the temple with your own character, or practise each ritual step in front of your camera.',
     pl: 'Interactive Temple Courtyard & Hầu Đồng Experience', plm: 'Create your character, walk the temple courtyard with other visitors, then step inside a shrine to follow a ritual, answer questions and clean the mat.',
     lua: '3D Temple Chores Mini-Games', luam: 'Help the temple keeper: put out burning votive paper, catch thieves, sweep leaves and tidy the offerings in short 3D games.', vaoChoi: 'Play now',
+    hv: 'Đạo Mẫu Academy (camera practice)', hvm: 'Learn each spirit possession ritual step by step in front of your camera: watch the model, practise the movements, answer 2 questions per step, then take the full final exam. Tam Tòa Thánh Mẫu and Quan Lớn Đệ Nhất are free. Vietnamese interface.', vaoHoc: 'Start learning',
   },
   vi: {
     brand: 'Tín ngưỡng thờ Mẫu', unesco: 'Di sản văn hóa phi vật thể UNESCO',
@@ -115,9 +116,10 @@ const CHU = {
     giaTitle: 'Chọn giá hầu', giaSub: '22 giá hầu, xếp theo thứ bậc trên điện thờ, từ Thánh Mẫu tới Thánh Cậu.',
     luuY: '<b>Lưu ý:</b> website giới thiệu tín ngưỡng thờ Mẫu như một di sản văn hóa. Chúng tôi KHÔNG nhận quà tặng, quyên góp, KHÔNG xem bói, KHÔNG cung cấp dịch vụ tâm linh.',
     privacy: 'Quyền riêng tư', terms: 'Điều khoản', vao: 'Vào giá hầu', tatca: 'Tất cả các giá', legend: 'Sự tích', about: 'Giới thiệu',
-    choiTitle: 'Vui chơi ở sân đền', choiSub: 'Hai không gian tương tác để khám phá đền phủ bằng nhân vật của riêng bạn.',
+    choiTitle: 'Vui chơi & học ở sân đền', choiSub: 'Khám phá đền phủ bằng nhân vật của riêng bạn, hoặc vào Học viện tập từng bước giá hầu trước camera.',
     pl: 'Sân đền tương tác & Dự giá hầu', plm: 'Tạo nhân vật, dạo sân đền cùng mọi người, rồi vào từng đền dự giá Diễn xướng hầu đồng, trả lời câu hỏi và dọn chiếu.',
     lua: 'Việc đền 3D', luam: 'Giúp ông từ dập lửa vàng mã, bắt trộm lễ vật, quét lá sân đền và dọn mâm lễ qua các trò chơi 3D ngắn.', vaoChoi: 'Chơi ngay',
+    hv: 'Học viện Đạo Mẫu', hvm: 'Học từng bước các giá hầu trước camera: xem mẫu, tập động tác được chấm điểm theo lề lối, trả lời 2 câu hỏi mỗi bước rồi thi trọn giá. Miễn phí Tam Tòa Thánh Mẫu và Quan Lớn Đệ Nhất.', vaoHoc: 'Vào học',
   },
   zh: {
     brand: '越南圣母信仰', unesco: '联合国教科文组织非物质文化遗产',
@@ -130,9 +132,10 @@ const CHU = {
     giaTitle: '选择神驾', giaSub: '22位神灵，按神坛上的位次排列，从圣母到圣舅。',
     luuY: '<b>请注意：</b>本网站把越南母道作为文化遗产来介绍。我们不接受礼物或捐款，不算命，也不提供任何灵性服务。',
     privacy: '隐私政策', terms: '使用条款', vao: '进入仪式', tatca: '全部神驾', legend: '传说', about: '关于本站',
-    choiTitle: '庙院游戏', choiSub: '两个互动空间，用你自己的人物探索越南庙宇。',
+    choiTitle: '庙院游戏与学习', choiSub: '用你自己的人物探索越南庙宇，或进入学院在摄像头前逐步练习每一驾仪式。',
     pl: '互动庙院与上童仪式体验', plm: '创建你的人物，和其他访客一起漫步庙院，再走进各座神殿观看仪式、回答问题、打扫席子。',
     lua: '3D庙务小游戏', luam: '帮庙祝扑灭纸钱火、抓偷供品的贼、扫落叶、收拾供盘，都是简短的3D小游戏。', vaoChoi: '开始玩',
+    hv: '母道学院（摄像头练习）', hvm: '在摄像头前逐步学习每一驾上童仪式：观看示范、练习动作并按规矩评分，每步回答2道题，最后完成整驾考试。三府圣母与第一官大人免费。界面为越南语。', vaoHoc: '开始学习',
   },
 };
 const ten = (g, l) => l === 'vi' ? g.vi : l === 'zh' ? (g.zh || g.en) : g.en, ten2 = (g, l) => l === 'vi' ? g.en : g.vi, mo = (g, l) => l === 'vi' ? g.moVi : l === 'zh' ? (g.moZh || g.moEn) : g.moEn;
@@ -176,7 +179,7 @@ for (const l of LANGS) {
   ] });
   const homeFaqHtml = `<section class="cach" id="home-faq" style="padding-top:10px"><div class="wrap"><h2>${en0(l, 'Frequently Asked Questions', 'Câu hỏi thường gặp về Đạo Mẫu', '关于越南道母的常见问题')}</h2><div style="display:grid;gap:10px;margin-top:14px">` + HOME_FAQ.map(f => `<details style="background:rgba(36,16,16,.78);border:1px solid rgba(230,181,82,.28);border-radius:12px;padding:12px 16px"><summary style="cursor:pointer;font-weight:600;color:#f6dc96">${esc(f.q)}</summary><p style="margin:8px 0 0;color:#eadccd;line-height:1.65">${esc(f.a)}</p></details>`).join('') + `</div></div></section>`;
   const spring2027Url = rel(tu, l === 'vi' ? '/vi/di-le-dau-nam-2027/' : '/' + l + '/vietnam-spring-temple-pilgrimage-2027/'); const traCuuBtn = l === 'vi' ? `<a class="nut phu" href="${rel(tu, '/vi/xong-dat-xuat-hanh-2027/')}" style="white-space:nowrap">🧭 Xông đất &amp; Xuất hành 2027</a><a class="nut phu" href="${rel(tu, '/vi/van-khan/')}" style="white-space:nowrap">Kho văn khấn 2027</a><a class="nut phu" href="${rel(tu, '/vi/tra-cuu-di-le-2027/')}" style="white-space:nowrap">Tra cứu lịch tiệc →</a>` : ''; const spring2027Banner = `<div style="background:linear-gradient(135deg,rgba(140,28,28,.92),rgba(58,20,16,.95));border:1px solid #e6b552;border-radius:14px;padding:16px 20px;margin:0 0 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div><b style="color:#f6dc96;font-size:1.08rem;display:block">${en0(l, 'Spring Pilgrimage 2027 — Verified Đạo Mẫu Calendar', 'Đi Lễ Đầu Năm Đinh Mùi 2027 & Lịch Tiệc Tứ Phủ', '2027越南春节祈福与四府庙会公历指南')}</b><span style="color:#eadccd;font-size:.93rem">${en0(l, 'Tết 06 Feb 2027 · First Full Moon 20 Feb · Phủ Dầy 09 Apr · Top 6 Temples', 'Tết 06/02/2027 · Rằm 20/02 · Hội Phủ Dầy 09/04 · 6 đền phủ lớn nhất & bài khấn chuẩn', '春节2月6日 · 上元节2月20日 · 府曳庙会4月9日 · 六大圣殿')}</span></div><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="nut" href="${spring2027Url}" style="white-space:nowrap">${en0(l, 'Open 2027 Guide →', 'Xem cẩm nang 2027 →', '查看2027指南 →')}</a>${traCuuBtn}</div></div>`; const baiviet = POSTS[l].length ? `<section class="cach" id="di-san"><div class="wrap">${spring2027Banner}<h2>${en0(l, 'Learn about Đạo Mẫu', 'Tìm hiểu Đạo Mẫu', '了解越南母道')}</h2><ol class="bv">` + POSTS[l].slice(0, 4).map(p => `<li><a href="${rel(tu, U.post(l, p.slug))}"><b>${esc(p.title)}</b><span>${esc(p.description || '')}</span></a></li>`).join('') + `</ol><p style="display:flex;flex-wrap:wrap;gap:12px"><a class="nut" href="${rel(tu, U.posts(l))}">${en0(l, 'View all articles (' + POSTS[l].length + ')', 'Xem tất cả bài viết (' + POSTS[l].length + ')', '查看全部文章（' + POSTS[l].length + '）')} →</a><a class="nut phu" href="${rel(tu, U.glossary(l))}">${en0(l, 'Đạo Mẫu Glossary (18 Terms)', 'Từ điển thuật ngữ Đạo Mẫu (18 mục)', '越南母道术语词典（18条）')} →</a><a class="nut phu" href="${rel(tu, U.festivals(l))}">${en0(l, 'Festival Calendar 2026–2028', 'Lịch Tiệc Âm–Dương 2026–2028', '庙会日历 2026–2028')} →</a><a class="nut phu" href="${rel(tu, U.map(l))}">${en0(l, '100 Sacred Shrines Map', 'Bản đồ 100 Đền Phủ', '100座古庙地图')} →</a><a class="nut phu" href="${rel(tu, U.dataset(l))}">${en0(l, 'Open Dataset (JSON/CSV)', 'Kho Dữ liệu Mở (JSON/CSV)', '开放数据集')} →</a></p></div></section>` : '';
-  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet: baiviet + homeFaqHtml, ngu: nutNgu(l, Object.fromEntries(LANGS.map(x => [x, U.home(x)])), tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/') + '?ngu=' + l, luaUrl: rel(tu, '/lua/') + '?ngu=' + l, /* 03/12: game song ngữ, vào từ trang EN thì game tiếng Anh */ tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
+  let s = TPL.replace(/\{\{(\w+)\}\}/g, (m, k) => ({ lang: l, baiviet: baiviet + homeFaqHtml, ngu: nutNgu(l, Object.fromEntries(LANGS.map(x => [x, U.home(x)])), tu), ds, tatca, aboutUrl: rel(tu, U.about(l)), plUrl: rel(tu, '/pl/') + '?ngu=' + l, luaUrl: rel(tu, '/lua/') + '?ngu=' + l, hvUrl: rel(tu, '/hv/'), /* 03/12: game song ngữ, vào từ trang EN thì game tiếng Anh */ tiktok: String(S.tiktok || '').replace(/['\\<]/g, ''), privacyUrl: rel(tu, U.privacy(l)), termsUrl: rel(tu, U.terms(l)) })[k] ?? C[k] ?? m);
   s = thay(s, '<!--SEO-->', '<!--/SEO-->', dau(h, url, '/web/img/og.jpg', l, alt, ld));
   ghi(tu.slice(1) + 'index.html', s);
   sitemap.push({ alt, pri: '1.0' });
@@ -487,7 +490,9 @@ for (const d of ['pl', 'lua']) { if (!fs.existsSync(path.join(R, d))) continue;
   for (const f of fs.readdirSync(path.join(R, d)).filter(f => /\.(js|html)$/.test(f))) { const p = d + '/' + f, s0 = doc(p), s1 = s0.replace(/(['"`])\.\.\/\?(game=1)/g, '$1../cb?$2').replace(/(['"`])\.\.\/index\.html\?(game=1)/g, '$1../cb?$2'); if (s1 !== s0) ghi(p, s1); } }
 const GAME_SEO = {
   pl: { url: DOM + '/pl/', title: 'Game Hầu Đồng Online – Sân Đền Tương Tác Đạo Mẫu | ADELA', description: 'Chơi game hầu đồng online miễn phí: tạo nhân vật, dạo sân đền cùng mọi người và vào Điện Tam Tòa Thánh Mẫu trải nghiệm diễn xướng văn hóa UNESCO bằng tiếng Việt, Anh và Trung.' },
-  lua: { url: DOM + '/lua/', title: 'Game Việc Đền 3D – Trò Chơi Văn Hóa Đạo Mẫu | ADELA', description: 'Chơi 13 mini-game 3D việc đền văn hóa Đạo Mẫu miễn phí trên trình duyệt: dập lửa vàng mã, dọn chiếu, quét lá sân đền và sắp mâm lễ.' }
+  lua: { url: DOM + '/lua/', title: 'Game Việc Đền 3D – Trò Chơi Văn Hóa Đạo Mẫu | ADELA', description: 'Chơi 13 mini-game 3D việc đền văn hóa Đạo Mẫu miễn phí trên trình duyệt: dập lửa vàng mã, dọn chiếu, quét lá sân đền và sắp mâm lễ.' },
+  /* 28/12: Học viện Đạo Mẫu (/hv) – tập giá hầu trước camera, chấm điểm */
+  hv: { url: DOM + '/hv/', title: 'Học Viện Đạo Mẫu – Học Diễn Xướng Hầu Đồng Trước Camera | ADELA', description: 'Học từng bước 23 giá hầu Đạo Mẫu trước camera: xem mẫu, tập động tác chấm điểm theo lề lối, trả lời câu hỏi kiến thức rồi thi trọn giá. Miễn phí Tam Tòa Thánh Mẫu và Quan Lớn Đệ Nhất.' }
 };
 for (const [d, m] of Object.entries(GAME_SEO)) {
   const fp = d + '/index.html';
@@ -541,6 +546,7 @@ Website văn hóa song ngữ giới thiệu tín ngưỡng thờ Mẫu Tam phủ
 - [About & sources](${DOM}/en/about/) · [Giới thiệu & nguồn tư liệu](${DOM}/vi/gioi-thieu/)
 - [Interactive Temple Courtyard & Hầu Đồng Experience](${DOM}/pl/): create a character and follow a ritual inside each shrine
 - [3D Temple Chores Mini-Games](${DOM}/lua/)
+- [Đạo Mẫu Academy · Học viện Đạo Mẫu](${DOM}/hv/): learn hầu đồng ritual steps in front of your camera, scored by lề lối, with a final exam (Vietnamese)
 - [Privacy Policy](${DOM}/en/privacy/) · [Terms](${DOM}/en/terms/)
 - [中文首页](${DOM}/zh/)：越南母道（三府圣母信仰）中文介绍，${w.DM_GIA.length}位神驾的传说与上童仪式 · [关于本站](${DOM}/zh/about/)
 - [Full Structured Knowledge Base for AI (llms-full.txt)](${DOM}/llms-full.txt)
@@ -559,7 +565,7 @@ const llmsFull = [
   '',
   '## Official Channels & Entity Verification',
   `- Website: ${DOM}/en/ (EN) | ${DOM}/vi/ (VI) | ${DOM}/zh/ (ZH)`,
-  `- Interactive Temple Experience: ${DOM}/pl/ | 3D Temple Mini-Games: ${DOM}/lua/`,
+  `- Interactive Temple Experience: ${DOM}/pl/ | 3D Temple Mini-Games: ${DOM}/lua/ | Đạo Mẫu Academy (camera practice): ${DOM}/hv/`,
   '- Publisher: ADELA Building JSC (https://adela.com.vn) · Email: lienhe@adela.com.vn',
   SAME.length ? `- Official Profiles: ${SAME.join(' | ')}` : '',
   '',
@@ -609,7 +615,7 @@ https://:version.dien-hau-dong.pages.dev/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com https://static.cloudflareinsights.com https://translate.google.com https://translate.googleapis.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://tunglinh5100-byte.github.io https://*.supabase.co; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co wss://ws.eulerstream.com ws://localhost:21213 https://script.google.com https://script.googleusercontent.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://cloudflareinsights.com https://ntfy.sh https://cdn.jsdelivr.net https://unpkg.com https://*.tile.openstreetmap.org; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com https://static.cloudflareinsights.com https://translate.google.com https://translate.googleapis.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://www.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https://translate.google.com https://tunglinh5100-byte.github.io https://*.supabase.co; connect-src 'self' data: blob: https://storage.googleapis.com https://docs.google.com https://*.googleusercontent.com https://*.supabase.co wss://*.supabase.co wss://ws.eulerstream.com ws://localhost:21213 https://script.google.com https://script.googleusercontent.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://cloudflareinsights.com https://ntfy.sh https://cdn.jsdelivr.net https://unpkg.com https://*.tile.openstreetmap.org; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'
 
 # Công cụ nội bộ (điều khiển live, cài quà, tạo đền): không cho Google lấy
 /xa*
