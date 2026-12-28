@@ -706,15 +706,23 @@ function huongLai() { if (!LAI.on) return ''; if (PHA !== 'chuyen' || !CHG) retu
    Bật: ?lai=1, phím C, hoặc nút "Camera tài xế" trên bảng điều khiển /dl/dk. */
 const LAI = { on: false, mo: false, hl: null, vid: null, goc: 0, gocTho: 0, thay: 0, loi: '', tLast: -1 };
 async function batLai() { if (LAI.on || LAI.mo) return; LAI.mo = true; LAI.loi = '';
-  try {
-    if (!LAI.hl) { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
-      const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
-      try { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
+  try { // 28/12 anh Linh: mở camera trước cho hình chủ live hiện ngay, bộ nhận tay tải sau
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
     const v = LAI.vid || document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = s; await v.play(); LAI.vid = v; LAI.on = true;
-    noi('Tài xế đã vào chỗ. Nghiêng vô lăng sang phải để xe chạy, đến trạm thì trả lái thẳng để đỗ xe.');
-  } catch (e) { LAI.loi = String(e && e.message || e); console.warn('camera tài xế', e); }
-  LAI.mo = false; }
+  } catch (e) { LAI.loi = 'camera: ' + String(e && e.message || e); console.warn('camera tài xế', e); LAI.mo = false; return; }
+  LAI.mo = false;
+  try { if (!LAI.hl) { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
+      const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
+      try { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
+  } catch (e) { LAI.loi = 'nhận tay: ' + String(e && e.message || e); console.warn('bộ nhận tay', e); } }
+function veCamGoc() { // 28/12 anh Linh: khung camera chủ live ở góc trên đầu xe (phía trước bên phải), luôn hiện khi bật camera
+  if (!LAI.on || !LAI.vid || LAI.vid.readyState < 2) return; const v = LAI.vid, bw = 250, bh = 200, bx = W - 46 - bw, by = 1000, vw = v.videoWidth, vh = v.videoHeight, sw = Math.min(vw, vh * bw / bh), sh = sw * bh / bw;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 16; x.fillStyle = '#1a0806'; rr(bx - 6, by - 6, bw + 12, bh + 12, 22); x.fill(); x.restore();
+  x.save(); rr(bx, by, bw, bh, 16); x.clip(); x.translate(bx + bw, by); x.scale(-1, 1); x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, bw, bh); x.restore();
+  x.strokeStyle = '#f0c24a'; x.lineWidth = 5; rr(bx, by, bw, bh, 16); x.stroke();
+  x.fillStyle = '#b3201a'; rr(bx + 12, by - 16, 112, 32, 16); x.fill(); x.strokeStyle = '#f0c24a'; x.lineWidth = 2.5; rr(bx + 12, by - 16, 112, 32, 16); x.stroke(); chu('🚌 TÀI XẾ', bx + 68, by, 18, '#ffe9a0', { w: 900 });
+  // vô lăng nhỏ xoay theo tay ở góc dưới khung
+  x.save(); x.translate(bx + bw - 40, by + bh - 40); x.rotate(LAI.goc * Math.PI / 180); x.strokeStyle = 'rgba(20,20,24,.85)'; x.lineWidth = 7; x.beginPath(); x.arc(0, 0, 24, 0, 7); x.stroke(); x.lineWidth = 5; x.beginPath(); x.moveTo(-24, 0); x.lineTo(24, 0); x.moveTo(0, 0); x.lineTo(0, 24); x.stroke(); x.fillStyle = '#b3201a'; x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill(); x.restore(); }
 function tatLai() { LAI.on = false; try { LAI.vid.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {} }
 function nhanTay() { if (!LAI.on || !LAI.hl || !LAI.vid || LAI.vid.readyState < 2 || LAI.vid.currentTime === LAI.tLast) return; LAI.tLast = LAI.vid.currentTime;
   try { const L = LAI.hl.detectForVideo(LAI.vid, performance.now()).landmarks || [];
@@ -737,7 +745,7 @@ function veTaiXe(X, Y, L) { // hình camera chủ live ngồi ghế lái + vô l
   x.strokeStyle = laiCo() ? '#1a1a1e' : '#555'; x.lineWidth = 8; x.beginPath(); x.arc(0, 0, 30, 0, 7); x.stroke();
   x.lineWidth = 6; x.beginPath(); x.moveTo(-30, 0); x.lineTo(30, 0); x.moveTo(0, 0); x.lineTo(0, 30); x.stroke(); x.fillStyle = '#b3201a'; x.beginPath(); x.arc(0, 0, 8, 0, 7); x.fill();
   x.restore(); }
-if (Q.get('lai') === '1') batLai();
+if (Q.get('lai') !== '0') batLai(); // bật camera luôn khi mở màn live (?lai=0 để không bật)
 addEventListener('keydown', e => { if (e.key === 'c' || e.key === 'C') LAI.on ? tatLai() : batLai(); });
 
 /* ---------- vòng lặp ---------- */
@@ -784,7 +792,7 @@ function khung(now) {
   S += v * dt; quay += v * dt / 44;
   const st = trangThai(), g = st.gio;
   muaManh += ((SU_DANG && SU_DANG.loai === 'mua' ? 1 : 0) - muaManh) * Math.min(1, dt * 1.5);
-  if (st.pha === 'le') { veSanDen(CHG.t, CH.den[st.i]); veHangQua(); veTL(st); veMoc(); veCTA(st); veTimBay(); xChay -= 170 * dt; requestAnimationFrame(khung); return; }
+  if (st.pha === 'le') { veSanDen(CHG.t, CH.den[st.i]); veCamGoc(); veHangQua(); veTL(st); veMoc(); veCTA(st); veTimBay(); xChay -= 170 * dt; requestAnimationFrame(khung); return; }
   veNen(S, g); veCayXa(S, g);
   const DICH = 560; let congX = null, cong = null, laBen = false;
   if (st.ben) { congX = DICH; laBen = true; }
@@ -809,7 +817,7 @@ function khung(now) {
   if (loai === 'lop') chu('💨🔧', 260, Y_DUONG + 200 + Math.sin(tg * 8) * 6, 46, '#fff', {});
   if (loai === 'xang') chu('⛽', 1010, Y_DUONG + 20 + Math.sin(tg * 6) * 5, 56, '#fff', {});
   if (muaManh > .02) veMua(muaManh);
-  veHangQua(); veTL(st); veMoc(); veGiua(st); veCTA(st); veTimBay();
+  veCamGoc(); veHangQua(); veTL(st); veMoc(); veGiua(st); veCTA(st); veTimBay();
   xChay -= 170 * dt;
   requestAnimationFrame(khung);
 }
