@@ -41,7 +41,7 @@ input,select{padding:9px 11px;border-radius:10px;border:1px solid #d4a64a;backgr
 #tg{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:8;font:800 12.5px "Be Vietnam Pro",sans-serif;color:#ffe9b8;background:rgba(40,6,6,.85);border:1px solid #d4a64a;border-radius:10px;padding:5px 9px;display:none;cursor:pointer;max-width:70vw}#tg.loi{color:#ffd0a0;border-color:#ff7a5a}
 </style>
 </head>
-<body><div id="banVer">Học viện · bản 18/12 · 3D khớp 2D</div>
+<body><div id="banVer">Học viện · bản 28/12</div>
 <canvas id="cv"></canvas>
 <video id="vid" playsinline muted autoplay></video>
 <button class="nc" id="bTruoc"></button><button class="nc" id="bSau"></button><button class="nc" id="bAn"></button>
@@ -917,9 +917,10 @@ const fmtG = x => Math.floor(Math.max(0, x) / 60) + ':' + String(Math.floor(Math
 const KHONG_LAP = ['thinh', 'thayao', 'xe', 'loc'], DAU_VIEC = ['dung', 'ngoi', 'nhan', 'chungdo', 'tau_chung', 'radau', 'camloc'];
 async function thiCuoi(gi) { const TL = (window.THI_TL || {})[GIA[gi].ten]; if (!TL || !TL.length) return hauTheo(gi, true);
   batDauLop(); anMan(); HV.lan++; luuHV(); const g = GIA[gi]; try { speechSynthesis.cancel(); } catch (e) {} AU.pause();
-  const tong = TL.reduce((a, x) => a + x[2] - x[1], 0), daQua = TL.map((x, i) => TL.slice(0, i).reduce((a, y) => a + y[2] - y[1], 0)); datBuoc(gi, 0); MAU = null;
+  const tong = TL.reduce((a, x) => a + x[2] - x[1], 0), daQua = TL.map((x, i) => TL.slice(0, i).reduce((a, y) => a + y[2] - y[1], 0)); datBuoc(gi, 0); AU.pause(); MAU = null;   /* 28/12: datBuoc tự phát nhạc bước 1 → phải tắt, không thì chạy chồng 2 bài */
   const bat = await new Promise(res => { $('pn').innerHTML = `<div class="nhan">🏆 BÀI THI CUỐI · HẦU TRỌN GIÁ</div><h2>${esc(g.ten)}</h2><p>Hầu trọn một giá liền mạch theo nhạc văn, y như hầu trên livestream — dài khoảng <b>${fmtG(tong)}</b> phút. Nhạc chạy liền từ đầu tới cuối, không dừng chờ.</p><p>Cô 3D trên màn hình làm mẫu đúng theo nhạc: nhạc tới đoạn nào, hầu đoạn ấy. Không có chữ hướng dẫn, không có câu hỏi. Làm chậm rãi, dứt khoát, đúng nhịp — mỗi động tác chỉ được tính trong lúc nhạc đang tới đoạn đó.</p><button class="nut" id="bOk">🪷 Bắt đầu hầu</button><button class="nut phu" id="bVe">← Về giáo trình</button>`; $('bOk').onclick = () => res(true); $('bVe').onclick = () => res(false); });
   if (!bat) { trangGia(gi); return; }
+  AU.pause(); if (window.__GA) try { __GA.pause(); } catch (e) {}
   const H = HAU = { gi, thi: true, tl: TL, dung: false, bk: {}, bi: -1, a: null, el: 0, hetT: 0 }; H.conLai = () => H.hetT - H.el;
   $('pn').innerHTML = `<div class="nhan">🏆 BÀI THI CUỐI · ${esc(g.ten)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px"><b id="tBuoc" style="font-size:17px"></b><span id="tMini"></span></div><canvas class="clipthi" id="clipCv" width="270" height="480"></canvas><div class="vach"><i id="tVach"></i></div><div class="goiy" id="tGio"></div><button class="nut phu nho2" id="bDungT">⏹ Dừng bài thi</button>`;
   $('bDungT').onclick = () => { H.dung = true; };
@@ -935,7 +936,7 @@ async function thiCuoi(gi) { const TL = (window.THI_TL || {})[GIA[gi].ten]; if (
   const tSeg = () => { const a = H.a, x = TL[si], w = (performance.now() - H.w0) / 1000; if (a && !a.error && a.readyState >= 2 && !a.paused) { const v = a.currentTime - x[1]; if (v > -1 && v < w + 3) return Math.max(0, v); } return w; };
   await new Promise(done => { batSeg(0); const tick = () => { if (H.dung || HAU !== H) return done(); const x = TL[si], a = H.a; let v = tSeg();
       if (v >= x[2] - x[1] - .05 || (a && a.ended && v > 1)) { if (si + 1 >= TL.length) return done(); batSeg(si + 1); v = 0; }
-      H.el = daQua[si] + v; const now = performance.now();
+      if (!AU.paused) AU.pause(); H.el = daQua[si] + v; const now = performance.now();
       if (now - ve > 250 && $('tGio')) { ve = now; let ok = 0, n = 0; for (const b of Object.values(H.bk)) { ok += b.ok; n += b.n; } $('tVach').style.width = Math.round(H.el / tong * 1000) / 10 + '%'; $('tGio').textContent = `⏱ ${fmtG(H.el)} / ${fmtG(tong)} · ✨ ${ok}/${n} động tác đạt`;
         const k = TH && TH.ds[TH.i]; if (k !== viec) { viec = k; $('tMini').innerHTML = k ? anhViec(k, TH.ben) : ''; } }
       setTimeout(tick, 100); }; tick(); });
