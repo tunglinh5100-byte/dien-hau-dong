@@ -14,32 +14,102 @@ html,body{height:100%;background:#120806;overflow:hidden}
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<script src="chuyen.js?v=1"></script>
+<script src="chuyen.js?v=2"></script>
 <script>
-/* Đi lễ cuối năm – xe khách 29 chỗ chở đoàn đi lễ, mỗi chuyến 4–6 đền theo cung đường, từ sáng đến tối.
-   ?chuyen=N chọn chuyến · phím ← → đổi chuyến · Space dừng/chạy */
+/* Đi lễ cuối năm – xe khách 29 chỗ chở đoàn đi lễ.
+   Luật (anh Linh 28/12/2026): mỗi chuyến bắt đầu ở BẾN KHỞI HÀNH, có 40 giây để khán giả bình luận tên ĐỀN / TỈNH / tên CÁC NGÀI.
+   Ai bình luận đều được lên xe (29 chỗ). Tên được nhắc nhiều nhất quyết định chuyến đi: 6 đền liền nhau trên cùng tuyến đường.
+   Tên đền / tỉnh chưa có trong danh sách được ghi vào "Sổ đề xuất" để kiểm tra sau phiên live (?dexuat=1 để xem).
+   Bình luận lấy từ TikFinity (ws://localhost:21213). ?thu=1: phím T bơm bình luận thử (chỉ để kiểm tra, không dùng khi live). */
 const cv = document.getElementById('c'), x = cv.getContext('2d'), W = 1080, H = 1920;
 const SANS = '"Be Vietnam Pro", Roboto, system-ui, sans-serif', SERIF = '"Noto Serif", "DejaVu Serif", Georgia, serif';
 function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; }
 addEventListener('resize', fit); fit();
 const Q = new URLSearchParams(location.search);
-let ci = Math.max(0, Math.min(CHUYEN.length - 1, (+Q.get('chuyen') || 1) - 1));
+const T_BEN = +(Q.get('ben') || 40), T_CHOT = 6, T_CHAY = 8, T_VAO = 4, T_DUNG = 10, T_DIEM = T_CHAY + T_VAO + T_DUNG, SO_CHO = 29, SO_DEN = 6;
+const GIO_DAU = 7, GIO_CUOI = 19.5;
+function gioDiem(i, n) { return GIO_DAU + (GIO_CUOI - GIO_DAU) * i / Math.max(1, n - 1); }
+function hh(g) { let h = Math.floor(g), m = Math.round((g - h) * 60 / 5) * 5; if (m >= 60) { h++; m -= 60; } return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
 
-/* ---------- lịch trình: mỗi điểm dừng = chạy 8s · vào trạm 4s · dừng lễ 10s ---------- */
-const T_CHAY = 8, T_VAO = 4, T_DUNG = 10, T_DIEM = T_CHAY + T_VAO + T_DUNG;
-const GIO_DAU = 6.5, GIO_CUOI = 19.5;
-function gioDiem(i, n) { return n < 2 ? 9 : GIO_DAU + (GIO_CUOI - GIO_DAU) * i / (n - 1); }
-function hh(g) { const h = Math.floor(g), m = Math.round((g - h) * 60 / 5) * 5; return String(h + (m >= 60 ? 1 : 0)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
-let t = 0, dung = false, last = performance.now();
-function trangThai() {
-  const C = CHUYEN[ci], n = C.den.length, tong = n * T_DIEM + 6;
-  let u = t % tong; if (u >= n * T_DIEM) return { C, n, i: n - 1, pha: 'het', k: (u - n * T_DIEM) / 6, gio: GIO_CUOI + 0.6 };
-  const i = Math.floor(u / T_DIEM); u -= i * T_DIEM;
-  const g0 = i ? gioDiem(i - 1, n) + 0.4 : GIO_DAU - 0.6, g1 = gioDiem(i, n);
-  if (u < T_CHAY) return { C, n, i, pha: 'chay', k: u / T_CHAY, gio: g0 + (g1 - g0) * (u / (T_CHAY + T_VAO)) };
-  if (u < T_CHAY + T_VAO) { const k = (u - T_CHAY) / T_VAO; return { C, n, i, pha: 'vao', k, gio: g0 + (g1 - g0) * ((T_CHAY + (u - T_CHAY)) / (T_CHAY + T_VAO)) }; }
-  const k = (u - T_CHAY - T_VAO) / T_DUNG; return { C, n, i, pha: 'dung', k, gio: g1 + 0.4 * k };
+/* ---------- nhận diện bình luận ---------- */
+const bo = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const TINH = [...new Set(DEN.map(d => d.tinh))];
+const TINH_KHAC = ['An Giang', 'Bà Rịa Vũng Tàu', 'Bạc Liêu', 'Bắc Kạn', 'Bến Tre', 'Bình Định', 'Bình Dương', 'Bình Phước', 'Bình Thuận', 'Cà Mau', 'Cần Thơ', 'Đà Nẵng', 'Đắk Lắk', 'Đắk Nông', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hậu Giang', 'Hồ Chí Minh', 'Sài Gòn', 'Huế', 'Thừa Thiên Huế', 'Khánh Hòa', 'Kiên Giang', 'Kon Tum', 'Lai Châu', 'Lâm Đồng', 'Long An', 'Ninh Thuận', 'Phú Yên', 'Quảng Nam', 'Quảng Ngãi', 'Quảng Ninh', 'Quảng Trị', 'Sóc Trăng', 'Sơn La', 'Tây Ninh', 'Tiền Giang', 'Trà Vinh', 'Vĩnh Long'];
+const KHOA_DEN = DEN.map(d => bo(d.ten).replace(/^(quan the di tich |den tho |den |phu |dong )/, '').replace(/^den /, ''));
+const TEN_QUEN = [['phu day', 67], ['phu giay', 67], ['tien huong', 67], ['van cat', 70], ['den song', 95], ['song son', 95], ['bac le', 47], ['bao ha', 60], ['tay ho', 20], ['den kiep bac', 25], ['kiep bac', 25], ['suoi mo', 1], ['den con', 81], ['chua kho', 123], ['den tran nam dinh', 75], ['den dau', 77], ['dong cuong', 121], ['den sinh', 31], ['mau phu cat', 96], ['phu cat', 96], ['den thuong lao cai', 62]];
+const DAU_DEN = /\b(den|phu|dien|mieu|dong|chua|am|linh tu)\b/;
+function nhan(txt) { // -> {k, nhan, loai} | {la: tên lạ} | null
+  let c = ' ' + bo(txt).replace(/\b(ong|hoang|co|chau|quan|cau) (\d+)\b/g, (m, a, n) => a + ' ' + n) + ' ';
+  if (c.trim().length < 3) return null;
+  // 1) tên đền (khoá dài nhất khớp)
+  let best = -1, bl = 0; KHOA_DEN.forEach((k, i) => { if (k.length >= 3 && c.includes(' ' + k + ' ') && k.length > bl) { best = i; bl = k.length; } });
+  if (best >= 0 && (bl >= 5 || DAU_DEN.test(c))) return { k: 'd' + best, nhan: DEN[best].ten, loai: 'den', d: [best] };
+  // 1b) tên gọi quen của đền / quần thể
+  for (const [k, stt] of TEN_QUEN) if (c.includes(' ' + k + ' ')) { const i = DEN.findIndex(d => d.stt === stt); if (i >= 0) return { k: 'd' + i, nhan: DEN[i].ten, loai: 'den', d: [i] }; }
+  // 2) tên các Ngài
+  for (const n of NGAI) for (const a of n.a) if (c.includes(' ' + a + ' ')) return { k: 'n' + n.ten, nhan: n.ten, loai: 'ngai', d: n.d };
+  // 3) tỉnh
+  for (const t of TINH) { const b = bo(t); if (c.includes(' ' + b + ' ')) return { k: 't' + t, nhan: t, loai: 'tinh', d: DEN.map((d, i) => d.tinh === t ? i : -1).filter(i => i >= 0) }; }
+  for (const t of TINH_KHAC) if (c.includes(' ' + bo(t) + ' ')) return { la: t };
+  if (best >= 0) return { k: 'd' + best, nhan: DEN[best].ten, loai: 'den', d: [best] };
+  if (DAU_DEN.test(c) && c.trim().split(' ').length <= 8) return { la: String(txt).trim().slice(0, 60) };
+  return null;
 }
+
+/* ---------- sổ đề xuất (tên chưa có) – lưu trên máy live để kiểm tra sau phiên ---------- */
+function soDeXuat() { try { return JSON.parse(localStorage.getItem('dl_dexuat') || '{}'); } catch (e) { return {}; } }
+function ghiDeXuat(ten, ai) { try { const s = soDeXuat(), k = ten.toLowerCase(); s[k] = s[k] || { ten, n: 0, ai: [], lan: new Date().toISOString() }; s[k].n++; if (s[k].ai.length < 20 && !s[k].ai.includes(ai)) s[k].ai.push(ai); localStorage.setItem('dl_dexuat', JSON.stringify(s)); } catch (e) {} }
+
+/* ---------- dựng chuyến 6 đền quanh tên được chọn ---------- */
+function dungChuyen(ung) { // ung: {loai, d:[idx], nhan} -> danh sách 6 chỉ số đền liền nhau trên cùng tuyến
+  let tot = null, diem = -1;
+  for (let s = 0; s + SO_DEN <= DEN.length; s++) {
+    if (DEN[s].c !== DEN[s + SO_DEN - 1].c) continue;
+    const cua = ung.d.filter(i => i >= s && i < s + SO_DEN);
+    if (!cua.length) continue;
+    const giua = Math.abs((s + 2.5) - cua.reduce((a, b) => a + b, 0) / cua.length); // ưu tiên đền được chọn nằm giữa chuyến
+    const dd = cua.length * 10 - giua;
+    if (dd > diem) { diem = dd; tot = s; }
+  }
+  if (tot === null) tot = 0;
+  return Array.from({ length: SO_DEN }, (_, j) => tot + j);
+}
+function tenCung(ds) { const t = [...new Set(ds.map(i => DEN[i].tinh))]; return t.length > 3 ? t.slice(0, 3).join(' – ') + '…' : t.join(' – '); }
+
+/* ---------- trạng thái phiên ----------
+   Ai bình luận tên đền / tỉnh / các Ngài đều lên xe (cả lúc ở bến lẫn lúc xe đang chạy).
+   Ghế + kính xe hiện ảnh đại diện + tên, xếp theo số lần bình luận; cứ 10 giây đổi 1 lượt để ai cũng được ngồi. */
+const MAU_AO = ['#c0392b', '#1f6fb2', '#2e8b57', '#8e44ad', '#d35400', '#16a085', '#b8860b', '#c2185b', '#455a64', '#6d4c41'];
+const GHE = 6, T_LUOT = 10;
+let soChuyen = 0, PHA = 'ben', tPha = 0, CH = null, phieu = {}, phieuSau = {}, khach = new Map(), moi = [], keoDai = false, luot = 0, tLuot = 0;
+const ANH = new Map(); // url -> Image
+function anh(url) { if (!url) return null; let im = ANH.get(url); if (!im) { im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer'; im.src = url; ANH.set(url, im); } return im.complete && im.naturalWidth ? im : null; }
+function datPha(p) { PHA = p; tPha = 0; }
+function moBen() { soChuyen++; datPha('ben'); phieu = phieuSau; phieuSau = {}; keoDai = false; moi = []; luot = 0; tLuot = 0;
+  for (const v of khach.values()) v.moi = false; CH = { so: soChuyen, den: [], cung: '', ghe: [] }; }
+function binhLuan(ai, txt, avt) {
+  ai = String(ai || 'khách').slice(0, 18); const u = nhan(txt);
+  if (u && u.la) ghiDeXuat(u.la, ai);
+  if (!u) return; // chỉ bình luận có tên đền / tỉnh / Ngài (hoặc đề xuất đền) mới tính lên xe
+  let v = khach.get(ai);
+  if (!v) { v = { ai, n: 0, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); v.moi = true; }
+  v.n++; if (avt) v.avt = avt; v.tLast = performance.now();
+  if (!u.la) { const bang = PHA === 'ben' ? phieu : phieuSau; if (v.u && bang[v.u.k] && v.bang === bang) bang[v.u.k].n--; bang[u.k] = bang[u.k] || { u, n: 0 }; bang[u.k].n++; v.u = u; v.bang = bang; }
+  moi.unshift({ ai, txt: u.la ? u.la + ' · đề xuất' : u.nhan, t: performance.now(), avt: v.avt }); moi = moi.slice(0, 5);
+}
+function gheLuot() { // xếp theo số lần bình luận, chia lượt 12 ghế
+  const ds = [...khach.values()].sort((a, b) => b.n - a.n || a.t0 - b.t0), so = Math.max(1, Math.ceil(ds.length / GHE));
+  return { ds: ds.slice((luot % so) * GHE, (luot % so) * GHE + GHE), so, tong: ds.length };
+}
+function chotChuyen() {
+  const xep = Object.values(phieu).filter(p => p.n > 0).sort((a, b) => b.n - a.n);
+  let ung = xep.length ? xep[0].u : null;
+  if (!ung) { const s = ((soChuyen - 1) * SO_DEN) % (DEN.length - SO_DEN); ung = { loai: 'mac', d: [s + 2], nhan: DEN[s + 2].ten }; }
+  const ds = dungChuyen(ung);
+  CH.den = ds.map(i => DEN[i]); CH.cung = tenCung(ds); CH.chon = ung; CH.phieu = xep.length ? xep[0].n : 0; CH.xep = xep.slice(0, 3);
+  datPha('chot');
+}
+moBen();
 
 /* ---------- màu trời theo giờ ---------- */
 const MAU_TROI = [ // giờ, trên, dưới
@@ -71,7 +141,7 @@ function veNen(S, g) {
   if (dem < .7) { const rg = x.createRadialGradient(sx, sy, 10, sx, sy, 120); rg.addColorStop(0, 'rgba(255,240,190,.95)'); rg.addColorStop(.35, 'rgba(255,210,120,.45)'); rg.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = rg; x.fillRect(sx - 130, sy - 130, 260, 260); x.fillStyle = g > 16.5 || g < 7.5 ? '#ffb15a' : '#fff6d8'; x.beginPath(); x.arc(sx, sy, 42, 0, 7); x.fill(); }
   else { x.fillStyle = '#f4f0d8'; x.beginPath(); x.arc(860, 740, 38, 0, 7); x.fill(); x.fillStyle = lerpC(a, b, .25); x.beginPath(); x.arc(876, 730, 34, 0, 7); x.fill(); }
   // mây trôi
-  x.fillStyle = 'rgba(255,255,255,' + (0.75 - dem * .6) + ')'; for (let i = 0; i < 5; i++) { const cx = ((i * 260 - S * .04 - t * 6) % 1400 + 1400) % 1400 - 160, cy = 660 + (i * 97) % 220; for (const [ox, oy, r] of [[0, 0, 34], [34, -14, 40], [72, 0, 32], [36, 10, 36]]) { x.beginPath(); x.arc(cx + ox, cy + oy, r, 0, 7); x.fill(); } }
+  x.fillStyle = 'rgba(255,255,255,' + (0.75 - dem * .6) + ')'; for (let i = 0; i < 5; i++) { const cx = ((i * 260 - S * .04 - tg * 6) % 1400 + 1400) % 1400 - 160, cy = 660 + (i * 97) % 220; for (const [ox, oy, r] of [[0, 0, 34], [34, -14, 40], [72, 0, 32], [36, 10, 36]]) { x.beginPath(); x.arc(cx + ox, cy + oy, r, 0, 7); x.fill(); } }
   // núi xa
   const tint = (c1, c2) => lerpC(c1, c2, dem * .75);
   x.fillStyle = tint('#7f9fc0', '#1a2346'); x.beginPath(); x.moveTo(0, Y_DUONG - 120);
@@ -157,7 +227,8 @@ function veHanhLy(k, X, Y, w, mau) {
   x.restore();
 }
 const XE_X = 120, XE_W = 860, XE_Y = Y_DUONG + 40; // đáy thân xe ≈ XE_Y + 190
-function veXe(g, quay, nay, C) {
+function bongNguoi(ax, ay, r, ao) { x.fillStyle = '#e9dcc4'; x.fillRect(ax - r, ay - r, r * 2, r * 2); x.fillStyle = ao; x.beginPath(); x.ellipse(ax, ay + r * .95, r * .8, r * .62, 0, 0, 7); x.fill(); x.fillStyle = '#c89a78'; x.beginPath(); x.arc(ax, ay - r * .12, r * .36, 0, 7); x.fill(); }
+function veXe(g, quay, nay, C, KHACH, TRUONG) {
   const dem = toi(g), X = XE_X, Y = XE_Y + nay, L = XE_W, Hb = 200;
   x.save();
   // bóng
@@ -175,6 +246,7 @@ function veXe(g, quay, nay, C) {
   // kính lái
   x.fillStyle = lerpC('#2c4a66', '#0c1624', dem); x.beginPath(); x.moveTo(X + L - 120, Y + 14); x.quadraticCurveTo(X + L - 52, Y + 16, X + L - 30, Y + 76); x.lineTo(X + L - 120, Y + 76); x.closePath(); x.fill();
   x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.moveTo(X + L - 104, Y + 20); x.lineTo(X + L - 84, Y + 20); x.lineTo(X + L - 110, Y + 70); x.lineTo(X + L - 116, Y + 70); x.closePath(); x.fill();
+  if (TRUONG) { const ax = X + L - 78, ay = Y + 54, r = 19, im = anh(TRUONG.avt); x.save(); x.beginPath(); x.arc(ax, ay, r, 0, 7); x.clip(); if (im) x.drawImage(im, ax - r, ay - r, r * 2, r * 2); else bongNguoi(ax, ay, r, TRUONG.ao); x.restore(); x.strokeStyle = '#ffd34a'; x.lineWidth = 3; x.beginPath(); x.arc(ax, ay, r, 0, 7); x.stroke(); }
   // biển tuyến trên kính
   x.fillStyle = '#111'; rr(X + L - 118, Y + 16, 76, 22, 4); x.fill(); chu('CHUYẾN ' + String(C.so).padStart(2, '0'), X + L - 80, Y + 27, 12, '#ffb43a', { w: 900 });
   // cửa lên xuống
@@ -185,6 +257,14 @@ function veXe(g, quay, nay, C) {
     x.fillStyle = lerpC('#9cc9e8', '#1e2c48', dem); rr(wx, Y + 16, ww - 10, 100, 8); x.fill();
     if (dem > .25) { x.fillStyle = 'rgba(255,214,140,' + .55 * dem + ')'; rr(wx, Y + 16, ww - 10, 100, 8); x.fill(); }
     x.save(); rr(wx, Y + 16, ww - 10, 100, 8); x.clip();
+    const kh = KHACH[i];
+    if (kh) { // 1 khán giả / ô cửa: ảnh đại diện trên ghế, tên dán trên kính
+      x.fillStyle = '#8b1c16'; rr(wx + 14, Y + 70, ww - 38, 56, 10); x.fill();
+      const ax = wx + (ww - 10) / 2, ay = Y + 66, r = 36, im = anh(kh.avt);
+      x.save(); x.beginPath(); x.arc(ax, ay, r, 0, 7); x.clip();
+      if (im) x.drawImage(im, ax - r, ay - r, r * 2, r * 2); else bongNguoi(ax, ay, r, kh.ao);
+      x.restore(); x.lineWidth = 3; x.strokeStyle = '#ffd34a'; x.beginPath(); x.arc(ax, ay, r, 0, 7); x.stroke();
+    } else
     for (let s = 0; s < 2; s++) { const sx = wx + 12 + s * (ww - 10) / 2; x.fillStyle = '#8b1c16'; rr(sx, Y + 64, (ww - 10) / 2 - 22, 60, 8); x.fill(); x.fillStyle = '#f2efe6'; rr(sx + 4, Y + 66, (ww - 10) / 2 - 30, 16, 5); x.fill();
       chu(String(i * 2 + s + 1).padStart(2, '0'), sx + ((ww - 10) / 2 - 22) / 2, Y + 100, 13, 'rgba(255,230,170,.9)', { w: 800 }); }
     x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.moveTo(wx + 10, Y + 16); x.lineTo(wx + 34, Y + 16); x.lineTo(wx + 6, Y + 110); x.lineTo(wx - 4, Y + 110); x.fill();
@@ -207,81 +287,154 @@ function veXe(g, quay, nay, C) {
   x.restore();
 }
 
+
+/* ---------- bến khởi hành ---------- */
+function veBen(cx, g) {
+  const dem = toi(g), day = Y_DUONG + 4, X = cx - 470, w = 940;
+  const tuong = lerpC('#f3e3bf', '#6a5c44', dem * .8), ngoi = lerpC('#8a2a1c', '#3a1410', dem * .7), vang = lerpC('#f3c24a', '#9a7a2a', dem * .6);
+  // nhà chờ
+  x.fillStyle = tuong; x.fillRect(X + 40, day - 330, w - 80, 330);
+  x.fillStyle = ngoi; x.beginPath(); x.moveTo(X, day - 330); x.lineTo(X + w, day - 330); x.lineTo(X + w - 60, day - 420); x.lineTo(X + 60, day - 420); x.closePath(); x.fill();
+  x.strokeStyle = vang; x.lineWidth = 5; x.beginPath(); x.moveTo(X, day - 330); x.lineTo(X + w, day - 330); x.stroke();
+  // biển tên bến
+  x.fillStyle = '#7d1410'; rr(cx - 330, day - 520, 660, 96, 14); x.fill(); x.strokeStyle = vang; x.lineWidth = 5; rr(cx - 322, day - 512, 644, 80, 10); x.stroke();
+  chu('BẾN XE ĐI LỄ CUỐI NĂM', cx, day - 472, 42, '#ffe28a', { f: SERIF, w: 900 });
+  x.fillStyle = '#5a3a22'; x.fillRect(cx - 250, day - 426, 10, 8); x.fillRect(cx + 240, day - 426, 10, 8);
+  // quầy vé + cửa
+  for (let i = 0; i < 3; i++) { const qx = X + 110 + i * 150; x.fillStyle = lerpC('#2c4a66', '#0c1624', dem); rr(qx, day - 270, 110, 90, 8); x.fill(); x.fillStyle = dem > .3 ? 'rgba(255,214,140,.5)' : 'rgba(255,255,255,.18)'; rr(qx, day - 270, 110, 90, 8); x.fill(); x.fillStyle = '#b3201a'; x.fillRect(qx, day - 300, 110, 26); chu('QUẦY ' + (i + 1), qx + 55, day - 287, 15, '#ffe28a', { w: 900 }); }
+  x.fillStyle = 'rgba(40,20,10,.85)'; rr(X + w - 300, day - 250, 150, 250, 12); x.fill(); chu('LỐI LÊN XE', X + w - 225, day - 270, 17, '#7d1410', { w: 900 });
+  // băng rôn khởi hành
+  x.fillStyle = '#d42a1c'; x.fillRect(X + 60, day - 172, w - 120, 46); chu('🚩 KHỞI HÀNH · ĐI LỄ ĐẦU XUÂN · CẦU BÌNH AN 🚩', cx, day - 149, 22, '#ffe28a', { w: 900 });
+  // đèn lồng + cây quất, hoa đào hai bên
+  for (const s of [-1, 1]) { const lx = cx + s * 300, ly = day - 410; x.strokeStyle = '#3a2410'; x.lineWidth = 2; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx, ly + 24); x.stroke(); x.fillStyle = '#e8301c'; x.beginPath(); x.ellipse(lx, ly + 46, 20, 26, 0, 0, 7); x.fill(); x.fillStyle = vang; x.fillRect(lx - 10, ly + 18, 20, 5); x.fillRect(lx - 10, ly + 70, 20, 5);
+    if (dem > .3) { const rg = x.createRadialGradient(lx, ly + 46, 4, lx, ly + 46, 90); rg.addColorStop(0, 'rgba(255,170,80,' + .5 * dem + ')'); rg.addColorStop(1, 'rgba(255,150,60,0)'); x.fillStyle = rg; x.fillRect(lx - 90, ly - 44, 180, 180); }
+    const px = cx + s * 520; x.fillStyle = '#8a5a2a'; x.fillRect(px - 26, day - 60, 52, 60); x.fillStyle = '#2f7d3a'; x.beginPath(); x.arc(px, day - 110, 62, 0, 7); x.fill();
+    const r = rand(s > 0 ? 5 : 9); for (let i = 0; i < 18; i++) { x.fillStyle = s < 0 ? '#ff9a1e' : '#ff8fb0'; x.beginPath(); x.arc(px + (r() - .5) * 100, day - 110 + (r() - .5) * 100, s < 0 ? 7 : 8, 0, 7); x.fill(); } }
+}
+
 /* ---------- phần trên: tiêu đề, lộ trình, thẻ điểm dừng ---------- */
 function veTieuDe(st) {
-  const C = st.C; let gr = x.createLinearGradient(0, 0, 0, 260); gr.addColorStop(0, '#5a0d0a'); gr.addColorStop(1, '#2a0605'); x.fillStyle = gr; x.fillRect(0, 0, W, 260);
+  let gr = x.createLinearGradient(0, 0, 0, 260); gr.addColorStop(0, '#5a0d0a'); gr.addColorStop(1, '#2a0605'); x.fillStyle = gr; x.fillRect(0, 0, W, 260);
   x.strokeStyle = '#e8b83a'; x.lineWidth = 4; x.strokeRect(18, 18, W - 36, 224); x.lineWidth = 1.5; x.strokeRect(28, 28, W - 56, 204);
   chu('ĐI LỄ CUỐI NĂM', W / 2, 92, 62, '#ffe28a', { f: SERIF, w: 900, vien: 6, vm: '#3a0806' });
-  chu('Chuyến xe số ' + C.so + ' · ' + C.cung, W / 2, 162, vuaChu('Chuyến xe số ' + C.so + ' · ' + C.cung, 900, 36), '#fff2d2', { w: 800 });
-  chu(C.mo, W / 2, 206, vuaChu(C.mo, 900, 24, { w: 600 }), '#e8c98a', { w: 600 });
-  // đồng hồ
+  const dong = st.ben ? 'Bến khởi hành · Chuyến xe số ' + CH.so : 'Chuyến xe số ' + CH.so + ' · ' + CH.cung;
+  chu(dong, W / 2, 162, vuaChu(dong, 900, 36), '#fff2d2', { w: 800 });
+  const phu = st.ben ? 'Bình luận tên đền · tỉnh · các Ngài để lên xe' : (CH.chon && CH.chon.loai !== 'mac' ? 'Đoàn chọn: ' + CH.chon.nhan + (CH.phieu ? ' · ' + CH.phieu + ' lượt' : '') : '6 đền · từ sáng đến tối');
+  chu(phu, W / 2, 206, vuaChu(phu, 900, 24, { w: 600 }), '#e8c98a', { w: 600 });
   x.fillStyle = 'rgba(0,0,0,.4)'; rr(W - 196, 36, 150, 46, 23); x.fill(); chu('🕒 ' + hh(Math.min(st.gio, 23.9)), W - 121, 60, 26, '#fff', { w: 800 });
-  x.fillStyle = 'rgba(0,0,0,.4)'; rr(46, 36, 160, 46, 23); x.fill(); chu(st.n + ' đền · 1 ngày', 126, 60, 22, '#ffe28a', { w: 800 });
+  x.fillStyle = 'rgba(0,0,0,.4)'; rr(46, 36, 176, 46, 23); x.fill(); chu('👥 Đoàn ' + khach.size + ' người', 134, 60, vuaChu('👥 Đoàn ' + khach.size + ' người', 160, 22), '#ffe28a', { w: 800 });
 }
 function veLoTrinh(st) {
-  const C = st.C, n = st.n, y = 330, x0 = 90, x1 = W - 90;
+  const n = CH.den.length, y = 330, x0 = 90, x1 = W - 90;
   x.fillStyle = 'rgba(30,8,6,.88)'; x.fillRect(0, 260, W, 160);
   x.strokeStyle = 'rgba(255,226,138,.35)'; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke();
-  const p = n < 2 ? 0 : st.pha === 'het' ? 1 : (st.i - 1 + (st.pha === 'chay' ? st.k * .75 : st.pha === 'vao' ? .75 + st.k * .25 : 1)) / (n - 1);
+  const p = st.pha === 'het' ? 1 : (st.i - 1 + (st.pha === 'chay' ? st.k * .75 : st.pha === 'vao' ? .75 + st.k * .25 : 1)) / (n - 1);
   const px = x0 + (x1 - x0) * Math.max(0, Math.min(1, p)); x.strokeStyle = '#ffcf4a'; x.beginPath(); x.moveTo(x0, y); x.lineTo(Math.max(x0, px), y); x.stroke(); x.lineCap = 'butt';
-  C.den.forEach((d, i) => { const X = x0 + (x1 - x0) * (n < 2 ? .5 : i / (n - 1)), xong = i < st.i || (i === st.i && st.pha !== 'chay'), dang = i === st.i && st.pha !== 'chay';
+  CH.den.forEach((d, i) => { const X = x0 + (x1 - x0) * i / (n - 1), xong = i < st.i || (i === st.i && st.pha !== 'chay'), dang = i === st.i && st.pha !== 'chay';
     x.fillStyle = dang ? '#ffcf4a' : xong ? '#c89a3a' : '#4a2a20'; x.beginPath(); x.arc(X, y, dang ? 20 : 15, 0, 7); x.fill(); x.lineWidth = 3; x.strokeStyle = '#ffe28a'; x.stroke();
     chu(String(i + 1), X, y + 1, dang ? 20 : 16, dang ? '#5a0d0a' : '#fff2d2', { w: 900 });
     chu(hh(gioDiem(i, n)), X, y - 40, 17, dang ? '#ffcf4a' : '#e8c98a', { w: 700 });
-    const ten = d.ten.replace(/^(Quần thể di tích |Đền thờ )/, '').replace(/^Đền |^Phủ /, m => m), l = ngat(ten, (x1 - x0) / Math.max(n - 1, 1) - 6, 16, { w: 700 }).slice(0, 2);
-    l.forEach((s, j) => chu(s, X, y + 38 + j * 19, 16, dang ? '#fff' : 'rgba(255,242,210,.75)', { w: 700 })); });
-  // biểu tượng xe chạy trên lộ trình
-  x.font = '30px ' + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🚌', px, y - 4 - 22 * 0 - 0 + (st.pha === 'chay' ? Math.sin(t * 12) * 2 : 0) - 0);
+    ngat(d.ten.replace(/^Quần thể di tích /, ''), (x1 - x0) / (n - 1) - 6, 16, { w: 700 }).slice(0, 2).forEach((s, j) => chu(s, X, y + 38 + j * 19, 16, dang ? '#fff' : 'rgba(255,242,210,.75)', { w: 700 })); });
+  x.font = '30px ' + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🚌', px, y - 4 + (st.pha === 'chay' ? Math.sin(tg * 12) * 2 : 0));
 }
-function veThe(st) { // thẻ thông tin điểm dừng hiện tại / sắp tới
-  const d = st.C.den[st.i], X = 40, Y = 440, w = W - 80;
-  const sap = st.pha === 'chay' || st.pha === 'vao';
-  let a = 1; if (st.pha === 'het') return;
-  x.globalAlpha = a; x.fillStyle = 'rgba(255,248,232,.94)'; rr(X, Y, w, 150, 20); x.fill(); x.strokeStyle = '#b3201a'; x.lineWidth = 4; rr(X, Y, w, 150, 20); x.stroke();
-  x.fillStyle = '#b3201a'; rr(X + 18, Y + 18, 200, 38, 19); x.fill(); chu(sap ? 'ĐIỂM DỪNG SẮP TỚI' : 'ĐANG DỪNG LỄ', X + 118, Y + 37, 17, '#ffe28a', { w: 900 });
-  chu('Trạm ' + (st.i + 1) + '/' + st.n + ' · ' + hh(gioDiem(st.i, st.n)), X + w - 24, Y + 37, 20, '#7a1c12', { a: 'right', w: 800 });
-  const z = vuaChu(d.ten, w - 50, 40, { f: SERIF, w: 900 }); chu(d.ten, X + 24, Y + 84, z, '#5a0d0a', { a: 'left', f: SERIF, w: 900 });
+function veThe(st) {
+  if (st.pha === 'het') return; const d = CH.den[st.i], X = 40, Y = 440, w = W - 80, sap = st.pha === 'chay' || st.pha === 'vao';
+  x.fillStyle = 'rgba(255,248,232,.94)'; rr(X, Y, w, 150, 20); x.fill(); x.strokeStyle = '#b3201a'; x.lineWidth = 4; rr(X, Y, w, 150, 20); x.stroke();
+  x.fillStyle = '#b3201a'; rr(X + 18, Y + 18, 220, 38, 19); x.fill(); chu(sap ? 'ĐIỂM DỪNG SẮP TỚI' : 'ĐANG DỪNG LỄ', X + 128, Y + 37, 17, '#ffe28a', { w: 900 });
+  chu('Trạm ' + (st.i + 1) + '/' + CH.den.length + ' · ' + hh(gioDiem(st.i, CH.den.length)), X + w - 24, Y + 37, 20, '#7d1410', { a: 'right', w: 800 });
+  chu(d.ten, X + 24, Y + 84, vuaChu(d.ten, w - 50, 40, { f: SERIF, w: 900 }), '#5a0d0a', { a: 'left', f: SERIF, w: 900 });
   const dong = 'Thờ ' + d.tho + ' · ' + d.tinh + (d.tiec ? ' · Tiệc ' + d.tiec : ''); chu(dong, X + 24, Y + 126, vuaChu(dong, w - 50, 22, { w: 600 }), '#4a3a2a', { a: 'left', w: 600 });
+}
+function veAvt(v, ax, ay, r) { const im = anh(v && v.avt); x.save(); x.beginPath(); x.arc(ax, ay, r, 0, 7); x.clip(); if (im) x.drawImage(im, ax - r, ay - r, r * 2, r * 2); else bongNguoi(ax, ay, r, (v && v.ao) || '#b3201a'); x.restore(); x.lineWidth = 3; x.strokeStyle = '#ffd34a'; x.beginPath(); x.arc(ax, ay, r, 0, 7); x.stroke(); }
+function veMoi(Y) { // người vừa lên xe: chỉ ảnh đại diện + nơi họ chọn
+  const now = performance.now(); moi.filter(m => now - m.t < 6000).slice(0, 3).forEach((m, i) => { const a = Math.min(1, (6000 - (now - m.t)) / 800), yy = Y + i * 64;
+    x.globalAlpha = a; x.fillStyle = 'rgba(20,8,6,.72)'; rr(W - 420, yy, 380, 58, 29); x.fill(); veAvt(khach.get(m.ai), W - 391, yy + 29, 23);
+    chu('lên xe · ' + m.txt, W - 358, yy + 29, vuaChu('lên xe · ' + m.txt, 300, 20, { w: 700 }), '#fff2d2', { a: 'left', w: 700 }); x.globalAlpha = 1; });
+}
+function veBangBen(st) { // ở bến: chỉ đếm ngược 40 giây + 1 dòng hướng dẫn (anh Linh 28/12), nằm ở dải dưới tiêu đề
+  const con = Math.max(0, Math.ceil(st.con)), Y = 260;
+  x.fillStyle = 'rgba(30,8,6,.92)'; x.fillRect(0, Y, W, 160);
+  const cx = 110, cy = Y + 80; x.lineWidth = 10; x.strokeStyle = 'rgba(255,226,138,.25)'; x.beginPath(); x.arc(cx, cy, 58, 0, 7); x.stroke();
+  x.strokeStyle = con <= 10 ? '#ff5a3a' : '#ffcf4a'; x.beginPath(); x.arc(cx, cy, 58, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, st.con) / st.tong); x.stroke();
+  chu(String(con), cx, cy - 4, 48, '#fff', { w: 900 }); chu('giây', cx, cy + 30, 15, '#ffe28a', { w: 700 });
+  const l = ngat('Bình luận tên đền, tên tỉnh hoặc tên các Ngài để lên xe đi lễ', W - 240, 34, { f: SERIF, w: 900 });
+  l.forEach((d, i) => chu(d, 200, cy + (i - (l.length - 1) / 2) * 44, 34, '#ffe28a', { a: 'left', f: SERIF, w: 900 }));
+}
+function veChot(st) {
+  const a = Math.min(1, st.t * 3); x.globalAlpha = a; x.fillStyle = 'rgba(255,248,232,.96)'; rr(40, 440, W - 80, 470, 22); x.fill(); x.strokeStyle = '#b3201a'; x.lineWidth = 5; rr(40, 440, W - 80, 470, 22); x.stroke();
+  chu('XE CHUẨN BỊ KHỞI HÀNH', W / 2, 496, 26, '#7d1410', { w: 900 });
+  const lb = CH.chon.loai === 'mac' ? 'Chuyến ' + CH.cung : 'Về ' + (CH.chon.loai === 'tinh' ? 'tỉnh ' : CH.chon.loai === 'ngai' ? 'với ' : '') + CH.chon.nhan;
+  chu(lb, W / 2, 556, vuaChu(lb, W - 160, 50, { f: SERIF, w: 900 }), '#5a0d0a', { f: SERIF, w: 900 });
+  CH.den.forEach((d, i) => { const col = i % 2, row = Math.floor(i / 2), bx = 70 + col * 480, by = 620 + row * 90; x.fillStyle = '#7d1410'; x.beginPath(); x.arc(bx + 24, by + 30, 22, 0, 7); x.fill(); chu(String(i + 1), bx + 24, by + 31, 22, '#ffe28a', { w: 900 });
+    chu(d.ten, bx + 58, by + 20, vuaChu(d.ten, 400, 24, { w: 800 }), '#5a0d0a', { a: 'left', w: 800 }); chu(d.tinh + ' · ' + hh(gioDiem(i, CH.den.length)), bx + 58, by + 48, 18, '#7a5a3a', { a: 'left', w: 600 }); });
   x.globalAlpha = 1;
 }
 function veHet(st) {
-  x.fillStyle = 'rgba(20,6,4,' + Math.min(.82, st.k * 3) + ')'; x.fillRect(0, 420, W, 1500);
-  if (st.k > .15) { chu('Hoàn thành chuyến xe số ' + st.C.so, W / 2, 900, 46, '#ffe28a', { f: SERIF, w: 900 }); chu('Đoàn đã lễ ' + st.n + ' đền · ' + st.C.cung, W / 2, 970, 30, '#fff2d2', { w: 700 });
-    const sau = CHUYEN[(ci + 1) % CHUYEN.length]; chu('Chuyến tiếp theo: số ' + sau.so + ' · ' + sau.cung, W / 2, 1050, 28, '#e8c98a', { w: 700 }); }
+  x.fillStyle = 'rgba(20,6,4,' + Math.min(.85, st.t * 2) + ')'; x.fillRect(0, 420, W, 1500);
+  if (st.t < .3) return;
+  chu('Hoàn thành chuyến xe số ' + CH.so, W / 2, 760, 48, '#ffe28a', { f: SERIF, w: 900 });
+  chu('Đoàn ' + khach.size + ' người đã lễ ' + CH.den.length + ' đền · ' + CH.cung, W / 2, 830, vuaChu('Đoàn ' + khach.size + ' người đã lễ ' + CH.den.length + ' đền · ' + CH.cung, 960, 28, { w: 700 }), '#fff2d2', { w: 700 });
+  const top = [...khach.values()].sort((a, b) => b.n - a.n).slice(0, 5); if (top.length) { chu('Nhiệt tình nhất chuyến', W / 2, 930, 26, '#e8c98a', { w: 800 }); top.forEach((v, i) => veAvt(v, W / 2 + (i - (top.length - 1) / 2) * 130, 1030, i ? 46 : 58)); }
+  chu('Mời bà con về bến – chuyến tiếp theo sắp mở đăng ký', W / 2, 1160, 26, '#e8c98a', { w: 700 });
 }
 
 /* ---------- vòng lặp ---------- */
-let S = 0, quay = 0, ciCu = ci;
+let S = 0, quay = 0, tg = 0, last = performance.now(), tChuyen = 0;
+function trangThai() {
+  if (PHA === 'ben') return { ben: true, pha: 'ben', con: (keoDai ? T_BEN + 20 : T_BEN) - tPha, tong: keoDai ? T_BEN + 20 : T_BEN, gio: GIO_DAU - .6, i: 0 };
+  if (PHA === 'chot') return { ben: true, pha: 'chot', t: tPha / T_CHOT, gio: GIO_DAU - .55, i: 0 };
+  if (PHA === 'het') return { pha: 'het', t: tPha / 6, gio: GIO_CUOI + .6, i: CH.den.length - 1 };
+  const n = CH.den.length; let u = tPha; const i = Math.min(n - 1, Math.floor(u / T_DIEM)); u -= i * T_DIEM;
+  const g0 = i ? gioDiem(i - 1, n) + .4 : GIO_DAU - .5, g1 = gioDiem(i, n);
+  if (u < T_CHAY) return { pha: 'chay', i, k: u / T_CHAY, gio: g0 + (g1 - g0) * (u / (T_CHAY + T_VAO)) };
+  if (u < T_CHAY + T_VAO) return { pha: 'vao', i, k: (u - T_CHAY) / T_VAO, gio: g0 + (g1 - g0) * (u / (T_CHAY + T_VAO)) };
+  return { pha: 'dung', i, k: Math.min(1, (u - T_CHAY - T_VAO) / T_DUNG), gio: g1 + .4 * Math.min(1, (u - T_CHAY - T_VAO) / T_DUNG) };
+}
 function khung(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; if (!dung) t += dt;
-  let st = trangThai();
-  if (st.pha === 'het' && st.k > .98) { ci = (ci + 1) % CHUYEN.length; t = 0; st = trangThai(); }
-  // tốc độ: chạy đều, vào trạm giảm dần, dừng = 0
-  const V = 520; let v = st.pha === 'chay' ? V * Math.min(1, st.i === 0 && st.k < .2 ? st.k * 5 : 1) : st.pha === 'vao' ? V * (1 - st.k) * (1 - st.k) : 0;
-  if (st.pha === 'dung' && st.k > .85) v = V * (st.k - .85) / .15 * .3;
-  if (!dung) { S += v * dt; quay += v * dt / 44; }
+  const dt = Math.min(.05, (now - last) / 1000); last = now; tg += dt; tPha += dt;
+  tLuot += dt; if (tLuot >= T_LUOT) { tLuot = 0; luot++; }
+  if (PHA === 'ben' && tPha >= (keoDai ? T_BEN + 20 : T_BEN)) { if (!Object.values(phieu).some(p => p.n > 0) && !keoDai) keoDai = true; else chotChuyen(); }
+  else if (PHA === 'chot' && tPha >= T_CHOT) datPha('chuyen');
+  else if (PHA === 'chuyen' && tPha >= CH.den.length * T_DIEM) datPha('het');
+  else if (PHA === 'het' && tPha >= 6) moBen();
+  const st = trangThai(), V = 520;
+  let v = 0;
+  if (PHA === 'chuyen') v = st.pha === 'chay' ? V * Math.min(1, st.i === 0 ? st.k * 4 : 1) : st.pha === 'vao' ? V * (1 - st.k) * (1 - st.k) : (st.k > .85 ? V * (st.k - .85) / .15 * .3 : 0);
+  S += v * dt; quay += v * dt / 44;
   const g = st.gio;
-  veNen(S, g);
-  // cổng đền trôi vào từ bên phải khi vào trạm, đứng yên khi dừng, rồi lùi lại khi xe chạy tiếp
-  let congX = null; const DICH = 560;
-  if (st.pha === 'vao') { const quang = V * T_VAO / 3; congX = DICH + quang * Math.pow(1 - st.k, 3); }
-  else if (st.pha === 'dung') congX = DICH - (st.k > .85 ? V * .3 * Math.pow((st.k - .85) / .15, 2) * T_DUNG * .15 / 2 : 0);
-  else if (st.pha === 'chay' && st.i > 0 && st.k < .25) congX = DICH - 60 - st.k * 4 * 1400;
-  const denCong = st.pha === 'chay' && st.i > 0 ? st.C.den[st.i - 1] : st.C.den[st.i];
-  veCayXa(S, g);
-  if (congX !== null && congX > -700 && congX < W + 700) veCong(congX, denCong, g);
+  veNen(S, g); veCayXa(S, g);
+  // cổng đền / bến
+  const DICH = 560; let congX = null, cong = null, laBen = false;
+  if (st.ben) { congX = DICH; laBen = true; }
+  else if (st.pha === 'vao') { congX = DICH + V * T_VAO / 3 * Math.pow(1 - st.k, 3); cong = CH.den[st.i]; }
+  else if (st.pha === 'dung') { congX = DICH - (st.k > .85 ? 160 * Math.pow((st.k - .85) / .15, 2) : 0); cong = CH.den[st.i]; }
+  else if (st.pha === 'chay' && st.k < .3) { congX = DICH - 60 - st.k / .3 * 1500; if (st.i === 0) laBen = true; else cong = CH.den[st.i - 1]; }
+  if (congX !== null && congX > -800 && congX < W + 800) laBen ? veBen(congX, g) : veCong(congX, cong, g);
   veDuong(S, g);
-  if (congX !== null && congX > -700 && congX < W + 900) veTram(congX, denCong, st.pha === 'chay' ? st.i - 1 : st.i, g);
-  veXe(g, quay, v > 5 ? Math.sin(t * 22) * 1.6 : 0, st.C);
-  veTieuDe(st); veLoTrinh(st); veThe(st);
-  if (st.pha === 'het') veHet(st);
-  // chân trang: gợi ý tương tác (để trống góc trái dưới cho bình luận TikTok)
-  x.fillStyle = 'rgba(0,0,0,.35)'; rr(W - 430, H - 120, 390, 70, 35); x.fill(); chu('29 chỗ ngồi · mời bà con lên xe', W - 235, H - 85, 22, '#fff2d2', { w: 700 });
+  if (cong && congX > -700 && congX < W + 900) veTram(congX, cong, st.pha === 'chay' ? st.i - 1 : st.i, g);
+  const gl = gheLuot(), truong = [...khach.values()].sort((a, b) => b.n - a.n)[0];
+  veXe(g, quay, v > 5 ? Math.sin(tg * 22) * 1.6 : 0, CH, gl.ds, truong);
+  veTieuDe(st);
+  if (PHA === 'ben') veBangBen(st); else if (PHA === 'chot') veChot(st); else { veLoTrinh(st); veThe(st); if (PHA === 'het') veHet(st); }
+  if (PHA !== 'het') veMoi(1598);
+  // chân trang (để trống góc trái dưới cho bình luận TikTok)
+  const cuoi = gl.so > 1 ? 'Lượt ghế ' + (luot % gl.so + 1) + '/' + gl.so + ' · đổi sau ' + Math.ceil(T_LUOT - tLuot) + 's' : 'Bình luận tên đền · tỉnh · các Ngài để lên xe';
+  x.fillStyle = 'rgba(0,0,0,.4)'; rr(W - 470, H - 120, 430, 70, 35); x.fill(); chu(cuoi, W - 255, H - 85, vuaChu(cuoi, 400, 22, { w: 700 }), '#fff2d2', { w: 700 });
   requestAnimationFrame(khung);
 }
-addEventListener('keydown', e => { if (e.key === 'ArrowRight') { ci = (ci + 1) % CHUYEN.length; t = 0; } if (e.key === 'ArrowLeft') { ci = (ci + CHUYEN.length - 1) % CHUYEN.length; t = 0; } if (e.key === ' ') dung = !dung; });
-window.__tua = s => { t = s; }; // dùng khi chụp ảnh xem trước
-requestAnimationFrame(khung);
+
+/* ---------- bình luận từ TikFinity ---------- */
+(function noiTikFinity() { let w; try { w = new WebSocket('ws://localhost:21213/'); } catch (e) { return setTimeout(noiTikFinity, 10000); }
+  w.onmessage = ev => { try { const j = JSON.parse(ev.data), t = String(j.event || j.type || '').toLowerCase(), d = j.data || j; if (!(t.includes('chat') || t.includes('comment'))) return;
+    const txt = d.comment || d.text || d.message || ''; if (txt) binhLuan(d.nickname || d.uniqueId, txt, d.profilePictureUrl || (d.userDetails && d.userDetails.profilePictureUrls && d.userDetails.profilePictureUrls[0]) || ''); } catch (e) {} };
+  w.onclose = () => setTimeout(noiTikFinity, 10000); w.onerror = () => {}; })();
+
+/* ---------- thử nghiệm & sổ đề xuất ---------- */
+if (Q.get('thu') === '1') { const MAU = ['Bảo Hà', 'đền Bảo Hà', 'hoàng bảy', 'Lạng Sơn', 'cô chín', 'đền sòng', 'phủ dầy', 'chầu bé', 'thanh hoá', 'đền Bà Chúa Xứ', 'Huế', 'hoàng mười', 'tuyên quang'];
+  window.__thu = (ai, txt) => binhLuan(ai, txt, ''); addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') binhLuan('thu' + Math.floor(Math.random() * 60), MAU[Math.floor(Math.random() * MAU.length)], ''); if (e.key === 'n' || e.key === 'N') tPha += 1000; }); }
+window.__tua = s => { tPha = s; };
+if (Q.get('dexuat') === '1') { const s = Object.values(soDeXuat()).sort((a, b) => b.n - a.n); document.body.innerHTML = '<div style="color:#fff;font:16px system-ui;padding:20px;max-width:800px;margin:auto"><h2>Sổ đề xuất đền (' + s.length + ')</h2><p>Tên đền / tỉnh khán giả bình luận nhưng chưa có trong danh sách. Kiểm tra sau phiên live.</p><table border=1 cellpadding=6 style="border-collapse:collapse;width:100%"><tr><th>Tên</th><th>Số lượt</th><th>Lần đầu</th></tr>' + s.map(r => '<tr><td>' + r.ten.replace(/</g, '&lt;') + '</td><td>' + r.n + '</td><td>' + r.lan.slice(0, 16).replace('T', ' ') + '</td></tr>').join('') + '</table><p><button onclick="navigator.clipboard.writeText(JSON.stringify(' + JSON.stringify(JSON.stringify(s)).replace(/</g, '\\u003c') + '))">Sao chép</button></p></div>'; document.body.style.overflow = 'auto'; }
+else requestAnimationFrame(khung);
 </script>
 </body>
 </html>
