@@ -140,4 +140,6 @@ function ve(st) {
   (st.ghe || []).concat(Array(NC).fill(null)).slice(0, NC).forEach((o, i) => veCua(CUA[i], o));
   datHang(st.noc || []);
   R.render(sc, cam); return cv; }
-window.XE3D = { ve, cv, THREE, cam, sc };
+const v3 = new THREE.Vector3(); function chieu(x, y, z) { v3.set(x, y, z).project(cam); return { x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H }; }
+function cua() { const d = chieu(3.95, .15, D / 2 + .1), l = chieu(3.95, 0, 7.8); return { x: d.x, y: d.y, le: l.y }; } // chân cửa xe đầu và mép cỏ phía trước
+window.XE3D = { ve, cv, THREE, cam, sc, chieu, cua };

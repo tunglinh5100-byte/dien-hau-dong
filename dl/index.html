@@ -14,7 +14,7 @@ html,body{height:100%;background:#120806;overflow:hidden}
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
-<script>if (/[?&]3d=1/.test(location.search)) { const s = document.createElement('script'); s.type = 'module'; s.src = 'xe3d.js?v=1'; document.head.appendChild(s); }</script><script src="chuyen.js?v=3"></script><script src="../ship/mqtt.min.js"></script><script src="net.js?v=1"></script><script src="../bangtin.js?v=22"></script>
+<script>if (!/[?&]3d=0/.test(location.search)) { /* 28/12 18:07 anh Linh: 3D làm mặc định, ?3d=0 về bản 2D */ const s = document.createElement('script'); s.type = 'module'; s.src = 'xe3d.js?v=1'; document.head.appendChild(s); }</script><script src="chuyen.js?v=3"></script><script src="../ship/mqtt.min.js"></script><script src="net.js?v=1"></script><script src="../bangtin.js?v=22"></script>
 <script>
 /* Lễ Tạ Cuối Năm – xe khách 29 chỗ chở đoàn đi lễ.
    Luật (anh Linh 28/12/2026): mỗi chuyến bắt đầu ở BẾN KHỞI HÀNH, có 40 giây để khán giả bình luận tên ĐỀN / TỈNH / tên CÁC NGÀI.
@@ -632,7 +632,9 @@ function themXuong(v) { if (!XU || (v && XU.ng.some(n => n.v === v))) return; if
 function moXuong(i) { XU = { ng: [], t: 0, tNext: .4, them: 0, leDS: [], leCon: Math.min(9, NOC.length), noc: NOC.slice(-9).reverse() };
   const ds = [...khach.values()].filter(v => hopDiem(v, i)).sort((a, b) => b.n - a.n); ds.forEach(themXuong);
   if (!ds.length) { themXuong(null); themXuong(null); } } // không ai tự xuống: 2 người trong đoàn đội lễ xuống trước, ai bình luận "xuống" sẽ thay chỗ
-function choNgoi(j) { return j < 7 ? { x: 290 + j * 68, y: Y_CO } : { x: 324 + (j - 7) * 68, y: Y_CO - 26 }; }
+let LA3D_ = false;
+function cuaXe() { if (LA3D_ && window.XE3D) { const c = XE3D.cua(); return { x: c.x, y0: c.y, le: c.le }; } return { x: CUA_X, y0: XE_Y + 150, le: Y_CO }; } // cửa xe và mép cỏ trên màn (3D tính theo góc máy quay)
+function choNgoi(j) { const c = cuaXe(); if (LA3D_) return j < 7 ? { x: c.x - 110 - j * 66, y: c.le } : { x: c.x - 143 - (j - 7) * 66, y: c.le - 24 }; return j < 7 ? { x: 290 + j * 68, y: Y_CO } : { x: 324 + (j - 7) * 68, y: Y_CO - 26 }; }
 function veKhach(px, py, ao, buoc, le, avt, s, tay) { // 28/12 anh Linh: người xuống lễ chính là ảnh đại diện tròn của người chơi (không vẽ hình người)
   const r = 30, nay = buoc ? Math.abs(Math.sin(buoc)) * 7 : 0; x.save(); x.translate(px, py); x.scale(s, s);
   x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(0, 0, r * .8, 6, 0, 0, 7); x.fill();
@@ -645,10 +647,11 @@ function veKhach(px, py, ao, buoc, le, avt, s, tay) { // 28/12 anh Linh: ngườ
   x.restore(); }
 function veXuongXe() { if (!XU) return; // cảnh 10 giây: ra cửa xe, xuống thảm cỏ lề đường, đứng chờ
   for (const n of XU.ng.slice().sort((p, q) => choNgoi(p.j).y - choNgoi(q.j).y)) { const tt = XU.t - n.tRa; if (tt < 0) continue; const ch = choNgoi(n.j); let px, py, buoc = 0;
-    if (tt < .5) { px = CUA_X; py = XE_Y + 150 + (Y_CO - XE_Y - 150) * (tt / .5); buoc = tt * 9; }
-    else { const di = Math.min(1, (tt - .5) * 170 / Math.max(1, CUA_X - ch.x)); px = CUA_X - (CUA_X - ch.x) * di; py = Y_CO + (ch.y - Y_CO) * di; buoc = di < 1 ? tt * 9 : 0; }
+    const C = cuaXe();
+    if (tt < .5) { px = C.x; py = C.y0 + (C.le - C.y0) * (tt / .5); buoc = tt * 9; }
+    else { const di = Math.min(1, (tt - .5) * 170 / Math.max(1, C.x - ch.x)); px = C.x - (C.x - ch.x) * di; py = C.le + (ch.y - C.le) * di; buoc = di < 1 ? tt * 9 : 0; }
     veKhach(px, py, n.ao, buoc, n.le, n.v && n.v.avt, 1, ''); }
-  if (XU.them) { const t = '+' + XU.them; x.font = '900 22px ' + SANS; const w = x.measureText(t).width + 24; x.fillStyle = 'rgba(40,8,4,.75)'; rr(770, Y_CO - 52, w, 34, 17); x.fill(); chu(t, 770 + w / 2, Y_CO - 35, 22, '#fff', { w: 900 }); } }
+  if (XU.them) { const t = '+' + XU.them; x.font = '900 22px ' + SANS; const w = x.measureText(t).width + 24; x.fillStyle = 'rgba(40,8,4,.75)'; const C2 = cuaXe(); rr(C2.x + 30, C2.le - 52, w, 34, 17); x.fill(); chu(t, C2.x + 30 + w / 2, C2.le - 35, 22, '#fff', { w: 900 }); } }
 
 /* sân đền hồi xưa = SÂN ĐỀN anh Linh đã làm trước khi vào hầu (/pl: ảnh bd/den.webp + bd/san.webp, nhân vật áo dài cnm/) — 28/12 anh Linh */
 const SAN = { nen: null, img: {}, meta: null, tint: new Map() };
@@ -905,7 +908,7 @@ function khung(now) {
   const st = trangThai(), g = st.gio;
   muaManh += ((SU_DANG && SU_DANG.loai === 'mua' ? 1 : 0) - muaManh) * Math.min(1, dt * 1.5);
   if (st.pha === 'le') { veSanDen(CHG.t, CH.den[st.i]); veCamGoc(); veHangQua(); veTL(st); veMoc(); veCTA(st); veTimBay(); xChay -= 170 * dt; requestAnimationFrame(khung); return; }
-  const LA3D = window.XE3D && Q.get('3d') === '1'; if (!LA3D) { veNen(S, g); veCayXa(S, g); }
+  const LA3D = window.XE3D && Q.get('3d') !== '0'; LA3D_ = LA3D; if (!LA3D) { veNen(S, g); veCayXa(S, g); }
   const DICH = 560; let congX = null, cong = null, laBen = false;
   if (st.ben) { congX = DICH; laBen = true; }
   else if (st.pha === 'vao') { congX = DICH + V0 * T_VAO / 3 * Math.pow(1 - st.k, 3); cong = CH.den[st.i]; }
