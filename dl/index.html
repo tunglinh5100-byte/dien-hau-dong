@@ -734,9 +734,12 @@ function huongLai() { if (!LAI.on) return ''; if (PHA !== 'chuyen' || !CHG) retu
    Mỗi chuyến có 1 canh hầu (1 giá): đền nào thờ Ngài có giá hầu thì gặp đúng giá đó; không đền nào có thì chọn ngẫu nhiên 1 trạm và 1 giá, như đi lễ vô tình bắt gặp canh hầu.
    Canh hầu chiếu bằng chính trang live hầu (/?ds=<giá>), dài ?hau= giây (mặc định 120), chủ live kết thúc sớm / thêm giờ trên bảng điều khiển. */
 // 28/12 18:00 anh Linh: nhạc nền thay phiên – hết "10 lời nguyện" thì sang văn thỉnh tráng bóng (van36.mp3, ~25 phút), rồi quay lại; không lặp mãi 1 bài kẻo TikTok tính phát lại
-const DS_NHAC = [{ src: '../bd/nhac-nen.mp3?v=1', vol: .3 }, { src: '../van36.mp3', vol: .4 }]; let iNhac = 0;
-const NHAC = new Audio(DS_NHAC[0].src); NHAC.loop = false; NHAC.volume = DS_NHAC[0].vol; NHAC.preload = 'auto';
-NHAC.addEventListener('ended', () => { iNhac = (iNhac + 1) % DS_NHAC.length; NHAC.src = DS_NHAC[iNhac].src; NHAC.volume = DS_NHAC[iNhac].vol; NHAC.currentTime = 0; nhacNen(); });
+const VAN_FULL = ['h10', 'q5', 'ctb', 'hbo', 'c2', 'clm', 'cobo', 'caube', 'c6', 'co2', 'q3', 'q2', 'co9', 'co6', 'cnh', 'cnp', 'cobe', 'c10', 'q1', 'q4'].map(k => '../vanfull/' + k + '.mp3').concat(['../van36.mp3']); // 28/12 18:03 anh Linh: ghép lần lượt ngẫu nhiên văn trọn giá
+let TUI_VAN = [], laNen = true;
+function baiSau() { laNen = !laNen; if (laNen) return { src: '../bd/nhac-nen.mp3?v=1', vol: .3 }; if (!TUI_VAN.length) TUI_VAN = VAN_FULL.slice().sort(() => Math.random() - .5); return { src: TUI_VAN.shift(), vol: .4 }; } // 10 lời nguyện xen giữa các bài văn, hết túi mới xáo lại
+const NHAC = new Audio('../bd/nhac-nen.mp3?v=1'); NHAC.loop = false; NHAC.volume = .3; NHAC.preload = 'auto';
+NHAC.addEventListener('ended', () => { const b = baiSau(); NHAC.src = b.src; NHAC.volume = b.vol; NHAC.currentTime = 0; nhacNen(); });
+NHAC.addEventListener('error', () => { if (!NHAC.src.includes('nhac-nen')) { const b = baiSau(); NHAC.src = b.src; NHAC.volume = b.vol; } }); // file lỗi thì bỏ qua bài đó
 function nhacNen() { const tat = Q.get('tieng') === '0' || TAT_TIENG || (CHG && CHG.pha === 'hau'); if (tat) { if (!NHAC.paused) NHAC.pause(); return; } if (NHAC.paused) NHAC.play().catch(() => {}); }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, nhacNen, { passive: true })); setInterval(nhacNen, 1000);
 const GIA_HAU = [['ongbay', 'Ông Hoàng Bảy', /hoang bay/], ['ongmuoi', 'Ông Hoàng Mười', /hoang muoi/], ['ongbo', 'Quan Hoàng Bơ', /hoang bo/], ['chuatb', 'Chúa Thác Bờ', /thac bo/], ['chuanh', 'Chúa Đệ Nhị Nguyệt Hồ', /nguyet ho/], ['chuanp', 'Chúa Bà Năm Phương', /nam phuong/], ['chualm', 'Chúa Lê Mại', /le mai/],
