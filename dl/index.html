@@ -807,8 +807,14 @@ function veXuongTay(mx, my, nho) { // 28/12 anh Linh: khung xương tay nối nh
   if (D) H.forEach(h => { const w = [D[15], D[16]].filter(q => q.v >= .3).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0]; if (w) { x.beginPath(); x.moveTo(mx(w), my(w)); x.lineTo(mx(h), my(h)); x.stroke(); } }); // cổ tay nối vào nắm tay
   H.forEach((h, k) => { x.fillStyle = LAI.nam && LAI.nam[k] ? '#3ee06a' : '#ffd34a'; x.beginPath(); x.arc(mx(h), my(h), 11 * s, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 2; x.stroke(); });
   x.restore(); }
+/* 28/12 18:28 anh Linh: camera chủ live giữ suốt cả lúc canh hầu – trang hầu phủ lên màn game nên chép khung camera lên một lớp nằm trên trang hầu */
+let CAM_O = null; const CAM_L = document.createElement('canvas'); CAM_L.width = W; CAM_L.height = H; CAM_L.style.cssText = 'position:absolute;z-index:7;pointer-events:none;display:none'; document.body.appendChild(CAM_L); const camL = CAM_L.getContext('2d');
+function camTrenHau() { const on = !!HAU_IF && LAI.on && CAM_O; CAM_L.style.display = on ? 'block' : 'none'; if (!on) return; const r = cv.getBoundingClientRect(); Object.assign(CAM_L.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  camL.clearRect(0, 0, W, H); const o = CAM_O; camL.save(); camL.beginPath(); camL.roundRect(o.bx - 6, o.by - 6, o.bw + 12, o.bh + 12, 22); camL.roundRect(o.bx + 10, o.by - 18, 116, 36, 18); camL.clip(); // chỉ chép khung camera + nhãn, không chép nền
+  camL.drawImage(cv, o.x, o.y, o.w, o.h, o.x, o.y, o.w, o.h); camL.restore(); }
 function veCamGoc() { // 28/12 anh Linh: khung camera chủ live ở góc trên đầu xe (phía trước bên phải), luôn hiện khi bật camera
-  const cs = LAI.on && nguonCam(); if (!cs) return; const doc = cs.height > cs.width, bw = doc ? 160 : 220, bh = doc ? 210 : 176, bx = W - 46 - bw, by = LA3D_ ? UI.cta - 14 - bh : 1200 - bh, /* 28/12 18:18 anh Linh: 3D để camera xuống góc thảm cỏ lề đường, không che xe */ vw = cs.width, vh = cs.height, sw = Math.min(vw, vh * bw / bh), sh = sw * bh / bw;
+  const cs = LAI.on && nguonCam(); if (!cs) return; const doc = cs.height > cs.width, bw = doc ? 160 : 220, bh = doc ? 210 : 176, bx = W - 46 - bw, by = LA3D_ || HAU_IF ? UI.cta - 14 - bh : 1200 - bh, /* 28/12 18:18 anh Linh: 3D để camera xuống góc thảm cỏ lề đường, không che xe */ vw = cs.width, vh = cs.height, sw = Math.min(vw, vh * bw / bh), sh = sw * bh / bw;
+  CAM_O = { x: bx - 24, y: by - 26, w: bw + 48, h: bh + 50, bx, by, bw, bh };
   x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 16; x.fillStyle = '#1a0806'; rr(bx - 6, by - 6, bw + 12, bh + 12, 22); x.fill(); x.restore();
   x.save(); rr(bx, by, bw, bh, 16); x.clip(); x.drawImage(cs, (vw - sw) / 2, (vh - sh) / 2, sw, sh, bx, by, bw, bh); x.restore();
   x.strokeStyle = '#f0c24a'; x.lineWidth = 5; rr(bx, by, bw, bh, 16); x.stroke();
@@ -907,7 +913,7 @@ function khung(now) {
   S += v * dt; quay += v * dt / 44;
   const st = trangThai(), g = st.gio;
   muaManh += ((SU_DANG && SU_DANG.loai === 'mua' ? 1 : 0) - muaManh) * Math.min(1, dt * 1.5);
-  if (st.pha === 'le') { veSanDen(CHG.t, CH.den[st.i]); veCamGoc(); veHangQua(); veTL(st); veMoc(); veCTA(st); veTimBay(); xChay -= 170 * dt; requestAnimationFrame(khung); return; }
+  if (st.pha === 'le') { veSanDen(CHG.t, CH.den[st.i]); veCamGoc(); camTrenHau(); veHangQua(); veTL(st); veMoc(); veCTA(st); veTimBay(); xChay -= 170 * dt; requestAnimationFrame(khung); return; }
   const LA3D = window.XE3D && Q.get('3d') !== '0'; LA3D_ = LA3D; if (!LA3D) { veNen(S, g); veCayXa(S, g); }
   const DICH = 560; let congX = null, cong = null, laBen = false;
   if (st.ben) { congX = DICH; laBen = true; }
@@ -933,7 +939,7 @@ function khung(now) {
   if (loai === 'lop') chu('💨🔧', 260, Y_DUONG + 200 + Math.sin(tg * 8) * 6, 46, '#fff', {});
   if (loai === 'xang') chu('⛽', 1010, Y_DUONG + 20 + Math.sin(tg * 6) * 5, 56, '#fff', {});
   if (muaManh > .02) veMua(muaManh);
-  veCamGoc(); veHangQua(); veTL(st); veMoc(); veGiua(st); veCTA(st); veTimBay();
+  veCamGoc(); camTrenHau(); veHangQua(); veTL(st); veMoc(); veGiua(st); veCTA(st); veTimBay();
   xChay -= 170 * dt;
   requestAnimationFrame(khung);
 }
