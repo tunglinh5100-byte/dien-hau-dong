@@ -250,7 +250,8 @@ function veXe(g, quay, nay, C, KHACH, TRUONG) {
   // kính lái
   x.fillStyle = lerpC('#2c4a66', '#0c1624', dem); x.beginPath(); x.moveTo(X + L - 120, Y + 14); x.quadraticCurveTo(X + L - 52, Y + 16, X + L - 30, Y + 76); x.lineTo(X + L - 120, Y + 76); x.closePath(); x.fill();
   x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.moveTo(X + L - 104, Y + 20); x.lineTo(X + L - 84, Y + 20); x.lineTo(X + L - 110, Y + 70); x.lineTo(X + L - 116, Y + 70); x.closePath(); x.fill();
-  if (TRUONG) { const ax = X + L - 78, ay = Y + 54, r = 19, im = anh(TRUONG.avt); x.save(); x.beginPath(); x.arc(ax, ay, r, 0, 7); x.clip(); if (im) x.drawImage(im, ax - r, ay - r, r * 2, r * 2); else bongNguoi(ax, ay, r, TRUONG.ao); x.restore(); x.strokeStyle = '#ffd34a'; x.lineWidth = 3; x.beginPath(); x.arc(ax, ay, r, 0, 7); x.stroke(); }
+  if (LAI.on) veTaiXe(X, Y, L);
+  if (TRUONG && !LAI.on) { const ax = X + L - 78, ay = Y + 54, r = 19, im = anh(TRUONG.avt); x.save(); x.beginPath(); x.arc(ax, ay, r, 0, 7); x.clip(); if (im) x.drawImage(im, ax - r, ay - r, r * 2, r * 2); else bongNguoi(ax, ay, r, TRUONG.ao); x.restore(); x.strokeStyle = '#ffd34a'; x.lineWidth = 3; x.beginPath(); x.arc(ax, ay, r, 0, 7); x.stroke(); }
   // biển tuyến trên kính
   x.fillStyle = '#111'; rr(X + L - 118, Y + 16, 76, 22, 4); x.fill(); chu('CHUYẾN ' + String(C.so).padStart(2, '0'), X + L - 80, Y + 27, 12, '#ffb43a', { w: 900 });
   // cửa lên xuống
@@ -501,7 +502,7 @@ function veMua(manh) { x.strokeStyle = 'rgba(200,220,255,' + .55 * manh + ')'; x
 
 /* ---------- giao diện gọn kiểu game live (anh Linh 28/12, tham khảo 2 ảnh chị Quỳnh gửi) ----------
    Trên cùng: 1 hàng 4 ô quà → lễ vật · đường lộ trình mảnh không nền · chữ to giữa màn hình theo cảnh · 1 thanh đỏ kêu gọi ở dưới · tim +N bay lên. */
-const UI = { qua: 236, tl: 394, tieuDe: 640, cta: 1546 };
+const UI = { qua: 236, tl: 394, tieuDe: 640, cta: 1636 };
 let TIM_BAY = [];
 function chuTo(s, X, Y, size, mau, o = {}) { chu(s, X, Y, size, mau, { f: o.f || SANS, w: 900, vien: Math.max(4, size / 6), vm: o.vm || 'rgba(70,14,6,.9)', a: o.a }); }
 function veHangQua() {
@@ -542,6 +543,9 @@ function veCTA(st) { // thanh đỏ kêu gọi ở dưới
   if (PHA === 'ben') t = 'Nhập tên đền / tỉnh / các Ngài để lên xe';
   else if (PHA === 'chot') t = 'Cả nhà ngồi yên vị – xe khởi hành!';
   else if (PHA === 'het') t = 'Mời cả nhà về bến – chuyến sau sắp mở';
+  else if (LAI.on && CHG && CHG.pha === 'vao' && CHG.choLai) t = '🅿️ Tài xế trả lái thẳng để đỗ xe vào trạm';
+  else if (LAI.on && CHG && CHG.pha === 'chay' && !laiCo()) t = '🚌 Tài xế đưa 2 tay lên cầm vô lăng';
+  else if (LAI.on && CHG && CHG.pha === 'chay' && !laiPhai()) t = '↪️ Tài xế nghiêng vô lăng sang phải để xe chạy';
   else if (SU_DANG) t = SU[SU_DANG.loai].cta;
   else if (CD && st.pha === 'dung') t = (CD.loai === 'co' ? '🙏 Cô đồng' : '🙏 Thầy lễ') + ' đang làm lễ cùng cả đoàn';
   else if (st.pha === 'dung' || st.pha === 'vao') t = 'Thả tim đổ xăng để đi đền tiếp theo';
@@ -561,6 +565,7 @@ if (window.DLNet) {
     else if (m.t === 'giu') GIU_BEN = !!m.on;
     else if (m.t === 'them') tPha = Math.max(0, tPha - 20);
     else if (m.t === 'veben') { SU_DANG = null; XUONG = null; moBen(); }
+    else if (m.t === 'lai') { m.on ? batLai() : tatLai(); }
     else if (m.t === 'tieng') { TAT_TIENG = !!m.tat; if (TAT_TIENG) try { speechSynthesis.cancel(); } catch (e) {} }
     guiTT(); });
   DLNet.listenNtfy();
@@ -569,15 +574,15 @@ if (window.DLNet) {
 function guiTT() { if (!window.DLNet) return; try {
   const xep = Object.values(PHA === 'ben' ? phieu : phieuSau).filter(p => p.n > 0).sort((a, b) => b.n - a.n).slice(0, 5).map(p => ({ nhan: p.u.nhan, n: p.n }));
   const dx = Object.values(soDeXuat()).sort((a, b) => b.n - a.n).slice(0, 10).map(r => ({ ten: r.ten, n: r.n }));
-  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, dx, t: Date.now() });
+  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi }, dx, t: Date.now() });
 } catch (e) {} }
 
 function veMoc() { if (PHA === 'ben' || PHA === 'chot') return; const cur = timChuyen - daMoc * MOC_CD, k = Math.min(1, cur / MOC_CD), bw = 600, bx = (W - bw) / 2, by = UI.tl + 92, h = 34;
   x.fillStyle = 'rgba(40,8,4,.7)'; rr(bx, by, bw, h, 17); x.fill(); x.fillStyle = cdCho ? '#ffcf4a' : '#ff4f86'; rr(bx, by, cdCho ? bw : Math.max(34, bw * k), h, 17); x.fill(); x.strokeStyle = '#ffe28a'; x.lineWidth = 2; rr(bx, by, bw, h, 17); x.stroke();
   const t = cdCho ? '✨ Đủ tim! Đền tới có ' + (daMoc % 2 ? 'cô đồng' : 'thầy lễ') + ' làm lễ cùng cả đoàn' : '❤️ ' + cur.toLocaleString('vi-VN') + ' / ' + MOC_CD.toLocaleString('vi-VN') + ' tim · mời cô đồng làm lễ cùng đoàn';
   chu(t, W / 2, by + h / 2 + 1, vuaChu(t, bw - 30, 18, { w: 800 }), cdCho ? '#5a0d0a' : '#fff', { w: 800 }); }
-function veCoDong(cx, base, loai, t) { // cô đồng (áo dài đỏ, khăn vấn, cầm hương) / thầy lễ (áo the, khăn xếp, cầm sớ), đứng trước cửa giữa quay lưng ra ngoài, vái vào đền
-  const vai = Math.sin(t * 2.2) > .2 ? .22 : 0; x.save(); x.translate(cx, base); const S = 1.35; x.scale(S, S);
+function veCoDong(cx, base, loai, t, vai_) { // cô đồng (áo dài đỏ, khăn vấn, cầm hương) / thầy lễ (áo the, khăn xếp, cầm sớ), đứng trước cửa giữa quay lưng ra ngoài, vái vào đền
+  const vai = vai_ && Math.sin(t * 2.2) > .2 ? .22 : 0; x.save(); x.translate(cx, base); const S = 1.1; x.scale(S, S);
   x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.ellipse(0, 0, 30, 6, 0, 0, 7); x.fill();
   x.save(); x.translate(0, -60); x.rotate(-vai);
   const ao = loai === 'co' ? '#c0201a' : '#2b2420', vien = loai === 'co' ? '#f3c24a' : '#8a7a5a';
@@ -591,6 +596,47 @@ function veCoDong(cx, base, loai, t) { // cô đồng (áo dài đỏ, khăn v�
     x.strokeStyle = 'rgba(230,230,230,.6)'; x.lineWidth = 2; x.beginPath(); for (let j = 0; j < 30; j++) { const yy = -56 - j * 3, xx = Math.sin(j * .5 + t * 3) * 5; j ? x.lineTo(xx, yy) : x.moveTo(xx, yy); } x.stroke(); }
   else { x.fillStyle = '#f2e2b0'; x.fillRect(-12, -34, 24, 16); x.fillStyle = '#c0201a'; x.fillRect(-12, -34, 24, 3); }
   x.restore(); x.restore(); }
+
+/* ---------- CAMERA TÀI XẾ (anh Linh 28/12) ----------
+   Chủ live bật camera, hình chủ live hiện ngay ghế lái của xe (giống camera nối vào bảo vệ ở game Trốn Vào Xem Canh Hầu).
+   2 tay giơ như cầm vô lăng: nghiêng vô lăng sang PHẢI => xe chạy bình thường; tay thẳng / cân bằng => xe phanh dần.
+   Đến trạm: trả lái thẳng để đỗ xe (quá 6 giây vẫn tự đỗ). Không thấy 2 tay quá 2 giây => xe tự chạy như cũ cho live không bị đứng.
+   Bật: ?lai=1, phím C, hoặc nút "Camera tài xế" trên bảng điều khiển /dl/dk. */
+const LAI = { on: false, mo: false, hl: null, vid: null, goc: 0, gocTho: 0, thay: 0, loi: '', tLast: -1 };
+async function batLai() { if (LAI.on || LAI.mo) return; LAI.mo = true; LAI.loi = '';
+  try {
+    if (!LAI.hl) { const V = await import(new URL('../ship/mp/vision_bundle.mjs', location.href).href), fs = await V.FilesetResolver.forVisionTasks(new URL('../ship/mp/wasm', location.href).href);
+      const o = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
+      try { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('GPU')); } catch (e) { LAI.hl = await V.HandLandmarker.createFromOptions(fs, o('CPU')); } }
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    const v = LAI.vid || document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = s; await v.play(); LAI.vid = v; LAI.on = true;
+    noi('Tài xế đã vào chỗ. Nghiêng vô lăng sang phải để xe chạy, đến trạm thì trả lái thẳng để đỗ xe.');
+  } catch (e) { LAI.loi = String(e && e.message || e); console.warn('camera tài xế', e); }
+  LAI.mo = false; }
+function tatLai() { LAI.on = false; try { LAI.vid.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {} }
+function nhanTay() { if (!LAI.on || !LAI.hl || !LAI.vid || LAI.vid.readyState < 2 || LAI.vid.currentTime === LAI.tLast) return; LAI.tLast = LAI.vid.currentTime;
+  try { const L = LAI.hl.detectForVideo(LAI.vid, performance.now()).landmarks || [];
+    if (L.length >= 2) { const tam = h => { let sx = 0, sy = 0; for (const i of [0, 5, 9, 13, 17]) { sx += 1 - h[i].x; sy += h[i].y; } return { x: sx / 5 * 640, y: sy / 5 * 480 }; }; // lật gương: tay phải của chủ live ở bên phải màn hình
+      let a = tam(L[0]), b = tam(L[1]); if (a.x > b.x) [a, b] = [b, a];
+      LAI.gocTho = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; LAI.thay = performance.now(); }
+  } catch (e) {} }
+function laiCo() { return LAI.on && performance.now() - LAI.thay < 2000; }
+function laiPhai() { return LAI.goc > 12; }
+function laiThang() { return Math.abs(LAI.goc) <= 10; }
+function heSoLai() { return !laiCo() ? 1 : laiPhai() ? 1 : LAI.goc < -12 ? .3 : .12; }
+function veTaiXe(X, Y, L) { // hình camera chủ live ngồi ghế lái + vô lăng xoay theo tay
+  const v = LAI.vid; x.save(); x.beginPath(); x.moveTo(X + L - 124, Y + 12); x.quadraticCurveTo(X + L - 50, Y + 14, X + L - 26, Y + 76); x.lineTo(X + L - 22, Y + 120); x.lineTo(X + L - 124, Y + 120); x.closePath(); x.clip();
+  x.fillStyle = '#1b2633'; x.fillRect(X + L - 130, Y + 8, 112, 116);
+  if (v && v.readyState >= 2) { const vw = v.videoWidth, vh = v.videoHeight, dw = 106, dh = 112, sh = vh * .8, sw = sh * dw / dh, sx = (vw - sw) / 2;
+    x.save(); x.translate(X + L - 20, Y + 10); x.scale(-1, 1); x.drawImage(v, sx, 0, sw, sh, 0, 0, dw, dh); x.restore(); }
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(X + L - 110, Y + 14); x.lineTo(X + L - 94, Y + 14); x.lineTo(X + L - 118, Y + 70); x.lineTo(X + L - 122, Y + 70); x.closePath(); x.fill();
+  // vô lăng
+  const vx = X + L - 72, vy = Y + 112; x.translate(vx, vy); x.rotate(LAI.goc * Math.PI / 180);
+  x.strokeStyle = laiCo() ? '#1a1a1e' : '#555'; x.lineWidth = 8; x.beginPath(); x.arc(0, 0, 30, 0, 7); x.stroke();
+  x.lineWidth = 6; x.beginPath(); x.moveTo(-30, 0); x.lineTo(30, 0); x.moveTo(0, 0); x.lineTo(0, 30); x.stroke(); x.fillStyle = '#b3201a'; x.beginPath(); x.arc(0, 0, 8, 0, 7); x.fill();
+  x.restore(); }
+if (Q.get('lai') === '1') batLai();
+addEventListener('keydown', e => { if (e.key === 'c' || e.key === 'C') LAI.on ? tatLai() : batLai(); });
 
 /* ---------- vòng lặp ---------- */
 let S = 0, quay = 0, tg = 0, last = performance.now(), CHG = null, muaManh = 0;
@@ -609,6 +655,7 @@ function khung(now) {
   tLuot += dt; if (tLuot >= T_LUOT) { tLuot = 0; luot++; }
   if (tbXong) tbXong.t += dt; if (XUONG) XUONG.t += dt; if (CD) CD.t += dt;
   tangToc = Math.max(0, tangToc - 25 * dt);
+  nhanTay(); LAI.goc += ((laiCo() ? LAI.gocTho : 0) - LAI.goc) * Math.min(1, dt * 8);
   // chuyển pha
   if (PHA === 'ben' && tPha >= (keoDai ? T_BEN + 20 : T_BEN)) { if (!Object.values(phieu).some(p => p.n > 0) && !keoDai) keoDai = true; else khoiHanh(); }
   else if (PHA === 'chot' && tPha >= T_CHOT) { datPha('chuyen'); moChang(0); }
@@ -619,11 +666,11 @@ function khung(now) {
     if (c.pha === 'chay') {
       if (c.su && !c.suDa && c.d > D_CHANG * .35) { c.suDa = true; suCu = c.su; SU_DANG = { loai: c.su, tim: 0, can: Math.max(1, Math.round(SU[c.su].can * TIM_X)), t: 0 }; noi(SU[c.su].noi); }
       if (SU_DANG) SU_DANG.t += dt; // không tự hết: chưa đủ tim thì xe bò rất chậm (anh Linh 28/12)
-      const vMuc = SU_DANG ? SU[SU_DANG.loai].v + 60 * Math.min(1, SU_DANG.tim / SU_DANG.can) : V0 + tangToc;
+      const vMuc = (SU_DANG ? SU[SU_DANG.loai].v + 60 * Math.min(1, SU_DANG.tim / SU_DANG.can) : V0 + tangToc) * heSoLai();
       c.v = (c.v || 0) + (vMuc - (c.v || 0)) * Math.min(1, dt * (SU_DANG ? 2.5 : 1.2)); v = c.v;
       c.d += v * dt;
-      if (c.d >= D_CHANG) { c.pha = 'vao'; c.t = 0; c.vVao = v; if (SU_DANG) xongSu(true); }
-    } else if (c.pha === 'vao') { const k = Math.min(1, c.t / T_VAO); v = (c.vVao || V0) * (1 - k) * (1 - k); if (k >= 1) { c.pha = 'dung'; c.t = 0; const sl = NOC.length; if (sl) { XUONG = { ds: NOC.slice(-9), n: sl, t: 0, con: NOC.slice(-9).length }; daLe += sl; } if (cdCho) { cdCho = false; CD = { loai: daMoc % 2 ? 'co' : 'thay', t: 0 }; } noi('Đoàn đã đến ' + CH.den[c.i].ten + ', ' + CH.den[c.i].tinh + (CD ? '. ' + (CD.loai === 'co' ? 'Cô đồng' : 'Thầy lễ') + ' ra đón và làm lễ cùng cả đoàn.' : '.')); } }
+      if (c.d >= D_CHANG) { c.pha = 'vao'; c.t = 0; c.vVao = v; if (SU_DANG) xongSu(true); if (cdCho) { cdCho = false; CD = { loai: daMoc % 2 ? 'co' : 'thay', t: 0 }; } }
+    } else if (c.pha === 'vao') { const k = Math.min(1, c.t / T_VAO); v = (c.vVao || V0) * (1 - k) * (1 - k); if (k >= 1 && laiCo() && !laiThang() && c.t < T_VAO + 6) c.choLai = true; else if (k >= 1) { c.choLai = false; c.pha = 'dung'; c.t = 0; const sl = NOC.length; if (sl) { XUONG = { ds: NOC.slice(-9), n: sl, t: 0, con: NOC.slice(-9).length }; daLe += sl; } if (CD) CD.t = 0; noi('Đoàn đã đến ' + CH.den[c.i].ten + ', ' + CH.den[c.i].tinh + (CD ? '. ' + (CD.loai === 'co' ? 'Cô đồng' : 'Thầy lễ') + ' đón ở lề đường và làm lễ cùng cả đoàn.' : '.')); } }
     else { const k = c.t / T_DUNG; if (XUONG) { const lay = Math.min(XUONG.ds.length, Math.floor(XUONG.t / .75) + 1); NOC = NOC.slice(0, Math.max(0, NOC.length - (lay - (XUONG.da || 0)))); XUONG.da = lay; } v = k > .85 ? V0 * (k - .85) / .15 * .3 : 0; if (k >= 1) { XUONG = null; CD = null; if (c.i + 1 < CH.den.length) moChang(c.i + 1); else { datPha('het'); noi('Hoàn thành chuyến xe số ' + CH.so + '. Cảm ơn cả nhà đã cùng đi lễ!'); } } }
   }
   S += v * dt; quay += v * dt / 44;
@@ -638,7 +685,6 @@ function khung(now) {
   if (congX !== null && congX > -800 && congX < W + 800) laBen ? veBen(congX, g) : veCong(congX, cong, g);
   veDuong(S, g);
   if (cong && congX > -700 && congX < W + 900) veTram(congX, cong, st.pha === 'chay' ? st.i - 1 : st.i, g);
-  if (CD && congX !== null && st.pha === 'dung') veCoDong(congX, Y_DUONG - 4, CD.loai, CD.t);
   if (XUONG && congX !== null) veXuong(congX);
   if (SU_DANG && SU_DANG.loai === 'den') { x.fillStyle = 'rgba(8,10,34,.62)'; x.fillRect(0, 660, W, 1260); }
   const gl = gheLuot(), truong = [...khach.values()].sort((a, b) => b.n - a.n)[0];
@@ -648,6 +694,8 @@ function khung(now) {
   if (loai === 'lop') { x.translate(810, Y_DUONG + 260); x.rotate(-.035); x.translate(-810, -Y_DUONG - 260); }
   veXe(g, quay, v > 5 ? Math.sin(tg * 22) * 1.6 : 0, CH, gl.ds, truong);
   veThem(); x.restore();
+  // 28/12 anh Linh: cô đồng / thầy lễ đứng chờ ở thảm cỏ lề đường (phía trước xe), không đứng trên nóc xe
+  if (CD && congX !== null && (st.pha === 'vao' || st.pha === 'dung')) veCoDong(congX + 120, Y_DUONG + 385, CD.loai, CD.t, st.pha === 'dung');
   if (loai === 'lop') chu('💨🔧', 260, Y_DUONG + 200 + Math.sin(tg * 8) * 6, 46, '#fff', {});
   if (loai === 'xang') chu('⛽', 1010, Y_DUONG + 20 + Math.sin(tg * 6) * 5, 56, '#fff', {});
   if (muaManh > .02) veMua(muaManh);
