@@ -69,6 +69,13 @@ lang.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true
 const chim = new THREE.Group(); sc.add(chim); const mChim = new THREE.MeshBasicMaterial({ color: 0x3a2a2a, fog: false, side: THREE.DoubleSide });
 for (let i = 0; i < 9; i++) { const c = new THREE.Group(); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(.9, .14), mChim); w.position.x = s * .42; w.rotation.z = s * .35; w.userData.canh = s; c.add(w); } c.position.set(-30 + (i % 5) * 2.4 + (i > 4 ? 1.2 : 0), 26 + (i % 3) * .9 + (i > 4 ? 1.5 : 0), -90); c.scale.setScalar(1.2); chim.add(c); }
 
+/* 29/12 10:47 anh Linh: đàn vịt / gà / trâu băng qua đường trước đầu xe, xe dừng chờ */
+const QUA = {}, X_QUA = 6.8;
+function vit(g, i) { const o = new THREE.Group(); g.add(o); const mT = M(0xf7f4ea), mM = M(0xff9a1a); const b = new THREE.Mesh(new THREE.SphereGeometry(.32, 10, 8), mT); b.scale.set(1.3, .85, .9); b.position.y = .35; o.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 8), mT); h.position.set(.38, .68, 0); o.add(h); hop(.18, .06, .12, mM, .58, .66, 0, o); return o; }
+function ga(g, i) { const o = new THREE.Group(); g.add(o); const mT = M(i % 2 ? 0xb5541c : 0xe8d0a0), mD = M(0xd8201a); const b = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), mT); b.scale.set(1.15, 1, .85); b.position.y = .42; o.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(.15, 10, 8), mT); h.position.set(.3, .82, 0); o.add(h); hop(.12, .12, .04, mD, .3, .98, 0, o); const t = new THREE.Mesh(new THREE.ConeGeometry(.16, .4, 6), M(0x2a5a3a)); t.position.set(-.34, .62, 0); t.rotation.z = .9; o.add(t); hop(.1, .05, .08, M(0xffb02a), .46, .8, 0, o); return o; }
+function trau(g) { const o = new THREE.Group(); g.add(o); conTrau(o, 0, 0); return o; }
+for (const [k, n, f, gap] of [['vit', 8, vit, .85], ['ga', 6, ga, .9], ['trau', 3, trau, 2.6]]) { const g = new THREE.Group(); g.visible = false; g.rotation.y = Math.PI / 2; sc.add(g); const ds = []; for (let i = 0; i < n; i++) { const o = f(g, i); o.position.x = -i * gap - (i % 2) * .2; o.position.z = (i % 3 - 1) * .35; o.traverse(m => { if (m.isMesh) m.castShadow = true; }); ds.push(o); } QUA[k] = { g, ds, dai: n * gap }; }
+
 /* ---------- xe khách 29 chỗ ---------- */
 const xe = new THREE.Group(); sc.add(xe); const than = new THREE.Group(); xe.add(than);
 const mDo = M(0xc8261c, { roughness: .45 }), mKem = M(0xfbf1dc, { roughness: .5 }), mVang = M(0xf0b93a, { roughness: .4 }), mKinh = M(0x2c4a66, { roughness: .15, metalness: .3 }), mDen = M(0x1b1b1f), mBac = M(0xb9bcc4, { metalness: .6, roughness: .3 });
@@ -185,6 +192,7 @@ function ve(st) {
   than.traverse(o => { if (o.userData.den) o.material.emissiveIntensity = st.denTat ? 0 : .2 + dem * 2.5; });
   (st.ghe || []).concat(Array(NC).fill(null)).slice(0, NC).forEach((o, i) => veCua(CUA[i], o));
   datHang(st.noc || []);
+  for (const k in QUA) { const q = QUA[k], on = st.vat && st.vat.con === k; q.g.visible = !!on; if (on) { const kk = st.vat.k || 0; q.g.position.set(X_QUA, 0, 6.5 - kk * (13 + q.dai)); q.ds.forEach((o, i) => { o.position.y = Math.abs(Math.sin((st.tg || 0) * (k === 'trau' ? 4 : 10) + i)) * (k === 'trau' ? .05 : .12); o.rotation.y = Math.sin((st.tg || 0) * 3 + i) * .15; }); } }
   R.render(sc, cam); tinhCua(); return cv; }
 /* 28/12 19:51: ảnh đại diện TikTok không đưa được vào 3D (ảnh khác tên miền làm WebGL báo lỗi), nên tính vị trí cửa sổ trên màn để trang vẽ ảnh 2D đè lên */
 const CUA_MESH = [[], [], []]; than.traverse(m => { if (m.userData.cua !== undefined) CUA_MESH[0][m.userData.cua] = m; }); XE_SAU.forEach((o, k) => o.g.traverse(m => { if (m.userData.cua !== undefined) CUA_MESH[k + 1][m.userData.cua] = m; }));

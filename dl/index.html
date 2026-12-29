@@ -96,8 +96,11 @@ function binhLuan(ai, txt, avt) {
   if (PHA === 'chuyen' && CHG && CHG.pha === 'dung' && XU && /\bxuong\b/.test(bo(txt))) { let k = khach.get(ai); if (!k) { k = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, k); } if (avt) k.avt = avt; themXuong(k); return; }
   if (PHA === 'chuyen' && CHG && CHG.pha === 'hau' && CHG.locT != null && /\bloc\b/.test(bo(txt))) { layLoc(ai); return; } /* 29/12 anh Linh: cú pháp nhận lộc */
   if (PHA === 'chuyen' && CHG && CHG.pha === 'le') { const h = huongTuCmt(txt); if (h) { let v = khach.get(ai); if (!v) { v = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); } if (avt) v.avt = avt; diSan(vaoSan(v), h); return; } const k = viecTuCmt(txt); if (k) { let v = khach.get(ai); if (!v) { v = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); } if (avt) v.avt = avt; lamViec(vaoSan(v), k); return; } }
+  if (SU_DANG && SU_DANG.loai === 'cu' && SU_DANG.cu.pha === 'cho' && /\bgiup\b/.test(bo(txt))) { const c = SU_DANG.cu; if (c.giup.length < 2 && !c.giup.some(g => g.ai === ai)) { let k = khach.get(ai); if (!k) { k = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, k); } if (avt) k.avt = avt; c.giup.push({ ai, avt: k.avt, ao: k.ao }); } return; } /* 29/12 anh Linh: 2 người nhập giúp đỡ đầu tiên xuống dìu qua đường */
+  if (/\blen xe\b/.test(bo(txt)) && !nhan(txt)) { let v = khach.get(ai); if (!v) { v = { ai, n: 0, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); v.moi = true; } v.n++; if (avt) v.avt = avt; v.tLast = performance.now(); tangSao(ai, 'lenxe'); return; } /* 29/12 anh Linh: nhập "lên xe" cũng được lên, không cần hiện hướng dẫn */
   const u = nhan(txt);
   if (u && u.la) ghiDeXuat(u.la, ai);
+  if (u && !u.la) tangSao(ai, 'lenxe');
   if (!u) return; // chỉ bình luận có tên đền / tỉnh / Ngài (hoặc đề xuất đền) mới tính lên xe
   let v = khach.get(ai);
   if (!v) { v = { ai, n: 0, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); v.moi = true; }
@@ -105,6 +108,8 @@ function binhLuan(ai, txt, avt) {
   if (!u.la) { const bang = PHA === 'ben' ? phieu : phieuSau; if (v.u && bang[v.u.k] && v.bang === bang) bang[v.u.k].n--; bang[u.k] = bang[u.k] || { u, n: 0 }; bang[u.k].n++; v.u = u; v.bang = bang; }
   moi.unshift({ ai, txt: u.la ? u.la + ' · đề xuất' : u.nhan, t: performance.now(), avt: v.avt }); moi = moi.slice(0, 5);
 }
+/* 29/12 10:47 anh Linh: mỗi người chỉ ngồi 1 xe – ai lên xe 1 thì không hiện ở xe 2, xe 3. Theo thứ tự lên xe: 7 người đầu xe 1, 7 người tiếp xe 2, 7 người tiếp xe 3, rồi vòng lại; xe nào quá 7 người thì 10 giây đổi lượt trong chính xe đó */
+function gheBaXe() { const all = [...khach.values()].sort((a, b) => a.t0 - b.t0), xe = [[], [], []]; all.forEach((v, i) => xe[Math.floor(i / 7) % 3].push(v)); const o = {}; ['ghe', 'ghe2', 'ghe3'].forEach((k, b) => { const m = xe[b], n = Math.min(7, m.length), dau = m.length > 7 ? (luot * 7) % m.length : 0; o[k] = Array.from({ length: n }, (_, j) => m[(dau + j) % m.length]).map(v => ({ avt: v.avt, img: null, ao: v.ao })); }); GHE3 = o; return o; }
 function gheLuot() { // xếp theo số lần bình luận, chia lượt 12 ghế
   const ds = [...khach.values()].sort((a, b) => b.n - a.n || a.t0 - b.t0), so = Math.max(1, Math.ceil(ds.length / GHE));
   const n = Math.min(GHE, ds.length), dau = ds.length ? (luot * GHE) % ds.length : 0; // xoay vòng, lượt cuối không bỏ trống ghế
@@ -407,7 +412,7 @@ const QUA_MAC = ['Rose', 'Finger Heart', 'Ice Cream Cone', 'Perfume'], QUA_VI = 
 const QUA = (Q.get('qua') || '').split('|').map(s => s.trim()).filter(Boolean); while (QUA.length < 4) QUA.push(QUA_MAC[QUA.length]);
 const LE = [{ k: 'qua', ten: 'Mâm ngũ quả' }, { k: 'hoa', ten: 'Hoa tươi' }, { k: 'vang', ten: 'Vàng mã' }, { k: 'trau', ten: 'Trầu cau' }].map((l, i) => ({ ...l, qua: QUA[i], quaVi: QUA_VI[QUA[i].toLowerCase()] || QUA[i] }));
 let NOC = [], XUONG = null, daLe = 0; // NOC: lễ vật đang chở; XUONG: lễ vật đang mang xuống đền
-function nhanQua(ten, n, ai, avt) { const b = bo(ten); if (b === bo(QUA_CA) && PHA === 'chuyen' && CHG && CHG.pha === 'le') { phongSinh(ai, avt, n); return; } const l = LE.find(l => bo(l.qua) === b || bo(l.quaVi) === b); if (!l) return; tk(ai, avt).le += n; for (let i = 0; i < Math.min(n, 30); i++) NOC.push({ k: l.k, t: performance.now() + i * 120 }); if (NOC.length > 60) NOC = NOC.slice(-60); }
+function nhanQua(ten, n, ai, avt) { const b = bo(ten); if (ai && ai !== 'thu') tangSao(ai, 'qua' + performance.now()); if (b === bo(QUA_CA) && PHA === 'chuyen' && CHG && CHG.pha === 'le') { phongSinh(ai, avt, n); return; } const l = LE.find(l => bo(l.qua) === b || bo(l.quaVi) === b); if (!l) return; tk(ai, avt).le += n; for (let i = 0; i < Math.min(n, 30); i++) NOC.push({ k: l.k, t: performance.now() + i * 120 }); if (NOC.length > 60) NOC = NOC.slice(-60); }
 function veLe(k, X, Y, w) { // vẽ 1 lễ vật, đáy tại (X, Y), rộng w
   x.save(); x.translate(X, Y);
   if (k === 'qua') { x.fillStyle = '#c8a03a'; x.fillRect(0, -8, w, 8); x.fillStyle = '#e6c25a'; x.fillRect(6, -12, w - 12, 5);
@@ -460,20 +465,51 @@ function veBangQua() { // 4 ô 1 hàng: quà TikTok = lễ vật
    Sự cố quá 30 giây mà chưa đủ tim thì đoàn tự xử lý để game không bị đứng. Mỗi lần đổi cảnh có giọng đọc. */
 const TIM_X = +(Q.get('timx') || 1), V0 = 420, D_CHANG = V0 * +(Q.get('chang') || 120); // 28/12 16:11 anh Linh: mỗi chặng tới đền khoảng 2 phút (?chang= giây) // ?timx=0.01 để thử với ít tim
 const MIEN_NUI = /Lào Cai|Hà Giang|Cao Bằng|Lạng Sơn|Yên Bái|Tuyên Quang|Hòa Bình|Bắc Giang|Vĩnh Phúc|Phú Thọ|Thái Nguyên/;
+/* ---------- 29/12 10:48 anh Linh: SAO – mỗi việc mọi người làm được 1 sao, thả 200 tim được 1 sao. Lưu trên máy live (localStorage dl_sao) để sau này đi chợ trả bằng sao ---------- */
+const SAO = (() => { try { return JSON.parse(localStorage.getItem('dl_sao') || '{}'); } catch (e) { return {}; } })(), SAO_DA = new Set(), SAO_TIM = {}; let SAO_BAY = [];
+window.__sao = () => Object.assign({}, SAO);
+function luuSao() { try { localStorage.setItem('dl_sao', JSON.stringify(SAO)); } catch (e) {} }
+function tangSao(ai, viec, n) { if (!ai || ai === 'thu' || ai === 'Chủ xe') return; const key = (CH ? CH.so : 0) + '|' + (CHG ? CHG.i : -1) + '|' + viec + '|' + ai; if (SAO_DA.has(key)) return; SAO_DA.add(key); n = n || 1; SAO[ai] = (SAO[ai] || 0) + n; luuSao(); tk(ai).sao = (tk(ai).sao || 0) + n; SAO_BAY.push({ ai, n, t: performance.now() }); if (SAO_BAY.length > 6) SAO_BAY.shift(); } /* mỗi loại việc 1 lần ở mỗi điểm dừng, chống spam */
+function timSao(ai, n) { SAO_TIM[ai] = (SAO_TIM[ai] || 0) + n; while (SAO_TIM[ai] >= 200) { SAO_TIM[ai] -= 200; tangSao(ai, 'tim' + Math.random()); } }
+function veSaoBay() { const now = performance.now(); SAO_BAY = SAO_BAY.filter(b => now - b.t < 2200); SAO_BAY.forEach((b, i) => { const k = (now - b.t) / 2200; x.globalAlpha = 1 - k * k; const t = '⭐ +' + b.n + ' ' + (b.ai.length > 12 ? b.ai.slice(0, 11) + '…' : b.ai); chu(t, 40, 1180 - i * 40 - k * 60, 26, '#ffe28a', { a: 'left', w: 900, vien: 5, vm: 'rgba(60,20,4,.85)' }); }); x.globalAlpha = 1; }
+/* chướng ngại vật trên đường */
+const CON_VAT = [['vit', 'đàn vịt'], ['ga', 'đàn gà'], ['trau', 'đàn trâu']];
+function batSu(s) { if (s.loai === 'vat') { const c = CON_VAT[Math.floor(Math.random() * 3)]; s.con = c[0]; noi('Có ' + c[1] + ' qua đường, xe dừng lại nhường đường. Cả nhà thả tim để ' + c[1] + ' qua nhanh nào!'); return; }
+  if (s.loai === 'cu') { const em = Math.random() < .35; s.cu = { ai: em ? 'em nhỏ' : 'cụ già', em, giup: [], pha: 'cho', t: 0 }; noi(em ? 'Có em nhỏ đang qua đường. Giúp em nhỏ qua đường trước nhé cả nhà!' : 'Có cụ già đang không biết qua đường. Giúp cụ già qua đường trước nhé cả nhà!'); return; }
+  noi(SU[s.loai].noi); }
+const T_CU_CHO = 20, T_CU_DI = 16;
+function capNhatSu(dt) { const s = SU_DANG; if (!s) return;
+  if (s.loai === 'vat') { s.k = Math.min(1, Math.max(s.t / 40, s.tim / s.can)); if (s.t >= 40) xongSu(true); return; } /* tự qua hết trong 40 giây, thả tim thì qua nhanh hơn */
+  if (s.loai === 'cu') { const c = s.cu; c.t += dt; if (c.pha === 'cho' && (c.giup.length >= 2 || c.t >= T_CU_CHO)) { c.pha = 'di'; c.t = 0; if (c.giup.length) noi(c.giup.map(g => g.ai).join(' và ') + ' xuống xe dìu ' + c.ai + ' qua đường.'); }
+    else if (c.pha === 'di' && c.t >= (c.giup.length ? T_CU_DI : 9)) { c.giup.forEach(g => tangSao(g.ai, 'giupcu')); const ten = c.giup.map(g => g.ai).join(' và '); SU_DANG = null; tbXong = { chu: '🙏 ' + SU.cu.xong, t: 0 }; noi(ten ? 'Cảm ơn ' + ten + ' đã giúp ' + c.ai + ' qua đường. Cả đoàn lên xe đi tiếp thôi!' : SU.cu.xong); } } }
+/* vẽ người qua đường (2D đè lên cảnh 3D, chiếu theo góc máy) */
+const X_QUA = 6.8;
+function veQuaDuong() { const s = SU_DANG; if (!s || s.loai !== 'cu' || !window.XE3D) return; const c = s.cu, P = z => XE3D.chieu(X_QUA, 0, z), gan = P(5.8), xa = P(-3.2), C = cuaXe(), lerp = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }), cl = v => Math.max(0, Math.min(1, v));
+  let pc = gan; const T = c.t, co = c.giup.length > 0;
+  if (c.pha === 'di') { pc = co ? (T < 3 ? gan : lerp(gan, xa, cl((T - 3) / 6))) : lerp(gan, xa, cl(T / 8)); if ((co && T > 9) || (!co && T > 8)) pc = { x: xa.x - (T - (co ? 9 : 8)) * 40, y: xa.y }; }
+  const di = c.pha === 'di' && (co ? T > 3 && T < 9 : T < 8);
+  veAoDai(pc.x, pc.y, c.em ? 'nu' : 'nam', c.em ? '#e87aa8' : '#6b5a4a', di ? 'w' + (Math.floor(tg * 6) % 4) : 'front', c.em ? .7 : 1, true, 0);
+  if (!c.em) { x.strokeStyle = '#5a3a1a'; x.lineWidth = 4; x.beginPath(); x.moveTo(pc.x - 34, pc.y); x.lineTo(pc.x - 26, pc.y - 96); x.stroke(); }
+  if (c.pha !== 'di') return;
+  c.giup.forEach((g, i) => { const lech = (i ? 1 : -1) * 50; let p, buoc = tg * 9;
+    if (T < 3) p = lerp({ x: C.x, y: C.le }, gan, T / 3); else if (T < 9) p = lerp(gan, xa, (T - 3) / 6); else if (T < 14) p = lerp(xa, gan, (T - 9) / 5); else p = lerp(gan, { x: C.x, y: C.le }, cl((T - 14) / 2));
+    veKhach(p.x + lech, p.y + (i ? 6 : 0), g.ao, buoc, null, g.avt, .9, ''); }); }
 const SU = {
   doc: { to: 'LÊN DỐC!', phu: 'Thả tim tăng tốc giúp xe lên dốc', cta: 'Cả nhà cùng thả tim đẩy xe lên dốc nào!', can: 1500, v: 60, chu: '⛰️ Đường đèo dốc – thả tim giúp xe lên dốc!', noi: 'Đường đèo dốc quá, cả nhà thả tim tăng tốc giúp xe lên dốc nào!', xong: 'Xe đã lên tới đỉnh dốc rồi, cảm ơn cả nhà!' },
   xang: { to: 'HẾT XĂNG!', phu: 'Thả tim đổ xăng cho xe đi tiếp', cta: 'Cả nhà cùng đổ xăng cho xe nào!', can: 1000, v: 40, chu: '⛽ Hết xăng – thả tim đổ xăng cho xe đi tiếp!', noi: 'Ôi, xe sắp hết xăng rồi, cả nhà thả tim đổ xăng cho xe đi tiếp nào!', xong: 'Đã đổ đầy bình xăng, xe đi tiếp thôi!' },
   lop: { to: 'THỦNG LỐP!', phu: 'Thả tim để bơm lốp cho xe', cta: 'Cả nhà cùng bơm xe nào!', can: 1200, v: 22, chu: '🛞 Thủng lốp – cả nhà cùng bơm xe nào!', noi: 'Xe bị thủng xăm thủng lốp rồi, cả nhà cùng bơm xe nào!', xong: 'Bơm xong lốp rồi, đoàn đi tiếp nhé!' },
   den: { to: 'HỎNG ĐÈN!', phu: 'Thả tim để sửa đèn xe', cta: 'Cả nhà cùng sửa đèn xe nào!', can: 1000, v: 70, chu: '💡 Hỏng đèn – cả nhà cùng sửa đèn xe nào!', noi: 'Trời tối mà xe lại hỏng đèn, cả nhà cùng sửa đèn xe nào!', xong: 'Đèn sáng rồi, xe chạy tiếp thôi!' },
+  vat: { to: 'ĐÀN VẬT QUA ĐƯỜNG!', phu: 'Thả tim để đàn vật qua đường nhanh hơn', cta: 'Cả nhà thả tim cho đàn vật qua đường nhanh nào!', can: 800, v: 0, chu: '🐾 Đàn vật qua đường – thả tim để qua nhanh hơn', noi: 'Có đàn vật qua đường, xe dừng lại nhường đường. Cả nhà thả tim để các con vật qua nhanh nào!', xong: 'Đàn vật qua đường hết rồi, xe đi tiếp thôi!' },
+  cu: { to: 'NHƯỜNG ĐƯỜNG!', phu: '', cta: 'Cả nhà nhập giúp đỡ để xuống dìu qua đường nhé!', can: 1e9, v: 0, chu: '🙏 Xe dừng nhường đường', noi: 'Giúp cụ già qua đường trước nhé cả nhà!', xong: 'Qua đường an toàn rồi, cả đoàn lên xe đi tiếp thôi!' },
   mua: { to: 'TRỜI MƯA!', phu: 'Thả tim để trời mau hết mưa', cta: 'Cả nhà thả tim xua mưa nào!', can: 1200, v: 80, chu: '🌧️ Trời mưa – thả tim để trời mau hết mưa!', noi: 'Trời đổ mưa rồi, xe phải đi chậm, cả nhà thả tim để trời mau hết mưa nhé!', xong: 'Trời tạnh mưa rồi, xe chạy nhanh thôi!' },
 };
 let SU_DANG = null, suCu = '', tangToc = 0, tbXong = null;
 /* 10.000 tim trong 1 chuyến → đền kế tiếp có cô đồng / thầy lễ làm lễ cùng cả đoàn (anh Linh 28/12) */
-function thaTim(n, ai, avt) { n = Math.max(1, Math.min(200, n | 0)); if (ai) tk(ai, avt).xang += n; timChuyen += n; TIM_BAY.push({ n, t: performance.now(), x: 900 + Math.random() * 120, y: 1180 + Math.random() * 60 }); if (SU_DANG) { SU_DANG.tim += n; if (SU_DANG.tim >= SU_DANG.can) xongSu(false); } else tangToc = Math.min(V0 * .6, tangToc + n * 3);
+function thaTim(n, ai, avt) { n = Math.max(1, Math.min(200, n | 0)); if (ai) tk(ai, avt).xang += n; timChuyen += n; TIM_BAY.push({ n, t: performance.now(), x: 900 + Math.random() * 120, y: 1180 + Math.random() * 60 }); if (ai) timSao(ai, n); if (SU_DANG && SU_DANG.loai !== 'cu') { SU_DANG.tim += n; if (SU_DANG.tim >= SU_DANG.can) xongSu(false); } else tangToc = Math.min(V0 * .6, tangToc + n * 3);
   const moc = CO_DONG ? Math.floor(timChuyen / MOC_CD) : 0; if (moc > daMoc) { daMoc = moc; cdCho = true; noi('Cả nhà đã thả đủ ' + (moc * MOC_CD / 1000) + ' nghìn tim! Đền tới sẽ có ' + (moc % 2 ? 'cô đồng' : 'thầy lễ') + ' làm lễ cùng cả đoàn.'); } }
 function xongSu(tuXuLy) { if (!SU_DANG) return; const s = SU[SU_DANG.loai]; tbXong = { chu: (tuXuLy ? '🙏 Đoàn đã tự xử lý xong · ' : '❤️ ') + s.xong, t: 0 }; noi(s.xong); if (SU_DANG.loai !== 'lop') tangToc = 300; SU_DANG = null; }
 function chonSu(i, gio) { // 28/12 20:53 anh Linh: chuyến nào cũng đủ loại sự cố – trời mưa, thủng lốp, hết xăng, lên dốc, hỏng đèn – xáo ngẫu nhiên, không lặp liền nhau
-  if (!CH.suTui || CH.suTui.so !== CH.so) { const t = ['mua', 'lop', 'xang', 'doc', 'den'].sort(() => Math.random() - .5); const k = ['mua', 'lop', 'xang'][Math.floor(Math.random() * 3)]; t.push(t[t.length - 1] === k ? 'mua' === k ? 'lop' : 'mua' : k); CH.suTui = { so: CH.so, ds: t }; }
+  if (!CH.suTui || CH.suTui.so !== CH.so) { const t = ['mua', 'lop', 'xang', 'doc', 'den'].sort(() => Math.random() - .5).slice(0, 4).concat(['vat', 'cu']).sort(() => Math.random() - .5); CH.suTui = { so: CH.so, ds: t }; } /* 29/12 10:47 anh Linh: thêm chướng ngại vật – đàn vật qua đường, giúp cụ già / em nhỏ qua đường; chuyến nào cũng có */
   let su = CH.suTui.ds[i % CH.suTui.ds.length]; const d = CH.den[i];
   if (su === 'doc' && !MIEN_NUI.test(d.tinh)) { const j = CH.suTui.ds.findIndex((x, k) => k > i && MIEN_NUI.test((CH.den[k] || {}).tinh || '')); if (j > 0) { CH.suTui.ds[j] = 'doc'; CH.suTui.ds[i] = 'mua'; su = i > 0 && CH.suTui.ds[i - 1] === 'mua' ? 'lop' : 'mua'; } } // lên dốc để dành cho chặng tới đền vùng núi
   return su; }
@@ -488,11 +524,13 @@ function noi(t, ep) { if (Q.get('tieng') === '0' || TAT_TIENG || (CHG && CHG.pha
     let chay = false, da = false; a.onplaying = () => { chay = true; try { speechSynthesis.cancel(); } catch (e) {} }; const du = () => { if (da || chay || GIONG_A !== a) return; da = true; noiMay(t); };
     a.onerror = () => setTimeout(du, 200); setTimeout(du, 3500); const p = a.play(); if (p && p.catch) p.catch(() => setTimeout(du, 200)); } catch (e) { noiMay(t); } }
 /* giọng kêu gọi thả tim nhắc lại đều đặn: lúc sự cố cứ ~12 giây, lúc xe chạy ~35 giây */
-const GOI_TIM = ['Cả nhà ơi thả tim đổ xăng cho xe chạy nhanh hơn nào!', 'Thả tim thật nhiều để đoàn xe mau tới đền nhé cả nhà!', 'Mỗi tim là một giọt xăng, cả nhà thả tim tiếp sức cho đoàn xe nào!', 'Ai chưa lên xe thì bình luận tên đền, tên tỉnh hoặc tên các Ngài nhé, và thả tim cho xe chạy nào!'];
+const GOI_TIM = ['Cả nhà ơi thả tim đổ xăng cho xe chạy nhanh hơn nào!', 'Thả tim thật nhiều để đoàn xe mau tới đền nhé cả nhà!', 'Mỗi tim là một giọt xăng, cả nhà thả tim tiếp sức cho đoàn xe nào!', 'Ai chưa lên xe thì nhập tên đền hoặc nhập lên xe nhé, và thả tim cho xe chạy nào!'];
+/* 29/12 10:47 anh Linh: thêm vài câu như hướng dẫn viên nói trong lúc xe chạy cho vui */
+const HDV = ['Cả nhà đi lễ tạ cuối năm, cầu một năm mới bình an, mọi sự hanh thông nhé!', 'Hai bên đường cảnh làng quê đẹp quá, cả nhà ngắm cảnh nhé!', 'Cả nhà nhớ chuẩn bị lễ vật thật chu đáo để dâng các Ngài nhé!', 'Đi lễ cốt ở tấm lòng, cả nhà giữ tâm an vui suốt chuyến đi nhé!', 'Chuyến xe hôm nay đông vui quá, cảm ơn cả nhà đã cùng đi lễ!', 'Cả nhà ngồi vững, đoàn xe tiếp tục lên đường nào!'];
 let goiT = 0, goiI = 0;
 setInterval(() => { if (PHA !== 'chuyen' || !CHG || CHG.pha !== 'chay') return; goiT++; const su = SU_DANG;
-  if (su && goiT >= 12) { goiT = 0; const con = Math.max(0, su.can - su.tim); if (con > 0) noi(SU[su.loai].cta + ' Còn ' + con.toLocaleString('vi-VN') + ' tim nữa thôi!'); }
-  else if (!su && goiT >= 35) { goiT = 0; noi(GOI_TIM[goiI++ % GOI_TIM.length]); } }, 1000);
+  if (su && goiT >= 12) { goiT = 0; if (!(su.loai === 'cu' && su.cu && su.cu.pha !== 'cho')) noi(su.loai === 'cu' ? 'Cả nhà nhập giúp đỡ để xuống dìu ' + su.cu.ai + ' qua đường nhé!' : SU[su.loai].cta); } /* 29/12 anh Linh: voice ngắn, không đọc số tim */
+  else if (!su && goiT >= 30) { goiT = 0; noi(goiI % 2 ? HDV[(goiI >> 1) % HDV.length] : GOI_TIM[(goiI >> 1) % GOI_TIM.length]); goiI++; } }, 1000);
 
 /* ---------- thanh chữ chạy ngang ---------- */
 let chuChay = '', xChay = W;
@@ -513,7 +551,7 @@ function veThanh(st) {
   if (wtxt < (SU_DANG ? W - 300 : W - 140)) chu(txt, (SU_DANG ? W - 250 : W) / 2, Y + Hh / 2, 26, '#ffe9a8', { w: 800 });
   else { chu(txt, xChay, Y + Hh / 2, 26, '#ffe9a8', { a: 'left', w: 800 }); if (xChay + wtxt < 0) xChay = W; }
   x.restore();
-  if (SU_DANG) { // ô đếm tim
+  if (SU_DANG && SU_DANG.loai !== 'cu') { // ô đếm tim
     const k = Math.min(1, SU_DANG.tim / SU_DANG.can), bx = W - AT.x - 170; x.fillStyle = 'rgba(0,0,0,.35)'; rr(bx, Y + 8, 170, Hh - 16, 19); x.fill(); x.fillStyle = '#ff5a8a'; rr(bx, Y + 8, Math.max(38, 170 * k), Hh - 16, 19); x.fill();
     chu('❤️ ' + Math.min(SU_DANG.tim, SU_DANG.can) + '/' + SU_DANG.can, bx + 85, Y + Hh / 2, 22, '#fff', { w: 900 }); }
 }
@@ -558,7 +596,7 @@ function veGiua(st) { // chữ to giữa màn hình theo cảnh
   if (nho) chuTo(nho, W / 2, Y - 66, 28, '#ffd34a');
   chuTo(to, W / 2, Y, vuaChu(to, W - 120, 78, { w: 900 }), '#ffe9a0');
   if (phu) { const ls = ngat(phu, W - 180, 28, { w: 900 }).slice(0, 3); let mw = 0; x.font = '900 28px ' + SANS; ls.forEach(l => mw = Math.max(mw, x.measureText(l).width)); x.fillStyle = 'rgba(40,8,4,.62)'; rr(W / 2 - mw / 2 - 26, Y + 44, mw + 52, ls.length * 38 + 10, 18); x.fill(); ls.forEach((l, j) => chuTo(l, W / 2, Y + 66 + j * 38, 28, '#ffffff')); }
-  if (SU_DANG) { const k = Math.min(1, SU_DANG.tim / SU_DANG.can), bw = 520, bx = (W - bw) / 2, by = Y + 104; x.fillStyle = 'rgba(40,8,4,.7)'; rr(bx, by, bw, 40, 20); x.fill(); x.fillStyle = '#ff4f86'; rr(bx, by, Math.max(40, bw * k), 40, 20); x.fill(); x.strokeStyle = '#ffe28a'; x.lineWidth = 3; rr(bx, by, bw, 40, 20); x.stroke(); chu('❤️ ' + Math.min(SU_DANG.tim, SU_DANG.can) + ' / ' + SU_DANG.can, W / 2, by + 21, 22, '#fff', { w: 900 }); }
+  if (SU_DANG && SU_DANG.loai !== 'cu') { const k = Math.min(1, SU_DANG.tim / SU_DANG.can), bw = 520, bx = (W - bw) / 2, by = Y + 104; x.fillStyle = 'rgba(40,8,4,.7)'; rr(bx, by, bw, 40, 20); x.fill(); x.fillStyle = '#ff4f86'; rr(bx, by, Math.max(40, bw * k), 40, 20); x.fill(); x.strokeStyle = '#ffe28a'; x.lineWidth = 3; rr(bx, by, bw, 40, 20); x.stroke(); chu('❤️ ' + Math.min(SU_DANG.tim, SU_DANG.can) + ' / ' + SU_DANG.can, W / 2, by + 21, 22, '#fff', { w: 900 }); }
 }
 function veCTA(st) { // thanh đỏ kêu gọi ở dưới
   let t;
@@ -567,7 +605,7 @@ function veCTA(st) { // thanh đỏ kêu gọi ở dưới
   else if (PHA === 'het') t = 'Chúc mừng 3 người nổi bật của chuyến!';
   else if (st.pha === 'le') t = 'Nhập: thắp hương · sắp lễ · hóa mã · lên/xuống/trái/phải'; /* 29/12 anh Linh: chữ "Nhập" thay "Bình luận" tránh gậy */
   else if (st.pha === 'dung') t = 'Nhập "xuống" để xuống lễ cùng đoàn';
-  else if (SU_DANG) t = SU[SU_DANG.loai].cta;
+  else if (SU_DANG) t = SU_DANG.loai === 'cu' ? 'Giúp ' + SU_DANG.cu.ai + ' qua đường trước' : SU[SU_DANG.loai].cta;
   else if (st.pha === 'dung' || st.pha === 'vao') t = 'Thả tim đổ xăng để đi đền tiếp theo';
   else t = Math.floor(tg / 6) % 2 ? 'Nhập tên đền / tỉnh / các Ngài để lên xe' : 'Thả tim để đổ xăng, xe chạy nhanh hơn';
   const Y = UI.cta, bx = 46, bw = W - 92, h = 82; const gr = x.createLinearGradient(0, Y, 0, Y + h); gr.addColorStop(0, '#c8261a'); gr.addColorStop(1, '#8a120c'); x.fillStyle = gr; rr(bx, Y, bw, h, 24); x.fill(); x.strokeStyle = '#f0c24a'; x.lineWidth = 5; rr(bx, Y, bw, h, 24); x.stroke();
@@ -637,7 +675,7 @@ function veCoDong(cx, base, loai, t, vai_) { // cô đồng (áo dài đỏ, kh�
 const T_LE = +(Q.get('le') || 120), T_ROI = 3, T_HET = 15, CUA_X = XE_X + XE_W - 165, Y_CO = Y_DUONG + 385;
 function tk(ai, avt) { ai = String(ai || 'khách').slice(0, 18); let r = TK.get(ai); if (!r) { r = { ai, le: 0, di: 0, xang: 0 }; TK.set(ai, r); } if (avt) r.avt = avt; return r; }
 function hopDiem(v, i) { const D = CH.den[i]; if (!v.muon) return false; for (const j of v.muon) if (DEN[j] === D || DEN[j].tinh === D.tinh) return true; return false; }
-function themXuong(v) { if (!XU || (v && XU.ng.some(n => n.v === v))) return; if (v) tk(v.ai, v.avt).di++;
+function themXuong(v) { if (!XU || (v && XU.ng.some(n => n.v === v))) return; if (v) { tk(v.ai, v.avt).di++; tangSao(v.ai, 'xuongle'); }
   if (XU.ng.length >= 12) { XU.them++; return; }
   if (v) { const gia = XU.ng.findIndex(n => !n.v && XU.t < n.tRa); if (gia >= 0) { XU.ng[gia].v = v; XU.ng[gia].ao = v.ao; return; } } // người chơi thật thay chỗ người trong đoàn chưa kịp xuống
   const tRa = Math.max(XU.tNext, XU.t); XU.tNext = tRa + .5; const n = { v, ao: v ? v.ao : MAU_AO[XU.ng.length % MAU_AO.length], tRa, le: null, j: XU.ng.length };
@@ -717,7 +755,7 @@ function veBanCD() { const { x: cx, y: cy } = SAN_CD; veAoDai(cx + 6, cy + 6, 'n
 /* 29/12 9:55 anh Linh: đi tự do trong sân bằng cú pháp lên / xuống / trái / phải; chạm tới ban nào thì quỳ lạy ban đó */
 const SAN_BUOC = 130, SAN_KHUNG = { x0: 70, x1: 1010, y0: 800, y1: 1600 };
 const SAN_BAN_THO = [{ ten: 'Điện chính', x: 545, y: 830 }, { ten: 'Ban trái', x: 245, y: 945 }, { ten: 'Ban phải', x: 855, y: 945 }, { ten: 'Động', x: 205, y: 1200 }, { ten: 'Ban Sơn Trang', x: 935, y: 1245 }];
-function huongTuCmt(txt) { const b = ' ' + bo(txt) + ' '; if (/ (di )?len /.test(b)) return [0, -1]; if (/ (di )?xuong /.test(b)) return [0, 1]; if (/ (sang |qua |di |re )?trai /.test(b)) return [-1, 0]; if (/ (sang |qua |di |re )?phai /.test(b)) return [1, 0]; return null; }
+function huongTuCmt(txt) { const b = ' ' + bo(txt) + ' '; if (/ len xe /.test(b)) return null; if (/ (di )?len /.test(b)) return [0, -1]; if (/ (di )?xuong /.test(b)) return [0, 1]; if (/ (sang |qua |di |re )?trai /.test(b)) return [-1, 0]; if (/ (sang |qua |di |re )?phai /.test(b)) return [1, 0]; return null; }
 function diSan(o, h) { if (!o || o.chu) return; const x0 = o.viec && o.viec.k === 'di' ? o.viec.dich.x : o.x, y0 = o.viec && o.viec.k === 'di' ? o.viec.dich.y : o.y; const dich = { x: Math.max(SAN_KHUNG.x0, Math.min(SAN_KHUNG.x1, x0 + h[0] * SAN_BUOC)), y: Math.max(SAN_KHUNG.y0, Math.min(SAN_KHUNG.y1, y0 + h[1] * SAN_BUOC)) }; o.viec = { k: 'di', ph: 'di', t: 0, dich }; }
 function banGan(px, py) { let best = null, bd = 125; SAN_BAN_THO.forEach(b => { const dd = Math.hypot(px - b.x, py - b.y); if (dd < bd) { bd = dd; best = b; } }); return best; }
 let SAN_NG = [], SAN_BAN = [], SAN_BAY = [], SAN_LUA = 0;
@@ -735,7 +773,7 @@ function capNhatSan(dt) { SAN_LUA = Math.max(0, SAN_LUA - dt); capNhatCa(dt); CD
   for (const o of SAN_NG) { const nha = o.nha || choNha(o.j), v = o.viec, toc = 170 * dt; let dich = v ? (v.ph === 've' ? nha : v.dich) : nha;
     const dx = dich.x - o.x, dy = dich.y - o.y, d = Math.hypot(dx, dy); o.dang = d > 2; if (o.dang) { o.x += dx / d * Math.min(d, toc); o.y += dy / d * Math.min(d, toc); o.trai = dx < 0; }
     if (v && v.k === 'di') { if (!o.dang) { o.nha = { x: o.x, y: o.y }; const b = banGan(o.x, o.y); if (b) { o.nha = { x: b.x + ((o.j % 3) - 1) * 40, y: b.y + 20 }; o.viec = { k: 'lay', ph: 'di', t: 0, dich: o.nha }; } else o.viec = null; } continue; }
-    if (v) { if (v.ph === 'di' && !o.dang) { v.ph = 'lam'; v.t = 0; }
+    if (v) { if (v.ph === 'di' && !o.dang) { v.ph = 'lam'; v.t = 0; if (!o.chu && o.n.v) tangSao(o.n.v.ai, v.k); }
       else if (v.ph === 'lam') { v.t += dt;
         if (v.k === 'saple' && !v.da && v.t > 2) { v.da = true; const le = o.n.le || ['qua', 'hoa', 'trau', 'vang'][o.j % 4]; o.n.le = null; SAN_BAY.push({ le, x0: o.x, y0: o.y - 90, x1: 400 + (SAN_BAN.length % 6) * 50, y1: SAN_BAC.y + (SAN_BAN.length >= 6 ? 24 : 0), t: 0, ban: true }); }
         if (v.k === 'hoama' && !v.da && v.t > 1.5) { v.da = true; SAN_BAY.push({ le: 'vang', x0: o.x, y0: o.y - 80, x1: SAN_LO.x, y1: SAN_LO.y - 40, t: 0 }); }
@@ -846,7 +884,7 @@ function moHau() { dongHau(); const h = CH.hau; const f = document.createElement
   datHau(); }
 let HAU_DEM = null; const DEM_CAN = 1000, T_LOC = 60, LOC_NG = new Set();
 function batLoc() { try { const w = HAU_IF.contentWindow; w.__locGoc(true, .855, .64); } catch (e) {} if (HAU_DEM) HAU_DEM.style.borderColor = '#f0c24a'; }
-function layLoc(ai) { try { const w = HAU_IF && HAU_IF.contentWindow; if (!w || !w.__layLoc) return; if (!w.__layLoc(ai)) { try { if (w.__that) w.__that.add(ai); w.__hd.person(ai, true); } catch (e) {} setTimeout(() => { try { w.__layLoc(ai); } catch (e) {} }, 2500); } LOC_NG.add(ai); tk(ai).loc = 1; } catch (e) {} } function datHau() { if (!HAU_IF) return; if (HAU_DEM) { const r = cv.getBoundingClientRect(); HAU_DEM.style.top = (r.top + r.height * .935) + 'px'; HAU_DEM.style.fontSize = Math.max(11, r.width * .03) + 'px'; } const r = cv.getBoundingClientRect(); Object.assign(HAU_IF.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); if (HAU_BN) { HAU_BN.style.top = (r.top + r.height * .085) + 'px'; HAU_BN.style.fontSize = Math.max(11, r.width * .028) + 'px'; } }
+function layLoc(ai) { try { const w = HAU_IF && HAU_IF.contentWindow; if (!w || !w.__layLoc) return; if (!w.__layLoc(ai)) { try { if (w.__that) w.__that.add(ai); w.__hd.person(ai, true); } catch (e) {} setTimeout(() => { try { w.__layLoc(ai); } catch (e) {} }, 2500); } LOC_NG.add(ai); tk(ai).loc = 1; tangSao(ai, 'loc'); } catch (e) {} } function datHau() { if (!HAU_IF) return; if (HAU_DEM) { const r = cv.getBoundingClientRect(); HAU_DEM.style.top = (r.top + r.height * .935) + 'px'; HAU_DEM.style.fontSize = Math.max(11, r.width * .03) + 'px'; } const r = cv.getBoundingClientRect(); Object.assign(HAU_IF.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); if (HAU_BN) { HAU_BN.style.top = (r.top + r.height * .085) + 'px'; HAU_BN.style.fontSize = Math.max(11, r.width * .028) + 'px'; } }
 addEventListener('resize', datHau);
 function dongHau() { if (HAU_IF) { try { HAU_IF.remove(); } catch (e) {} HAU_IF = null; } if (HAU_BN) { try { HAU_BN.remove(); } catch (e) {} HAU_BN = null; } if (HAU_DEM) { try { HAU_DEM.remove(); } catch (e) {} HAU_DEM = null; } }
 
@@ -971,13 +1009,13 @@ function khung(now) {
   if (PHA === 'chuyen') {
     const c = CHG; c.t += dt;
     if (c.pha === 'chay') {
-      if (c.su && !c.suDa && c.d > D_CHANG * .35) { c.suDa = true; suCu = c.su; SU_DANG = { loai: c.su, tim: 0, can: Math.max(1, Math.round(SU[c.su].can * TIM_X)), t: 0 }; noi(SU[c.su].noi); }
-      if (SU_DANG) SU_DANG.t += dt; // không tự hết: chưa đủ tim thì xe bò rất chậm (anh Linh 28/12)
-      const vMuc = (SU_DANG ? SU[SU_DANG.loai].v + 60 * Math.min(1, SU_DANG.tim / SU_DANG.can) : V0 + tangToc) * heSoLai();
+      if (c.su && !c.suDa && c.d > D_CHANG * .35) { c.suDa = true; suCu = c.su; SU_DANG = { loai: c.su, tim: 0, can: Math.max(1, Math.round(SU[c.su].can * TIM_X)), t: 0 }; batSu(SU_DANG); }
+      if (SU_DANG) { SU_DANG.t += dt; capNhatSu(dt); } if (!SU_DANG && !c.gan && c.d > D_CHANG * .82) { c.gan = true; noi('Sắp tới ' + CH.den[c.i].ten + ' rồi, cả nhà chuẩn bị lễ vật xuống lễ nhé.'); } // không tự hết: chưa đủ tim thì xe bò rất chậm (anh Linh 28/12)
+      const vMuc = (SU_DANG ? (/^(vat|cu)$/.test(SU_DANG.loai) ? 0 : SU[SU_DANG.loai].v + 60 * Math.min(1, SU_DANG.tim / SU_DANG.can)) : V0 + tangToc) * heSoLai();
       c.v = (c.v || 0) + (vMuc - (c.v || 0)) * Math.min(1, dt * (SU_DANG ? 2.5 : 1.2)); v = c.v;
       c.d += v * dt;
       if (c.d >= D_CHANG) { c.pha = 'vao'; c.t = 0; c.vVao = v; if (SU_DANG) xongSu(true); if (cdCho) { cdCho = false; CD = { loai: daMoc % 2 ? 'co' : 'thay', t: 0 }; } }
-    } else if (c.pha === 'vao') { const k = Math.min(1, c.t / T_VAO); v = (c.vVao || V0) * (1 - k) * (1 - k); if (k >= 1 && laiCo() && !laiThang() && c.t < T_VAO + 6) c.choLai = true; else if (k >= 1) { c.choLai = false; c.pha = 'dung'; c.t = 0; moXuong(c.i); if (CD) CD.t = 0; noi('Đoàn đã đến ' + CH.den[c.i].ten + ', ' + CH.den[c.i].tinh + (CD ? '. ' + (CD.loai === 'co' ? 'Cô đồng' : 'Thầy lễ') + ' đón ở lề đường và làm lễ cùng cả đoàn.' : '.') + ' Ai muốn xuống lễ thì bình luận xuống.'); } }
+    } else if (c.pha === 'vao') { const k = Math.min(1, c.t / T_VAO); v = (c.vVao || V0) * (1 - k) * (1 - k); if (k >= 1 && laiCo() && !laiThang() && c.t < T_VAO + 6) c.choLai = true; else if (k >= 1) { c.choLai = false; c.pha = 'dung'; c.t = 0; moXuong(c.i); if (CD) CD.t = 0; noi('Đoàn đã đến ' + CH.den[c.i].ten + ', ' + CH.den[c.i].tinh + (CD ? '. ' + (CD.loai === 'co' ? 'Cô đồng' : 'Thầy lễ') + ' đón ở lề đường và làm lễ cùng cả đoàn.' : '.') + ' Ai muốn xuống lễ thì nhập xuống.'); } }
     else if (c.pha === 'dung') { if (XU) { XU.t += dt; for (const n of XU.ng) if (n.le && !n.lay && XU.t >= n.tRa) { n.lay = true; NOC.pop(); daLe++; } }
       if (c.t >= T_DUNG) { c.pha = 'le'; c.t = 0; if (CD) { CD.t = 0; CD.viec = 'huong'; } moSan(); noi('Cả đoàn vào sân ' + CH.den[c.i].ten + '. Cả nhà nhập thắp hương, sắp lễ, hóa mã, hoặc đi lên, xuống, trái, phải để đến các ban lễ.'); } }
     else if (c.pha === 'le') { capNhatSan(dt); if (c.t >= T_LE) { HAU_DOAN = XU ? XU.ng.filter(n => n.v).map(n => n.v.ai) : []; XU = null; CD = null; if (CH.hau && CH.hau.i === c.i && !CH.hau.da) { CH.hau.da = true; c.pha = 'hau'; c.t = 0; c.hauT = T_HAU; noi((CH.hau.khop ? 'Đền đang có canh hầu ' : 'Cả đoàn vô tình bắt gặp canh hầu ') + CH.hau.ten + '. Mời cả nhà cùng xem hầu.'); moHau(); } else { c.pha = 'roi'; c.t = 0; noi('Lễ xong, mời cả đoàn lên xe đi tiếp.'); } } }
@@ -993,7 +1031,7 @@ function khung(now) {
   S += v * dt; quay += v * dt / 44;
   const st = trangThai(), g = st.gio;
   muaManh += ((SU_DANG && SU_DANG.loai === 'mua' ? 1 : 0) - muaManh) * Math.min(1, dt * 1.5);
-  if (st.pha === 'le') { veSanDen(CHG.t, CH.den[st.i]); veCamGoc(); camTrenHau(); veHangQua(); veTL(st); veMoc(); veCTA(st); veTimBay(); xChay -= 170 * dt; requestAnimationFrame(khung); return; }
+  if (st.pha === 'le') { veSanDen(CHG.t, CH.den[st.i]); veCamGoc(); camTrenHau(); veHangQua(); veTL(st); veMoc(); veCTA(st); veTimBay(); veSaoBay(); xChay -= 170 * dt; requestAnimationFrame(khung); return; }
   const LA3D = window.XE3D && Q.get('3d') !== '0'; LA3D_ = LA3D; if (!LA3D) { veNen(S, g); veCayXa(S, g); }
   const DICH = 560; let congX = null, cong = null, laBen = false;
   if (st.ben) { congX = DICH; laBen = true; }
@@ -1003,9 +1041,9 @@ function khung(now) {
   else if (st.pha === 'chay' && CHG && CHG.d < 1500) { congX = DICH - 60 - CHG.d; if (st.i === 0) laBen = true; else cong = CH.den[st.i - 1]; }
   const gl = gheLuot(), truong = [...khach.values()].sort((a, b) => b.n - a.n)[0], loai = SU_DANG && SU_DANG.loai;
   if (LA3D) { const [tr, du] = troi(g); x.drawImage(XE3D.ve({ kieu: Q.has('xe') ? +Q.get('xe') : (CH.so || 1) - 1 /* 29/12 anh Linh: mỗi chuyến 1 kiểu xe + màu cảnh; ?xe=0..4 xem thử */, S, tg, quay, nay: v > 5 ? Math.sin(tg * 22) * 1.6 : 0, gio: g, dem: toi(g), troi: tr, troiDuoi: du, cong: congX !== null && congX > -900 && congX < W + 900 ? { x: congX, ben: laBen, ten: cong ? cong.ten : '' } : null,
-      ghe: gl.ds.map(k => ({ avt: k.avt, img: null, ao: k.ao })), ...(() => { const all = [...khach.values()].sort((a, b) => b.n - a.n || a.t0 - b.t0), o = {}; [2, 3].forEach(k => { o['ghe' + k] = all.length > GHE * (k - 1) ? Array.from({ length: Math.min(7, all.length) }, (_, j) => all[(luot * GHE + GHE * (k - 1) + j) % all.length]).map(v => ({ avt: v.avt, img: null, ao: v.ao })) : []; }); GHE3 = o; return o; })(), noc: NOC.map(n => n.k), nghieng: loai, denTat: loai === 'den' }), 0, 0); }
-  if (LA3D) { const P = XE3D.cuaPos || [], ds = [gl.ds, (GHE3 && GHE3.ghe2) || [], (GHE3 && GHE3.ghe3) || []]; // ảnh đại diện khán giả vẽ 2D đè lên cửa sổ tròn của 3 xe
-    P.forEach((ps, k) => ps.forEach((q, i) => { const v = ds[k][i], im = v && anh(v.avt); if (!im || !q) return; const r = q.r * .96; x.save(); x.beginPath(); x.arc(q.x, q.y, r, 0, 7); x.clip(); x.drawImage(im, q.x - r, q.y - r, 2 * r, 2 * r); x.restore(); })); }
+      ...gheBaXe(), noc: NOC.map(n => n.k), nghieng: loai, denTat: loai === 'den', vat: loai === 'vat' ? { con: SU_DANG.con, k: SU_DANG.k || 0 } : null }), 0, 0); }
+  if (LA3D) { const P = XE3D.cuaPos || [], ds = [(GHE3 && GHE3.ghe) || [], (GHE3 && GHE3.ghe2) || [], (GHE3 && GHE3.ghe3) || []]; // ảnh đại diện khán giả vẽ 2D đè lên cửa sổ tròn của 3 xe
+    P.forEach((ps, k) => ps.forEach((q, i) => { const v = ds[k][i], im = v && anh(v.avt); if (!im || !q) return; const r = q.r * .96; x.save(); x.beginPath(); x.arc(q.x, q.y, r, 0, 7); x.clip(); x.drawImage(im, q.x - r, q.y - r, 2 * r, 2 * r); x.restore(); })); veQuaDuong(); }
   else { if (congX !== null && congX > -800 && congX < W + 800) laBen ? veBen(congX, g) : veCong(congX, cong, g);
   veDuong(S, g); }
   if (!LA3D && cong && congX > -700 && congX < W + 900) veTram(congX, cong, st.pha === 'chay' ? st.i - 1 : st.i, g);
@@ -1021,7 +1059,7 @@ function khung(now) {
   if (loai === 'lop') chu('💨🔧', 260, Y_DUONG + 200 + Math.sin(tg * 8) * 6, 46, '#fff', {});
   if (loai === 'xang') chu('⛽', 1010, Y_DUONG + 20 + Math.sin(tg * 6) * 5, 56, '#fff', {});
   if (muaManh > .02) veMua(muaManh);
-  veCamGoc(); camTrenHau(); veHangQua(); veTL(st); veMoc(); veGiua(st); veCTA(st); veTimBay();
+  veCamGoc(); camTrenHau(); veHangQua(); veTL(st); veMoc(); veGiua(st); veCTA(st); veTimBay(); veSaoBay();
   xChay -= 170 * dt;
   requestAnimationFrame(khung);
 }
