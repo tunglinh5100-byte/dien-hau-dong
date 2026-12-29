@@ -27,7 +27,7 @@ const vach = new THREE.Group(); sc.add(vach); const mV = M(0xf3d24a);
 for (let i = 0; i < 60; i++) hop(2.2, .03, .22, mV, -DAI + i * 8, .03, 0, vach);
 /* ruộng lúa + bờ */
 const ruong = new THREE.Group(); sc.add(ruong);
-for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), M(i % 3 ? 0x9bd16a : 0xb9dc6a)); m.rotation.x = -Math.PI / 2; m.position.set(-DAI + i * 18.5, .01, i % 2 ? 11 : -13); m.receiveShadow = true; ruong.add(m); }
+for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(17, 12), M(i % 3 ? 0x9bd16a : 0xb9dc6a)); m.rotation.x = -Math.PI / 2; m.position.set(-DAI + i * 18.5, .01, i % 2 ? 11 : -13); m.receiveShadow = true; ruong.add(m); }
 /* núi xa */
 const nui = new THREE.Group(); sc.add(nui);
 for (let i = 0; i < 22; i++) { const h = 9 + (i * 37 % 9), o = new THREE.Mesh(new THREE.ConeGeometry(h * 1.1, h, 7), M(i % 2 ? 0x5f8f5a : 0x77a46a, { flatShading: true, fog: false })); o.position.set(-DAI + i * 22, h / 2 - 1.5, -95 - (i * 13 % 30)); nui.add(o); }
@@ -42,6 +42,32 @@ for (let i = 0; i < 30; i++) taoCay(-DAI + i * 16 + 6, 13 + (i % 3) * 2, .55, 0)
 /* mây */
 const may = new THREE.Group(); sc.add(may); const mMay = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: .92 });
 for (let i = 0; i < 14; i++) { const g = new THREE.Group(); g.position.set(-DAI + i * 36, 15 + (i % 3) * 3, -45 - (i % 4) * 8); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6 + (k % 2), 1), mMay); b.position.set(k * 2.6 - 4, (k % 2) * .9, 0); g.add(b); } may.add(g); }
+
+/* ---------- 29/12 10:36 anh Linh gửi 2 tranh làng quê (chỉ tham khảo phong cách, không dùng ảnh): đồng lúa, nhà tranh, đống rơm, tre, cau, cây đa, cây hoa, ao sen, trâu, hàng rào tre, đàn chim ---------- */
+function veNetLua(c1, c2, c3) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = c1; g.fillRect(0, 0, 256, 256); let a = 7; const r = () => (a = (a * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1400; i++) { const x = r() * 256, y = r() * 256, l = 5 + r() * 9; g.strokeStyle = [c2, c3, c1][i % 3]; g.globalAlpha = .55 + r() * .45; g.lineWidth = 1.4 + r() * 1.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 2, y - l / 2, x + (r() - .5) * 5, y - l); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+const CHU = 120, lang = new THREE.Group(); sc.add(lang);
+const mTuongNha = M(0xc98a4a), mMaiTranh = M(0xd9a53a, { flatShading: true }), mRom = M(0xe8b84a, { flatShading: true }), mTre = M(0x6fa83a), mLaTre = M(0x8cc23f, { flatShading: true }), mHoa = [M(0xff6fa8, { flatShading: true }), M(0xe8402a, { flatShading: true }), M(0xffd23a, { flatShading: true })], mDa = M(0x5a3a22), mLaDa = M(0x9cc83a, { flatShading: true }), mTrau = M(0x2a2a2e), mNuoc = M(0x6fc2e0, { roughness: .2, metalness: .1 }), mSen = M(0x4f9a3a), mRao = M(0x8a6a3a);
+function nhaTranh(g, x, z, s) { const n = new THREE.Group(); n.position.set(x, 0, z); n.scale.setScalar(s); n.rotation.y = .15; g.add(n); hop(4, 1.6, 2.6, mTuongNha, 0, .8, 0, n); const m = new THREE.Mesh(new THREE.CylinderGeometry(.01, 1, 1, 4, 1), mMaiTranh); m.rotation.y = Math.PI / 4; m.scale.set(3.4, 1.8, 2.4); m.position.y = 2.5; m.castShadow = true; n.add(m); hop(.7, 1.1, .05, M(0x5a3a22), .6, .6, 1.32, n); hop(.5, .4, .05, M(0x3a2a1a), -1, 1, 1.32, n); }
+function dongRom(g, x, z) { tru(.9, 1.1, 1.2, mRom, x, .6, z, g, 9); const c = new THREE.Mesh(new THREE.ConeGeometry(1, 1.3, 9), mRom); c.position.set(x, 1.85, z); c.castShadow = true; g.add(c); }
+function bui(g, x, z, s, m) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.9, 0), m); b.position.set(x, .6 * s, z); b.scale.set(s * 1.3, s, s); b.castShadow = true; g.add(b); }
+function khomTre(g, x, z) { for (let k = 0; k < 7; k++) { const a = k * .9, r = .5 + (k % 3) * .3, h = 6 + (k % 3) * 1.5, t = tru(.07, .1, h, mTre, x + Math.cos(a) * r, h / 2, z + Math.sin(a) * r, g, 5); t.rotation.z = Math.cos(a) * .12; t.rotation.x = Math.sin(a) * .12; } for (let k = 0; k < 9; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(.9, 2.6, 5), mLaTre); l.position.set(x + Math.cos(k) * 1.1, 4.5 + (k % 3) * 1.2, z + Math.sin(k) * 1.1); l.rotation.set(Math.sin(k) * .8, 0, Math.cos(k) * .8 + Math.PI); l.castShadow = true; g.add(l); } }
+function cayHoa(g, x, z, m, s) { tru(.15, .22, 2, mTh, x, 1, z, g, 6); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), k ? m : mLa[1]); b.position.set(x + Math.cos(k * 2) * .7, 2.6 + (k % 2) * .6, z + Math.sin(k * 2) * .5); b.scale.setScalar(s * (k ? 1 : .8)); b.castShadow = true; g.add(b); } }
+function cayDa(g, x, z) { tru(.7, 1.1, 4, mDa, x, 2, z, g, 8); for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, 0), mLaDa); b.position.set(x + Math.cos(k) * 2.4, 5.4 + (k % 2) * 1.2, z + Math.sin(k) * 1.6); b.castShadow = true; g.add(b); } for (let k = 0; k < 5; k++) tru(.04, .04, 2.6, mDa, x - 2 + k, 3.4, z + 1.2, g, 4); }
+function conTrau(g, x, z) { const t = new THREE.Group(); t.position.set(x, 0, z); g.add(t); hop(1.6, .8, .7, mTrau, 0, .9, 0, t); hop(.5, .5, .45, mTrau, 1, 1.05, 0, t); for (const [a, b] of [[-.6, -.25], [-.6, .25], [.5, -.25], [.5, .25]]) hop(.16, .6, .16, mTrau, a, .3, b, t); const sg = new THREE.Mesh(new THREE.TorusGeometry(.28, .05, 5, 10, Math.PI), M(0xd9d3c2)); sg.position.set(1.1, 1.4, 0); sg.rotation.y = Math.PI / 2; t.add(sg); }
+function aoSen(g, x, z) { const a = new THREE.Mesh(new THREE.CircleGeometry(4, 24), mNuoc); a.rotation.x = -Math.PI / 2; a.position.set(x, .03, z); a.scale.set(1.6, 1, 1); g.add(a); for (let k = 0; k < 12; k++) { const l = new THREE.Mesh(new THREE.CircleGeometry(.35, 10), mSen); l.rotation.x = -Math.PI / 2; l.position.set(x + Math.cos(k * 2.3) * 4.5, .05, z + Math.sin(k * 2.3) * 2.6); g.add(l); if (k % 3 === 0) { const h = new THREE.Mesh(new THREE.SphereGeometry(.16, 6, 5), mHoa[0]); h.position.set(l.position.x, .2, l.position.z); g.add(h); } } }
+function raoTre(g, x0, x1, z) { for (let x = x0; x < x1; x += .7) tru(.05, .05, .9, mRao, x, .45, z, g, 4); hop(x1 - x0, .06, .06, mRao, (x0 + x1) / 2, .7, z, g); hop(x1 - x0, .06, .06, mRao, (x0 + x1) / 2, .35, z, g); }
+for (const o of [-2, -1, 0, 1, 2]) { const g = new THREE.Group(); g.position.x = o * CHU; lang.add(g);
+  nhaTranh(g, -40, -24, 1.4); nhaTranh(g, -33, -27, 1.1); dongRom(g, -28, -21); cayDa(g, -48, -30); khomTre(g, -52, -22);
+  aoSen(g, -12, -24); conTrau(g, -6, -19); cayHoa(g, -2, -28, mHoa[0], 1.2); cayHoa(g, 4, -31, mHoa[1], 1.3);
+  nhaTranh(g, 18, -26, 1.3); dongRom(g, 24, -22); dongRom(g, 26.5, -24); khomTre(g, 12, -21); cayHoa(g, 32, -27, mHoa[0], 1.1);
+  raoTre(g, -20, -8, -5.2); raoTre(g, 30, 44, -5.2); khomTre(g, 48, -10); cayHoa(g, 54, -9.5, mHoa[1], 1);
+  for (let k = 0; k < 10; k++) bui(g, -58 + k * 12, 6.2 + (k % 2) * .8, .45, k % 3 ? mHoa[k % 2 ? 0 : 2] : mLa[1]);
+  conTrau(g, 38, 20); dongRom(g, -30, 22); }
+lang.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+const chim = new THREE.Group(); sc.add(chim); const mChim = new THREE.MeshBasicMaterial({ color: 0x3a2a2a, fog: false, side: THREE.DoubleSide });
+for (let i = 0; i < 9; i++) { const c = new THREE.Group(); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(.9, .14), mChim); w.position.x = s * .42; w.rotation.z = s * .35; w.userData.canh = s; c.add(w); } c.position.set(-30 + (i % 5) * 2.4 + (i > 4 ? 1.2 : 0), 26 + (i % 3) * .9 + (i > 4 ? 1.5 : 0), -90); c.scale.setScalar(1.2); chim.add(c); }
 
 /* ---------- xe khách 29 chỗ ---------- */
 const xe = new THREE.Group(); sc.add(xe); const than = new THREE.Group(); xe.add(than);
@@ -125,8 +151,12 @@ const KIEU = [
 let kieuDang = -1;
 function datKieu(k) { k = ((k % KIEU.length) + KIEU.length) % KIEU.length; if (k === kieuDang) return; kieuDang = k; const t = KIEU[k];
   mDo.color.setHex(t.than); mKem.color.setHex(t.kem); mVang.color.setHex(t.vien); dat.material.color.setHex(t.dat);
-  ruong.children.forEach((m, i) => m.material.color.setHex(t.ruong[i % 3 ? 0 : 1])); nui.children.forEach((m, i) => m.material.color.setHex(t.nui[i % 2 ? 0 : 1]));
-  mLa.forEach((m, i) => m.color.setHex(t.la[i])); mMay.color.setHex(t.may); sc.fog.near = t.suong ? 40 : 90; sc.fog.far = t.suong ? 170 : 260; }
+  nui.children.forEach((m, i) => m.material.color.setHex(t.nui[i % 2 ? 0 : 1]));
+  mLa.forEach((m, i) => m.color.setHex(t.la[i]));
+  const hx = n => '#' + new THREE.Color(n).getHexString(), sh = (n, f) => '#' + new THREE.Color(n).multiplyScalar(f).getHexString();
+  const tD = veNetLua(hx(t.dat), sh(t.dat, 1.18), sh(t.dat, .82)); tD.repeat.set(60, 20); if (dat.material.map) dat.material.map.dispose(); dat.material.map = tD; dat.material.color.setHex(0xffffff); dat.material.needsUpdate = true;
+  [0, 1].forEach(j => { const tt = veNetLua(hx(t.ruong[j]), sh(t.ruong[j], 1.2), sh(t.ruong[j], .78)); tt.repeat.set(4, 3); ruong.children.forEach((m, i) => { if ((i % 3 ? 0 : 1) !== j) return; m.material.map = tt; m.material.color.setHex(0xffffff); m.material.needsUpdate = true; }); });
+  mLaDa.color.setHex(t.la[1]); mLaTre.color.setHex(t.la[1]); mMay.color.setHex(t.may); sc.fog.near = t.suong ? 40 : 90; sc.fog.far = t.suong ? 170 : 260; }
 const tC1 = new THREE.Color(), tC2 = new THREE.Color();
 /* ---------- vẽ 1 khung ---------- */
 const tmpC = new THREE.Color();
@@ -143,7 +173,7 @@ function ve(st) {
   hemi.intensity = 1.1 - dem * .75; sun.intensity = 2.2 * (1 - dem * .85) * (st.tat ? .25 : 1); sun.color.set(dem > .4 ? 0x8fa0ff : st.gio < 8 || st.gio > 17 ? 0xffc890 : 0xffffff);
   // cảnh trôi
   const lap = (g, chu) => { g.position.x = -((s % chu) + chu) % chu; };
-  lap(vach, 8); lap(ruong, 18.5 * 2); lap(cay, 48); may.position.x = -((s * .08 + st.tg * .6) % 72); nui.position.x = -((s * .25) % 54);
+  lap(vach, 8); lap(ruong, 18.5 * 2); lap(cay, 48); lang.position.x = -((s % CHU) + CHU) % CHU; chim.position.x = ((st.tg || 0) * 1.5) % 90 - 30; chim.children.forEach((c, i) => c.children.forEach(w => { w.rotation.z = w.userData.canh * (.35 + Math.sin((st.tg || 0) * 8 + i) * .45); })); may.position.x = -((s * .08 + st.tg * .6) % 72); nui.position.x = -((s * .25) % 54);
   // cổng / bến
   cong.visible = !!st.cong && !st.cong.ben; ben.visible = !!st.cong && st.cong.ben;
   if (st.cong) { const xx = (st.cong.x - 550) * K - 6.5; (st.cong.ben ? ben : cong).position.x = xx; if (!st.cong.ben) datTenCong(st.cong.ten || ''); }
