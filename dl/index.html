@@ -26,7 +26,7 @@ const SANS = '"Be Vietnam Pro", Roboto, system-ui, sans-serif', SERIF = '"Noto S
 function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; }
 addEventListener('resize', fit); fit();
 const Q = new URLSearchParams(location.search);
-const T_BEN = +(Q.get('ben') || 40), T_CHOT = 6, T_CHAY = 8, T_VAO = 4, T_DUNG = 10, T_DIEM = T_CHAY + T_VAO + T_DUNG, SO_CHO = 29, SO_DEN = 6;
+const T_BEN = +(Q.get('ben') || 60) /* 29/12 11:30 anh Linh: chờ khách ở bến khoảng 1 phút */, T_CHOT = 6, T_CHAY = 8, T_VAO = 4, T_DUNG = 10, T_DIEM = T_CHAY + T_VAO + T_DUNG, SO_CHO = 29, SO_DEN = 6;
 const GIO_DAU = 7, GIO_CUOI = 19.5;
 function gioDiem(i, n) { return GIO_DAU + (GIO_CUOI - GIO_DAU) * i / Math.max(1, n - 1); }
 function hh(g) { let h = Math.floor(g), m = Math.round((g - h) * 60 / 5) * 5; if (m >= 60) { h++; m -= 60; } return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
@@ -62,6 +62,9 @@ function ghiDeXuat(ten, ai) { try { const s = soDeXuat(), k = ten.toLowerCase();
 
 /* ---------- dựng chuyến 6 đền quanh tên được chọn ---------- */
 function dungChuyen(ung) { // ung: {loai, d:[idx], nhan} -> danh sách 6 chỉ số đền liền nhau trên cùng tuyến
+  if (ung.loai === 'tinh') { /* 29/12 11:30 anh Linh: chọn cụm đền thuộc tỉnh đó để đi – tỉnh có trên 6 đền thì lấy 6 đền liền nhau (mỗi chuyến xoay sang cụm khác), ít hơn 3 đền thì thêm đền liền kề trên tuyến cho đủ 3 */
+    const ds = ung.d.slice().sort((a, b) => a - b); if (ds.length > SO_DEN) { const lan = (TINH_LAN[ung.nhan] = (TINH_LAN[ung.nhan] || 0) + 1) - 1, s = (lan * SO_DEN) % (ds.length - SO_DEN + 1); return ds.slice(s, s + SO_DEN); }
+    const out = ds.slice(); for (let k = 1; out.length < 3 && k < 6; k++) for (const j of [ds[ds.length - 1] + k, ds[0] - k]) if (out.length < 3 && DEN[j] && DEN[j].c === DEN[ds[0]].c && !out.includes(j)) out.push(j); return out.sort((a, b) => a - b); }
   let tot = null, diem = -1;
   for (let s = 0; s + SO_DEN <= DEN.length; s++) {
     if (DEN[s].c !== DEN[s + SO_DEN - 1].c) continue;
@@ -74,6 +77,7 @@ function dungChuyen(ung) { // ung: {loai, d:[idx], nhan} -> danh sách 6 chỉ s
   if (tot === null) tot = 0;
   return Array.from({ length: SO_DEN }, (_, j) => tot + j);
 }
+const TINH_LAN = {};
 function tenCung(ds) { const t = [...new Set(ds.map(i => DEN[i].tinh))]; return t.length > 3 ? t.slice(0, 3).join(' – ') + '…' : t.join(' – '); }
 
 /* ---------- trạng thái phiên ----------
@@ -98,13 +102,14 @@ function binhLuan(ai, txt, avt) {
   if (PHA === 'chuyen' && CHG && CHG.pha === 'le') { const h = huongTuCmt(txt); if (h) { let v = khach.get(ai); if (!v) { v = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); } if (avt) v.avt = avt; diSan(vaoSan(v), h); return; } const k = viecTuCmt(txt); if (k) { let v = khach.get(ai); if (!v) { v = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); } if (avt) v.avt = avt; lamViec(vaoSan(v), k); return; } }
   if (SU_DANG && SU_DANG.loai === 'cu' && SU_DANG.cu.pha === 'cho' && /\bgiup\b/.test(bo(txt))) { const c = SU_DANG.cu; if (c.giup.length < 2 && !c.giup.some(g => g.ai === ai)) { let k = khach.get(ai); if (!k) { k = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, k); } if (avt) k.avt = avt; c.giup.push({ ai, avt: k.avt, ao: k.ao }); } return; } /* 29/12 anh Linh: 2 người nhập giúp đỡ đầu tiên xuống dìu qua đường */
   if (/\blen xe\b/.test(bo(txt)) && !nhan(txt)) { let v = khach.get(ai); if (!v) { v = { ai, n: 0, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); v.moi = true; } v.n++; if (avt) v.avt = avt; v.tLast = performance.now(); tangSao(ai, 'lenxe'); return; } /* 29/12 anh Linh: nhập "lên xe" cũng được lên, không cần hiện hướng dẫn */
-  const u = nhan(txt);
+  let u = nhan(txt);
   if (u && u.la) ghiDeXuat(u.la, ai);
   if (u && !u.la) tangSao(ai, 'lenxe');
   if (!u) return; // chỉ bình luận có tên đền / tỉnh / Ngài (hoặc đề xuất đền) mới tính lên xe
   let v = khach.get(ai);
   if (!v) { v = { ai, n: 0, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); v.moi = true; }
   v.n++; if (avt) v.avt = avt; v.tLast = performance.now(); if (u.d) { v.muon = v.muon || new Set(); u.d.forEach(j => v.muon.add(j)); }
+  if (!u.la && u.loai !== 'tinh') { const dem = {}; u.d.forEach(i => { const t = DEN[i].tinh; dem[t] = (dem[t] || 0) + 1; }); const t = Object.keys(dem).sort((a, b) => dem[b] - dem[a])[0]; if (t) u = { k: 't' + t, nhan: t, loai: 'tinh', d: DEN.map((x, i) => x.tinh === t ? i : -1).filter(i => i >= 0) }; } /* 29/12 11:30 anh Linh: bình chọn theo tỉnh – nhập tên đền / Ngài thì tính cho tỉnh của đền đó */
   if (!u.la) { const bang = PHA === 'ben' ? phieu : phieuSau; if (v.u && bang[v.u.k] && v.bang === bang) bang[v.u.k].n--; bang[u.k] = bang[u.k] || { u, n: 0 }; bang[u.k].n++; v.u = u; v.bang = bang; }
   moi.unshift({ ai, txt: u.la ? u.la + ' · đề xuất' : u.nhan, t: performance.now(), avt: v.avt }); moi = moi.slice(0, 5);
 }
@@ -385,7 +390,7 @@ function veBangBen(st) { // ở bến: đếm ngược + 1 dòng hướng dẫn,
   const cx = AT.x + 56, cy = Y + 48; x.lineWidth = 8; x.strokeStyle = 'rgba(255,226,138,.25)'; x.beginPath(); x.arc(cx, cy, 36, 0, 7); x.stroke();
   x.strokeStyle = con <= 10 ? '#ff5a3a' : '#ffcf4a'; x.beginPath(); x.arc(cx, cy, 36, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, st.con) / st.tong); x.stroke();
   chu(String(con), cx, cy + 1, 30, '#fff', { w: 900 });
-  const t = 'Nhập tên đền / tỉnh / các Ngài để lên xe'; chu(t, AT.x + 110, cy, vuaChu(t, AT.w - 130, 32, { f: SERIF, w: 900 }), '#ffe28a', { a: 'left', f: SERIF, w: 900 });
+  const t = 'Nhập tên tỉnh để lên xe'; chu(t, AT.x + 110, cy, vuaChu(t, AT.w - 130, 32, { f: SERIF, w: 900 }), '#ffe28a', { a: 'left', f: SERIF, w: 900 });
 }
 function veChot(st) {
   const a = Math.min(1, st.t * 3); x.globalAlpha = a; x.fillStyle = 'rgba(255,248,232,.96)'; rr(AT.x, AT.y + 156, AT.w, 440, 18); x.fill(); x.strokeStyle = '#b3201a'; x.lineWidth = 5; rr(AT.x, AT.y + 156, AT.w, 440, 18); x.stroke();
@@ -528,7 +533,7 @@ function noi(t, ep) { if (Q.get('tieng') === '0' || TAT_TIENG || (CHG && CHG.pha
     let chay = false, da = false; a.onplaying = () => { chay = true; try { speechSynthesis.cancel(); } catch (e) {} }; const du = () => { if (da || chay || GIONG_A !== a) return; da = true; noiMay(t); };
     a.onerror = () => setTimeout(du, 200); setTimeout(du, 3500); const p = a.play(); if (p && p.catch) p.catch(() => setTimeout(du, 200)); } catch (e) { noiMay(t); } }
 /* giọng kêu gọi thả tim nhắc lại đều đặn: lúc sự cố cứ ~12 giây, lúc xe chạy ~35 giây */
-const GOI_TIM = ['Cả nhà ơi thả tim đổ xăng cho xe chạy nhanh hơn nào!', 'Thả tim thật nhiều để đoàn xe mau tới đền nhé cả nhà!', 'Mỗi tim là một giọt xăng, cả nhà thả tim tiếp sức cho đoàn xe nào!', 'Ai chưa lên xe thì nhập tên đền hoặc nhập lên xe nhé, và thả tim cho xe chạy nào!'];
+const GOI_TIM = ['Cả nhà ơi thả tim đổ xăng cho xe chạy nhanh hơn nào!', 'Thả tim thật nhiều để đoàn xe mau tới đền nhé cả nhà!', 'Mỗi tim là một giọt xăng, cả nhà thả tim tiếp sức cho đoàn xe nào!', 'Ai chưa lên xe thì nhập tên tỉnh hoặc nhập lên xe nhé, và thả tim cho xe chạy nào!'];
 /* 29/12 10:47 anh Linh: thêm vài câu như hướng dẫn viên nói trong lúc xe chạy cho vui */
 const HDV = ['Cả nhà đi lễ tạ cuối năm, cầu một năm mới bình an, mọi sự hanh thông nhé!', 'Hai bên đường cảnh làng quê đẹp quá, cả nhà ngắm cảnh nhé!', 'Cả nhà nhớ chuẩn bị lễ vật thật chu đáo để dâng các Ngài nhé!', 'Đi lễ cốt ở tấm lòng, cả nhà giữ tâm an vui suốt chuyến đi nhé!', 'Chuyến xe hôm nay đông vui quá, cảm ơn cả nhà đã cùng đi lễ!', 'Cả nhà ngồi vững, đoàn xe tiếp tục lên đường nào!'];
 let goiT = 0, goiI = 0;
@@ -604,14 +609,14 @@ function veGiua(st) { // chữ to giữa màn hình theo cảnh
 }
 function veCTA(st) { // thanh đỏ kêu gọi ở dưới
   let t;
-  if (PHA === 'ben') t = 'Nhập tên đền / tỉnh / các Ngài để lên xe';
+  if (PHA === 'ben') t = 'Nhập tên tỉnh để lên xe';
   else if (PHA === 'chot') t = 'Cả nhà ngồi yên vị – xe khởi hành!';
   else if (PHA === 'het') t = 'Chúc mừng 3 người nổi bật của chuyến!';
   else if (st.pha === 'le') t = 'Nhập: thắp hương · sắp lễ · hóa mã · lên/xuống/trái/phải'; /* 29/12 anh Linh: chữ "Nhập" thay "Bình luận" tránh gậy */
   else if (st.pha === 'dung') t = 'Nhập "xuống" để xuống lễ cùng đoàn';
   else if (SU_DANG) t = SU_DANG.loai === 'cu' ? 'Giúp ' + SU_DANG.cu.ai + ' qua đường trước' : SU[SU_DANG.loai].cta;
   else if (st.pha === 'dung' || st.pha === 'vao') t = 'Thả tim đổ xăng để đi đền tiếp theo';
-  else t = Math.floor(tg / 6) % 2 ? 'Nhập tên đền / tỉnh / các Ngài để lên xe' : 'Thả tim để đổ xăng, xe chạy nhanh hơn';
+  else t = Math.floor(tg / 6) % 2 ? 'Nhập tên tỉnh để lên xe' : 'Thả tim để đổ xăng, xe chạy nhanh hơn';
   const Y = UI.cta, bx = 46, bw = W - 92, h = 82; const gr = x.createLinearGradient(0, Y, 0, Y + h); gr.addColorStop(0, '#c8261a'); gr.addColorStop(1, '#8a120c'); x.fillStyle = gr; rr(bx, Y, bw, h, 24); x.fill(); x.strokeStyle = '#f0c24a'; x.lineWidth = 5; rr(bx, Y, bw, h, 24); x.stroke();
   chuTo(t, W / 2, Y + h / 2 + 1, vuaChu(t, bw - 60, 38, { w: 900 }), '#ffe9a0');
 }
@@ -1008,7 +1013,7 @@ function khung(now) {
   // chuyển pha
   if (PHA === 'ben' && tPha >= (keoDai ? T_BEN + 20 : T_BEN)) { if (!Object.values(phieu).some(p => p.n > 0) && !keoDai) keoDai = true; else khoiHanh(); }
   else if (PHA === 'chot' && tPha >= T_CHOT) { datPha('chuyen'); moChang(0); }
-  else if (PHA === 'het' && tPha >= T_HET) { moBen(); SU_DANG = null; noi('Xe đã về bến. Mời cả nhà nhập tên đền, tỉnh hoặc tên các Ngài để lên xe chuyến tiếp theo!'); }
+  else if (PHA === 'het' && tPha >= T_HET) { moBen(); SU_DANG = null; noi('Xe đã về bến. Mời cả nhà nhập tên tỉnh để lên xe chuyến tiếp theo!'); }
   let v = 0;
   if (PHA === 'chuyen') {
     const c = CHG; c.t += dt;
@@ -1067,7 +1072,7 @@ function khung(now) {
   xChay -= 170 * dt;
   requestAnimationFrame(khung);
 }
-setTimeout(() => noi('Mời cả nhà nhập tên đền, tỉnh hoặc tên các Ngài để lên xe đi lễ tạ cuối năm!'), 1500);
+setTimeout(() => noi('Mời cả nhà nhập tên tỉnh để lên xe đi lễ tạ cuối năm!'), 1500);
 
 /* ---------- bình luận từ TikFinity ---------- */
 (function noiTikFinity() { let w; try { w = new WebSocket('ws://localhost:21213/'); } catch (e) { return setTimeout(noiTikFinity, 10000); }
