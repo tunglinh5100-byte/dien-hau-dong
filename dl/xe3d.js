@@ -165,6 +165,7 @@ function datKieu(k) { k = ((k % KIEU.length) + KIEU.length) % KIEU.length; if (k
   [0, 1].forEach(j => { const tt = veNetLua(hx(t.ruong[j]), sh(t.ruong[j], 1.2), sh(t.ruong[j], .78)); tt.repeat.set(4, 3); ruong.children.forEach((m, i) => { if ((i % 3 ? 0 : 1) !== j) return; m.material.map = tt; m.material.color.setHex(0xffffff); m.material.needsUpdate = true; }); });
   mLaDa.color.setHex(t.la[1]); mLaTre.color.setHex(t.la[1]); mMay.color.setHex(t.may); sc.fog.near = t.suong ? 40 : 90; sc.fog.far = t.suong ? 170 : 260; }
 const tC1 = new THREE.Color(), tC2 = new THREE.Color();
+const khoi = []; for (let i = 0; i < 18; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(.35, 8, 6), new THREE.MeshBasicMaterial({ color: 0xdedad2, transparent: true, opacity: .5, depthWrite: false })); c.visible = false; sc.add(c); khoi.push(c); } // khói ống xả lúc nổ máy chờ
 /* ---------- vẽ 1 khung ---------- */
 const tmpC = new THREE.Color();
 function veCua(cua, o) { const key = o ? (o.avt || '') + (o.img ? 1 : 0) + o.ao : '-'; if (key === cua.key) return; cua.key = key; const g = cua.c.getContext('2d'); g.fillStyle = '#9cc9e8'; g.fillRect(0, 0, 160, 160);
@@ -188,6 +189,12 @@ function ve(st) {
   // xe
   BANH.forEach(b => { b.rotation.z = -(st.quay || 0); }); XE_SAU.forEach((o, k) => { o.banh.forEach(b => b.rotation.z = -(st.quay || 0) - k); o.g.position.y = st.nay ? Math.sin((st.tg || 0) * 22 + k * 2) * .015 : 0; (st['ghe' + (k + 2)] || []).concat(Array(NC).fill(null)).slice(0, NC).forEach((p, i) => o.cua[i] && veCua(o.cua[i], p)); });
   than.position.y = st.nay ? st.nay * .01 : 0;
+  /* 29/12 11:26 anh Linh: xe đứng chờ (bến, dừng) thì nổ máy rung rinh, thân nhún trên bánh cho sinh động */
+  const T = st.tg || 0, cho = st.cho ? 1 : 0;
+  [{ g: than, banh: BANH, k: 0 }].concat(XE_SAU.map((o, i) => ({ g: o.g, banh: o.banh, k: i + 1 }))).forEach(({ g, banh, k }) => { if (!cho) { g.rotation.x = g === than ? g.rotation.x : 0; g.rotation.y = 0; banh.forEach(b => b.position.y = .62); return; }
+    const p = T + k * 1.7, nhun = .045 * Math.sin(p * 3.1) + .02 * Math.sin(p * 17) + .012 * Math.sin(p * 29);
+    g.position.y = (g === than ? 0 : g.position.y * 0) + nhun + .03; g.rotation.x = .012 * Math.sin(p * 2.3); g.rotation.y = .004 * Math.sin(p * 1.4); banh.forEach(b => b.position.y = .62 - nhun - .03); });
+  khoi.forEach((c, i) => { const xe = i < 6 ? than : XE_SAU[(i / 6 | 0) - 1] && XE_SAU[(i / 6 | 0) - 1].g; c.visible = !!(cho && xe); if (!c.visible) return; const u = ((T * .7 + i / 6) % 1); c.position.set(xe.position.x - 5.75 - u * 1.4, .55 + u * 1.6, (xe.position.z || 0) + .9 + Math.sin(i + T) * .15); c.scale.setScalar(.25 + u * .9); c.material.opacity = .55 * (1 - u); });
   xe.rotation.z = st.nghieng === 'doc' ? .07 : 0; than.rotation.x = st.nghieng === 'lop' ? -.04 : 0;
   than.traverse(o => { if (o.userData.den) o.material.emissiveIntensity = st.denTat ? 0 : .2 + dem * 2.5; });
   (st.ghe || []).concat(Array(NC).fill(null)).slice(0, NC).forEach((o, i) => veCua(CUA[i], o));
