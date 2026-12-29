@@ -114,6 +114,20 @@ hop(18, 4.6, 4, mTuong, 0, 2.3, -.5, ben); hop(19, .4, 5, mNgoi, 0, 4.8, -.5, be
 const bienBen = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), new THREE.MeshBasicMaterial({ map: bienChu('BẾN XE LỄ TẠ CUỐI NĂM', 1024, 140, '#ffe08a', '#b3201a', 74) })); bienBen.position.set(0, 3.8, 1.6); ben.add(bienBen);
 for (let i = 0; i < 4; i++) hop(2.4, 1.8, .1, mKinh, -6 + i * 4, 2, 1.55, ben);
 
+/* ---------- 29/12 10:31 anh Linh: mỗi chuyến một phiên bản xe + phối cảnh màu (giữ bố cục) ---------- */
+const mRuong = ruong.children.map(m => m.material), mNui = nui.children.map(m => m.material);
+const KIEU = [
+  { ten: 'Đồng xanh', than: 0xc8261c, kem: 0xfbf1dc, vien: 0xf0b93a, dat: 0x7cc35a, ruong: [0x9bd16a, 0xb9dc6a], nui: [0x5f8f5a, 0x77a46a], la: [0x3f8f3a, 0x58a646, 0x2f7a34], may: 0xffffff },
+  { ten: 'Lúa chín', than: 0x0f7f73, kem: 0xf7f2e4, vien: 0xffd34a, dat: 0xa9b55a, ruong: [0xe8c14a, 0xd9a93a], nui: [0x6f8f62, 0x8aa070], la: [0x5f9a3a, 0x86ad3e, 0x4b7f34], may: 0xfff4dc, troi: ['#ffd9a0', '#fff0d0'], tron: .55 },
+  { ten: 'Hoàng hôn', than: 0x2a3f8f, kem: 0xffe7c4, vien: 0xff8a3a, dat: 0x8aa65a, ruong: [0xc7b85a, 0xa8b45a], nui: [0x6a4f7a, 0x8a5f7a], la: [0x4f7a3a, 0x6a8a3a, 0x3f6a34], may: 0xffc0a0, troi: ['#ff9a6a', '#ffd0a0'], tron: .7 },
+  { ten: 'Xuân hoa đào', than: 0xd84a7a, kem: 0xfff5f8, vien: 0xffd34a, dat: 0x8fd06a, ruong: [0xb5e07a, 0xcdeb8a], nui: [0x6f9fb0, 0x8ab4c0], la: [0xff9fbf, 0xffc2d4, 0x58a646], may: 0xffffff, troi: ['#bfe3ff', '#ffe6ef'], tron: .45 },
+  { ten: 'Sương sớm', than: 0x1f6a3a, kem: 0xf3efe2, vien: 0xe8c14a, dat: 0x7aa36a, ruong: [0x8fbf7a, 0xa6c98a], nui: [0x8fa6b0, 0xa8b8c0], la: [0x3f7a4a, 0x56905a, 0x2f6a40], may: 0xf4f7fa, troi: ['#c9d6e0', '#e6edf2'], tron: .65, suong: 1 }];
+let kieuDang = -1;
+function datKieu(k) { k = ((k % KIEU.length) + KIEU.length) % KIEU.length; if (k === kieuDang) return; kieuDang = k; const t = KIEU[k];
+  mDo.color.setHex(t.than); mKem.color.setHex(t.kem); mVang.color.setHex(t.vien); dat.material.color.setHex(t.dat);
+  ruong.children.forEach((m, i) => m.material.color.setHex(t.ruong[i % 3 ? 0 : 1])); nui.children.forEach((m, i) => m.material.color.setHex(t.nui[i % 2 ? 0 : 1]));
+  mLa.forEach((m, i) => m.color.setHex(t.la[i])); mMay.color.setHex(t.may); sc.fog.near = t.suong ? 40 : 90; sc.fog.far = t.suong ? 170 : 260; }
+const tC1 = new THREE.Color(), tC2 = new THREE.Color();
 /* ---------- vẽ 1 khung ---------- */
 const tmpC = new THREE.Color();
 function veCua(cua, o) { const key = o ? (o.avt || '') + (o.img ? 1 : 0) + o.ao : '-'; if (key === cua.key) return; cua.key = key; const g = cua.c.getContext('2d'); g.fillStyle = '#9cc9e8'; g.fillRect(0, 0, 160, 160);
@@ -123,7 +137,9 @@ function veCua(cua, o) { const key = o ? (o.avt || '') + (o.img ? 1 : 0) + o.ao 
 function ve(st) {
   const s = st.S * K, dem = st.dem || 0;
   // trời & ánh sáng theo giờ
+  datKieu(st.kieu || 0); const KT = KIEU[kieuDang];
   sc.background = tmpC.set(st.troi || '#9fd0ff').clone(); sc.fog.color.set(st.troiDuoi || '#cfe6ff');
+  if (KT.troi) { const a = KT.tron * (1 - Math.min(1, dem * 1.3)); sc.background.lerp(tC1.set(KT.troi[0]), a); sc.fog.color.lerp(tC2.set(KT.troi[1]), a); }
   hemi.intensity = 1.1 - dem * .75; sun.intensity = 2.2 * (1 - dem * .85) * (st.tat ? .25 : 1); sun.color.set(dem > .4 ? 0x8fa0ff : st.gio < 8 || st.gio > 17 ? 0xffc890 : 0xffffff);
   // cảnh trôi
   const lap = (g, chu) => { g.position.x = -((s % chu) + chu) % chu; };
