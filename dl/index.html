@@ -95,7 +95,7 @@ function binhLuan(ai, txt, avt) {
   ai = String(ai || 'khách').slice(0, 18);
   if (PHA === 'chuyen' && CHG && CHG.pha === 'dung' && XU && /\bxuong\b/.test(bo(txt))) { let k = khach.get(ai); if (!k) { k = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, k); } if (avt) k.avt = avt; themXuong(k); return; }
   if (PHA === 'chuyen' && CHG && CHG.pha === 'hau' && CHG.locT != null && /\bloc\b/.test(bo(txt))) { layLoc(ai); return; } /* 29/12 anh Linh: cú pháp nhận lộc */
-  if (PHA === 'chuyen' && CHG && CHG.pha === 'le') { const k = viecTuCmt(txt); if (k) { let v = khach.get(ai); if (!v) { v = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); } if (avt) v.avt = avt; lamViec(vaoSan(v), k); return; } }
+  if (PHA === 'chuyen' && CHG && CHG.pha === 'le') { const h = huongTuCmt(txt); if (h) { let v = khach.get(ai); if (!v) { v = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); } if (avt) v.avt = avt; diSan(vaoSan(v), h); return; } const k = viecTuCmt(txt); if (k) { let v = khach.get(ai); if (!v) { v = { ai, n: 1, ao: MAU_AO[khach.size % MAU_AO.length], t0: performance.now() }; khach.set(ai, v); } if (avt) v.avt = avt; lamViec(vaoSan(v), k); return; } }
   const u = nhan(txt);
   if (u && u.la) ghiDeXuat(u.la, ai);
   if (!u) return; // chỉ bình luận có tên đền / tỉnh / Ngài (hoặc đề xuất đền) mới tính lên xe
@@ -564,8 +564,8 @@ function veCTA(st) { // thanh đỏ kêu gọi ở dưới
   if (PHA === 'ben') t = 'Nhập tên đền / tỉnh / các Ngài để lên xe';
   else if (PHA === 'chot') t = 'Cả nhà ngồi yên vị – xe khởi hành!';
   else if (PHA === 'het') t = 'Chúc mừng 3 người nổi bật của chuyến!';
-  else if (st.pha === 'le') t = '💬 Bình luận: thắp hương · sắp lễ · hóa mã';
-  else if (st.pha === 'dung') t = 'Bình luận "xuống" để xuống lễ cùng đoàn';
+  else if (st.pha === 'le') t = 'Nhập: thắp hương · sắp lễ · hóa mã · lên/xuống/trái/phải'; /* 29/12 anh Linh: chữ "Nhập" thay "Bình luận" tránh gậy */
+  else if (st.pha === 'dung') t = 'Nhập "xuống" để xuống lễ cùng đoàn';
   else if (SU_DANG) t = SU[SU_DANG.loai].cta;
   else if (st.pha === 'dung' || st.pha === 'vao') t = 'Thả tim đổ xăng để đi đền tiếp theo';
   else t = Math.floor(tg / 6) % 2 ? 'Nhập tên đền / tỉnh / các Ngài để lên xe' : 'Thả tim để đổ xăng, xe chạy nhanh hơn';
@@ -689,7 +689,14 @@ const SAN_DINH = { x: 545, y: 884 }, SAN_LO = { x: 167, y: 1452 }, SAN_BAC = { x
 const VIEC_SAN = { huong: { ten: 'thắp hương', dich: j => ({ x: SAN_DINH.x - 110 + (j % 5) * 55, y: SAN_DINH.y + 70 + ((j / 5 | 0) % 2) * 26 }), lam: 6 },
   saple: { ten: 'sắp lễ', dich: j => ({ x: 430 + (j % 5) * 60, y: SAN_BAC.y + 120 }), lam: 6 },
   hoama: { ten: 'hóa mã', dich: j => ({ x: SAN_LO.x + 120 + (j % 3) * 46, y: SAN_LO.y - 10 + ((j / 3 | 0) % 3) * 22 }), lam: 6 },
-  le: { ten: 'lễ', dich: j => ({ x: 380 + (j % 6) * 64, y: 1000 + ((j / 6 | 0) % 2) * 60 }), lam: 7 } };
+  le: { ten: 'lễ', dich: j => ({ x: 380 + (j % 6) * 64, y: 1000 + ((j / 6 | 0) % 2) * 60 }), lam: 7 },
+  lay: { ten: 'lạy ban', dich: () => null, lam: 6 } };
+/* 29/12 9:55 anh Linh: đi tự do trong sân bằng cú pháp lên / xuống / trái / phải; chạm tới ban nào thì quỳ lạy ban đó */
+const SAN_BUOC = 130, SAN_KHUNG = { x0: 70, x1: 1010, y0: 800, y1: 1600 };
+const SAN_BAN_THO = [{ ten: 'Điện chính', x: 545, y: 830 }, { ten: 'Ban trái', x: 245, y: 945 }, { ten: 'Ban phải', x: 855, y: 945 }, { ten: 'Động', x: 205, y: 1200 }, { ten: 'Ban Sơn Trang', x: 935, y: 1245 }];
+function huongTuCmt(txt) { const b = ' ' + bo(txt) + ' '; if (/ (di )?len /.test(b)) return [0, -1]; if (/ (di )?xuong /.test(b)) return [0, 1]; if (/ (sang |qua |di |re )?trai /.test(b)) return [-1, 0]; if (/ (sang |qua |di |re )?phai /.test(b)) return [1, 0]; return null; }
+function diSan(o, h) { if (!o || o.chu) return; const x0 = o.viec && o.viec.k === 'di' ? o.viec.dich.x : o.x, y0 = o.viec && o.viec.k === 'di' ? o.viec.dich.y : o.y; const dich = { x: Math.max(SAN_KHUNG.x0, Math.min(SAN_KHUNG.x1, x0 + h[0] * SAN_BUOC)), y: Math.max(SAN_KHUNG.y0, Math.min(SAN_KHUNG.y1, y0 + h[1] * SAN_BUOC)) }; o.viec = { k: 'di', ph: 'di', t: 0, dich }; }
+function banGan(px, py) { let best = null, bd = 125; SAN_BAN_THO.forEach(b => { const dd = Math.hypot(px - b.x, py - b.y); if (dd < bd) { bd = dd; best = b; } }); return best; }
 let SAN_NG = [], SAN_BAN = [], SAN_BAY = [], SAN_LUA = 0;
 function choNha(j) { if (j === 13) return { x: 540, y: 1250 }; return choNha0(j); }
 function choNha0(j) { return { x: 300 + (j % 6) * 92 + (((j / 6) | 0) % 2) * 46, y: 1130 + ((j / 6) | 0) * 95 }; }
@@ -702,8 +709,9 @@ function lamViec(o, k) { if (!o || !VIEC_SAN[k]) return; if (o.viec && o.viec.k 
 function caDoan(k) { if (!SAN_CHU) return; lamViec(SAN_CHU, k); if (k === 'saple' && !SAN_CHU.n.le) SAN_CHU.n.le = ['qua', 'hoa', 'trau'][Math.floor(Math.random() * 3)]; }
 function viecTuCmt(txt) { const b = bo(txt); if (/thap huong|dang huong|\bhuong\b/.test(b)) return 'huong'; if (/sap le|bay le|dang le|dâng lễ/.test(b)) return 'saple'; if (/hoa ma|hoa vang|dot vang|dot ma/.test(b)) return 'hoama'; return null; } // 28/12 16:37 anh Linh: bỏ hoạt động "lễ"
 function capNhatSan(dt) { SAN_LUA = Math.max(0, SAN_LUA - dt);
-  for (const o of SAN_NG) { const nha = choNha(o.j), v = o.viec, toc = 170 * dt; let dich = v ? (v.ph === 've' ? nha : v.dich) : nha;
+  for (const o of SAN_NG) { const nha = o.nha || choNha(o.j), v = o.viec, toc = 170 * dt; let dich = v ? (v.ph === 've' ? nha : v.dich) : nha;
     const dx = dich.x - o.x, dy = dich.y - o.y, d = Math.hypot(dx, dy); o.dang = d > 2; if (o.dang) { o.x += dx / d * Math.min(d, toc); o.y += dy / d * Math.min(d, toc); o.trai = dx < 0; }
+    if (v && v.k === 'di') { if (!o.dang) { o.nha = { x: o.x, y: o.y }; const b = banGan(o.x, o.y); if (b) { o.nha = { x: b.x + ((o.j % 3) - 1) * 40, y: b.y + 20 }; o.viec = { k: 'lay', ph: 'di', t: 0, dich: o.nha }; } else o.viec = null; } continue; }
     if (v) { if (v.ph === 'di' && !o.dang) { v.ph = 'lam'; v.t = 0; }
       else if (v.ph === 'lam') { v.t += dt;
         if (v.k === 'saple' && !v.da && v.t > 2) { v.da = true; const le = o.n.le || ['qua', 'hoa', 'trau', 'vang'][o.j % 4]; o.n.le = null; SAN_BAY.push({ le, x0: o.x, y0: o.y - 90, x1: 400 + (SAN_BAN.length % 6) * 50, y1: SAN_BAC.y + (SAN_BAN.length >= 6 ? 24 : 0), t: 0, ban: true }); }
@@ -725,7 +733,7 @@ function veSanDen(t, d) {
     const o = e.o, ai = o.n.v ? o.n.v.ai : 'doan' + o.j, sx = (bo(ai).split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 2) ? 'nam' : 'nu', v = o.viec;
     let key = 'front', mir = false, bob = 0;
     if (o.dang) { key = 'w' + (Math.floor(tg * 8 + o.j) % 4); mir = o.trai; bob = Math.abs(Math.sin(tg * 8)) * 2; }
-    else if (v && v.ph === 'lam') { if (v.k === 'le' || v.k === 'saple') key = Math.sin(tg * 1.6 + o.j * .5) > .3 ? 'bowB' : 'pray'; else if (v.k === 'hoama') key = 'left'; else { key = 'back'; bob = Math.sin(tg * 2 + o.j * .7) > .3 ? 3 : 0; } }
+    else if (v && v.ph === 'lam') { if (v.k === 'le' || v.k === 'lay' || v.k === 'saple') key = Math.sin(tg * 1.6 + o.j * .5) > .3 ? 'bowB' : 'pray'; else if (v.k === 'hoama') key = 'left'; else { key = 'back'; bob = Math.sin(tg * 2 + o.j * .7) > .3 ? 3 : 0; } }
     else key = ['front', 'fr', 'back', 'fr'][(Math.floor(tg / 3) + o.j) % 4];
     const dh = veAoDai(o.x, o.y, sx, o.n.ao, key, sc, mir, bob, o.n.v ? (o.n.v.avt || '') : undefined, o.n.v ? o.n.v.ai : '');
     if (v && v.k === 'huong' && v.ph === 'lam') { const hx = o.x + 6, hy = o.y - dh * .62 - bob; x.strokeStyle = '#8a3a1a'; x.lineWidth = 2; for (let q = -1; q <= 1; q++) { x.beginPath(); x.moveTo(hx + q * 2, hy); x.lineTo(hx + q * 4, hy - 34); x.stroke(); } x.fillStyle = '#ff5a1a'; for (let q = -1; q <= 1; q++) { x.beginPath(); x.arc(hx + q * 4, hy - 35, 2, 0, 7); x.fill(); } }
@@ -922,7 +930,7 @@ function khung(now) {
       if (c.d >= D_CHANG) { c.pha = 'vao'; c.t = 0; c.vVao = v; if (SU_DANG) xongSu(true); if (cdCho) { cdCho = false; CD = { loai: daMoc % 2 ? 'co' : 'thay', t: 0 }; } }
     } else if (c.pha === 'vao') { const k = Math.min(1, c.t / T_VAO); v = (c.vVao || V0) * (1 - k) * (1 - k); if (k >= 1 && laiCo() && !laiThang() && c.t < T_VAO + 6) c.choLai = true; else if (k >= 1) { c.choLai = false; c.pha = 'dung'; c.t = 0; moXuong(c.i); if (CD) CD.t = 0; noi('Đoàn đã đến ' + CH.den[c.i].ten + ', ' + CH.den[c.i].tinh + (CD ? '. ' + (CD.loai === 'co' ? 'Cô đồng' : 'Thầy lễ') + ' đón ở lề đường và làm lễ cùng cả đoàn.' : '.') + ' Ai muốn xuống lễ thì bình luận xuống.'); } }
     else if (c.pha === 'dung') { if (XU) { XU.t += dt; for (const n of XU.ng) if (n.le && !n.lay && XU.t >= n.tRa) { n.lay = true; NOC.pop(); daLe++; } }
-      if (c.t >= T_DUNG) { c.pha = 'le'; c.t = 0; if (CD) { CD.t = 0; CD.viec = 'huong'; } moSan(); noi('Cả đoàn vào sân ' + CH.den[c.i].ten + '. Ai muốn thắp hương, sắp lễ, hóa mã hay lễ thì bình luận để làm.'); } }
+      if (c.t >= T_DUNG) { c.pha = 'le'; c.t = 0; if (CD) { CD.t = 0; CD.viec = 'huong'; } moSan(); noi('Cả đoàn vào sân ' + CH.den[c.i].ten + '. Cả nhà nhập thắp hương, sắp lễ, hóa mã, hoặc đi lên, xuống, trái, phải để đến các ban lễ.'); } }
     else if (c.pha === 'le') { capNhatSan(dt); if (c.t >= T_LE) { HAU_DOAN = XU ? XU.ng.filter(n => n.v).map(n => n.v.ai) : []; XU = null; CD = null; if (CH.hau && CH.hau.i === c.i && !CH.hau.da) { CH.hau.da = true; c.pha = 'hau'; c.t = 0; c.hauT = T_HAU; noi((CH.hau.khop ? 'Đền đang có canh hầu ' : 'Cả đoàn vô tình bắt gặp canh hầu ') + CH.hau.ten + '. Mời cả nhà cùng xem hầu.'); moHau(); } else { c.pha = 'roi'; c.t = 0; noi('Lễ xong, mời cả đoàn lên xe đi tiếp.'); } } }
     else if (c.pha === 'hau') { try { const w = HAU_IF && HAU_IF.contentWindow, bg = w && w.__hdBuoc ? w.__hdBuoc() : null; // [các bước, bước hiện tại]
         if (bg && bg[0] && bg[0].length) { const cuoi = bg[0].length - 1; if (bg[1] >= cuoi) c.toiXe = true; else if (c.toiXe && bg[1] < cuoi && !c.xongT) c.xongT = c.t; c.buoc = (bg[0][bg[1]] || '') + ' (' + (bg[1] + 1) + '/' + bg[0].length + ')'; }
