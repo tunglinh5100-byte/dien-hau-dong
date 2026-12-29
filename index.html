@@ -398,7 +398,7 @@ function lenhNV0(name, p, msg) { let m0 = String(msg || '').normalize('NFC').tri
   { const ma = s.match(/^(?:đổi |thay |mặc |chọn |lấy )?(?:sang |qua )?(?:áo|màu áo|áo màu)(?: màu)? (.+)$/), ds = nhieuMau(ma ? ma[1] : s); if (ds && ds.length > 1) { nv().mix = ds.map(x => x[1]); nv().mixSeed = Math.random() * 1000 + 1; AO_TAM[name] = ds[0][1]; if (p && !p.ghost) { p.ao = ds[0][1]; } noi(ten + ' mặc áo phối ' + ds.map(x => x[0]).join(', ')); return true; } if (ds && ds.length === 1 && NV[name]) delete NV[name].mix; }
   let m = s.match(/^(?:màu tên|tên màu|đổi màu tên|màu chữ tên|màu nick|nick màu)(?: sang| thành)? (.+)$/); if (m) { const c = mauTu(m[1]); if (c) { nv().mauTen = c[1]; noi(ten + ' đổi màu tên ' + c[0], c[1]); return true; } }
   m = s.match(/^(?:đổi |thay |mặc |chọn |lấy |đi |nhuộm )?(?:sang |qua )?(?:màu )?(quần|khăn vấn|khăn đội đầu|khăn|vấn|mũ|tóc|giày|giầy|dép|thắt lưng|đai|đệm|quạt)(?: màu)? (.+)$/); if (m) { const c = mauTu(m[2]); if (!c) return false; if (/^(khăn vấn|khăn đội đầu|vấn|mũ)$/.test(m[1])) m[1] = 'khăn'; /* 22/11 15:16: nhận cả 'vấn đỏ', 'khăn vấn đỏ' */
-    if (/^(thắt lưng|đai)$/.test(m[1])) { nv().lung = c[1]; noi(ten + ' đổi thắt lưng ' + c[0]); return true; } if (m[1] === 'đệm') { nv().dem = c[1]; noi(ten + ' đổi đệm ' + c[0]); return true; } if (m[1] === 'quạt') { nv().quat = c[1]; noi(ten + ' đổi quạt ' + c[0]); return true; }
+    if (/^(thắt lưng|đai)$/.test(m[1])) { nv().lung = c[1]; noi(ten + ' đổi thắt lưng ' + c[0]); return true; } if (m[1] === 'đệm') { if (DEM_TIM && !(window.__dem && window.__dem.has(name))) return true; /* 29/12 anh Linh: chỉ người được tặng đệm mới đổi màu đệm */ nv().dem = c[1]; noi(ten + ' đổi đệm ' + c[0]); return true; } if (m[1] === 'quạt') { nv().quat = c[1]; noi(ten + ' đổi quạt ' + c[0]); return true; }
     if (m[1] === 'tóc') { nv().toc = c[1]; noi(ten + ' nhuộm tóc ' + c[0]); return true; } if (/^(giày|giầy|dép)$/.test(m[1])) { nv().giay = c[1]; noi(ten + ' đi giày ' + c[0]); return true; }
     if (m[1] === 'quần') { nv().quan = c[1]; noi(ten + ' mặc quần ' + c[0]); return true; }
     const lv = NH_MODE ? Math.max(2, (p && p.lv) || 2) : ((p && p.lv) || 2), coKhan = lv >= 3 || soLanVao(name) >= 5 || (p && p.quen); nv().khan = c[1]; noi(ten + ' đổi khăn ' + c[0]); return true; }
@@ -555,7 +555,7 @@ const CHU_LOC = ['Sức khoẻ dồi dào', 'Gia đạo bình an', 'Công việc
 const CHU_MAX = 10, CHU_DAU = 5, CHU_NAM = 10, CHU_NHAN = 4.6;
 function chuSz(y) { return NH_MODE ? .82 + clamp((y - 700) / 520, 0, 1) * .4 : .7 + clamp((y - 560) / 380, 0, 1) * .35; }
 function dauNguoi(p) { return p.y - 60 * ((p.seat && p.seat.s) || 1); }
-function muaChu() { if (laOng()) return; S.chu = S.chu || []; const con = CHU_MAX - S.chu.length; if (con <= 0) return;
+function muaChu() { return; /* 29/12 9:39 anh Linh: bỏ hẳn câu chúc rơi xuống chiếu lúc phát lộc (mọi giá, mọi link) kẻo bị tính vi phạm */ if (laOng()) return; S.chu = S.chu || []; const con = CHU_MAX - S.chu.length; if (con <= 0) return;
   const dang = new Set(S.chu.map(c => c.s)), tu = CHU_LOC.filter(x => !dang.has(x)).sort(() => Math.random() - .5); let k = 0; const lay = () => tu[k++ % tu.length];
   const ngoi = S.people.filter(p => p.state === 'seat' && !p.ra && p.seat && !(p.nc != null && S.t - p.nc < CHU_NHAN + 1) && !S.chu.some(c => c.p === p)).sort(() => Math.random() - .5);
   const dauCo = S.chu.filter(c => c.p).length, nDau = Math.min(CHU_DAU - dauCo, ngoi.length, Math.ceil(con / 2)), nSan = Math.min(con - Math.max(0, nDau), CHU_MAX - CHU_DAU - (S.chu.length - dauCo));

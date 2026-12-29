@@ -482,7 +482,7 @@ try { chonGiong(); speechSynthesis.onvoiceschanged = chonGiong; } catch (e) {}
 function noiMay(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = 1.05; if (GIONG) u.voice = GIONG; speechSynthesis.speak(u); } catch (e) {} }
 /* 28/12 19:53 anh Linh: live không nghe giọng – LIVE Studio không có giọng máy tiếng Việt. Đọc bằng giọng Google (âm thanh của trang, LIVE Studio thu được) như trang hầu; Google không phát được thì mới dùng giọng máy */
 let GIONG_A = null;
-function noi(t) { if (Q.get('tieng') === '0' || TAT_TIENG || (CHG && CHG.pha === 'hau')) return; t = String(t).slice(0, 190);
+function noi(t, ep) { if (Q.get('tieng') === '0' || TAT_TIENG || (CHG && CHG.pha === 'hau' && !ep)) return; /* ep: vẫn nói lúc canh hầu (29/12 anh Linh: voice thả tim lấy đệm, nhận lộc) */ t = String(t).slice(0, 190);
   try { if (GIONG_A) { GIONG_A.pause(); GIONG_A = null; } const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=' + encodeURIComponent(t)); a.volume = 1; a.playbackRate = 1.25; a.preservesPitch = true; GIONG_A = a;
     let chay = false, da = false; a.onplaying = () => { chay = true; try { speechSynthesis.cancel(); } catch (e) {} }; const du = () => { if (da || chay || GIONG_A !== a) return; da = true; noiMay(t); };
     a.onerror = () => setTimeout(du, 200); setTimeout(du, 3500); const p = a.play(); if (p && p.catch) p.catch(() => setTimeout(du, 200)); } catch (e) { noiMay(t); } }
@@ -783,8 +783,9 @@ function moHau() { dongHau(); const h = CH.hau; const f = document.createElement
   const bn = document.createElement('div'); bn.style.cssText = 'position:absolute;z-index:6;left:50%;transform:translateX(-50%);background:rgba(120,14,8,.9);border:2px solid #f0c24a;border-radius:999px;color:#ffe9a0;font:800 15px "Be Vietnam Pro",system-ui,sans-serif;padding:6px 16px;white-space:nowrap;pointer-events:none';
   bn.textContent = (h.khop ? '🙏 Canh hầu ' : '🙏 Vô tình bắt gặp canh hầu ') + h.ten + ' · ' + CH.den[h.i].ten.replace(/^Quần thể di tích /, ''); document.body.appendChild(bn); HAU_BN = bn;
   /* 29/12 9:31 anh Linh: ai thả trên 1k tim được tặng đệm ngồi chiếu; hiện 1 dòng nhắc */
-  const dm = document.createElement('div'); dm.style.cssText = bn.style.cssText + ';background:rgba(20,8,6,.82);border-color:#ff6b8a;color:#fff'; dm.textContent = '❤️ Thả 1k tim · được tặng đệm ngồi chiếu'; document.body.appendChild(dm); HAU_DEM = dm;
-  const tang = setInterval(() => { if (HAU_IF !== f) return clearInterval(tang); try { const w = f.contentWindow; if (!w.__dem || !w.__hd || !w.__hd.person) return; w.__giuXeGia = true; TK.forEach(r => { if (r.xang >= DEM_CAN && !w.__dem.has(r.ai)) { w.__dem.add(r.ai); try { if (w.__that) w.__that.add(r.ai); } catch (e) {} if (!ds.includes(r.ai)) { ds.push(r.ai); k = Math.max(k, ds.length); w.__hd.person(r.ai, true); } /* người thả tim chưa ngồi chiếu thì mời vào ngồi luôn */ } }); } catch (e) {} }, 1000);
+  const dm = document.createElement('div'); dm.style.cssText = bn.style.cssText + ';background:rgba(20,8,6,.82);border-color:#ff6b8a;color:#fff'; dm.textContent = '❤️ Thả tim lấy đệm ngồi'; /* 29/12 9:37 anh Linh: không ghi số tim trên màn kẻo ăn gậy; ngầm hiểu từ 1k tim */ document.body.appendChild(dm); HAU_DEM = dm;
+  const tang = setInterval(() => { if (HAU_IF !== f) return clearInterval(tang); try { const w = f.contentWindow; if (!w.__dem || !w.__hd || !w.__hd.person) return; w.__giuXeGia = true; TK.forEach(r => { if (r.xang >= DEM_CAN && !w.__dem.has(r.ai)) { w.__dem.add(r.ai); noi(r.ai + ' được tặng đệm ngồi chiếu.', true); try { if (w.__that) w.__that.add(r.ai); } catch (e) {} if (!ds.includes(r.ai)) { ds.push(r.ai); k = Math.max(k, ds.length); w.__hd.person(r.ai, true); } /* người thả tim chưa ngồi chiếu thì mời vào ngồi luôn */ } }); } catch (e) {} }, 1000);
+  setTimeout(() => { if (HAU_IF === f) noi('Mời cả nhà vào chiếu xem hầu. Thả tim lấy đệm ngồi chiếu nhé.', true); }, 4000); const goi = setInterval(() => { if (HAU_IF !== f) return clearInterval(goi); if (CHG && CHG.locT == null) noi('Thả tim lấy đệm ngồi chiếu nhé cả nhà.', true); }, 60000); /* 29/12 9:37 anh Linh: voice gọi thả tim lấy đệm, không nói số tim */
   datHau(); }
 let HAU_DEM = null; const DEM_CAN = 1000, T_LOC = 60, LOC_NG = new Set();
 function batLoc() { try { const w = HAU_IF.contentWindow; w.__locGoc(true, .855, .64); } catch (e) {} if (HAU_DEM) HAU_DEM.style.borderColor = '#f0c24a'; }
@@ -928,7 +929,7 @@ function khung(now) {
         else if (c.toiXe && !c.xongT && c.t > 20) c.xongT = c.t; // xe giá xong, trang hầu chuyển cảnh
         if (w && w.__xeGiaXong && !c.xongT) c.xongT = c.t;
       } catch (e) {}
-      if (c.locT == null && (c.xongT || c.t >= c.hauT)) { c.locT = T_LOC; batLoc(); noi('Canh hầu đã xong. Mời bách gia bình luận nhận lộc để lấy túi lộc mang ra xe.'); } /* 29/12 9:35 anh Linh: xe giá xong có 1 phút lấy lộc rồi ra xe */
+      if (c.locT == null && (c.xongT || c.t >= c.hauT)) { c.locT = T_LOC; batLoc(); noi('Canh hầu đã xong. Mời bách gia bình luận nhận lộc để lấy túi lộc mang ra xe.', true); } /* 29/12 9:35 anh Linh: xe giá xong có 1 phút lấy lộc rồi ra xe */
       else if (c.locT != null) { c.locT -= dt; if (HAU_DEM) HAU_DEM.textContent = '🧧 Bình luận "nhận lộc" để lấy túi lộc mang ra xe · ' + Math.max(0, Math.ceil(c.locT)) + 's'; if (c.locT <= 0) { dongHau(); c.pha = 'roi'; c.t = 0; c.locT = null; noi('Mời cả đoàn mang lộc lên xe đi tiếp.'); } } }
     else { const k = Math.min(1, c.t / T_ROI); v = V0 * .3 * k; if (k >= 1) { if (c.i + 1 < CH.den.length) moChang(c.i + 1); else { datPha('het'); noi('Hoàn thành chuyến xe số ' + CH.so + '. Cảm ơn cả nhà đã cùng đi lễ! Mời cả nhà xem tổng kết chuyến.'); } } }
   }
