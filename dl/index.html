@@ -36,7 +36,7 @@ const bo = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-
 const TINH = [...new Set(DEN.map(d => d.tinh))];
 const TINH_KHAC = ['An Giang', 'Bà Rịa Vũng Tàu', 'Bạc Liêu', 'Bắc Kạn', 'Bến Tre', 'Bình Định', 'Bình Dương', 'Bình Phước', 'Bình Thuận', 'Cà Mau', 'Cần Thơ', 'Đà Nẵng', 'Đắk Lắk', 'Đắk Nông', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hậu Giang', 'Hồ Chí Minh', 'Sài Gòn', 'Huế', 'Thừa Thiên Huế', 'Khánh Hòa', 'Kiên Giang', 'Kon Tum', 'Lai Châu', 'Lâm Đồng', 'Long An', 'Ninh Thuận', 'Phú Yên', 'Quảng Nam', 'Quảng Ngãi', 'Quảng Ninh', 'Quảng Trị', 'Sóc Trăng', 'Sơn La', 'Tây Ninh', 'Tiền Giang', 'Trà Vinh', 'Vĩnh Long'];
 const KHOA_DEN = DEN.map(d => bo(d.ten).replace(/^(quan the di tich |den tho |den |phu |dong )/, '').replace(/^den /, ''));
-const TEN_QUEN = [['phu day', 67], ['phu giay', 67], ['tien huong', 67], ['van cat', 70], ['den song', 95], ['song son', 95], ['bac le', 47], ['bao ha', 60], ['tay ho', 20], ['den kiep bac', 25], ['kiep bac', 25], ['suoi mo', 1], ['den con', 81], ['chua kho', 123], ['den tran nam dinh', 75], ['den dau', 77], ['dong cuong', 121], ['den sinh', 31], ['mau phu cat', 96], ['phu cat', 96], ['den thuong lao cai', 62]];
+const TEN_QUEN = [['chua ba ca phe', 55], ['den chua ba ca phe', 55], ['van phong', 125], ['dong chua ba', 125], ['phu day', 67], ['phu giay', 67], ['tien huong', 67], ['van cat', 70], ['den song', 95], ['song son', 95], ['bac le', 47], ['bao ha', 60], ['tay ho', 20], ['den kiep bac', 25], ['kiep bac', 25], ['suoi mo', 1], ['den con', 81], ['chua kho', 123], ['den tran nam dinh', 75], ['den dau', 77], ['dong cuong', 121], ['den sinh', 31], ['mau phu cat', 96], ['phu cat', 96], ['den thuong lao cai', 62]];
 const DAU_DEN = /\b(den|phu|dien|mieu|dong|chua|am|linh tu)\b/;
 function nhan(txt) { // -> {k, nhan, loai} | {la: tên lạ} | null
   let c = ' ' + bo(txt).replace(/\b(ong|hoang|co|chau|quan|cau) (\d+)\b/g, (m, a, n) => a + ' ' + n) + ' ';
@@ -539,7 +539,7 @@ const HDV = ['Cả nhà đi lễ tạ cuối năm, cầu một năm mới bình 
 let goiT = 0, goiI = 0;
 setInterval(() => { if (PHA !== 'chuyen' || !CHG || CHG.pha !== 'chay') return; goiT++; const su = SU_DANG;
   if (su && goiT >= 12) { goiT = 0; if (!(su.loai === 'cu' && su.cu && su.cu.pha !== 'cho')) noi(su.loai === 'cu' ? 'Cả nhà nhập giúp đỡ để xuống dìu ' + su.cu.ai + ' qua đường nhé!' : SU[su.loai].cta); } /* 29/12 anh Linh: voice ngắn, không đọc số tim */
-  else if (!su && goiT >= 30) { goiT = 0; noi(goiI % 2 ? HDV[(goiI >> 1) % HDV.length] : GOI_TIM[(goiI >> 1) % GOI_TIM.length]); goiI++; } }, 1000);
+  else if (!su && goiT >= 30) { goiT = 0; const r3 = goiI % 3, vong = Math.floor(goiI / 3), den = CH && CHG && CH.den[CHG.i]; noi(r3 === 2 && den && khach.size ? 'Có ' + khach.size + ' người cùng về ' + den.ten + ' lễ ' + (den.tho || 'các Ngài') + '.' /* 29/12 11:34 anh Linh: lâu lâu đọc số người cùng về đền lễ Ngài */ : r3 === 1 ? HDV[vong % HDV.length] : GOI_TIM[vong % GOI_TIM.length]); goiI++; } }, 1000);
 
 /* ---------- thanh chữ chạy ngang ---------- */
 let chuChay = '', xChay = W;
@@ -771,6 +771,7 @@ let SAN_NG = [], SAN_BAN = [], SAN_BAY = [], SAN_LUA = 0;
 function choNha(j) { if (j === 13) return { x: 540, y: 1250 }; return choNha0(j); }
 function choNha0(j) { return { x: 300 + (j % 6) * 92 + (((j / 6) | 0) % 2) * 46, y: 1130 + ((j / 6) | 0) * 95 }; }
 const AVT_CHU = (() => { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 96); gr.addColorStop(0, '#ffd34a'); gr.addColorStop(1, '#c8861a'); g.fillStyle = gr; g.fillRect(0, 0, 96, 96); g.fillStyle = '#6a1208'; g.font = '900 30px ' + SANS; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CHỦ', 48, 40); g.font = '900 24px ' + SANS; g.fillText('XE', 48, 68); return c.toDataURL(); })();
+function HAU_SO() { return XU ? XU.ng.filter(n => n.v).length : 0; } // số người xuống xe vào đền
 function moSan() { SAN_BAN = []; SAN_BAY = []; SAN_LUA = 0; CD_Q = []; CD_T = 0; SAN_CA = []; SAN_GON = []; SAN_BOI = []; SAN_NG = (XU ? XU.ng : []).slice(0, 12).map((n, j) => ({ n, j, x: choNha(j).x + (Math.random() - .5) * 40, y: 1700, viec: null }));
   SAN_CHU = { chu: true, n: { v: { ai: 'Chủ xe', avt: AVT_CHU }, ao: '#b3201a', le: 'qua' }, j: 13, x: 540, y: 1700, viec: null }; SAN_NG.push(SAN_CHU); } // 28/12 16:39 anh Linh: chủ live có 1 nhân vật riêng trong sân, giơ ngón tay để nhân vật này làm lễ
 let SAN_CHU = null;
@@ -1026,7 +1027,7 @@ function khung(now) {
       if (c.d >= D_CHANG) { c.pha = 'vao'; c.t = 0; c.vVao = v; if (SU_DANG) xongSu(true); if (cdCho) { cdCho = false; CD = { loai: daMoc % 2 ? 'co' : 'thay', t: 0 }; } }
     } else if (c.pha === 'vao') { const k = Math.min(1, c.t / T_VAO); v = (c.vVao || V0) * (1 - k) * (1 - k); if (k >= 1 && laiCo() && !laiThang() && c.t < T_VAO + 6) c.choLai = true; else if (k >= 1) { c.choLai = false; c.pha = 'dung'; c.t = 0; moXuong(c.i); if (CD) CD.t = 0; noi('Đoàn đã đến ' + CH.den[c.i].ten + ', ' + CH.den[c.i].tinh + (CD ? '. ' + (CD.loai === 'co' ? 'Cô đồng' : 'Thầy lễ') + ' đón ở lề đường và làm lễ cùng cả đoàn.' : '.') + ' Ai muốn xuống lễ thì nhập xuống.'); } }
     else if (c.pha === 'dung') { if (XU) { XU.t += dt; for (const n of XU.ng) if (n.le && !n.lay && XU.t >= n.tRa) { n.lay = true; NOC.pop(); daLe++; } }
-      if (c.t >= T_DUNG) { c.pha = 'le'; c.t = 0; if (CD) { CD.t = 0; CD.viec = 'huong'; } moSan(); noi('Cả đoàn vào sân ' + CH.den[c.i].ten + '. Cả nhà nhập thắp hương, sắp lễ, hóa mã, hoặc đi lên, xuống, trái, phải để đến các ban lễ.'); } }
+      if (c.t >= T_DUNG) { c.pha = 'le'; c.t = 0; if (CD) { CD.t = 0; CD.viec = 'huong'; } moSan(); { const den = CH.den[c.i], so = HAU_SO(); noi((so ? so + ' người vào ' : 'Cả đoàn vào ') + den.ten + ' lễ ' + (den.tho || 'các Ngài') + '. Cả nhà nhập thắp hương, sắp lễ, hóa mã nhé.'); } /* 29/12 11:34 anh Linh: xuống xe thì đọc số người vào đền lễ Ngài */ } }
     else if (c.pha === 'le') { capNhatSan(dt); if (c.t >= T_LE) { HAU_DOAN = XU ? XU.ng.filter(n => n.v).map(n => n.v.ai) : []; XU = null; CD = null; if (CH.hau && CH.hau.i === c.i && !CH.hau.da) { CH.hau.da = true; c.pha = 'hau'; c.t = 0; c.hauT = T_HAU; noi((CH.hau.khop ? 'Đền đang có canh hầu ' : 'Cả đoàn vô tình bắt gặp canh hầu ') + CH.hau.ten + '. Mời cả nhà cùng xem hầu.'); moHau(); } else { c.pha = 'roi'; c.t = 0; noi('Lễ xong, mời cả đoàn lên xe đi tiếp.'); } } }
     else if (c.pha === 'hau') { try { const w = HAU_IF && HAU_IF.contentWindow, bg = w && w.__hdBuoc ? w.__hdBuoc() : null; // [các bước, bước hiện tại]
         if (bg && bg[0] && bg[0].length) { const cuoi = bg[0].length - 1; if (bg[1] >= cuoi) c.toiXe = true; else if (c.toiXe && bg[1] < cuoi && !c.xongT) c.xongT = c.t; c.buoc = (bg[0][bg[1]] || '') + ' (' + (bg[1] + 1) + '/' + bg[0].length + ')'; }
