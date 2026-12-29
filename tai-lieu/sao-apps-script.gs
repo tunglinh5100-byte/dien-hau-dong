@@ -1,7 +1,7 @@
 // SỔ SAO game "Lễ Tạ Cuối Năm" -> Google Sheet (29/12 anh Linh: mỗi việc 1 sao, thả 200 tim 1 sao; sau này đi chợ trả bằng sao)
 // Cách cài (1 lần, khoảng 3 phút):
 // 1. Mở https://script.google.com -> Dự án mới -> xoá hết, dán toàn bộ file này -> Lưu (đặt tên "Sổ sao Lễ Tạ Cuối Năm").
-// 2. Chọn hàm "caiDat" -> bấm Chạy -> cấp quyền. Nhật ký thực thi sẽ hiện link Google Sheet vừa tạo.
+// 2. Chọn hàm "caiDat" -> bấm Chạy -> cấp quyền (Sheet "Sổ sao – Lễ Tạ Cuối Năm" Tường Vy đã tạo sẵn trong Drive anh Linh).
 // 3. Triển khai -> Tuỳ chọn triển khai mới -> loại "Ứng dụng web":
 //      Thực thi với tư cách: Tôi · Người có quyền truy cập: Bất kỳ ai -> Triển khai.
 // 4. Sao chép "URL ứng dụng web" (dạng https://script.google.com/macros/s/.../exec) gửi lại cho Tường Vy.
@@ -13,7 +13,7 @@ const TIEU_DE = ['Thời gian', 'Người chơi', 'Số sao', 'Việc', 'Chuyế
 
 function ss_() {
   const pr = PropertiesService.getScriptProperties();
-  let id = pr.getProperty('SHEET_ID'), ss;
+  let id = pr.getProperty('SHEET_ID') || '1UV8SQZ7qjAMjZjVWnjojC1Cdwqd5a_7yPO0k311IiQo' /* Sheet tạo sẵn 29/12 */, ss;
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
   if (!ss) { ss = SpreadsheetApp.create('Sổ sao – Lễ Tạ Cuối Năm'); pr.setProperty('SHEET_ID', ss.getId()); }
   let sh = ss.getSheetByName('NhatKy');
