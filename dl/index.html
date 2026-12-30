@@ -883,7 +883,7 @@ let HAU_IF = null, HAU_BN = null, HAU_DOAN = [], HAU_BV = false;
 /* 30/12 8:46 anh Linh: hôm qua bị ăn gậy → canh hầu dùng game Bảo Vệ Canh Hầu (/bvch/, bản live mới nhất: ma giả danh, khách bắt ma, chủ live dùng tay ra chiêu bảo vệ) thay trang live hầu. ?bv=0 để quay về trang hầu cũ */
 const DUNG_BV = Q.get('bv') !== '0';
 function moHauBV() { dongHau(); const h = CH.hau, f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen; camera; microphone';
-  f.src = '../bvch/?gia=' + h.id + '&tu=1&dk=dl-bv-' + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
+  f.src = '../bvch/?gia=' + h.id + '&tu=1&sang=' + CAM_SANG + '&dk=dl-bv-' + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
   f.style.cssText = 'position:absolute;border:0;background:#120806;z-index:5'; document.body.appendChild(f); HAU_IF = f; HAU_BV = true; CHG.bvI = null;
   const ds = [...new Set([...(HAU_DOAN || []), ...[...khach.values()].sort((a, b) => b.n - a.n).map(v => v.ai)])]; let k = 0;
   const ngoi = setInterval(() => { if (HAU_IF !== f || k >= ds.length) return clearInterval(ngoi); try { const B = f.contentWindow.__bvch; if (!B || !B.TT || B.TT.st !== 'choi') return; if (B.MOCHIEU && !B.MOCHIEU.on) B.MOCHIEU.on = true; B.xemShare(ds[k++]); } catch (e) {} }, 500); /* cả đoàn tự vào chiếu */
@@ -924,7 +924,8 @@ const LAI = { on: false, mo: false, hl: null, vid: null, goc: 0, gocTho: 0, thay
 const CAMC = document.createElement('canvas'), camx = CAMC.getContext('2d'); let camT = -1;
 function nguonCam() { const v = LAI.vid; if (!v || v.readyState < 2) return null; if (camT === v.currentTime && CAMC.width) return CAMC; camT = v.currentTime;
   const vw = v.videoWidth, vh = v.videoHeight, doc = LAI.xoay % 180 !== 0, w = doc ? vh : vw, h = doc ? vw : vh; if (CAMC.width !== w || CAMC.height !== h) { CAMC.width = w; CAMC.height = h; }
-  camx.setTransform(1, 0, 0, 1, 0, 0); camx.translate(w / 2, h / 2); camx.rotate(LAI.xoay * Math.PI / 180); if (LAI.guong) camx.scale(-1, 1); camx.drawImage(v, -vw / 2, -vh / 2); return CAMC; }
+  camx.setTransform(1, 0, 0, 1, 0, 0); camx.translate(w / 2, h / 2); camx.rotate(LAI.xoay * Math.PI / 180); if (LAI.guong) camx.scale(-1, 1); camx.filter = CAM_SANG === 1 ? 'none' : 'brightness(' + CAM_SANG + ') contrast(1.08) saturate(1.08)'; camx.drawImage(v, -vw / 2, -vh / 2); camx.filter = 'none'; return CAMC; }
+const CAM_SANG = Math.max(.5, Math.min(3, +(Q.get('sang') || 1.45))); /* 30/12 9:32 anh Linh: camera chủ live tối om → lọc sáng lên (?sang= chỉnh, 1 = như cũ) */
 function xoayCam(d) { LAI.xoay = ((LAI.xoay + (d == null ? 90 : d)) % 360 + 360) % 360; camT = -1; try { localStorage.setItem('dl_xoay', LAI.xoay); } catch (e) {} }
 function latCam() { LAI.guong = !LAI.guong; camT = -1; try { localStorage.setItem('dl_guong', LAI.guong ? '1' : '0'); } catch (e) {} }
 async function batLai() { if (LAI.on || LAI.mo) return; LAI.mo = true; LAI.loi = '';
