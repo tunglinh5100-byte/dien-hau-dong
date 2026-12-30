@@ -888,7 +888,10 @@ function moHauBV() { dongHau(); const h = CH.hau, f = document.createElement('if
   const ds = [...new Set([...(HAU_DOAN || []), ...[...khach.values()].sort((a, b) => b.n - a.n).map(v => v.ai)])]; let k = 0;
   const ngoi = setInterval(() => { if (HAU_IF !== f || k >= ds.length) return clearInterval(ngoi); try { const B = f.contentWindow.__bvch; if (!B || !B.TT || B.TT.st !== 'choi') return; if (B.MOCHIEU && !B.MOCHIEU.on) B.MOCHIEU.on = true; B.xemShare(ds[k++]); } catch (e) {} }, 500); /* cả đoàn tự vào chiếu */
   const bn = document.createElement('div'); bn.style.cssText = 'position:absolute;z-index:6;left:50%;transform:translateX(-50%);background:rgba(120,14,8,.9);border:2px solid #f0c24a;border-radius:999px;color:#ffe9a0;font:800 15px "Be Vietnam Pro",system-ui,sans-serif;padding:6px 16px;white-space:nowrap;pointer-events:none';
-  bn.textContent = '🛡️ Bảo vệ canh hầu ' + h.ten + ' · ' + CH.den[h.i].ten.replace(/^Quần thể di tích /, ''); /* bvch đã có thanh tên giá ở trên – không thêm băng chữ cho gọn màn */ datHau(); }
+  bn.textContent = '🛡️ Bảo vệ canh hầu ' + h.ten + ' · ' + CH.den[h.i].ten.replace(/^Quần thể di tích /, ''); /* 30/12 8:52 anh Linh duyệt: bắt được ma giả danh mỗi con 1 sao; canh hầu xe giá an toàn thì ai đang ngồi chiếu được 1 sao */
+  const daBat = {}; const sao = setInterval(() => { if (HAU_IF !== f) return clearInterval(sao); try { const B = f.contentWindow.__bvch; if (!B || !B.CHO) return; B.CHO.forEach(c => { if (!c.ten || c.gia) return; const n = c.soBat || 0, cu = daBat[c.ten] || 0; if (n > cu) for (let j = cu; j < n; j++) tangSao(c.ten, 'batma' + (j + 1)); daBat[c.ten] = Math.max(cu, n); }); } catch (e) {} }, 1000);
+  f.__saoXong = () => { try { const B = f.contentWindow.__bvch; (B && B.CHO || []).filter(c => !c.ra && !c.gia && c.ten).forEach(c => tangSao(c.ten, 'baove')); } catch (e) {} };
+  /* bvch đã có thanh tên giá ở trên – không thêm băng chữ cho gọn màn */ datHau(); }
 function moHau() { dongHau(); const h = CH.hau; const f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen';
   // 28/12 15:25 anh Linh: giao diện, bố cục như live hôm nay (/gd: web game trong đền, giao diện mới); người chơi vào chiếu nên không để cn=0; xa=0: không nhận lệnh trang /xa
   // 28/12 16:11 anh Linh: ở chiếu dẹp hết hoạt động game, người chơi chỉ vào chiếu, thay đồ theo ý thích, vái lạy, nhận lộc → chế độ live thường (không game=1), giao diện mới, không hoá mã
@@ -1048,7 +1051,7 @@ function khung(now) {
         if (w && w.__xeGiaXong && !c.xongT) c.xongT = c.t;
         if (w && w.__bvch && w.__bvch.TT && w.__bvch.TT.st === 'choi') { const gi = w.__bvch.G.i; if (c.bvI == null) c.bvI = gi; else if (gi !== c.bvI && !c.xongT) c.xongT = c.t; c.buoc = w.__bvch.G.buoc || ''; } /* bvch xe giá xong thì tự sang giá sau → coi là hết canh hầu */
       } catch (e) {}
-      if (HAU_BV && (c.xongT || c.t >= c.hauT)) { dongHau(); c.pha = 'roi'; c.t = 0; noi('Canh hầu đã xe giá. Mời cả đoàn lên xe đi tiếp.'); }
+      if (HAU_BV && (c.xongT || c.t >= c.hauT)) { if (c.xongT && HAU_IF && HAU_IF.__saoXong) HAU_IF.__saoXong(); dongHau(); c.pha = 'roi'; c.t = 0; noi('Canh hầu đã xe giá. Mời cả đoàn lên xe đi tiếp.'); }
       else if (c.locT == null && (c.xongT || c.t >= c.hauT)) { c.locT = T_LOC; batLoc(); noi('Bách gia xin lộc Ngài, gia đạo bình an.', true); if (HAU_DEM) HAU_DEM.textContent = '🧧 Nhập "lộc" mang về'; } /* 29/12 9:35 anh Linh: xe giá xong có 1 phút lấy lộc rồi ra xe */
       else if (c.locT != null) { c.locT -= dt; if (c.locT <= 0) { dongHau(); c.pha = 'roi'; c.t = 0; c.locT = null; noi('Mời cả đoàn mang lộc lên xe đi tiếp.'); } } }
     else { const k = Math.min(1, c.t / T_ROI); v = V0 * .3 * k; if (k >= 1) { if (c.i + 1 < CH.den.length) moChang(c.i + 1); else { datPha('het'); noi('Hoàn thành chuyến xe số ' + CH.so + '. Cảm ơn cả nhà đã cùng đi lễ! Mời cả nhà xem tổng kết chuyến.'); } } }
