@@ -46,11 +46,12 @@ ul{list-style:none;font-size:15px;line-height:1.7}
     <button id="them">⏳ Thêm 20 giây</button>
     <button id="veben">↩ Về bến (huỷ chuyến)</button>
     <button id="tieng">🔊 Giọng đọc: bật</button>
+    <button id="tulai">🚗 Xe tự lái: tắt</button>
     <button id="lai">🎥 Camera tài xế: tắt</button>
     <button id="xoayCam">🔄 Xoay camera 90°</button>
     <button id="latCam">↔️ Lật gương</button>
   </div>
-  <p class="mo" style="margin-top:8px">Giữ xe ở bến: đồng hồ đứng lại, xe chỉ chạy khi bấm Khởi hành ngay. Bỏ giữ thì đếm tiếp.</p>
+  <p class="mo" style="margin-top:8px">Xe tự lái: bật thì xe tự chạy đều, chủ live không cần giơ 2 tay cầm vô lăng (camera vẫn hiện, ở sân đền vẫn dùng 1/2/3 ngón). Tắt thì lái bằng tay như cũ. Máy live nhớ lựa chọn này.<br>Giữ xe ở bến: đồng hồ đứng lại, xe chỉ chạy khi bấm Khởi hành ngay. Bỏ giữ thì đếm tiếp.</p>
 </div>
 
 <div class="the" id="hauBox"><h2>🙏 Canh hầu chuyến này</h2><div id="hauTT" class="mo">Chưa chọn chuyến</div>
@@ -128,6 +129,7 @@ $('giu').onclick = () => gui({ t: 'giu', on: !(ST && ST.giu) });
 $('xoayCam').onclick = () => gui({ t: 'xoaycam', d: 90 });
 $('latCam').onclick = () => gui({ t: 'latcam' });
 $('lai').onclick = () => gui({ t: 'lai', on: !(ST && ST.lai && ST.lai.on) });
+$('tulai').onclick = () => gui({ t: 'tulai', on: !(ST && ST.tulai) });
 $('tieng').onclick = () => gui({ t: 'tieng', tat: !(ST && ST.tat) });
 const PHA = { ben: 'Ở bến – đang nhận khách', chot: 'Xe chuẩn bị khởi hành', chuyen: 'Xe đang đi lễ', het: 'Hoàn thành chuyến' };
 const SUC = { doc: 'Lên dốc', xang: 'Hết xăng', lop: 'Thủng lốp', den: 'Hỏng đèn', mua: 'Trời mưa' };
@@ -141,6 +143,7 @@ function ve() { const s = ST; if (!s) return;
   $('tt').innerHTML = h;
   $('kh').disabled = s.pha !== 'ben';
   $('giu').textContent = s.giu ? '▶ Bỏ giữ – đếm tiếp' : '⏸ Giữ xe ở bến'; $('giu').classList.toggle('bat', !!s.giu);
+  $('tulai').textContent = s.tulai ? '🚗 Xe tự lái: BẬT (không cần cầm lái)' : '🚗 Xe tự lái: tắt (lái bằng tay)'; $('tulai').style.background = s.tulai ? '#1f7a3a' : '';
   { const l = s.lai || {}; $('lai').textContent = l.on ? ('🎥 Camera tài xế: bật · ' + (!l.nap ? (l.loi ? 'lỗi ' + l.loi : 'đang tải nhận tay…') : l.loiTay ? 'lỗi nhận tay: ' + l.loiTay : l.tay ? (l.goc > 12 ? 'đang lái ↪️' : 'tay thẳng') : 'chưa thấy 2 tay')) : (l.loi ? '🎥 Camera lỗi: ' + l.loi : '🎥 Camera tài xế: tắt'); }
   { const l = s.lai || {}; $('hdBox').style.display = l.on ? '' : 'none'; $('hd').textContent = l.hd || ''; }
   { const l = s.lai || {}; $('xoayCam').textContent = '🔄 Xoay camera 90° (đang ' + (l.xoay || 0) + '°)'; $('latCam').textContent = '↔️ Lật gương: ' + (l.guong === false ? 'tắt' : 'bật'); }
