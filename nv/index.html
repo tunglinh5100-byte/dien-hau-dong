@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Văn hầu · Điện online</title>
+<!-- 30/12 anh Linh: live kiểu "chỉ bật nhạc văn + cohost" như kênh Từ Tâm.
+     Nền điện đứng yên cho nét (TikTok nén ít), chỉ cánh hoa rơi nhẹ + đốm vàng, nhạc văn trọn giá phát lần lượt.
+     Giữa màn hình để trống cho ô khách (cohost) hai bên và bình luận phía dưới. Phím: N = bài sau, M = tắt/bật tiếng. ?bai=co9 để bắt đầu từ 1 giá. -->
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#120604;overflow:hidden;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+.nen{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 4s ease}
+.nen.on{opacity:1}
+#vi{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(20,4,0,.55) 100%),linear-gradient(rgba(20,4,0,.45),rgba(20,4,0,0) 22%,rgba(20,4,0,0) 70%,rgba(20,4,0,.35))}
+#hoa{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ten{position:fixed;left:0;right:0;top:15.5%;text-align:center;color:#ffe9b0;font-weight:800;font-size:min(4.6vw,2.6vh);letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.8),0 0 2px #000;transition:opacity 2s}
+#ten small{display:block;font-weight:700;font-size:.72em;color:#fff4dc;opacity:.85;margin-bottom:.15em}
+#bat{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,3,1,.7);color:#ffe9b0;font-size:min(7vw,4vh);font-weight:800;cursor:pointer;text-align:center}
+#bat.an{display:none}
+</style></head><body>
+<img class="nen" alt=""><img class="nen" alt="">
+<div id="vi"></div>
+<canvas id="hoa"></canvas>
+<div id="ten"><small>Văn hầu</small><span></span></div>
+<div id="bat">🙏 Bấm để bắt đầu</div>
+<audio id="au" preload="auto"></audio>
+<script>
+{
+const VAN = [['q1', 'Quan Lớn Đệ Nhất'], ['q2', 'Quan Lớn Đệ Nhị'], ['q3', 'Quan Lớn Đệ Tam'], ['q4', 'Quan Lớn Đệ Tứ'], ['q5', 'Quan Lớn Đệ Ngũ'],
+  ['c2', 'Chầu Đệ Nhị'], ['c6', 'Chầu Lục Cung Nương'], ['c10', 'Chầu Mười Đồng Mỏ'], ['hbo', 'Quan Hoàng Bơ'], ['h10', 'Ông Hoàng Mười'],
+  ['co2', 'Cô Đôi Thượng Ngàn'], ['co6', 'Cô Sáu Sơn Trang'], ['co9', 'Cô Chín Sòng Sơn'], ['cobo', 'Cô Bơ Thoải Cung'], ['cobe', 'Cô Bé Thượng Ngàn'], ['caube', 'Cậu Bé'],
+  ['cnp', 'Chúa Năm Phương'], ['clm', 'Chúa Lê Mại'], ['cnh', 'Chúa Nguyệt Hồ'], ['ctb', 'Chúa Thác Bờ']];
+const NEN = ['../nen-rong.jpg', '../bg-dien.jpg', '../nen/dien-3.jpg', '../nen/dien-6.jpg', '../nen/dien-1.jpg', '../nen/dien-9.jpg', '../nen/dien-4.jpg', '../nen/dien-8.jpg'];
+const Q = new URLSearchParams(location.search), au = document.getElementById('au'), imgs = [...document.querySelectorAll('.nen')];
+let i = Math.max(0, VAN.findIndex(v => v[0] === Q.get('bai'))); if (!Q.get('bai')) { try { i = (+localStorage.getItem('nv_bai') || 0) % VAN.length; } catch (e) {} }
+let n = 0, lop = 0, batDau = false, loiLien = 0;
+
+function doiNen() { const im = imgs[lop ^ 1]; im.onload = () => { im.classList.add('on'); imgs[lop].classList.remove('on'); lop ^= 1; }; im.src = NEN[n++ % NEN.length]; }
+function phat() {
+  const [k, ten] = VAN[i]; try { localStorage.setItem('nv_bai', i); } catch (e) {}
+  const t = document.getElementById('ten'); t.style.opacity = 0; setTimeout(() => { t.querySelector('span').textContent = ten; t.style.opacity = 1; }, 1200);
+  doiNen(); au.src = '../vanfull/' + k + '.mp3'; au.play().catch(() => {});
+}
+function baiSau() { i = (i + 1) % VAN.length; phat(); }
+au.onended = baiSau;
+au.onplaying = () => { loiLien = 0; };
+au.onerror = () => { if (++loiLien < VAN.length) setTimeout(baiSau, 1500); };
+/* canh nhạc: lỡ đứng tiếng (mạng chập, tab bị ngủ) thì tự phát lại */
+let tCu = -1, dung = 0;
+setInterval(() => { if (!batDau) return; if (au.paused || au.currentTime === tCu) { if (++dung >= 3) { dung = 0; au.play().catch(() => { au.load(); au.play().catch(() => {}); }); } } else dung = 0; tCu = au.currentTime; }, 2000);
+document.getElementById('bat').onclick = () => { if (batDau) return; batDau = true; document.getElementById('bat').classList.add('an'); phat(); };
+addEventListener('keydown', e => { if (e.key === 'n' || e.key === 'N') baiSau(); if (e.key === 'm' || e.key === 'M') au.muted = !au.muted; });
+imgs[0].src = NEN[n++]; imgs[0].classList.add('on'); document.getElementById('ten').querySelector('span').textContent = VAN[i][1];
+
+/* cánh hoa rơi chậm + đốm vàng lấp lánh – ít, chậm, để hình vẫn nét khi lên live */
+const cv = document.getElementById('hoa'), g = cv.getContext('2d'); let W, H, dpr;
+function co() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+co(); addEventListener('resize', co);
+const r = (a, b) => a + Math.random() * (b - a);
+const HOA = Array.from({ length: 12 }, () => ({ x: r(0, 1), y: r(-1, 1), s: r(.7, 1.3), v: r(.012, .022), p: r(0, 6), w: r(.4, 1), mau: Math.random() < .6 ? '#f4a0a8' : '#ffd36e' }));
+const DOM = Array.from({ length: 18 }, () => ({ x: r(0, 1), y: r(.2, .95), p: r(0, 6), s: r(1, 2.2) }));
+const giam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0 = performance.now();
+function ve(now) {
+  const dt = Math.min(.05, (now - t0) / 1000); t0 = now; const t = now / 1000; g.clearRect(0, 0, W, H); const k = Math.min(W, H / 1.6) / 400;
+  for (const d of DOM) { const a = .25 + .25 * Math.sin(t * .8 + d.p); g.fillStyle = `rgba(255,226,150,${a})`; g.beginPath(); g.arc(d.x * W, d.y * H + Math.sin(t * .3 + d.p) * 6, d.s * k, 0, 7); g.fill(); }
+  for (const h of HOA) {
+    if (!giam) { h.y += h.v * dt; h.p += dt * h.w; } if (h.y > 1.05) { h.y = -.05; h.x = r(0, 1); }
+    const x = (h.x + Math.sin(h.p) * .03) * W, y = h.y * H, sz = 9 * h.s * k;
+    g.save(); g.translate(x, y); g.rotate(Math.sin(h.p * .7) * 1.2); g.scale(1, .55 + .45 * Math.abs(Math.cos(h.p))); g.globalAlpha = .85;
+    g.fillStyle = h.mau; g.beginPath(); g.moveTo(0, -sz); g.bezierCurveTo(sz * .9, -sz * .6, sz * .7, sz * .6, 0, sz); g.bezierCurveTo(-sz * .7, sz * .6, -sz * .9, -sz * .6, 0, -sz); g.fill(); g.restore();
+  }
+  requestAnimationFrame(ve);
+}
+requestAnimationFrame(ve);
+}
+</script>
+</body></html>
