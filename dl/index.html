@@ -127,7 +127,7 @@ function chotChuyen() {
   if (!ung) { const s = ((soChuyen - 1) * SO_DEN) % (DEN.length - SO_DEN); ung = { loai: 'mac', d: [s + 2], nhan: DEN[s + 2].ten }; }
   let ds = dungChuyen(ung);
   if (CHON_TUYEN >= 0 && TUYEN[CHON_TUYEN]) { const tu = TUYEN[CHON_TUYEN]; ds = tu.d; ung = { loai: 'tuyen', nhan: 'Tuyến ' + tu.so + ' · ' + tu.ten, d: tu.d }; CHON_TUYEN = -1; }
-  CH.den = ds.map(i => DEN[i]); CH.hau = chonHau(); CH.cung = tenCung(ds); CH.chon = ung; CH.phieu = xep.length ? xep[0].n : 0; CH.xep = xep.slice(0, 3);
+  CH.den = ds.map(i => DEN[i]); CH.haus = chonHaus(); CH.hau = CH.haus[0]; CH.cung = tenCung(ds); CH.chon = ung; CH.phieu = xep.length ? xep[0].n : 0; CH.xep = xep.slice(0, 3);
   datPha('chot');
 }
 moBen();
@@ -653,7 +653,7 @@ function avtThu(ai) { let u = AVT_THU.get(ai); if (u) return u; const c = docume
 function guiTT() { if (!window.DLNet) return; try {
   const xep = Object.values(PHA === 'ben' ? phieu : phieuSau).filter(p => p.n > 0).sort((a, b) => b.n - a.n).slice(0, 5).map(p => ({ nhan: p.u.nhan, n: p.n }));
   const dx = Object.values(soDeXuat()).sort((a, b) => b.n - a.n).slice(0, 10).map(r => ({ ten: r.ten, n: r.n }));
-  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, xoay: LAI.xoay, guong: LAI.guong, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai(), loiTay: LAI.loiTay || '', nap: !!LAI.hl }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, hau: CH.hau ? { tram: CH.hau.i + 1, ten: CH.hau.ten, den: (CH.den[CH.hau.i] || {}).ten, khop: CH.hau.khop, da: !!CH.hau.da, dang: PHA === 'chuyen' && CHG && CHG.pha === 'hau' ? Math.round(CHG.t) : 0, buoc: PHA === 'chuyen' && CHG && CHG.pha === 'hau' ? CHG.buoc || '' : '', con: PHA === 'chuyen' && CHG && CHG.pha === 'hau' && isFinite(CHG.hauT) ? Math.max(0, Math.ceil(CHG.hauT - CHG.t)) : 0 } : null, leVat: LE.map(l => ({ qua: l.qua, quaVi: l.quaVi, ten: l.ten })), tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
+  DLNet.pubState({ pha: PHA, con: PHA === 'ben' ? Math.max(0, Math.ceil((keoDai ? T_BEN + 20 : T_BEN) - tPha)) : 0, giu: GIU_BEN, so: CH.so, cung: CH.cung, chon: CH.chon ? CH.chon.nhan : '', tuyen: CHON_TUYEN, khach: khach.size, phieu: xep, den: CH.den.map(d => d.ten), tram: PHA === 'chuyen' && CHG ? CHG.i + 1 : 0, phaTram: PHA === 'chuyen' && CHG ? CHG.pha : '', su: SU_DANG ? { loai: SU_DANG.loai, tim: SU_DANG.tim, can: SU_DANG.can } : null, le: NOC.length, tat: TAT_TIENG, lai: { on: LAI.on, xoay: LAI.xoay, guong: LAI.guong, tay: laiCo(), goc: Math.round(LAI.goc), loi: LAI.loi, hd: huongLai(), loiTay: LAI.loiTay || '', nap: !!LAI.hl }, xuong: XU ? XU.ng.filter(n => n.v).length + XU.them : 0, leT: PHA === 'chuyen' && CHG && CHG.pha === 'le' ? Math.max(0, Math.ceil(T_LE - CHG.t)) : 0, dungT: PHA === 'chuyen' && CHG && CHG.pha === 'dung' ? Math.max(0, Math.ceil(T_DUNG - CHG.t)) : 0, haus: (CH.haus || []).map(h => ({ tram: h.i + 1, ten: h.ten, den: (CH.den[h.i] || {}).ten, khop: h.khop, da: !!h.da })), hau: CH.hau ? { tram: CH.hau.i + 1, ten: CH.hau.ten, den: (CH.den[CH.hau.i] || {}).ten, khop: CH.hau.khop, da: !!CH.hau.da, dang: PHA === 'chuyen' && CHG && CHG.pha === 'hau' ? Math.round(CHG.t) : 0, buoc: PHA === 'chuyen' && CHG && CHG.pha === 'hau' ? CHG.buoc || '' : '', con: PHA === 'chuyen' && CHG && CHG.pha === 'hau' && isFinite(CHG.hauT) ? Math.max(0, Math.ceil(CHG.hauT - CHG.t)) : 0 } : null, leVat: LE.map(l => ({ qua: l.qua, quaVi: l.quaVi, ten: l.ten })), tk: tongKet().map(m => ({ ten: m.ten, ai: m.r ? m.r.ai : '', n: m.r ? m.r[m.f] : 0, dv: m.dv })), dx, t: Date.now() });
 } catch (e) {} }
 
 function veMoc() { if (!CO_DONG || PHA === 'ben' || PHA === 'chot') return; const cur = timChuyen - daMoc * MOC_CD, k = Math.min(1, cur / MOC_CD), bw = 600, bx = (W - bw) / 2, by = UI.tl + 92, h = 34;
@@ -870,12 +870,25 @@ const GIA_HAU = [['ongbay', 'Ông Hoàng Bảy', /hoang bay/], ['ongmuoi', 'Ông
   ['cochin', 'Cô Chín Sòng Sơn', /co chin/], ['cobo', 'Cô Bơ Thoải Cung', /co bo/], ['codoi2', 'Cô Đôi Thượng Ngàn', /co doi|doi co/], ['cosau', 'Cô Sáu Sơn Trang', /co sau/], ['cobe2', 'Cô Bé Thượng Ngàn', /co be/], ['caube', 'Cậu Bé Bản Đền', /cau be/],
   ['tamtoa', 'Tam Tòa Thánh Mẫu', /\bmau\b|lieu hanh|thanh mau/]];
 function giaCuaDen(d) { const b = bo(d.tho + ' ' + d.ten); const g = GIA_HAU.find(g => g[2].test(b)); return g ? { id: g[0], ten: g[1] } : null; }
+/* 30/12 8:47 anh Linh: 1 chuyến 2 canh hầu – canh 1 cố định ở điểm dừng 1 hoặc 2, canh 2 ngẫu nhiên ở điểm dừng sau, cách canh 1 ít nhất 1 điểm dừng; giá theo Ngài thờ ở đền, không có thì ngẫu nhiên (2 canh khác giá nhau) */
+function chonHaus() { const n = CH.den.length, i1 = n > 2 ? Math.floor(Math.random() * 2) : 0, sau = []; for (let j = i1 + 2; j < n; j++) sau.push(j); const out = [haoTai(i1)];
+  if (sau.length) out.push(haoTai(sau[Math.floor(Math.random() * sau.length)], out[0].id)); return out; }
+function haoTai(i, tranh) { const g = giaCuaDen(CH.den[i]); if (g && g.id !== tranh) return { i, id: g.id, ten: g.ten, khop: true }; const ds = GIA_HAU.filter(x => x[0] !== tranh), r = ds[Math.floor(Math.random() * ds.length)]; return { i, id: r[0], ten: r[1], khop: false }; }
 function chonHau() { const khop = CH.den.map((d, i) => ({ i, g: giaCuaDen(d) })).filter(o => o.g);
   const rieng = khop.filter(o => o.g.id !== 'tamtoa'), ds = rieng.length ? rieng : khop; // ưu tiên giá riêng của đền (Ông, Cô, Cậu, Quan…) hơn Tam Tòa
   if (ds.length) { const o = ds[Math.floor(Math.random() * ds.length)]; return { i: o.i, id: o.g.id, ten: o.g.ten, khop: true }; }
   const g = GIA_HAU[Math.floor(Math.random() * GIA_HAU.length)]; return { i: Math.floor(Math.random() * CH.den.length), id: g[0], ten: g[1], khop: false }; }
 const T_HAU = Q.has('hau') ? +Q.get('hau') : Infinity; // mặc định hầu trọn giá tới xe giá như live
-let HAU_IF = null, HAU_BN = null, HAU_DOAN = [];
+let HAU_IF = null, HAU_BN = null, HAU_DOAN = [], HAU_BV = false;
+/* 30/12 8:46 anh Linh: hôm qua bị ăn gậy → canh hầu dùng game Bảo Vệ Canh Hầu (/bvch/, bản live mới nhất: ma giả danh, khách bắt ma, chủ live dùng tay ra chiêu bảo vệ) thay trang live hầu. ?bv=0 để quay về trang hầu cũ */
+const DUNG_BV = Q.get('bv') !== '0';
+function moHauBV() { dongHau(); const h = CH.hau, f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen; camera; microphone';
+  f.src = '../bvch/?gia=' + h.id + '&tu=1&dk=dl-bv-' + Math.random().toString(36).slice(2, 8) + '&t=' + Date.now();
+  f.style.cssText = 'position:absolute;border:0;background:#120806;z-index:5'; document.body.appendChild(f); HAU_IF = f; HAU_BV = true; CHG.bvI = null;
+  const ds = [...new Set([...(HAU_DOAN || []), ...[...khach.values()].sort((a, b) => b.n - a.n).map(v => v.ai)])]; let k = 0;
+  const ngoi = setInterval(() => { if (HAU_IF !== f || k >= ds.length) return clearInterval(ngoi); try { const B = f.contentWindow.__bvch; if (!B || !B.TT || B.TT.st !== 'choi') return; if (B.MOCHIEU && !B.MOCHIEU.on) B.MOCHIEU.on = true; B.xemShare(ds[k++]); } catch (e) {} }, 500); /* cả đoàn tự vào chiếu */
+  const bn = document.createElement('div'); bn.style.cssText = 'position:absolute;z-index:6;left:50%;transform:translateX(-50%);background:rgba(120,14,8,.9);border:2px solid #f0c24a;border-radius:999px;color:#ffe9a0;font:800 15px "Be Vietnam Pro",system-ui,sans-serif;padding:6px 16px;white-space:nowrap;pointer-events:none';
+  bn.textContent = '🛡️ Bảo vệ canh hầu ' + h.ten + ' · ' + CH.den[h.i].ten.replace(/^Quần thể di tích /, ''); /* bvch đã có thanh tên giá ở trên – không thêm băng chữ cho gọn màn */ datHau(); }
 function moHau() { dongHau(); const h = CH.hau; const f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen';
   // 28/12 15:25 anh Linh: giao diện, bố cục như live hôm nay (/gd: web game trong đền, giao diện mới); người chơi vào chiếu nên không để cn=0; xa=0: không nhận lệnh trang /xa
   // 28/12 16:11 anh Linh: ở chiếu dẹp hết hoạt động game, người chơi chỉ vào chiếu, thay đồ theo ý thích, vái lạy, nhận lộc → chế độ live thường (không game=1), giao diện mới, không hoá mã
@@ -896,7 +909,7 @@ let HAU_DEM = null; const DEM_CAN = 1000, T_LOC = 60, LOC_NG = new Set();
 function batLoc() { try { const w = HAU_IF.contentWindow; w.__locGoc(true, .855, .64); } catch (e) {} if (HAU_DEM) HAU_DEM.style.borderColor = '#f0c24a'; }
 function layLoc(ai) { try { const w = HAU_IF && HAU_IF.contentWindow; if (!w || !w.__layLoc) return; if (!w.__layLoc(ai)) { try { if (w.__that) w.__that.add(ai); w.__hd.person(ai, true); } catch (e) {} setTimeout(() => { try { w.__layLoc(ai); } catch (e) {} }, 2500); } LOC_NG.add(ai); tk(ai).loc = 1; tangSao(ai, 'loc'); } catch (e) {} } function datHau() { if (!HAU_IF) return; if (HAU_DEM) { const r = cv.getBoundingClientRect(); HAU_DEM.style.top = (r.top + r.height * .935) + 'px'; HAU_DEM.style.fontSize = Math.max(11, r.width * .03) + 'px'; } const r = cv.getBoundingClientRect(); Object.assign(HAU_IF.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); if (HAU_BN) { HAU_BN.style.top = (r.top + r.height * .085) + 'px'; HAU_BN.style.fontSize = Math.max(11, r.width * .028) + 'px'; } }
 addEventListener('resize', datHau);
-function dongHau() { if (HAU_IF) { try { HAU_IF.remove(); } catch (e) {} HAU_IF = null; } if (HAU_BN) { try { HAU_BN.remove(); } catch (e) {} HAU_BN = null; } if (HAU_DEM) { try { HAU_DEM.remove(); } catch (e) {} HAU_DEM = null; } }
+function dongHau() { HAU_BV = false; if (HAU_IF) { try { HAU_IF.remove(); } catch (e) {} HAU_IF = null; } if (HAU_BN) { try { HAU_BN.remove(); } catch (e) {} HAU_BN = null; } if (HAU_DEM) { try { HAU_DEM.remove(); } catch (e) {} HAU_DEM = null; } }
 
 /* ---------- CAMERA TÀI XẾ (anh Linh 28/12) ----------
    Chủ live bật camera, hình chủ live hiện ngay ghế lái của xe (giống camera nối vào bảo vệ ở game Trốn Vào Xem Canh Hầu).
@@ -934,7 +947,7 @@ function veXuongTay(mx, my, nho) { // 28/12 anh Linh: khung xương tay nối nh
   x.restore(); }
 /* 28/12 18:28 anh Linh: camera chủ live giữ suốt cả lúc canh hầu – trang hầu phủ lên màn game nên chép khung camera lên một lớp nằm trên trang hầu */
 let CAM_O = null; const CAM_L = document.createElement('canvas'); CAM_L.width = W; CAM_L.height = H; CAM_L.style.cssText = 'position:absolute;z-index:7;pointer-events:none;display:none'; document.body.appendChild(CAM_L); const camL = CAM_L.getContext('2d');
-function camTrenHau() { const on = !!HAU_IF && LAI.on && CAM_O; CAM_L.style.display = on ? 'block' : 'none'; if (!on) return; const r = cv.getBoundingClientRect(); Object.assign(CAM_L.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+function camTrenHau() { const on = !!HAU_IF && !HAU_BV && LAI.on && CAM_O; CAM_L.style.display = on ? 'block' : 'none'; if (!on) return; const r = cv.getBoundingClientRect(); Object.assign(CAM_L.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
   camL.clearRect(0, 0, W, H); const o = CAM_O; camL.save(); camL.beginPath(); camL.roundRect(o.bx - 6, o.by - 6, o.bw + 12, o.bh + 12, 22); camL.roundRect(o.bx + 10, o.by - 18, 116, 36, 18); camL.clip(); // chỉ chép khung camera + nhãn, không chép nền
   camL.drawImage(cv, o.x, o.y, o.w, o.h, o.x, o.y, o.w, o.h); camL.restore(); }
 function veCamGoc() { // 28/12 anh Linh: khung camera chủ live ở góc trên đầu xe (phía trước bên phải), luôn hiện khi bật camera
@@ -956,7 +969,7 @@ function veCamGoc() { // 28/12 anh Linh: khung camera chủ live ở góc trên 
   // vô lăng nhỏ xoay theo tay ở góc dưới khung (khi chưa thấy đủ 2 tay)
   x.save(); x.translate(bx + bw - 34, by + 34); x.rotate(LAI.goc * Math.PI / 180); x.strokeStyle = 'rgba(20,20,24,.85)'; x.lineWidth = 7; x.beginPath(); x.arc(0, 0, 24, 0, 7); x.stroke(); x.lineWidth = 5; x.beginPath(); x.moveTo(-24, 0); x.lineTo(24, 0); x.moveTo(0, 0); x.lineTo(0, 24); x.stroke(); x.fillStyle = '#b3201a'; x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill(); x.restore(); }
 function tatLai() { LAI.on = false; try { LAI.vid.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {} }
-function nhanTay() { if (!LAI.on || !LAI.hl || !LAI.vid || LAI.vid.readyState < 2 || LAI.vid.currentTime === LAI.tLast) return; LAI.tLast = LAI.vid.currentTime;
+function nhanTay() { if (HAU_BV || !LAI.on || !LAI.hl || !LAI.vid || LAI.vid.readyState < 2 || LAI.vid.currentTime === LAI.tLast) return; LAI.tLast = LAI.vid.currentTime;
   try { const src = nguonCam(); if (!src) return; const L = LAI.hl.detectForVideo(src, performance.now()).landmarks || [], W_ = src.width, H_ = src.height;
     const tam = h => { let sx = 0, sy = 0; for (const i of [0, 5, 9, 13, 17]) { sx += h[i].x; sy += h[i].y; } return { x: sx / 5, y: sy / 5 }; }; // toạ độ 0..1 trong khung đã xoay + lật như màn hình
     // 28/12 15:03 anh Linh: lái bằng 2 tay giơ lên, BÀN TAY NẮM LẠI như cầm vô lăng ô tô
@@ -1028,13 +1041,15 @@ function khung(now) {
     } else if (c.pha === 'vao') { const k = Math.min(1, c.t / T_VAO); v = (c.vVao || V0) * (1 - k) * (1 - k); if (k >= 1 && laiCo() && !laiThang() && c.t < T_VAO + 6) c.choLai = true; else if (k >= 1) { c.choLai = false; c.pha = 'dung'; c.t = 0; moXuong(c.i); if (CD) CD.t = 0; noi('Đoàn đã đến ' + CH.den[c.i].ten + ', ' + CH.den[c.i].tinh + (CD ? '. ' + (CD.loai === 'co' ? 'Cô đồng' : 'Thầy lễ') + ' đón ở lề đường và làm lễ cùng cả đoàn.' : '.') + ' Ai muốn xuống lễ thì nhập xuống.'); } }
     else if (c.pha === 'dung') { if (XU) { XU.t += dt; for (const n of XU.ng) if (n.le && !n.lay && XU.t >= n.tRa) { n.lay = true; NOC.pop(); daLe++; } }
       if (c.t >= T_DUNG) { c.pha = 'le'; c.t = 0; if (CD) { CD.t = 0; CD.viec = 'huong'; } moSan(); { const den = CH.den[c.i], so = HAU_SO(); noi((so ? so + ' người vào ' : 'Cả đoàn vào ') + den.ten + ' lễ ' + (den.tho || 'các Ngài') + '. Cả nhà nhập thắp hương, sắp lễ, hóa mã nhé.'); } /* 29/12 11:34 anh Linh: xuống xe thì đọc số người vào đền lễ Ngài */ } }
-    else if (c.pha === 'le') { capNhatSan(dt); if (c.t >= T_LE) { HAU_DOAN = XU ? XU.ng.filter(n => n.v).map(n => n.v.ai) : []; XU = null; CD = null; if (CH.hau && CH.hau.i === c.i && !CH.hau.da) { CH.hau.da = true; c.pha = 'hau'; c.t = 0; c.hauT = T_HAU; noi((CH.hau.khop ? 'Đền đang có canh hầu ' : 'Cả đoàn vô tình bắt gặp canh hầu ') + CH.hau.ten + '. Mời cả nhà cùng xem hầu.'); moHau(); } else { c.pha = 'roi'; c.t = 0; noi('Lễ xong, mời cả đoàn lên xe đi tiếp.'); } } }
+    else if (c.pha === 'le') { capNhatSan(dt); if (c.t >= T_LE) { HAU_DOAN = XU ? XU.ng.filter(n => n.v).map(n => n.v.ai) : []; XU = null; CD = null; const hNay = (CH.haus || [CH.hau]).find(h => h && h.i === c.i && !h.da); if (hNay) { CH.hau = hNay; hNay.da = true; c.pha = 'hau'; c.t = 0; c.hauT = DUNG_BV && !Q.has('hau') ? 900 : T_HAU; noi((CH.hau.khop ? 'Đền đang có canh hầu ' : 'Cả đoàn vô tình bắt gặp canh hầu ') + CH.hau.ten + '. Cả nhà cùng bảo vệ canh hầu nhé.'); if (DUNG_BV) moHauBV(); else moHau(); } else { c.pha = 'roi'; c.t = 0; noi('Lễ xong, mời cả đoàn lên xe đi tiếp.'); } } }
     else if (c.pha === 'hau') { try { const w = HAU_IF && HAU_IF.contentWindow, bg = w && w.__hdBuoc ? w.__hdBuoc() : null; // [các bước, bước hiện tại]
         if (bg && bg[0] && bg[0].length) { const cuoi = bg[0].length - 1; if (bg[1] >= cuoi) c.toiXe = true; else if (c.toiXe && bg[1] < cuoi && !c.xongT) c.xongT = c.t; c.buoc = (bg[0][bg[1]] || '') + ' (' + (bg[1] + 1) + '/' + bg[0].length + ')'; }
         else if (c.toiXe && !c.xongT && c.t > 20) c.xongT = c.t; // xe giá xong, trang hầu chuyển cảnh
         if (w && w.__xeGiaXong && !c.xongT) c.xongT = c.t;
+        if (w && w.__bvch && w.__bvch.TT && w.__bvch.TT.st === 'choi') { const gi = w.__bvch.G.i; if (c.bvI == null) c.bvI = gi; else if (gi !== c.bvI && !c.xongT) c.xongT = c.t; c.buoc = w.__bvch.G.buoc || ''; } /* bvch xe giá xong thì tự sang giá sau → coi là hết canh hầu */
       } catch (e) {}
-      if (c.locT == null && (c.xongT || c.t >= c.hauT)) { c.locT = T_LOC; batLoc(); noi('Bách gia xin lộc Ngài, gia đạo bình an.', true); if (HAU_DEM) HAU_DEM.textContent = '🧧 Nhập "lộc" mang về'; } /* 29/12 9:35 anh Linh: xe giá xong có 1 phút lấy lộc rồi ra xe */
+      if (HAU_BV && (c.xongT || c.t >= c.hauT)) { dongHau(); c.pha = 'roi'; c.t = 0; noi('Canh hầu đã xe giá. Mời cả đoàn lên xe đi tiếp.'); }
+      else if (c.locT == null && (c.xongT || c.t >= c.hauT)) { c.locT = T_LOC; batLoc(); noi('Bách gia xin lộc Ngài, gia đạo bình an.', true); if (HAU_DEM) HAU_DEM.textContent = '🧧 Nhập "lộc" mang về'; } /* 29/12 9:35 anh Linh: xe giá xong có 1 phút lấy lộc rồi ra xe */
       else if (c.locT != null) { c.locT -= dt; if (c.locT <= 0) { dongHau(); c.pha = 'roi'; c.t = 0; c.locT = null; noi('Mời cả đoàn mang lộc lên xe đi tiếp.'); } } }
     else { const k = Math.min(1, c.t / T_ROI); v = V0 * .3 * k; if (k >= 1) { if (c.i + 1 < CH.den.length) moChang(c.i + 1); else { datPha('het'); noi('Hoàn thành chuyến xe số ' + CH.so + '. Cảm ơn cả nhà đã cùng đi lễ! Mời cả nhà xem tổng kết chuyến.'); } } }
   }
