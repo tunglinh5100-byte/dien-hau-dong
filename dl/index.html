@@ -130,7 +130,7 @@ function chotChuyen() {
   if (!ung) { const s = ((soChuyen - 1) * SO_DEN) % (DEN.length - SO_DEN); ung = { loai: 'mac', d: [s + 2], nhan: DEN[s + 2].ten }; }
   let ds = dungChuyen(ung);
   if (CHON_TUYEN >= 0 && TUYEN[CHON_TUYEN]) { const tu = TUYEN[CHON_TUYEN]; ds = tu.d; ung = { loai: 'tuyen', nhan: 'Tuyến ' + tu.so + ' · ' + tu.ten, d: tu.d }; CHON_TUYEN = -1; }
-  CH.den = ds.map(i => DEN[i]); CH.haus = chonHaus(); CH.hau = CH.haus[0]; CH.choI = CH.den.length >= 3 ? Math.floor(CH.den.length / 2) : -1; /* chợ Tết ở chặng giữa */ CH.cung = tenCung(ds); CH.chon = ung; CH.phieu = xep.length ? xep[0].n : 0; CH.xep = xep.slice(0, 3);
+  CH.den = ds.map(i => DEN[i]); CH.haus = chonHaus(); CH.hau = CH.haus[0]; { const n = CH.den.length, cu = window.__choCu; let k = Math.floor(Math.random() * n); if (n > 1 && k === cu) k = (k + 1 + Math.floor(Math.random() * (n - 1))) % n; CH.choI = k; window.__choCu = k; CH.choK = .4 + Math.random() * .35; } /* 31/12 18:21 anh Linh: chợ Tết mỗi chuyến ở chặng ngẫu nhiên khác nhau (không trùng chặng chuyến trước), chỗ dừng trong chặng cũng ngẫu nhiên */ CH.cung = tenCung(ds); CH.chon = ung; CH.phieu = xep.length ? xep[0].n : 0; CH.xep = xep.slice(0, 3);
   datPha('chot');
 }
 moBen();
@@ -1134,7 +1134,7 @@ function khung(now) {
     const c = CHG; c.t += dt;
     if (c.pha === 'chay') {
       if (c.su && !c.suDa && c.d > D_CHANG * .35) { c.suDa = true; suCu = c.su; SU_DANG = { loai: c.su, tim: 0, can: Math.max(1, Math.round(SU[c.su].can * TIM_X)), t: 0 }; batSu(SU_DANG); }
-      if (!SU_DANG && CH.choI === c.i && !c.choDa && c.d > D_CHANG * .6) { c.choDa = true; c.pha = 'cho'; c.t = 0; c.v = 0; moCho(); noi('Đoàn ghé chợ Tết! Cả nhà nhập tên món muốn sắm nhé.'); }
+      if (!SU_DANG && CH.choI === c.i && !c.choDa && c.d > D_CHANG * (CH.choK || .6)) { c.choDa = true; c.pha = 'cho'; c.t = 0; c.v = 0; moCho(); noi('Đoàn ghé chợ Tết! Cả nhà nhập tên món muốn sắm nhé.'); }
       if (SU_DANG) { SU_DANG.t += dt; capNhatSu(dt); } if (!SU_DANG && !c.gan && c.d > D_CHANG * .82) { c.gan = true; noi('Sắp tới ' + CH.den[c.i].ten + ' rồi, cả nhà chuẩn bị lễ vật xuống lễ nhé.'); } // không tự hết: chưa đủ tim thì xe bò rất chậm (anh Linh 28/12)
       const vMuc = (SU_DANG ? (/^(vat|cu)$/.test(SU_DANG.loai) ? 0 : SU[SU_DANG.loai].v + 60 * Math.min(1, SU_DANG.tim / SU_DANG.can)) : V0 + tangToc) * heSoLai();
       c.v = (c.v || 0) + (vMuc - (c.v || 0)) * Math.min(1, dt * (SU_DANG ? 2.5 : 1.2)); v = c.v;
